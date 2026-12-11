@@ -493,7 +493,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.7'};
+const BUILD={devAllowed:true,ver:'v0.9.8'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -2027,22 +2027,22 @@ const TRAVEL={
 const PCTYPE={near:'近郊療癒',fantasy:'奇幻自然',weather:'天氣情境',town:'城鎮故事',secret:'秘境冒險',event:'節日特殊'};
 const PCRARE={common:'普通',rare:'稀有',special:'特殊'};
 const POSTCARDS={
-  home_nap:{r:'home',place:'小屋花園',n:'花園午睡',type:'near',mood:'安心、柔軟',rare:'common',souv:'花瓣書籤',
+  home_nap:{r:'home',place:'小屋花園',n:'花園午睡',type:'near',mood:'安心、柔軟',rare:'common',souv:'花瓣書籤',img:'assets/pc_home_nap.webp',ar:'4/3',
     t:'今天的陽光曬得剛剛好。<br>我本來只想躺一下，結果做了一個有花香的夢。',hint:'陽光很好的午後',
     ph:{bg:'radial-gradient(circle at 70% 20%,#fff3c8,#f3dca0 30%,#b9cf8f 70%,#8fae6e)',pose:'sleep',at:'close',deco:'🌼 🌸'}},
-  home_bridge:{r:'home',place:'晨光溪橋',n:'河邊的小橋',type:'near',mood:'安靜、散步',rare:'common',souv:'圓潤鵝卵石',
+  home_bridge:{r:'home',place:'晨光溪橋',n:'河邊的小橋',type:'near',mood:'安靜、散步',rare:'common',souv:'圓潤鵝卵石',img:'assets/pc_home_bridge.webp',ar:'4/3',
     t:'水流聲很好聽。<br>如果你在這裡，應該也會站很久吧。',hint:'有水聲的地方',
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'sit',at:'far',deco:'🌉 💧'}},
-  home_butterfly:{r:'home',place:'蝶影花徑',n:'會發光的蝴蝶',type:'fantasy',mood:'輕快、驚喜',rare:'common',souv:'蝶光粉末',
+  home_butterfly:{r:'home',place:'蝶影花徑',n:'會發光的蝴蝶',type:'fantasy',mood:'輕快、驚喜',rare:'common',souv:'蝶光粉末',img:'assets/pc_home_butterfly.webp',ar:'4/3',
     t:'我本來想追牠，後來牠反而繞著我飛。<br>可能我看起來也像花吧。',hint:'會發光的小東西',
     ph:{bg:'radial-gradient(circle at 30% 30%,#fff6d6,#e9c9e8 40%,#a993c9 75%,#6f6496)',pose:'playful',at:'left',deco:'🦋 ✨ 🦋'}},
-  home_rainbow:{r:'home',place:'旅行歸途',n:'雨後的彩虹小屋',type:'weather',mood:'回家感、滿足',rare:'common',souv:'彩虹露珠',cond:'rain',
+  home_rainbow:{r:'home',place:'旅行歸途',n:'雨後的彩虹小屋',type:'weather',mood:'回家感、滿足',rare:'common',souv:'彩虹露珠',cond:'rain',img:'assets/pc_home_rainbow.webp',ar:'4/3',
     t:'我有帶禮物回來。<br>不過最好的禮物，好像還是回到你這裡。',hint:'下雨天出門的話……',
     ph:{bg:'linear-gradient(180deg,#c9d3d6,#e8e2d0 40%,#b7c7a2 75%,#8ea381)',pose:'happy',at:'right',deco:'🌈 🏠'}},
-  town_bakery:{r:'town',place:'小鎮麵包店',n:'麵包店的午後',type:'near',mood:'溫暖、香香的',rare:'common',souv:'迷你奶油麵包吊飾',
+  town_bakery:{r:'town',place:'小鎮麵包店',n:'麵包店的午後',type:'near',mood:'溫暖、香香的',rare:'common',souv:'迷你奶油麵包吊飾',img:'assets/pc_town_bakery.webp',ar:'4/3',
     t:'這裡的麵包味一直飄過來。<br>我有努力忍住，沒有偷吃。',hint:'香香的味道',
     ph:{bg:'linear-gradient(160deg,#fbe7c6,#f0c48c 50%,#c98a5a)',pose:'eat',at:'right',deco:'🥐 🍞'}},
-  town_clock:{r:'town',place:'舊鐘塔街',n:'舊鐘塔的窗邊',type:'town',mood:'懷舊、時間感',rare:'common',souv:'小小銅鐘片',
+  town_clock:{r:'town',place:'舊鐘塔街',n:'舊鐘塔的窗邊',type:'town',mood:'懷舊、時間感',rare:'common',souv:'小小銅鐘片',img:'assets/pc_town_clock.webp',ar:'4/3',
     t:'這裡的時間走得很慢。<br>慢到我差點以為，今天會比平常久一點。',hint:'時間走得很慢的地方',
     ph:{bg:'linear-gradient(180deg,#e9dcc0,#cdb48a 50%,#8f7556)',pose:'sit',at:'left',deco:'🕰️ 📚'}},
   town_glass:{r:'town',place:'琉璃溫室',n:'琉璃色的陽光',type:'town',mood:'華麗、藝術感',rare:'rare',souv:'琉璃碎光片',
@@ -2051,18 +2051,36 @@ const POSTCARDS={
   town_star:{r:'town',place:'小鎮屋頂',n:'離星星最近的地方',type:'secret',mood:'孤獨但浪漫',rare:'rare',souv:'微光星屑',cond:'night',img:'assets/pc_town_star.webp',
     t:'我以為自己差一點就抓到星星。<br>後來發現，原來星星只是離我比較近。',hint:'天黑以後出發的話……',
     ph:{bg:'radial-gradient(circle at 70% 25%,#4a5a8a,#28304f 55%,#151a30)',pose:'sit',at:'far',deco:'⭐ ✨ ⭐',dark:1}},
-  forest_first:{r:'forest',place:'蘑菇森林入口',n:'初訪蘑菇森林',type:'fantasy',mood:'好奇、發現',rare:'common',souv:'蘑菇小帽',
+  forest_first:{r:'forest',place:'蘑菇森林入口',n:'初訪蘑菇森林',type:'fantasy',mood:'好奇、發現',rare:'common',souv:'蘑菇小帽',img:'assets/pc_forest_first.webp',ar:'4/3',
     t:'今天找到一朵比我還大的蘑菇。<br>它很適合午睡，可是上面已經有人在睡了。',hint:'第一次走進森林',
     ph:{bg:'linear-gradient(170deg,#eef0d2,#c9d6a0 45%,#7f9e66 80%,#55704a)',pose:'surprised',at:'right',deco:'🍄 🌲 🍄'}},
-  forest_rain:{r:'forest',place:'蘑菇森林',n:'蘑菇下躲雨',type:'fantasy',mood:'可愛、神秘',rare:'common',souv:'蘑菇露珠',cond:'rain',
+  forest_rain:{r:'forest',place:'蘑菇森林',n:'蘑菇下躲雨',type:'fantasy',mood:'可愛、神秘',rare:'common',souv:'蘑菇露珠',cond:'rain',img:'assets/pc_forest_rain.webp',ar:'4/3',
     t:'我找到一把不用花錢的雨傘。<br>它雖然有點濕，但看起來很可靠。',hint:'森林裡的雨天',
     ph:{bg:'linear-gradient(180deg,#b8c4bd,#9fb3a2 45%,#6e8a72 80%,#4d6552)',pose:'annoyed',at:'left',deco:'🍄 🌧️'}},
-  forest_friend:{r:'forest',place:'蘑菇秘境',n:'和蘑菇朋友的下午',type:'fantasy',mood:'可愛、交朋友',rare:'common',souv:'蘑菇花冠',
+  forest_friend:{r:'forest',place:'蘑菇秘境',n:'和蘑菇朋友的下午',type:'fantasy',mood:'可愛、交朋友',rare:'common',souv:'蘑菇花冠',img:'assets/pc_forest_friend.webp',ar:'4/3',
     t:'牠們一直想請我吃花。<br>我聞了很久，最後還是沒有下口。',hint:'森林裡的新朋友',
     ph:{bg:'radial-gradient(circle at 50% 30%,#fbefd2,#e7cf9c 40%,#b5a06a 75%,#7d7048)',pose:'laugh',at:'close',deco:'🍄 🌼 🍄'}},
-  forest_falls:{r:'forest',place:'月瀑秘境',n:'月光瀑布',type:'secret',mood:'空靈、安靜',rare:'rare',souv:'月色水珠',cond:'bond',
+  forest_falls:{r:'forest',place:'月瀑秘境',n:'月光瀑布',type:'secret',mood:'空靈、安靜',rare:'rare',souv:'月色水珠',cond:'bond',img:'assets/pc_forest_falls.webp',ar:'4/3',
     t:'這裡的水聲像一首很慢的歌。<br>我坐了一會兒，就不想回家了。',hint:'聽說和白貓很要好的話，牠會去更遠的地方。',
     ph:{bg:'linear-gradient(180deg,#2c3a5c,#41607e 45%,#6f9bb0 75%,#2f4a5a)',pose:'sit',at:'far',deco:'🌙 💧',dark:1}},
+  home_pedestal:{r:'home',place:'紫藤花園',n:'石台上的舞會',type:'fantasy',mood:'雀躍、閃閃發亮',rare:'common',souv:'紫藤花瓣',img:'assets/pc_home_pedestal.webp',ar:'4/3',
+    t:'蝴蝶說要跟我跳舞。<br>我答應了，可是我只會跳起來抓。',hint:'花開得很滿的地方',
+    ph:{bg:'radial-gradient(circle at 50% 30%,#f3e6f6,#cdb7e3 45%,#9fbf8a 80%)',pose:'playful',at:'close',deco:'🦋 💜'}},
+  home_terrace:{r:'home',place:'山坡露台',n:'看得見整個山谷',type:'fantasy',mood:'開闊、嚮往',rare:'rare',souv:'風吹來的羽毛',cond:'bond',img:'assets/pc_home_terrace.webp',ar:'4/3',
+    t:'從這裡可以看到好遠好遠。<br>山丘上那座高高的建築，我好像在哪裡看過。',hint:'和白貓很要好的話，牠會爬到更高的地方。',
+    ph:{bg:'linear-gradient(180deg,#cfe4f4,#e8f0dc 50%,#b9d29a)',pose:'happy',at:'left',deco:'🦋 🏰'}},
+  home_doorstep:{r:'home',place:'小屋門口',n:'門口的台階',type:'near',mood:'慵懶、等待',rare:'common',souv:'一片小雛菊',img:'assets/pc_home_doorstep.webp',ar:'4/3',
+    t:'我在門口等了一下。<br>台階曬得暖暖的，等著等著就睡著了。',hint:'哪裡都不去的那一天',
+    ph:{bg:'linear-gradient(170deg,#fbefd8,#f3d6c8 50%,#c9b48a)',pose:'sleep',at:'close',deco:'🌼 🚪'}},
+  town_roofday:{r:'town',place:'坡上屋頂',n:'屋頂上的午後',type:'town',mood:'悠閒、遠眺',rare:'common',souv:'屋頂上的小瓦片',img:'assets/pc_town_roofday.webp',ar:'4/3',
+    t:'小鎮的屋頂一片接一片。<br>從上面看，大家都在忙，只有我在曬太陽。',hint:'高高的地方',
+    ph:{bg:'linear-gradient(180deg,#d8e8f4,#f2dcc4 55%,#c98a6a)',pose:'sit',at:'left',deco:'🏘️ ☀️'}},
+  town_lane:{r:'town',place:'小鎮石板路',n:'剛出爐的早晨',type:'near',mood:'溫暖、期待',rare:'common',souv:'麵包店的小紙袋',img:'assets/pc_town_lane.webp',ar:'4/3',
+    t:'我來得太早，店還沒開。<br>可是香味已經先出來跟我打招呼了。',hint:'一大早出門的話',
+    ph:{bg:'linear-gradient(160deg,#f6e3c4,#e3c49a 50%,#b9946a)',pose:'sit',at:'right',deco:'🥖 🌸'}},
+  forest_shelter:{r:'forest',place:'蕨葉谷',n:'旅途中的雨',type:'weather',mood:'安靜、有點想家',rare:'common',souv:'蕨葉標本',cond:'rain',img:'assets/pc_forest_shelter.webp',ar:'4/3',
+    t:'雨下得好大，我背著包包躲在蘑菇下面。<br>聽雨聲的時候，我在想你在做什麼。',hint:'森林裡的另一場雨',
+    ph:{bg:'linear-gradient(180deg,#c3cfc6,#9fb3a2 50%,#5f7a63)',pose:'sit',at:'right',deco:'🍄 🌧️'}},
   coast_noon:{r:'coast',place:'藍潮海岸',n:'海岸的午後',type:'weather',mood:'自由、開闊',rare:'common',souv:'小貝殼',img:'assets/pc_coast_noon.webp',
     t:'海風把我的毛吹得亂七八糟。<br>但我覺得，亂一點也很好。',hint:'第一次看到海',
     ph:{bg:'linear-gradient(180deg,#d9eef5,#a8d4e6 45%,#e9dcc0 75%,#d4c09a)',pose:'sit',at:'right',deco:'🐚 🕊️'}},
@@ -2676,7 +2694,7 @@ function openReturn(){
 }
 function pcArt(id,big){
   const c=POSTCARDS[id],t=TRAVEL[c.r]||{},ph=c.ph||{},rec=S.cards[id]||{};
-  if(c.img&&USE_ART)return `<div class="pcart pcimg"><img src="${c.img}" alt="${c.n}" loading="lazy"></div>`;
+  if(c.img&&USE_ART)return `<div class="pcart pcimg" style="aspect-ratio:${c.ar||'3/2'}"><img src="${c.img}" alt="${c.n}" loading="lazy"></div>`;
   return `<div class="pcart at-${ph.at||'c'} ${ph.dark?'dark':''}" style="background:${ph.bg||t.bg}"><span class="pcdeco">${ph.deco||''}</span>${USE_ART?`<img src="${ART.cat[ph.pose]||ART.cat.sit}" alt="">`:''}${big?`<i class="pcstamp">${t.stamp||'✉'}</i><i class="pcmark">${c.place}<br>${rec.first||''}</i>`:''}</div>`;
 }
 function cardHTML(id){
