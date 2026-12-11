@@ -87,6 +87,7 @@
 .rfshoot{position:absolute;height:14%;transform:translate(-50%,-50%);z-index:6}
 .rfshoot.caught{animation:rfgot 1s forwards}
 .cgstage.roof .cgcat{height:15%;z-index:5}.cgstage.roof .cgcat.air img{height:62%}
+.cgstage.fly .cgcat.tall{height:30%}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -493,7 +494,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.8'};
+const BUILD={devAllowed:true,ver:'v0.9.9'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -663,7 +664,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={bg:{day:'assets/cottage_bg_day.webp',night:'assets/cottage_bg_night.webp',rain:'assets/cottage_bg_rain.webp'},
-  cat:{sit:'assets/cat_sit.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp'},
+  cat:{sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp'},
   obj:{book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',story:'assets/cottage_exterior_story.webp'};
@@ -2318,7 +2319,7 @@ function cgHide(k){
 /* ---------- 03 蝴蝶追逐戰 ----------
    點蝴蝶 → 白貓跑過去；低的伸爪（reach），高的撲跳（leap）。輕輕碰到就算，蝴蝶會飛走，不會受傷。
    撲空會鬧彆扭（pout）。很少見的金色蝴蝶是隱藏事件。 */
-const FLYCFG={tries:8,max:4,spawn:[700,1500],ground:392,low:285,reach:42,dodge:.25,
+const FLYCFG={tries:8,max:4,spawn:[700,1500],ground:392,low:180,mid:335,reach:42,dodge:.25,
   kinds:{blue:{n:'藍色蝴蝶',w:34,sp:[26,40]},pink:{n:'粉紅蝴蝶',w:34,sp:[24,38]},yellow:{n:'黃色蝴蝶',w:30,sp:[30,46]},gold:{n:'金色蝴蝶',w:4,sp:[44,60],dodge:.5}}};
 CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'🦋',n:'金色蝴蝶',t:'牠停在白貓的鼻子上一下下，翅膀灑下一點點金粉。金粉落地，變成了一顆魔晶石。（魔晶石 +1）'};
 function cgFly(k){
@@ -2347,10 +2348,10 @@ function cgFly(k){
     busy=true;tries--;$('fyt').textContent=`剩 ${tries} 次`;
     // 白貓靠近時，蝴蝶可能會閃開
     for(const b of bs){if(Math.hypot(b.x-p.x,b.y-p.y)<70&&Math.random()<(b.v.dodge||FLYCFG.dodge))b.boost=1.6}
-    const high=p.y<FLYCFG.low;cx=Math.max(40,Math.min(CG.W-40,p.x));
+    const high=p.y<FLYCFG.low,mid=!high&&p.y<FLYCFG.mid;cx=Math.max(40,Math.min(CG.W-40,p.x));
     catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('walk');cgPos(catEl,cx,FLYCFG.ground);
     cgLater(()=>{
-      cgCat(high?'leap':'reach');
+      if(mid){cgCat('stand_up');catEl.classList.add('tall');cgLater(()=>{cgCat('reach_up');const my=Math.min(FLYCFG.ground,p.y+118);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'leap':'reach');
       const jy=high?Math.max(p.y+70,150):FLYCFG.ground;if(high){catEl.style.transition='top .22s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,jy)}
       cgLater(()=>{
         let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
@@ -2361,8 +2362,8 @@ function cgFly(k){
           else cgSay(pick(['「碰到了！」','「打招呼成功。」','「牠的翅膀好軟。」','「嘿嘿。」']),1100);
         }else{cgSay(pick(['「我只是在伸懶腰。」','「哼，我又不是真的想抓。」','「……剛剛那隻飛太快了。」','「風太大了。」']),1300)}
         catEl.style.transition='top .3s ease-in';cgPos(catEl,cx,FLYCFG.ground);
-        cgLater(()=>{cgCat(hit?(hit.id==='gold'?'surprised':'happy'):'pout',hit?900:1200,'sit');busy=false;if(tries<=0)cgLater(endFly,1300)},300);
-      },high?240:180);
+        cgLater(()=>{catEl.classList.remove('tall');cgCat(hit?(hit.id==='gold'?'surprised':'happy'):'pout',hit?900:1200,'sit');busy=false;if(tries<=0)cgLater(endFly,1300)},300);
+      },high?240:mid?300:180);
     },230);
   });
   function endFly(){
