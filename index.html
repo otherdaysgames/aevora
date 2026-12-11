@@ -438,7 +438,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.7.6'};
+const BUILD={devAllowed:true,ver:'v0.8.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -530,7 +530,7 @@ const fresh=()=>({v:1,intro:true,name:'',gender:4,talent:'',day:1,phase:0,energy
   rain:false,catSill:true,parcel:null,read:0,firstBrew:true,newBtn:{},visited:false,shard:false,secret:false,run:null,pid:'',tower:{best:0,stars:{},rec:{}},pets:{},catMems:{},lastGoal:'',gems:0,furn:{},t:0,journal:null,mems:[],hints:{},life:{},fateExtra:false,
   /* v0.6 白貓奇遇與旅行 */cat:{name:'白貓',wear:{},stats:{bond:0,curio:0,agile:0,wisdom:0,magic:0,social:0},care:{full:60,petDay:0,fed:0}},paw:0,daily:{date:'',picks:[],done:[]},catFood:{fish:1},travel:{plan:'home',enc:0,active:null,count:0,visits:{},history:[]},cards:{},souv:{},ledger:{},mig:2});
 let S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof clQueue==='function')clQueue()};
 const load=d=>{
   if(d&&d.S){S=Object.assign(fresh(),d.S);return}
   try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(fresh(),JSON.parse(t))}catch(e){}
@@ -1249,6 +1249,65 @@ setInterval(()=>{
 },1000);
 
 /* ---------- 設定 / 存檔 ---------- */
+/* ---------- 雲端存檔（Firebase：Google 登入 + Firestore） ----------
+   沒登入照樣用本機存檔。之後的排行榜／好友／購買都掛在同一個 uid 上。 */
+const CLOUD={cfg:{apiKey:'AIzaSyCp2NKZuvIkH_zA1iqcoY5UCVJv_0lfOM0',authDomain:'aevora-21b48.firebaseapp.com',projectId:'aevora-21b48',storageBucket:'aevora-21b48.firebasestorage.app',messagingSenderId:'480959926052',appId:'1:480959926052:web:f1dad80a8736d69d7b6db1'},col:DEV?'saves_dev':'saves',delay:20000};
+const cl={api:null,user:null,loading:null,timer:0,busy:false,msg:''};
+const clLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem('aevora-cl-'+k);if(v===null)localStorage.removeItem('aevora-cl-'+k);else localStorage.setItem('aevora-cl-'+k,String(v))}catch(e){}};
+const clDevice=()=>{let d=clLS('dev');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);clLS('dev',d)}return d};
+const clOn=()=>!!CLOUD.cfg;
+function clLoad(){
+  if(!clOn())return Promise.reject('off');if(cl.api)return Promise.resolve(cl.api);
+  return cl.loading||(cl.loading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='assets/fb.js';
+    sc.onload=()=>{try{cl.api=window.AevoraFB.init(CLOUD.cfg);cl.api.onUser(clUser);ok(cl.api)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}));
+}
+function clUser(u){
+  const was=cl.user;cl.user=u;clLS('on',u?1:null);
+  if(u&&(!was||was.uid!==u.uid))clSyncCheck();
+  clBoxRefresh();
+}
+const clSum=x=>x?`${x.name||'（還沒取名）'}・第 ${x.day||1} 天・Lv.${x.lv||1}`:'';
+const clTime=t=>{if(!t)return '—';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+async function clUpload(){
+  if(!cl.user||!cl.api||cl.busy)return;cl.busy=true;clearTimeout(cl.timer);cl.timer=0;
+  try{const now=S.sv||Date.now();
+    await cl.api.put(CLOUD.col,cl.user.uid,{data:JSON.stringify(S),sv:now,device:clDevice(),ver:BUILD.ver,name:S.name||'',day:S.day||1,lv:S.lv||1,pid:S.pid||''});
+    clLS('sync',now);cl.msg='';}
+  catch(e){cl.msg='同步失敗，等一下會再試。'}
+  cl.busy=false;clBoxRefresh();
+}
+function clQueue(){if(cl.user&&!cl.timer)cl.timer=setTimeout(clUpload,CLOUD.delay)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cl.timer)clUpload()});
+function clTake(c){try{localStorage.setItem(KEY,c.data)}catch(e){}clLS('sync',c.sv);location.reload()}
+async function clSyncCheck(){
+  let c=null;try{c=await cl.api.get(CLOUD.col,cl.user.uid)}catch(e){cl.msg='讀不到雲端存檔，請檢查網路。';clBoxRefresh();return}
+  const last=+clLS('sync')||0,mine=S.sv||0;
+  if(!c){clUpload();return}
+  if(c.sv===mine)return clLS('sync',mine);
+  const fresh0=S.intro||!S.name;
+  if(fresh0||(c.sv>last&&mine<=last))return clTake(c);  // 這台沒玩過，或這台在上次同步後沒動過 → 直接接著雲端玩
+  if(c.sv<=last)return clUpload();                      // 雲端在上次同步後沒被別台改過 → 用這台的
+  clAsk(c);                                            // 兩邊都有新進度 → 讓玩家選
+}
+function clAsk(c){
+  const me={name:S.name,day:S.day,lv:S.lv};
+  openSheet(`<h2>要用哪一份存檔？</h2><p class="sub">雲端和這台裝置的進度不一樣。選一份接著玩，另一份會被蓋掉。</p>
+  <div class="item" style="display:block"><b>☁ 雲端存檔</b><br>${esc(clSum(c))}<br><small class="sub">存於 ${clTime(c.sv)}</small><div class="row" style="margin-top:8px"><button class="btn" id="clc">用雲端的</button></div></div>
+  <div class="item" style="display:block;margin-top:8px"><b>📱 這台裝置</b><br>${esc(clSum(me))}<br><small class="sub">存於 ${clTime(S.sv)}</small><div class="row" style="margin-top:8px"><button class="btn ghost" id="cll">用這台的</button></div></div>`);
+  $('clc').onclick=()=>clTake(c);$('cll').onclick=()=>{closeSheet();clUpload().then(()=>toast('已經把這台的進度存到雲端'))};
+}
+function clBox(){
+  if(!clOn())return `<div class="item" style="display:block"><b>☁ 雲端存檔</b><p class="sub" style="margin:4px 0 0">準備中。開放以後，用 Google 帳號登入，換手機也能接著玩。</p></div>`;
+  if(!cl.user)return `<div class="item" style="display:block"><b>☁ 雲端存檔</b><p class="sub" style="margin:4px 0 8px">用 Google 帳號登入，進度會自動存到雲端，換手機或電腦也能接著玩。不登入也可以照常玩。</p><button class="btn" id="clin" ${cl.api?'':'disabled'}>${cl.api?'用 Google 登入':'載入中……'}</button><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
+  return `<div class="item" style="display:block"><b>☁ 雲端存檔・已登入</b><p class="sub" style="margin:4px 0 8px">${esc(cl.user.email||cl.user.name)}<br>上次同步：${clTime(+clLS('sync'))}${cl.busy?'（同步中……）':''}</p><div class="row"><button class="btn ghost" id="clnow">立即同步</button><button class="btn ghost" id="clout">登出</button></div><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
+}
+function clBoxRefresh(){
+  const b=$('cloudbox');if(!b)return;b.innerHTML=clBox();
+  const i=$('clin');if(i)i.onclick=()=>{cl.msg='';cl.api.signInGoogle().catch(e=>{cl.msg=(e&&e.code==='auth/popup-blocked')?'登入視窗被擋住了，請允許彈出視窗後再試。':(e&&e.code==='auth/popup-closed-by-user')?'':'登入沒有成功，請再試一次。';clBoxRefresh()})};
+  const n=$('clnow');if(n)n.onclick=()=>{save();clUpload().then(()=>toast(cl.msg||'已同步到雲端'))};
+  const o=$('clout');if(o)o.onclick=()=>{clUpload().finally(()=>cl.api.signOut().then(()=>{clLS('sync',null);toast('已登出，進度仍保存在這台裝置')}))};
+}
+
 function openProfile(){
   const t=myT(),rk=trank();
   openSheet(`<h2>${call()}</h2><p class="sub">${S.lv>=10?'正式居民':S.lv>=4?'見習魔法師':'異世界旅人'}・Lv.${S.lv}・${GENDERS[S.gender]}<br>冒險者階級：${rankName()}（遺忘之塔 ${towerBest()} / 100 層）</p>
@@ -1262,7 +1321,7 @@ function openProfile(){
 }
 function openSettings(){
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  openSheet(`<h2>設定與存檔</h2><p class="sub">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
+  openSheet(`<h2>設定與存檔</h2><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
   <textarea id="code" rows="3" readonly>${code}</textarea>
   <div class="row" style="margin:8px 0 16px"><button class="btn" id="cp">複製存檔碼</button></div>
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
@@ -1270,6 +1329,7 @@ function openSettings(){
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="im">匯入</button><button class="btn ghost" id="rs">重新開始</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>
   <p class="sub" id="msg"></p><p class="sub" id="ver" style="margin-top:16px;opacity:.6">遺忘之境 Aevora・${BUILD.ver}${DEV?'・開發測試模式（存檔和正式版分開）':''}</p>${DEV?'<p><button class="btn ghost" id="toreal">回到正式模式</button></p>':''}`);
   {let n=0;const v=$('ver');if(BUILD.devAllowed&&!DEV)v.onclick=()=>{if(++n<7)return;v.innerHTML='要切換到開發測試模式嗎？冒險力無限，存檔和正式版分開。 <button class="btn" id="todev">切換</button>';$('todev').onclick=()=>{try{localStorage.setItem('aevora-mode','dev')}catch(e){}location.reload()}};const tr=$('toreal');if(tr)tr.onclick=()=>{try{localStorage.removeItem('aevora-mode')}catch(e){}location.reload()}}
+  clBoxRefresh();if(clOn()&&!cl.api)clLoad().then(clBoxRefresh,()=>{cl.msg='雲端功能載入失敗，請檢查網路。';clBoxRefresh()});
   $('cp').onclick=()=>{navigator.clipboard?.writeText(code).then(()=>$('msg').textContent='已複製。',()=>{$('code').select();$('msg').textContent='請長按上面的文字手動複製。'})};
   $('im').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);save();closeSheet();toast('匯入成功')}catch(e){$('msg').textContent='存檔碼好像不太對，請確認有完整貼上。'}};
   let armed=false;$('rs').onclick=()=>{if(!armed){armed=true;$('rs').textContent='再按一次確認重新開始';return}S=fresh();save();closeSheet();startIntro()};
@@ -2312,6 +2372,7 @@ function startIntro(){
 function start(d){
   load(d);if(!S.pid){S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}S.tower=Object.assign({best:0,stars:{},rec:{}},S.tower);if(S.run&&S.run.floor==null)S.run=null;
   catInit();
+  if(clOn()&&clLS('on'))clLoad().catch(()=>{});
   if(S.intro)startIntro();
   else{render();say('白貓',pick([`「${call()}，你回來了。」`,'「我剛剛沒有在睡覺。」','「今天想做什麼？」']))}
 }
