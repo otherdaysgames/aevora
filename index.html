@@ -130,6 +130,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--warm)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
 .seg button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.seg.one{flex-wrap:nowrap;gap:4px;margin:6px 0 12px}.seg.one button{flex:1;min-width:0;padding:6px 2px;font-size:13px;min-height:36px}
 .seg button.on{border-color:var(--gold);color:var(--gold)}
 .sys{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:9;width:min(86%,380px);padding:18px;border-radius:16px;border:1px solid var(--glass);background:#1b2a3aee;box-shadow:0 0 0 1px #addde533,0 0 40px #addde555;color:#e8fbff;display:none;text-align:center}
 .sys.on{display:block;animation:pop .35s ease-out}
@@ -437,7 +438,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.7.5'};
+const BUILD={devAllowed:true,ver:'v0.7.6'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -2281,15 +2282,16 @@ function render(){
 }
 
 /* ---------- 開場 ---------- */
-let tmpName='',tmpG=4;
+let tmpName='',tmpG=4,tmpAsk=false;
 function startIntro(){
   S.intro=true;const o=$('intro');o.classList.add('on');
   const step=n=>{
     if(n===0)o.innerHTML=`<p class="sub" style="color:var(--soft)">雨夜</p><h1>遺忘之境</h1><p>你一直覺得，自己的人生好像少了些什麼。那天晚上，窗外下著雨。你在門口發現了一封沒有郵票、沒有寄件地址的信。</p><button class="btn" id="nx">打開信封</button>`;
     if(n===1)o.innerHTML=`<div class="letter"><b>致尚未完成命運的你</b><p>如果你有機會成為另一個自己，<br>你會選擇什麼樣的人生？<br>我們已經等候你很久了。<br>午夜之前，請找到那扇不屬於你家的門。</p><p class="sig">—— 無名的守門人</p></div><button class="btn" id="nx">……這是惡作劇嗎？</button>`;
-    if(n===2)o.innerHTML=`<p>身旁的白貓突然望向你，開口說話了。</p><p><span class="who" style="color:var(--gold)">白貓</span>「你終於收到信了。」</p><p>牠走向空無一物的牆壁，牆上慢慢浮現一扇發著微光的門。</p><p><span style="color:var(--gold)">白貓</span>「進去之前，先告訴我，你叫什麼名字？」</p>
-      <input id="nm" maxlength="10" placeholder="你的名字" value="${esc(tmpName)}"><p class="sub" style="margin-top:12px">你希望別人怎麼看待你？（只影響稱呼）</p>
-      <div class="seg">${GENDERS.map((g,i)=>`<button data-g="${i}" class="${tmpG===i?'on':''}">${g}</button>`).join('')}</div><button class="btn" id="nx">就是我</button>`;
+    if(n===2&&!tmpAsk)o.innerHTML=`<p>身旁的白貓突然望向你，開口說話了。</p><p><span class="who" style="color:var(--gold)">白貓</span>「你終於收到信了。」</p><p>牠走向空無一物的牆壁，牆上慢慢浮現一扇發著微光的門。</p><button class="btn" id="nx">……貓會說話？</button>`;
+    if(n===2&&tmpAsk)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「進去之前，先告訴我，你叫什麼名字？」</p>
+      <input id="nm" maxlength="10" placeholder="你的名字" value="${esc(tmpName)}"><p class="sub" style="margin:10px 0 0">你希望別人怎麼看待你？（只影響稱呼）</p>
+      <div class="seg one">${GENDERS.map((g,i)=>`<button data-g="${i}" class="${tmpG===i?'on':''}">${g}</button>`).join('')}</div><button class="btn" id="nx">就是我</button>`;
     if(n===3)o.innerHTML=`<p>你站在門前，心中浮現的第一個念頭是……</p>${TALENTS.map((t,i)=>`<button class="choice" data-t="${i}">${t.q}</button>`).join('')}`;
     if(n===4){const t=TALENTS.find(x=>x.k===S.talent);o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「${t.r}」</p><p class="sub">得到天賦：<b style="color:var(--gold)">${t.n}</b><br>效果：${t.e[0]}。<br>等級越高，天賦會跟著覺醒、變強（Lv.4、Lv.7）。</p><p><span style="color:var(--gold)">白貓</span>「${esc(S.name)}……嗯，我記住了。」</p><p>你推開那扇門。光很亮，亮得讓你閉上眼睛。</p><button class="btn" id="nx">睜開眼睛</button>`}
     if(n===5)o.innerHTML=`<p>眼前不是王宮，而是一座荒廢的小屋。藤蔓爬滿了牆，窗戶裡卻透著一點光。</p><p><span style="color:var(--gold)">白貓</span>「${esc(S.name)}，這是你的家。」</p>
@@ -2297,6 +2299,7 @@ function startIntro(){
     if(n===6)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「在這裡，你不必成為任何人期待的樣子。你可以研究魔法、照顧森林、探索未知，也可以只是種種花，過著平凡的生活。」</p><p>「至於你最後會成為誰……我也很好奇呢。」</p><button class="btn" id="nx">開始在這裡生活</button>`;
     if(USE_ART){o.classList.add('artbg');o.style.backgroundImage=`url(${ART.intro[n]})`;o.innerHTML=`<div class="introcard">${o.innerHTML}</div>`}
     const nx=$('nx');
+    if(n===2&&!tmpAsk){nx.onclick=()=>{tmpAsk=true;step(2)};return}
     if(n===2){o.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{tmpName=$('nm').value;tmpG=+b.dataset.g;step(2)});
       nx.onclick=()=>{const v=$('nm').value.trim();if(!v){$('nm').focus();$('nm').placeholder='請先寫下名字';return}S.name=v;S.gender=tmpG;step(3)};return}
     if(n===3){o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.talent=TALENTS[+b.dataset.t].k;S.energy=maxEnergy();step(4)});return}
