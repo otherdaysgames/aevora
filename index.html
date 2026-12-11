@@ -193,7 +193,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .rm svg{position:absolute;inset:0;margin:auto;width:80%;height:80%}.rm span{position:relative;font-weight:700;color:#3f2e22}
 .rm em{position:relative;font:700 18px system-ui;color:#fff;font-style:normal;text-shadow:0 1px 2px #0008}
 .rm.can{box-shadow:0 0 0 3px var(--gold);animation:pl 1.2s infinite}
-.rm.been{filter:saturate(.4) brightness(.8)}
+.rm.been{filter:saturate(.4) brightness(.8)}.rm.no{opacity:.42;filter:saturate(.5)}.rm.no.goal{opacity:.6}
 .rm.goal{background:radial-gradient(circle at 50% 35%,#f7f1e8,#D9B778 70%)}
 .token{position:absolute;width:25%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:left .35s,top .35s;font-size:26px}
 .token.hop{animation:hop .35s}
@@ -439,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.8.2'};
+const BUILD={devAllowed:true,ver:'v0.8.3'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1588,10 +1588,10 @@ function riverMoves(d){const N=4,x=d.pos%N,y=(d.pos/N)|0,n=d.g[d.pos];const m=[]
 function roomRiver(){
   const r=S.run;if(!r.data)r.data=makeRiver();const d=r.data;
   const mv=riverMoves(d),cur=d.g[d.pos],nx=riverNext(d);
-  openSheet(`<h2>蘑菇渡河</h2><p class="sub">帶白貓從左上角跳到右下角的對岸。<b>蘑菇上的數字，就是下一步要直直跳幾格</b>（上下左右）。發光的是現在跳得到的蘑菇。</p>
-  <div class="river"><div class="rgrid">${d.g.map((n,i)=>{const goal=i===15;return `<button class="rm ${mv.includes(i)?'can':''} ${d.path.includes(i)?'been':''} ${goal?'goal':''}" data-i="${i}" ${mv.includes(i)?'':'tabindex="-1"'}>${goal?'<span>對岸</span>':`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M6 28 q0 -18 18 -18 q18 0 18 18z" fill="${mv.includes(i)?'#e7d9ff':'#c9b8ec'}"/><rect x="18" y="28" width="12" height="12" rx="4" fill="#f7f1e8"/></svg><em>${n}</em>`}</button>`}).join('')}</div>
+  openSheet(`<h2>蘑菇渡河</h2><p class="sub">帶白貓從左上角跳到右下角的對岸。<b>蘑菇上的數字，就是下一步要直直跳幾格</b>（只能上下左右，不能斜著跳）。亮著的是現在跳得到的蘑菇，暗掉的跳不到。</p>
+  <div class="river"><div class="rgrid">${d.g.map((n,i)=>{const goal=i===15;return `<button class="rm ${mv.includes(i)?'can':'no'} ${d.path.includes(i)?'been':''} ${goal?'goal':''}" data-i="${i}" ${mv.includes(i)?'':'tabindex="-1"'}>${goal?'<span>對岸</span>':`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M6 28 q0 -18 18 -18 q18 0 18 18z" fill="${mv.includes(i)?'#e7d9ff':'#c9b8ec'}"/><rect x="18" y="28" width="12" height="12" rx="4" fill="#f7f1e8"/></svg><em>${n}</em>`}</button>`}).join('')}</div>
   <div class="token" style="left:${(d.pos%4)*25}%;top:${((d.pos/4)|0)*25}%"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path d="M8 40 q0 -22 16 -22 q16 0 16 22z" fill="#f7f1e8"/><path d="M12 22 l3 -10 l7 8z M26 20 l7 -8 l3 10z" fill="#f7f1e8"/><circle cx="19" cy="29" r="2" fill="#302A48"/><circle cx="29" cy="29" r="2" fill="#302A48"/></svg>${d.pos?`<b class="tknum">${cur}</b>`:''}</div></div>
-  <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以往右或往下直直跳 ${cur} 格。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要直直跳 <b>${cur}</b> 格。`}跳了 ${d.steps} 步。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):'<br>這顆蘑菇哪裡都跳不到了！回到起點重新走吧。'}</p>
+  <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以往右或往下直直跳 ${cur} 格。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要直直跳 <b>${cur}</b> 格。`}跳了 ${d.steps} 步。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):`<br>往上下左右直直跳 ${cur} 格都會掉進河裡，這顆蘑菇哪裡都跳不到了！${(d.pos%4===3||(d.pos/4|0)===3)?'':'（對岸在斜的方向，白貓不能斜著跳。）'}回到起點重新走吧。`}</p>
   <div class="row"><button class="btn ghost" id="rback">回到起點</button>${nx>=0&&mv.length?'<button class="btn ghost" id="rhint">🐾 白貓提示</button>':''}</div>`);
   const hb=$('rhint');if(hb)hb.onclick=()=>{const b=$('panel').querySelector(`.rm[data-i="${nx}"]`);if(b)b.classList.add('hint');hb.disabled=true;$('rinfo').insertAdjacentHTML('beforeend','<br>白貓用尾巴指了指閃著星星的那顆。')};
   $('panel').querySelectorAll('.rm.can').forEach(b=>b.onclick=()=>{
