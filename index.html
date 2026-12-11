@@ -25,6 +25,11 @@
 .flyflowers{left:0;right:0;bottom:0;height:22%;background:radial-gradient(circle at 8% 40%,#f7c6d3 0 5px,transparent 6px),radial-gradient(circle at 22% 70%,#fff 0 4px,transparent 5px),radial-gradient(circle at 37% 35%,#f9e08a 0 5px,transparent 6px),radial-gradient(circle at 55% 65%,#f7c6d3 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#fff 0 5px,transparent 6px),radial-gradient(circle at 86% 60%,#c9b8ec 0 5px,transparent 6px),radial-gradient(circle at 95% 25%,#f9e08a 0 4px,transparent 5px)}
 .bfly{width:12%;transform:translate(-50%,-50%);pointer-events:none}.bfly img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0002)}
 .flysp{transform:translate(-50%,-50%);color:#ffd84a;font-size:26px;z-index:9;animation:fpop .35s ease-out;pointer-events:none;text-shadow:0 0 6px #fff}
+.cgstage.yarn{background:linear-gradient(180deg,#e9d9bd 0,#e3cfae 38%,#c79f74 40%,#b98f63)}
+.rug{left:6%;right:6%;top:44%;bottom:4%;border-radius:50%;background:radial-gradient(ellipse at center,#f4ead8 0 52%,#d9c9ee 53% 56%,#f4ead8 57% 62%,#b9aed9 63% 66%,#efe3cc 67%);box-shadow:0 6px 14px #0002}
+.yball{width:15%;transform:translate(-50%,-50%);z-index:6;pointer-events:none}.yball img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0003)}
+.yhap{display:inline-block;width:70px;height:8px;border-radius:9px;background:#0001;overflow:hidden;vertical-align:middle;margin-right:6px}.yhap i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0a6a0,#D9B778);transition:width .2s}
+.cgstage.yarn .cgcat{height:19%}.cgcat.sleepy{height:17%}
 .cgstage.fish{background:linear-gradient(180deg,#dfe9c9 0,#c9dca8 22%,#8cc5c9 26%,#6fb0be 45%,#4f93a8 75%,#3f7f96)}
 .fbank{left:0;top:0;width:100%;height:27%;background:radial-gradient(120% 90% at 50% 0,#eef2d6,#cfdfa9 60%,#a9c98a);border-bottom:3px solid #e9e1c6;border-radius:0 0 40% 30%/0 0 14% 10%;box-shadow:0 6px 10px #3f7f9633}
 .freed{right:2%;top:12%;width:16%;height:30%;background:repeating-linear-gradient(80deg,transparent 0 7px,#7fa36a 7px 9px);opacity:.55;border-radius:40% 40% 0 0;pointer-events:none}
@@ -450,7 +455,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.4'};
+const BUILD={devAllowed:true,ver:'v0.9.5'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1881,7 +1886,7 @@ const CATCFG={encDaily:3,fishG:20,fullMin:20,fullDrop:25,feedFull:30,feedBond:2,
 const ENC={
   mush:{n:'蘑菇捉迷藏',i:'🍄',game:'hide',st:'curio',say:'「我們來玩捉迷藏。我躲，你找。找不到也沒關係，我會自己跑出來。」',tip:'仔細看：耳朵、尾巴會偷偷露出來，草叢也可能會動。點你覺得白貓躲著的地方。'},
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
-  vault:{n:'遺忘寶庫',i:'🗝️',mod:'simon',p:{},st:'wisdom',say:'「寶庫的石頭會發光。記住順序，別讓我等太久。」'},
+  vault:{n:'毛線球大冒險',i:'🧶',game:'yarn',st:'bond',say:'「那顆毛線球……一直在看我。你拿著它，陪我玩一下。」',tip:'拖著毛線球跑，白貓就會追。動得快牠會撲，放在牠旁邊不動，牠可能會翻肚抱球。'},
   roof:{n:'古老屋頂',i:'🏠',mod:'river',p:{},st:'agile',say:'「屋頂上的瓦片會告訴你要走幾步。我先走，你跟上。」'},
   garden:{n:'蝴蝶追逐戰',i:'🦋',game:'fly',st:'agile',say:'「花園裡好多蝴蝶……我只是想跟牠們打個招呼。真的。」',tip:'點蝴蝶，白貓就會跑過去。低的伸爪碰，高的跳起來撲。輕輕碰到就算，蝴蝶不會受傷。'},
   pond:{n:'午後的小魚池',i:'🐟',game:'fish',st:'agile',say:'「池塘裡的影子一直在動。陪我撈撈看，撈到什麼都算我的。」',tip:'點水面，白貓就會伸爪去撈。影子越大，可能越有料。'}
@@ -2004,7 +2009,7 @@ function daily(){
   if(S.daily.date!==t){
     let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
     const g=Object.keys(ENC).filter(k=>ENC[k].game),o=Object.keys(ENC).filter(k=>!ENC[k].game),pk=[];
-    const take=keys=>{while(pk.length<3&&keys.some(k=>!pk.includes(k))){h=(h*1103515245+12345)>>>0;const k=keys[h%keys.length];if(!pk.includes(k))pk.push(k)}};
+    const take=keys=>{let guard=0;while(pk.length<3&&keys.some(k=>!pk.includes(k))&&guard++<200){h=(Math.imul(h,1103515245)+12345)>>>0;const k=keys[(h>>>16)%keys.length];if(!pk.includes(k))pk.push(k)}for(const k of keys)if(pk.length<3&&!pk.includes(k))pk.push(k)};
     take(g);take(o);  // 新的白貓專屬小遊戲優先，還沒做好的才用舊的
     S.daily={date:t,picks:pk,done:[],v:2};
   }else if(S.daily.v!==2){  // 舊存檔：今天的清單換成新遊戲優先，已玩過的保留
@@ -2103,7 +2108,7 @@ const CGEV={
   bottle:{i:fic('bottle','🍾'),n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
   pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
-function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k)}
+function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k);else if(g==='yarn')cgYarn(k)}
 
 /* ---------- 02 蘑菇捉迷藏 ----------
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
@@ -2223,6 +2228,61 @@ function cgFly(k){
     const rw={};const bell=Math.min(3,Math.ceil(touch/2));if(bell)rw.inv={bell};if(cg.ev.includes('goldfly'))rw.gems=1;
     if(!got.length)got.push({id:'petal',n:'飄落的花瓣',ic:'🌸'});
     cgFinish(tier,rw,got,touch?null:'「一隻都沒碰到……不過花園的味道很好聞。我們下次再來。」');
+  }
+}
+/* ---------- 04 毛線球大冒險 ----------
+   拖著毛線球，白貓會追。快速晃過去 → 撲跳；放在旁邊不動 → 翻肚抱球；離太遠沒事做 → 伸懶腰。
+   玩得很開心時結束，偶爾會抱著球睡著（隱藏事件）。看過的動作記在 S.catActs（動作收藏）。 */
+const YARNCFG={time:35,speed:85,near:70,top:190,bot:405,cool:2200};
+const CATACT={pounce:'撲毛線球',belly_ball:'翻肚抱球',stretch:'伸懶腰',sleep_ball:'抱著球睡著'};
+CGEV.sleepball={i:USE_ART?'<img class="fic" src="assets/cat_sleep_ball.webp" alt="" style="height:1.6em">':'😴',n:'抱著毛線球睡著了',t:'玩到最後，白貓抱著毛線球，在地毯上睡著了。你輕輕幫牠蓋上一條小毯子。（親密度 +2）'};
+function cgYarn(k){
+  const col=pick(['red','cream','blue']);
+  const c=cgOpen(k,'<div class="rug"></div>',`<span class="yhap"><i id="yhap"></i></span><span id="ytime">${YARNCFG.time} 秒</span>`);
+  c.idle='sit';const catEl=$('cgcat'),img=catEl.querySelector('img');
+  const ball=cgEl('yball',`<img src="assets/yn_${col}.webp" alt="毛線球">`);
+  let cx=110,cy=330,bx=250,by=300,pbx=bx,pby=by,bsp=0,hap=0,drag=false,pose='',until=0,still=0,idle=0,last=0,t0=performance.now(),wf=0,face=1,ended=false;
+  const acts={};S.catActs=S.catActs||{};
+  function setPose(p,ms){pose=p;until=performance.now()+(ms||0);img.src=ART.cat[p];if(p!=='walk')img.style.transform=`scaleX(${face})`}
+  function act(id,p,ms,h){acts[id]=(acts[id]||0)+1;S.catActs[id]=(S.catActs[id]||0)+1;hap=Math.min(100,hap+h*Math.max(.3,1-.25*(acts[id]-1)));last=performance.now();setPose(p,ms)}
+  setPose('sit');cgPos(catEl,cx,cy);cgPos(ball,bx,by);
+  cgSay('「……那個圓圓的，是什麼？」',1600);
+  const mv=ev=>{const p=cgPt(ev);bx=Math.max(20,Math.min(CG.W-20,p.x));by=Math.max(YARNCFG.top,Math.min(YARNCFG.bot,p.y))};
+  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();drag=true;mv(ev);try{c.stage.setPointerCapture(ev.pointerId)}catch(e){}});
+  c.stage.addEventListener('pointermove',ev=>{if(drag&&!ended)mv(ev)});
+  const up=()=>{drag=false};c.stage.addEventListener('pointerup',up);c.stage.addEventListener('pointercancel',up);
+  function loop(t){
+    if(!cgAlive()||ended)return;const dt=Math.min(50,t-(loop.last||t))/1000;loop.last=t;
+    const left=Math.max(0,YARNCFG.time-(t-t0)/1000);$('ytime').textContent=Math.ceil(left)+' 秒';
+    bsp=bsp*.8+(Math.hypot(bx-pbx,by-pby)/Math.max(dt,.001))*.2;pbx=bx;pby=by;
+    cgPos(ball,bx,by);ball.style.transform=`translate(-50%,-50%) rotate(${(bx*3)%360}deg)`;
+    const d=Math.hypot(bx-cx,by-cy),busy=t<until;
+    if(!busy){
+      if(bsp>160&&d<95&&t-last>YARNCFG.cool){act('pounce','leap',650,9);cx+=(bx-cx)*.7;cy+=(by-cy)*.7;cgSay(pick(['「抓到了！」','「喵！」','「別跑！」']),900)}
+      else if(bsp<8&&d<YARNCFG.near+10){still+=dt;if(still>1.2&&t-last>YARNCFG.cool*(acts.belly_ball?1.8:1)){still=0;act('belly_ball','belly_ball',2200,12);cgSay(pick(['「這顆是我的。」','「呼嚕呼嚕……」']),1400)}else if(pose!=='sit'&&pose!=='crouch')setPose('crouch')}
+      else if(d>YARNCFG.near){still=0;const sp=YARNCFG.speed*(d>180?1.4:1);cx+=(bx-cx)/d*sp*dt;cy+=(by-cy)/d*sp*dt;
+        face=bx<cx?-1:1;wf+=dt*8;img.src=ART.cat['walk_0'+(1+((wf|0)%4))];img.style.transform=`scaleX(${face})`;pose='walk';
+        if(bsp>40)hap=Math.min(100,hap+dt*6);}
+      else{still=0;if(pose==='walk')setPose('sit')}
+      if(bsp<8&&d>200){idle+=dt;if(idle>3&&t-last>YARNCFG.cool){idle=0;act('stretch','stretch',1600,3);cgSay('「呼啊——」',1100)}}else idle=0;
+    }
+    hap=Math.max(0,hap-dt*1.2);$('yhap').style.width=hap+'%';
+    cgPos(catEl,cx,cy);catEl.style.zIndex=cy>by?7:5;
+    if(left<=0){finish();return}
+    cg.raf=requestAnimationFrame(loop);
+  }
+  cg.raf=requestAnimationFrame(loop);
+  function finish(){
+    ended=true;
+    if(hap>=55&&Math.random()<.55){cgEvent('sleepball');acts.sleep_ball=1;S.catActs.sleep_ball=(S.catActs.sleep_ball||0)+1;
+      ball.style.opacity=0;img.style.transform='';setPose('sleep_ball');catEl.classList.add('sleepy');cgSay('「……zzz」',2200);cgLater(endYarn,2400)}
+    else{setPose(hap>=40?'happy':'sit');cgSay(hap>=40?'「好好玩！再一次！」':'「……我其實也沒有很想玩。」',1500);cgLater(endYarn,1600)}
+  }
+  function endYarn(){
+    const evs=cg.ev.length,tier=evs?2:hap>=40||Object.keys(acts).length>=2?1:0;
+    const rw={};const n=1+tier;rw.inv={cat:n};if(cg.ev.includes('sleepball'))catGrow('bond',2);
+    const got=Object.keys(acts).map(id=>({id,n:CATACT[id]+(acts[id]>1?` ×${acts[id]}`:''),ic:USE_ART?`<img class="fic" src="${ART.cat[id==='pounce'?'leap':id]}" alt="">`:'🐾'}));
+    cgFinish(tier,rw,got,Object.keys(acts).length?null:'「今天先這樣。毛線球借我放在窩裡就好。」');
   }
 }
 /* ---------- 01 小貓釣魚 ---------- */
@@ -2546,10 +2606,13 @@ function startIntro(){
   step(0);
 }
 
+/* 新版提示：版本號變了就跳一次小提示（第一次玩不跳） */
+function verNote(){let o=null;try{o=localStorage.getItem('aevora-ver');localStorage.setItem('aevora-ver',BUILD.ver)}catch(e){}if(o&&o!==BUILD.ver&&!S.intro)setTimeout(()=>toast('已更新到新版 '+BUILD.ver),1200)}
 function start(d){
   load(d);if(!S.pid){S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}S.tower=Object.assign({best:0,stars:{},rec:{}},S.tower);if(S.run&&S.run.floor==null)S.run=null;
   catInit();
   if(clOn()&&clLS('on'))clLoad().catch(()=>{});
+  verNote();
   if(S.intro)startIntro();
   else{render();say('白貓',pick([`「${call()}，你回來了。」`,'「我剛剛沒有在睡覺。」','「今天想做什麼？」']))}
 }
