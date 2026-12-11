@@ -439,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.8.3'};
+const BUILD={devAllowed:true,ver:'v0.8.4'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1569,29 +1569,30 @@ function roomSimon(p){
 }
 /* 蘑菇渡河 */
 function makeRiver(){
-  const N=4;
-  for(let t=0;t<800;t++){
-    const g=Array.from({length:N*N},()=>1+rnd(3));
-    const dist=Array(N*N).fill(-1);dist[0]=0;const qu=[0];
-    while(qu.length){const c=qu.shift();const x=c%N,y=(c/N)|0,n=g[c];
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx*n,ny=y+dy*n;if(nx<0||ny<0||nx>=N||ny>=N)continue;const k=ny*N+nx;if(dist[k]<0){dist[k]=dist[c]+1;qu.push(k)}}}
-    const goal=N*N-1;
-    if(dist[goal]>=4&&dist[goal]<=7)return {g,pos:0,path:[0],best:dist[goal],steps:0};
+  // v0.8.4 新規則：數字 N = 剛好走 N 步（每步上下左右一格，可以轉彎）→ 能到「距離剛好 N 格」的蘑菇
+  for(let t=0;t<2000;t++){
+    const g=Array.from({length:16},()=>1+rnd(3));
+    const best=riverDist(g,0);if(best<3||best>5)continue;
+    let trap=0;for(let c=1;c<15;c++)if(riverDist(g,c)<0)trap++;
+    if(trap<2&&t<1500)continue;
+    return {g,pos:0,path:[0],best,steps:0,r:2};
   }
-  return {g:[2,1,1,1,1,1,1,2,2,1,1,1,1,1,3,1],pos:0,path:[0],best:3,steps:0};
+  return {g:[3,1,2,1,2,3,1,3,1,2,3,1,2,1,3,1],pos:0,path:[0],best:riverDist([3,1,2,1,2,3,1,3,1,2,3,1,2,1,3,1],0),steps:0,r:2};
 }
+function riverDist(g,from){const dist=Array(16).fill(-1);dist[from]=0;const q=[from];
+  while(q.length){const c=q.shift();for(const k of riverMoves({g,pos:c}))if(dist[k]<0){dist[k]=dist[c]+1;q.push(k)}}return dist[15]}
 function riverNext(d){const dist=Array(16).fill(-1),prev=Array(16).fill(-1);dist[d.pos]=0;const q=[d.pos];
   while(q.length){const c=q.shift();for(const k of riverMoves({g:d.g,pos:c}))if(dist[k]<0){dist[k]=dist[c]+1;prev[k]=c;q.push(k)}}
   if(dist[15]<0)return -1;let k=15;while(prev[k]!==d.pos&&prev[k]>=0)k=prev[k];return k}
-function riverMoves(d){const N=4,x=d.pos%N,y=(d.pos/N)|0,n=d.g[d.pos];const m=[];
-  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx*n,ny=y+dy*n;if(nx>=0&&ny>=0&&nx<4&&ny<4)m.push(ny*4+nx)}return m}
+function riverMoves(d){const x=d.pos%4,y=(d.pos/4)|0,n=d.g[d.pos];const m=[];
+  for(let k=0;k<16;k++){if(k===d.pos)continue;if(Math.abs(k%4-x)+Math.abs(((k/4)|0)-y)===n)m.push(k)}return m}
 function roomRiver(){
-  const r=S.run;if(!r.data)r.data=makeRiver();const d=r.data;
+  const r=S.run;if(!r.data||r.data.r!==2)r.data=makeRiver();const d=r.data;
   const mv=riverMoves(d),cur=d.g[d.pos],nx=riverNext(d);
-  openSheet(`<h2>蘑菇渡河</h2><p class="sub">帶白貓從左上角跳到右下角的對岸。<b>蘑菇上的數字，就是下一步要直直跳幾格</b>（只能上下左右，不能斜著跳）。亮著的是現在跳得到的蘑菇，暗掉的跳不到。</p>
+  openSheet(`<h2>蘑菇渡河</h2><p class="sub">帶白貓從左上角跳到右下角的對岸。<b>蘑菇上的數字，就是下一步要走幾步</b>：每步往上下左右走一格，中間可以轉彎（例如右、右、下），要剛好走完。亮著的是現在走得到的蘑菇，暗掉的走不到。</p>
   <div class="river"><div class="rgrid">${d.g.map((n,i)=>{const goal=i===15;return `<button class="rm ${mv.includes(i)?'can':'no'} ${d.path.includes(i)?'been':''} ${goal?'goal':''}" data-i="${i}" ${mv.includes(i)?'':'tabindex="-1"'}>${goal?'<span>對岸</span>':`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M6 28 q0 -18 18 -18 q18 0 18 18z" fill="${mv.includes(i)?'#e7d9ff':'#c9b8ec'}"/><rect x="18" y="28" width="12" height="12" rx="4" fill="#f7f1e8"/></svg><em>${n}</em>`}</button>`}).join('')}</div>
   <div class="token" style="left:${(d.pos%4)*25}%;top:${((d.pos/4)|0)*25}%"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path d="M8 40 q0 -22 16 -22 q16 0 16 22z" fill="#f7f1e8"/><path d="M12 22 l3 -10 l7 8z M26 20 l7 -8 l3 10z" fill="#f7f1e8"/><circle cx="19" cy="29" r="2" fill="#302A48"/><circle cx="29" cy="29" r="2" fill="#302A48"/></svg>${d.pos?`<b class="tknum">${cur}</b>`:''}</div></div>
-  <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以往右或往下直直跳 ${cur} 格。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要直直跳 <b>${cur}</b> 格。`}跳了 ${d.steps} 步。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):`<br>往上下左右直直跳 ${cur} 格都會掉進河裡，這顆蘑菇哪裡都跳不到了！${(d.pos%4===3||(d.pos/4|0)===3)?'':'（對岸在斜的方向，白貓不能斜著跳。）'}回到起點重新走吧。`}</p>
+  <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以走剛好 ${cur} 步。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要走剛好 <b>${cur}</b> 步。`}跳了 ${d.steps} 次。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):'<br>這顆蘑菇哪裡都走不到了！回到起點重新走吧。'}</p>
   <div class="row"><button class="btn ghost" id="rback">回到起點</button>${nx>=0&&mv.length?'<button class="btn ghost" id="rhint">🐾 白貓提示</button>':''}</div>`);
   const hb=$('rhint');if(hb)hb.onclick=()=>{const b=$('panel').querySelector(`.rm[data-i="${nx}"]`);if(b)b.classList.add('hint');hb.disabled=true;$('rinfo').insertAdjacentHTML('beforeend','<br>白貓用尾巴指了指閃著星星的那顆。')};
   $('panel').querySelectorAll('.rm.can').forEach(b=>b.onclick=()=>{
@@ -1850,7 +1851,7 @@ const ENC={
   mush:{n:'蘑菇森林小路',i:'🍄',mod:'rush',p:{time:20,pass:5,s2:9,s3:13},st:'agile',say:'「蘑菇在地上亂跑。抓有角的，毒菇別碰。」'},
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'遺忘寶庫',i:'🗝️',mod:'simon',p:{},st:'wisdom',say:'「寶庫的石頭會發光。記住順序，別讓我等太久。」'},
-  roof:{n:'古老屋頂',i:'🏠',mod:'river',p:{},st:'agile',say:'「屋頂上的瓦片會告訴你要跳幾格。我先跳，你跟上。」'},
+  roof:{n:'古老屋頂',i:'🏠',mod:'river',p:{},st:'agile',say:'「屋頂上的瓦片會告訴你要走幾步。我先走，你跟上。」'},
   garden:{n:'神祕花園',i:'🌼',mod:'spot',p:{theme:'mush'},st:'curio',say:'「花園裡混進了一株奇怪的蘑菇。找找看。」'},
   pond:{n:'午後的小魚池',i:'🐟',game:'fish',st:'agile',say:'「池塘裡的影子一直在動。陪我撈撈看，撈到什麼都算我的。」',tip:'點水面，白貓就會伸爪去撈。影子越大，可能越有料。'}
 };
