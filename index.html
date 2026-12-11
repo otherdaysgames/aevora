@@ -439,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.0'};
+const BUILD={devAllowed:true,ver:'v0.9.1'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -948,35 +948,37 @@ function openGarden(){
   if(gSeed&&!(S.seeds[gSeed]>0))gSeed=null;
   if(!gSeed&&seeds.length===1)gSeed=seeds[0][0];
   const hasEmpty=S.plots.some(p=>!p),hasRipe=S.plots.some(p=>p&&p.age>=1),hasDry=S.plots.some(p=>p&&p.age<1&&!p.w);
-  const hint=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PLANTS[gSeed].n}種子，點一塊空的泥土種下去。`:'先在下面選一包種子，再點空的泥土。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
+  const learn=(S.gPlant??(S.day>1?3:0))<3,msg=gMsg;gMsg='';
+  const hint0=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PLANTS[gSeed].n}種子，點一塊空的泥土種下去。`:'先在下面選一包種子，再點空的泥土。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
+  const hint=msg?`<b style="color:var(--gold)">✦ ${msg}</b>`:learn||!seeds.length?hint0:'';
   openSheet(`<div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
   <p class="sub">${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</p>
   <div class="gscene ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="sun"></span><span class="fence"></span>${S.rain?'<span class="rainl"></span>':''}
     <div class="beds n${S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>
     <div class="basket" id="basket">${BASKET_SVG}</div>
   </div>
-  <p class="sub" id="ghint" style="margin:8px 0 2px">${hint}</p>
+  <p class="sub" id="ghint" style="margin:8px 0 2px;min-height:1.2em">${hint}</p>
   <div class="tools" id="tools">${seeds.length?seeds.map(([k,n])=>`<button class="tool ${gSeed===k?'on':''}" data-sk="${k}"><span class="n">${n}</span>${plantIcon(k,32)}<small>${PLANTS[k].n}種子</small></button>`).join(''):'<p class="sub">沒有種子了，可以去麵包店買。</p>'}</div>`);
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
 }
-let gBusy=false;
+let gBusy=false,gMsg='';
 function gardenTap(i,el){
   if(gBusy)return;const p=S.plots[i];
   const slow=matchMedia('(prefers-reduced-motion:reduce)').matches?60:1;
   if(!p){
     if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去麵包店買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
-    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};track('plant');save();gBusy=false;openGarden()},450/slow);return;
+    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PLANTS[k].n}。下雨天，已經自動澆好水了。`:`種下了${PLANTS[k].n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
   if(p.age>=1){
     gBusy=true;el.classList.add('harvesting');const n=2+(p.w?1:0)+(fx('queen')?1:0);
     flyTo(el.querySelector('.pl'),$('basket'),plantIcon(p.k,40),()=>{S.inv[p.k]=(S.inv[p.k]||0)+n;S.seeds[p.k]=(S.seeds[p.k]||0)+1;S.plots[i]=null;gainExp(3);track('harvest');save();gBusy=false;
-      openGarden();const bk=$('basket');if(bk)bk.classList.add('got');toast(`收成 ${n} 份${PLANTS[p.k].n}，還撿到 1 包種子`)});return;
+      gMsg=`收成 ${n} 份${PLANTS[p.k].n}，還撿到 1 包${PLANTS[p.k].n}種子。`;openGarden();const bk=$('basket');if(bk)bk.classList.add('got')});return;
   }
   if(!p.w){
     gBusy=true;el.insertAdjacentHTML('beforeend',`<span class="wcan">${CAN_SVG}</span>${[0,1,2].map(d=>`<i class="drop" style="left:${42+d*8}%;animation-delay:${.2+d*.12}s"></i>`).join('')}`);
-    setTimeout(()=>{p.w=true;track('water');save();gBusy=false;openGarden()},800/slow);return;
+    setTimeout(()=>{p.w=true;gMsg=`澆好水了！明天${PLANTS[p.k].n}會多收 1 份。`;track('water');save();gBusy=false;openGarden()},800/slow);return;
   }
   el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');$('ghint').textContent=`${PLANTS[p.k].n}喝飽水了，正在努力長大。明天就能採收。`;
 }
