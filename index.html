@@ -21,6 +21,10 @@
 @keyframes hsr{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateX(-2px)}50%{transform:rotate(5deg) translateX(2px)}80%{transform:rotate(-3deg)}}
 .hsclue{position:absolute;left:0;top:-8%;width:100%;animation:cgin .25s;pointer-events:none}
 .hscrit{width:18%;transform:translate(-50%,-60%);animation:fpop .35s ease-out;transition:opacity .5s,transform .5s;pointer-events:none}.hscrit img{width:100%}.hscrit.bye{opacity:0;transform:translate(-50%,-110%)}
+.cgstage.fly{background:radial-gradient(90% 40% at 80% 8%,#fff8dc,transparent 60%),linear-gradient(180deg,#cfe8f0 0,#e8f1e0 45%,#cfe3a8 68%,#a9cf8c 82%,#93c27c)}
+.flyflowers{left:0;right:0;bottom:0;height:22%;background:radial-gradient(circle at 8% 40%,#f7c6d3 0 5px,transparent 6px),radial-gradient(circle at 22% 70%,#fff 0 4px,transparent 5px),radial-gradient(circle at 37% 35%,#f9e08a 0 5px,transparent 6px),radial-gradient(circle at 55% 65%,#f7c6d3 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#fff 0 5px,transparent 6px),radial-gradient(circle at 86% 60%,#c9b8ec 0 5px,transparent 6px),radial-gradient(circle at 95% 25%,#f9e08a 0 4px,transparent 5px)}
+.bfly{width:12%;transform:translate(-50%,-50%);pointer-events:none}.bfly img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0002)}
+.flysp{transform:translate(-50%,-50%);color:#ffd84a;font-size:26px;z-index:9;animation:fpop .35s ease-out;pointer-events:none;text-shadow:0 0 6px #fff}
 .cgstage.fish{background:linear-gradient(180deg,#dfe9c9 0,#c9dca8 22%,#8cc5c9 26%,#6fb0be 45%,#4f93a8 75%,#3f7f96)}
 .fbank{left:0;top:0;width:100%;height:27%;background:radial-gradient(120% 90% at 50% 0,#eef2d6,#cfdfa9 60%,#a9c98a);border-bottom:3px solid #e9e1c6;border-radius:0 0 40% 30%/0 0 14% 10%;box-shadow:0 6px 10px #3f7f9633}
 .freed{right:2%;top:12%;width:16%;height:30%;background:repeating-linear-gradient(80deg,transparent 0 7px,#7fa36a 7px 9px);opacity:.55;border-radius:40% 40% 0 0;pointer-events:none}
@@ -446,7 +450,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.3'};
+const BUILD={devAllowed:true,ver:'v0.9.4'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1879,7 +1883,7 @@ const ENC={
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'遺忘寶庫',i:'🗝️',mod:'simon',p:{},st:'wisdom',say:'「寶庫的石頭會發光。記住順序，別讓我等太久。」'},
   roof:{n:'古老屋頂',i:'🏠',mod:'river',p:{},st:'agile',say:'「屋頂上的瓦片會告訴你要走幾步。我先走，你跟上。」'},
-  garden:{n:'神祕花園',i:'🌼',mod:'spot',p:{theme:'mush'},st:'curio',say:'「花園裡混進了一株奇怪的蘑菇。找找看。」'},
+  garden:{n:'蝴蝶追逐戰',i:'🦋',game:'fly',st:'agile',say:'「花園裡好多蝴蝶……我只是想跟牠們打個招呼。真的。」',tip:'點蝴蝶，白貓就會跑過去。低的伸爪碰，高的跳起來撲。輕輕碰到就算，蝴蝶不會受傷。'},
   pond:{n:'午後的小魚池',i:'🐟',game:'fish',st:'agile',say:'「池塘裡的影子一直在動。陪我撈撈看，撈到什麼都算我的。」',tip:'點水面，白貓就會伸爪去撈。影子越大，可能越有料。'}
 };
 const STATN={bond:'親密度',curio:'好奇心',agile:'敏捷力',wisdom:'智慧',magic:'魔法感知',social:'社交力'};
@@ -2099,7 +2103,7 @@ const CGEV={
   bottle:{i:fic('bottle','🍾'),n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
   pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
-function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k)}
+function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k)}
 
 /* ---------- 02 蘑菇捉迷藏 ----------
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
@@ -2162,6 +2166,63 @@ function cgHide(k){
     const evs=cg.ev.length,tier=evs?2:found>=2?1:0;
     const rw={};const kaku=found+(cg.ev.includes('beast')?2:0);if(kaku)rw.inv={kaku};
     cgFinish(tier,rw,got,found?null:'「三次都找不到我？……我果然很會躲。下次再來挑戰吧。」');
+  }
+}
+/* ---------- 03 蝴蝶追逐戰 ----------
+   點蝴蝶 → 白貓跑過去；低的伸爪（reach），高的撲跳（leap）。輕輕碰到就算，蝴蝶會飛走，不會受傷。
+   撲空會鬧彆扭（pout）。很少見的金色蝴蝶是隱藏事件。 */
+const FLYCFG={tries:8,max:4,spawn:[700,1500],ground:392,low:285,reach:42,dodge:.25,
+  kinds:{blue:{n:'藍色蝴蝶',w:34,sp:[26,40]},pink:{n:'粉紅蝴蝶',w:34,sp:[24,38]},yellow:{n:'黃色蝴蝶',w:30,sp:[30,46]},gold:{n:'金色蝴蝶',w:4,sp:[44,60],dodge:.5}}};
+CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'🦋',n:'金色蝴蝶',t:'牠停在白貓的鼻子上一下下，翅膀灑下一點點金粉。金粉落地，變成了一顆魔晶石。（魔晶石 +1）'};
+function cgFly(k){
+  const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
+  c.idle='sit';cgCat('sit');const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
+  const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
+  const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
+  const pickK=()=>{let r=Math.random()*wsum;for(const [id,v] of Object.entries(FLYCFG.kinds)){r-=v.w;if(r<=0)return id}return 'blue'};
+  cgSay('「別出聲……牠們會飛走。」',1600);
+  function spawn(){const id=pickK(),v=FLYCFG.kinds[id],dir=Math.random()<.5?1:-1;
+    const b={id,v,dir,x:dir>0?-30:CG.W+30,y:110+Math.random()*220,ph:Math.random()*6,sp:v.sp[0]+Math.random()*(v.sp[1]-v.sp[0]),boost:0};
+    b.el=cgEl('bfly',`<img src="assets/bf_${id}1.webp" alt="">`);b.el.style.zIndex=6;bs.push(b)}
+  function loop(t){
+    if(!cgAlive())return;const dt=Math.min(50,t-(loop.last||t));loop.last=t;
+    if(t>next&&bs.length<FLYCFG.max&&tries>0){spawn();next=t+FLYCFG.spawn[0]+Math.random()*(FLYCFG.spawn[1]-FLYCFG.spawn[0])}
+    flap+=dt;const fr=(flap/140|0)%2?2:1;
+    for(let i=bs.length-1;i>=0;i--){const b=bs[i];b.ph+=dt/600;const sp=b.sp*(1+b.boost);b.boost=Math.max(0,b.boost-dt/900);
+      b.x+=b.dir*sp*dt/1000;b.y+=Math.sin(b.ph*1.7)*.6+Math.cos(b.ph)*.3-(b.boost?.9:0);b.y=Math.max(70,Math.min(350,b.y));
+      cgPos(b.el,b.x,b.y);const im=b.el.firstChild;const src=`assets/bf_${b.id}${fr}.webp`;if(!im.src.endsWith(src))im.src=src;im.style.transform=`scaleX(${-b.dir})`;
+      if(b.x<-50||b.x>CG.W+50){b.el.remove();bs.splice(i,1)}}
+    cg.raf=requestAnimationFrame(loop);
+  }
+  cg.raf=requestAnimationFrame(loop);
+  c.stage.addEventListener('pointerdown',ev=>{
+    if(!cgAlive()||busy||tries<=0)return;const p=cgPt(ev);ev.preventDefault();
+    busy=true;tries--;$('fyt').textContent=`剩 ${tries} 次`;
+    // 白貓靠近時，蝴蝶可能會閃開
+    for(const b of bs){if(Math.hypot(b.x-p.x,b.y-p.y)<70&&Math.random()<(b.v.dodge||FLYCFG.dodge))b.boost=1.6}
+    const high=p.y<FLYCFG.low;cx=Math.max(40,Math.min(CG.W-40,p.x));
+    catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('walk');cgPos(catEl,cx,FLYCFG.ground);
+    cgLater(()=>{
+      cgCat(high?'leap':'reach');
+      const jy=high?Math.max(p.y+70,150):FLYCFG.ground;if(high){catEl.style.transition='top .22s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,jy)}
+      cgLater(()=>{
+        let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
+        if(hit){touch++;$('fyn').textContent=`碰到 ${touch} 隻`;hit.boost=2.2;hit.dir=hit.x<CG.W/2?-1:1;
+          const sp=cgEl('flysp','✦',hit.x,hit.y);cgLater(()=>sp.remove(),700);
+          got.push({id:hit.id,n:hit.v.n,ic:`<img class="fic" src="assets/bf_${hit.id}1.webp" alt="">`});
+          if(hit.id==='gold'){cgEvent('goldfly');cgSay('「金色的！牠停在我鼻子上了！」',1800)}
+          else cgSay(pick(['「碰到了！」','「打招呼成功。」','「牠的翅膀好軟。」','「嘿嘿。」']),1100);
+        }else{cgSay(pick(['「我只是在伸懶腰。」','「哼，我又不是真的想抓。」','「……剛剛那隻飛太快了。」','「風太大了。」']),1300)}
+        catEl.style.transition='top .3s ease-in';cgPos(catEl,cx,FLYCFG.ground);
+        cgLater(()=>{cgCat(hit?(hit.id==='gold'?'surprised':'happy'):'pout',hit?900:1200,'sit');busy=false;if(tries<=0)cgLater(endFly,1300)},300);
+      },high?240:180);
+    },230);
+  });
+  function endFly(){
+    const evs=cg.ev.length,tier=evs?2:touch>=4?1:0;
+    const rw={};const bell=Math.min(3,Math.ceil(touch/2));if(bell)rw.inv={bell};if(cg.ev.includes('goldfly'))rw.gems=1;
+    if(!got.length)got.push({id:'petal',n:'飄落的花瓣',ic:'🌸'});
+    cgFinish(tier,rw,got,touch?null:'「一隻都沒碰到……不過花園的味道很好聞。我們下次再來。」');
   }
 }
 /* ---------- 01 小貓釣魚 ---------- */
