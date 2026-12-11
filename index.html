@@ -133,14 +133,14 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .seg button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
 .seg.one{flex-wrap:nowrap;gap:4px;margin:6px 0 12px}.seg.one button{flex:1;min-width:0;padding:6px 2px;font-size:13px;min-height:36px}
 .seg button.on{border-color:var(--gold);color:var(--gold)}
-.sys{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:9;width:min(86%,380px);padding:18px;border-radius:16px;border:1px solid var(--glass);background:#1b2a3aee;box-shadow:0 0 0 1px #addde533,0 0 40px #addde555;color:#e8fbff;display:none;text-align:center}
+.sys{position:absolute;left:50%;top:max(14%,calc(env(safe-area-inset-top) + 70px));transform:translateX(-50%);z-index:9;width:min(86%,380px);padding:18px;border-radius:16px;border:1px solid var(--glass);background:#1b2a3aee;box-shadow:0 0 0 1px #addde533,0 0 40px #addde555;color:#e8fbff;display:none;text-align:center}
 .sys.on{display:block;animation:pop .35s ease-out}
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
 @keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:14px;z-index:10;display:none;white-space:nowrap}
 .toast.on{display:block}
-.mem{font-style:normal;color:var(--glass)}
+.mem{font-style:normal;color:var(--glass)}.sys{max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}.sys .mem{display:block;text-align:left}
 .plot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;border-radius:14px;border:1px solid #6b5a3a;background:linear-gradient(#4b3a33,#3a2d29);font-size:14px;text-align:center;padding:6px}
 .plot.ok{border-color:var(--gold)}
 .act.pulse{}
@@ -439,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.1'};
+const BUILD={devAllowed:true,ver:'v0.9.2'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1391,7 +1391,7 @@ function potIcon(id,s){
 function goal(){
   const f=S.fixed;
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
-  if(S.run)return {id:'grun',t:`你還在低語森林第 ${S.run.floor} 關，按「出門」繼續探險`,b:'out',cat:'「別發呆，森林還沒走完。」'};
+  if(S.run)return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':`你還在低語森林第 ${S.run.floor} 關，按「出門」繼續探險`,b:'out',cat:'「別發呆，森林還沒走完。」'};
   if(!f[0])return {id:'g1',t:'點桌上發光的魔法書',cat:'「桌上那本書在發光。點點看。」'};
   if(!S.brewed)return {id:'g2',t:'按「實驗桌」，做出第一瓶魔藥',b:'lab',cat:'「按下面的實驗桌。隨便放幾種植物，選一種煉法，就會煉出東西。沒有對錯。」'};
   if(!f[1])return {id:'g3',t:'點左邊枯萎的植物，用魔藥澆它',cat:'「左邊那盆植物，好像很渴。」'};
@@ -1474,7 +1474,9 @@ const towerBest=()=>(S.tower&&S.tower.best)||0;
 const rankName=()=>{const b=towerBest();for(const [m,n] of RANKS)if(b<m||m===100)return n;return RANKS[RANKS.length-1][1]};
 const ftype=f=>FTYPE[f%10];
 const zoneOf=f=>ZONES[Math.floor((f-1)/10)];
-const CAT_MEMS={10:'白貓看著蘑菇長老，小聲說：「……老頭子，你還在啊。」長老瞇起眼睛：「你這次帶來的人，看起來不錯。」<br><br>你這才發現，牠們好像早就認識。'};
+const CAT_MEMS={10:'蘑菇長老瞇起眼睛，望著你身旁的白貓。<br><br>長老：「呵呵……原來是你。好久不見了。」<br>白貓歪了歪頭：「你認識我？」<br>長老：「怎麼，連我也忘了？」<br><br>白貓沉默了一會兒，仔細打量著長老：「不知道……但你的聲音，好像在哪裡聽過。」<br><br>長老望向你，神情有些意外：「原來如此……這一次，你們又一起來了。」<br>白貓：「又？」<br><br>長老沒有回答，只是微微笑著，從菌褶間取出一顆散發微光的記憶琉璃珠：「有些事情，還是讓你們自己慢慢想起來吧。」<br><br>白貓凝視著琉璃珠，腦海中突然閃過一個模糊的畫面：一片熟悉的森林，有人在笑，而自己正追逐著那個人的腳步。<br>可是，牠怎麼也看不清那個人的臉。'};
+/* 記憶原則（2026-12-11 定案）：白貓忘記事情，沒有忘記感情。蘑菇長老記得玩家與白貓曾經來過森林。
+   之後白貓記憶恢復，再見到長老時台詞要跟著變（第一次「你認識我？」→「我好像想起了一點事情。」→「老頭子，你還是跟以前一樣囉唆。」）。 */
 function openTower(sel){
   S.tower=S.tower||{best:0};const best=towerBest();
   const pick_=sel||Math.min(best+1,OPEN_FLOORS);
@@ -1690,7 +1692,7 @@ const BOSSES={
       {mod:'rush',p:{time:18,pass:6,s2:10,s3:14,runner:true},say:'「哎呀，孩子們聽到有客人，全都跑出來了！只抓頭上有角的，沒角的是隔壁的毒菇，別碰。」'},
       {mod:'match',p:{pairs:4,title:'長老的記憶牌',sneeze:true},say:'「最後一個。這是我年輕時候的記憶牌……哈、哈啾！別在意，開始吧。」'}
     ],
-    win:'長老的鬍子抖了抖，笑得菇傘都歪了：「好眼力、好身手、好記性。${name}，你比上一個走到這裡的人還厲害。」'}
+    win:'長老的鬍子抖了抖，笑得菇傘都歪了：「好眼力、好身手、好記性。${name}，你走得比我想的還要快。」'}
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
 function floorIntro(){
