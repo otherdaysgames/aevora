@@ -26,6 +26,7 @@
 .fpop.fly{left:88%!important;top:4%!important;opacity:0;transform:translate(-50%,-50%) scale(.5)}
 @keyframes fpop{from{transform:translate(-50%,-20%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
 @keyframes cgin{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.fic{height:1.15em;width:auto;vertical-align:middle;filter:drop-shadow(0 2px 2px #0003)}.cggot .fic{height:1.6em;display:block;margin:0 auto 2px}
 .pinkic{font-style:normal;filter:hue-rotate(300deg) saturate(1.6)}
 .cgres{text-align:center}.cgres h2{margin:2px 0 6px}.cgresart{height:150px;display:flex;justify-content:center;align-items:flex-end}.cgresart img{height:100%;filter:drop-shadow(0 4px 6px #0002)}
 .cgev{display:flex;gap:10px;align-items:center;text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid var(--gold);animation:cgin .4s}.cgev>span{font-size:30px}.cgev small{display:block;color:var(--soft);font-size:12px;line-height:1.5}
@@ -436,7 +437,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.7'};
+const BUILD={devAllowed:true,ver:'v0.7.5'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -606,7 +607,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={bg:{day:'assets/cottage_bg_day.webp',night:'assets/cottage_bg_night.webp',rain:'assets/cottage_bg_rain.webp'},
-  cat:{sit:'assets/cat_sit.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp'},
+  cat:{sit:'assets/cat_sit.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp'},
   obj:{book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',story:'assets/cottage_exterior_story.webp'};
@@ -1980,21 +1981,22 @@ function cgFinish(tier,rw,got,line){
   <div class="row" style="margin-top:12px">${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
   const m=$('encmore');if(m)m.onclick=openEnc;$('tvgo').onclick=()=>openTravel();
 }
+const fic=(id,e)=>USE_ART?`<img class="fic" src="assets/fi_${id}.webp" alt="">`:e;
 const CGEV={
-  bottle:{i:'🍾',n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
-  pinkshell:{i:'🌸',n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
+  bottle:{i:fic('bottle','🍾'),n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
+  pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
 function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k)}
 
 /* ---------- 01 小貓釣魚 ---------- */
 const FISHK={
-  fish:{n:'小魚',ic:'🐟',w:50,sz:44,shape:'fish',v:1,sp:[38,62]},
-  big:{n:'大魚',ic:'🐠',w:16,sz:64,shape:'fish',v:2,sp:[28,44]},
-  leaf:{n:'漂亮的葉子',ic:'🍃',w:12,sz:40,shape:'blob',v:0,sp:[16,26]},
-  button:{n:'古董鈕扣',ic:'🔘',w:8,sz:34,shape:'blob',v:0,sp:[18,28],souv:'古董鈕扣'},
-  shell:{n:'小貝殼',ic:'🐚',w:7,sz:36,shape:'blob',v:0,sp:[16,24],souv:'小貝殼'},
-  bottle:{n:'神祕漂流瓶',ic:'🍾',w:3,sz:48,shape:'blob',v:0,sp:[14,20],ev:'bottle',souv:'神祕漂流瓶'},
-  pinkshell:{n:'粉色貝殼',ic:'<i class="pinkic">🐚</i>',w:2,sz:36,shape:'blob',v:0,sp:[16,22],ev:'pinkshell',souv:'罕見的粉色貝殼'}
+  fish:{n:'小魚',ic:fic('fish','🐟'),w:50,sz:44,shape:'fish',v:1,sp:[38,62]},
+  big:{n:'大魚',ic:fic('big','🐠'),w:16,sz:64,shape:'fish',v:2,sp:[28,44]},
+  leaf:{n:'漂亮的葉子',ic:fic('leaf','🍃'),w:12,sz:40,shape:'blob',v:0,sp:[16,26]},
+  button:{n:'古董鈕扣',ic:fic('button','🔘'),w:8,sz:34,shape:'blob',v:0,sp:[18,28],souv:'古董鈕扣'},
+  shell:{n:'小貝殼',ic:fic('shell','🐚'),w:7,sz:36,shape:'blob',v:0,sp:[16,24],souv:'小貝殼'},
+  bottle:{n:'神祕漂流瓶',ic:fic('bottle','🍾'),w:3,sz:48,shape:'blob',v:0,sp:[14,20],ev:'bottle',souv:'神祕漂流瓶'},
+  pinkshell:{n:'粉色貝殼',ic:fic('pinkshell','<i class="pinkic">🐚</i>'),w:2,sz:36,shape:'blob',v:0,sp:[16,22],ev:'pinkshell',souv:'罕見的粉色貝殼'}
 };
 const FISHCFG={tries:5,max:4,spawn:[900,1700],reach:44,top:150,bot:395};
 const SHADOW={fish:'<svg viewBox="0 0 60 30"><path d="M4 15 C14 2 36 2 46 15 C36 28 14 28 4 15Z M44 15 L58 5 L56 15 L58 25Z" /></svg>',
@@ -2054,7 +2056,7 @@ function cgFish(k){
     const evs=cg.ev.length,tier=evs||score>=5?2:score>=2?1:0;
     const food=Math.min(3,Math.ceil(score/2));const rw=food?{food:{fish:food}}:{};
     if(cg.ev.includes('bottle'))rw.gems=1;
-    if(!got.length)got.push({id:'leaf',n:'漂亮的葉子',ic:'🍃'});
+    if(!got.length)got.push({id:'leaf',n:'漂亮的葉子',ic:FISHK.leaf.ic});
     cgFinish(tier,rw,got,score?null:'「一條也沒抓到。不過我撿到一片很漂亮的葉子，送你。」');
   }
 }
