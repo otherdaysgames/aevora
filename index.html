@@ -439,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.8.4'};
+const BUILD={devAllowed:true,ver:'v0.9.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -564,7 +564,7 @@ function openAE(back){
   aeTick();const mx=maxEnergy(),pots=AE_POTS(),food=S.food||0;
   openSheet(`<div class="dh">ADVENTURE ENERGY</div><h2>✦ 冒險力 ${DEV?'∞':`${S.energy} / ${mx}`}</h2>
   ${DEV?'<p class="sub">測試模式：冒險力無限，挑戰不消耗。</p>':`<p class="sub">${S.energy>=mx?'已經滿了。滿的時候不會再自然恢復。':`每 ${AE.regenMin} 分鐘（現實時間）恢復 1 點，離開遊戲也會繼續恢復。下一點約 ${aeNextMin()} 分鐘後。`}</p>`}
-  <p class="sub">挑戰樓層會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・樓主 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
+  <p class="sub">挑戰地下城關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
   ${food?`<div class="item"><span style="font-size:30px">🥐</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
@@ -1007,12 +1007,27 @@ function openOut(){
   <div class="list">
     ${catOpen()?`<button class="item" id="encb" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>白貓奇遇</b><small>今天還剩 ${encLeft()} / ${CATCFG.encDaily} 次・${tvPrepLine().replace('🐾 ','')}</small></div></button>`:''}
     <button class="item" id="bakery" style="text-align:left;color:inherit"><span style="font-size:28px">🥐</span><div class="t"><b>瑪莉奶奶的麵包店</b><small>買種子、聊天、看委託告示板</small></div></button>
-    <button class="item" id="forest" style="text-align:left;color:inherit;${open?'':'opacity:.55'}" ${open?'':'disabled'}><span style="font-size:28px">🌲</span><div class="t"><b>遺忘之塔</b><small>${open?`低語森林深處的百層地下城。已到第 ${towerBest()} 層・冒險力 ${aeTxt()}`:'修好命運牌後開放'}</small></div></button>
+    <button class="item" id="forest" style="text-align:left;color:inherit;${open?'':'opacity:.55'}" ${open?'':'disabled'}><span style="font-size:28px">🌲</span><div class="t"><b>低語森林</b><small>${open?`第一座地下城，可以反覆探索。已到第 ${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS} 關・冒險力 ${aeTxt()}`:'修好命運牌後開放'}</small></div></button>
+    <button class="item" id="oblivion" style="text-align:left;color:inherit;opacity:.6"><span style="font-size:28px">🗼</span><div class="t"><b>遺忘之塔</b><small>${S.towerClue?'蘑菇長老提過它。塔門還沒有打開。':'遠方地平線上的一座高塔。尚未開放。'}</small></div></button>
   ${rareOn('runaway')?`<button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🍄</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button>`:''}
   </div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">回到小屋</button></p>`);
   save();
   const eb=$('encb');if(eb)eb.onclick=openEnc;$('bakery').onclick=openBakery;const ra=$('runaway');if(ra)ra.onclick=openRunaway;
-  const fb=$('forest');if(fb&&open)fb.onclick=()=>openTower();
+  const fb=$('forest');if(fb&&open)fb.onclick=()=>openTower();$('oblivion').onclick=openOblivion;
+  if(towerBest()>=OPEN_FLOORS&&!S.towerClue)setTimeout(towerClue,300);
+}
+/* ---------- 遺忘之塔（尚未開放的主線地點） ----------
+   2026-12-11 定案：遺忘之塔和地下城分開。塔是主線的神祕地點，內容等七章主線定案後再做。
+   第一次通過低語森林第 10 關 → 蘑菇長老給第一條線索（S.towerClue）。 */
+function towerClue(){
+  if(S.towerClue)return;S.towerClue=1;save();
+  sys('遺忘之塔的線索',`蘑菇長老望向森林外的地平線：「看到那座塔了嗎？你們叫它<b>遺忘之塔</b>。」<br><br>「被這個世界忘掉的東西，最後都會到那裡去。上一個走進去的人……我已經想不起她的名字了。」<br><br>白貓沒有說話，只是把尾巴捲得緊緊的。`);
+}
+function openOblivion(){
+  openSheet(`<div class="dh">THE TOWER OF OBLIVION</div><h2>🗼 遺忘之塔</h2>
+  <p>${S.towerClue?'蘑菇長老說，被這個世界忘掉的東西，最後都會到那座塔裡去。':'天氣好的時候，可以看見遠方的地平線上，有一座很高很高的塔。'}</p>
+  <p class="tvsay"><span style="color:var(--gold)">白貓</span>${S.towerClue?'「……那裡，現在還不能去。」':'「那個啊？……今天天氣真好，對吧。」'}</p>
+  <p class="sub">尚未開放。之後會跟主線故事一起登場。</p><button class="btn ghost" onclick="window.__close()">好</button>`);
 }
 function openBakery(){
   if(!openBakery.on)track('bakery');openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
@@ -1326,7 +1341,7 @@ function clBoxRefresh(){
 
 function openProfile(){
   const t=myT(),rk=trank();
-  openSheet(`<h2>${call()}</h2><p class="sub">${S.lv>=10?'正式居民':S.lv>=4?'見習魔法師':'異世界旅人'}・Lv.${S.lv}・${GENDERS[S.gender]}<br>冒險者階級：${rankName()}（遺忘之塔 ${towerBest()} / 100 層）</p>
+  openSheet(`<h2>${call()}</h2><p class="sub">${S.lv>=10?'正式居民':S.lv>=4?'見習魔法師':'異世界旅人'}・Lv.${S.lv}・${GENDERS[S.gender]}<br>冒險者階級：${rankName()}（低語森林 ${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS} 關）</p>
   ${t?`<div class="item" style="display:block"><b style="color:var(--gold)">天賦：${t.n}（第 ${rk} 階）</b>
   <div class="list" style="margin-top:8px">${t.e.map((e,i)=>`<div style="opacity:${i<rk?1:.45}">${i<rk?'✦':'○'} 第 ${i+1} 階${i===0?'':`（Lv.${i===1?4:7}）`}：${e}</div>`).join('')}</div>
   ${rk<3?`<p class="sub" style="margin:8px 0 0">下次覺醒：Lv.${rk===1?4:7}</p>`:''}</div>`:''}
@@ -1374,7 +1389,7 @@ function potIcon(id,s){
 function goal(){
   const f=S.fixed;
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
-  if(S.run)return {id:'grun',t:`你還在遺忘之塔第 ${S.run.floor} 層，按「出門」繼續探險`,b:'out',cat:'「別發呆，森林還沒走完。」'};
+  if(S.run)return {id:'grun',t:`你還在低語森林第 ${S.run.floor} 關，按「出門」繼續探險`,b:'out',cat:'「別發呆，森林還沒走完。」'};
   if(!f[0])return {id:'g1',t:'點桌上發光的魔法書',cat:'「桌上那本書在發光。點點看。」'};
   if(!S.brewed)return {id:'g2',t:'按「實驗桌」，做出第一瓶魔藥',b:'lab',cat:'「按下面的實驗桌。隨便放幾種植物，選一種煉法，就會煉出東西。沒有對錯。」'};
   if(!f[1])return {id:'g3',t:'點左邊枯萎的植物，用魔藥澆它',cat:'「左邊那盆植物，好像很渴。」'};
@@ -1384,11 +1399,11 @@ function goal(){
   }
   if(!f[2])return {id:'g5',t:'點桌上發光的命運牌',cat:'「桌上那副牌……好像在發光。」'};
   const rest=!DEV&&S.energy<1&&!S.run;
-  if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」，去遺忘之塔':'先按「命運牌」抽今天的牌，再「出門」去遺忘之塔',b:S.fateDay===S.day?'out':'fate',cat:'「每天早上抽一張牌，看看今天運氣怎麼樣。然後，我們去森林走走。」'};
-  if(!S.shard)return {id:'g7',t:rest?`冒險力用完了。等它慢慢恢復（約 ${aeNextMin()} 分鐘 1 點），或做「晨露魔藥」補充`:'按「出門」進遺忘之塔，爬到第 10 層通過蘑菇長老的考驗',b:rest?'lab':'out',cat:'「森林深處有一座往地下長的塔。第 10 層住著一位很老的蘑菇，瓶子的碎片在他那裡。」'};
+  if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」，去低語森林':'先按「命運牌」抽今天的牌，再「出門」去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「每天早上抽一張牌，看看今天運氣怎麼樣。然後，我們去森林走走。」'};
+  if(!S.shard)return {id:'g7',t:rest?`冒險力用完了。等它慢慢恢復（約 ${aeNextMin()} 分鐘 1 點），或做「晨露魔藥」補充`:'按「出門」去低語森林，走到第 10 關通過蘑菇長老的考驗',b:rest?'lab':'out',cat:'「森林最深的地方，住著一位很老很老的蘑菇。瓶子的碎片在他那裡。」'};
   if(!f[3])return {id:'g8',t:'點架上破掉的琉璃香水瓶，用碎片修好它',cat:'「把碎片拿去架上的瓶子那裡試試。」'};
   if(!S.found.catform&&!S.found.cloudform)return {id:'g9',t:'做出一種變身藥（貓咪：療癒＋神祕；浮雲：平靜＋吸引）',b:'lab',cat:'「瓶子修好了，變身藥終於做得出來。貓咪變身要用貓尾香草和角角菇。」'};
-  if(!S.secret)return {id:'g10',t:rest?`冒險力用完了。等它慢慢恢復（約 ${aeNextMin()} 分鐘 1 點），或做「晨露魔藥」補充`:'喝下變身藥進遺忘之塔，在第 7 層的岔路找到隱藏的路',b:rest?'lab':'out',cat:'「變成貓，就能鑽進以前進不去的地方。」'};
+  if(!S.secret)return {id:'g10',t:rest?`冒險力用完了。等它慢慢恢復（約 ${aeNextMin()} 分鐘 1 點），或做「晨露魔藥」補充`:'喝下變身藥去低語森林，在第 7 關的岔路找到隱藏的路',b:rest?'lab':'out',cat:'「變成貓，就能鑽進以前進不去的地方。」'};
   if(!f[4])return {id:'g11',t:'點牆上的貓咪項圈',cat:'「……你去看看那個項圈吧。」'};
   const all=Object.keys(POTIONS).length+Object.keys(HIDDEN).length;
   return {id:'g12',t:`自由生活：收集全部配方（${Object.keys(S.found).length}/${all}）`,cat:'「第一章結束了。不過，這裡的生活還很長。」'};
@@ -1451,7 +1466,7 @@ const ZONES=[
 ];
 const OPEN_FLOORS=10;
 const FTYPE=['boss','intro','spot','combo','puzzle','mini','creature','choice','puzzle2','clue'];
-const FNAME={intro:'新區域探索',spot:'觀察力挑戰',combo:'魔法組合',puzzle:'趣味益智',mini:'小樓主試煉',creature:'魔法生物奇遇',choice:'策略選擇',puzzle2:'進階益智挑戰',clue:'隱藏寶箱與樓主線索',boss:'樓主試煉'};
+const FNAME={intro:'新區域探索',spot:'觀察力挑戰',combo:'魔法組合',puzzle:'趣味益智',mini:'小守護者試煉',creature:'魔法生物奇遇',choice:'策略選擇',puzzle2:'進階益智挑戰',clue:'隱藏寶箱與守護者線索',boss:'森林守護者'};
 const RANKS=[[10,'見習旅人'],[20,'森林探索者'],[40,'魔法探險家'],[60,'秘境行者'],[80,'命運旅者'],[99,'世界造物者'],[100,'遺忘之境的傳奇']];
 const towerBest=()=>(S.tower&&S.tower.best)||0;
 const rankName=()=>{const b=towerBest();for(const [m,n] of RANKS)if(b<m||m===100)return n;return RANKS[RANKS.length-1][1]};
@@ -1462,13 +1477,13 @@ function openTower(sel){
   S.tower=S.tower||{best:0};const best=towerBest();
   const pick_=sel||Math.min(best+1,OPEN_FLOORS);
   const z=zoneOf(pick_),open=pick_<=OPEN_FLOORS,canGo=open&&pick_<=best+1;
-  const tiles=Array.from({length:100},(_,i)=>{const f=i+1;const cls=f<=best?'done':f===best+1&&f<=OPEN_FLOORS?'here':f>OPEN_FLOORS?'lock':'';const st=starsOfFloor(f);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
-  const info=open?`第 ${pick_} 層｜${z.n}<br><small>${FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・樓主 '+z.boss:''}・難度 ${Math.ceil(pick_/10)} / 10<br>${pick_<=best?`已通過・最佳 ${starTxt(starsOfFloor(pick_))}`:canGo?'可進入挑戰。':'要先通過前面的樓層。'}</small>`:`第 ${pick_} 層｜${z.n}<br><small>樓主：${z.boss}<br>尚未開放，敬請期待。</small>`;
+  const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=f<=best?'done':f===best+1&&f<=OPEN_FLOORS?'here':f>OPEN_FLOORS?'lock':'';const st=starsOfFloor(f);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
+  const info=open?`第 ${pick_} 關｜低語森林<br><small>${FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}・難度 ${Math.ceil(pick_/10)} / 10<br>${pick_<=best?`已通過・最佳 ${starTxt(starsOfFloor(pick_))}`:canGo?'可進入挑戰。':'要先通過前面的關卡。'}</small>`:`第 ${pick_} 關<br><small>尚未開放。</small>`;
   const starts=[1];if(best>=5)starts.push(6);
-  openSheet(`<div class="tower"><div class="dh">THE TOWER OF OBLIVION</div><h2>遺忘之塔</h2><p class="sub">低語森林深處，一座向地底延伸的古老魔法塔。<br>攻略進度 <b>${best} / 100</b> 層・冒險者階級：<b>${rankName()}</b></p>
+  openSheet(`<div class="tower"><div class="dh">THE WHISPERING WOODS</div><h2>低語森林</h2><p class="sub">小屋另一邊的森林，越往深處越安靜。第一座地下城，可以反覆探索。<br>探索進度 <b>${Math.min(best,OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關・冒險者階級：<b>${rankName()}</b></p>
   <div class="tgrid">${tiles}</div><div class="tinfo">${info}</div></div>
-  <p class="sub">每層會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・樓主 ${AE.cost.boss}（現在 <b>${aeTxt()}</b>）。第 5 層是存檔點，下次可以從第 6 層出發。</p>
-  <div class="row">${starts.map(s=>`<button class="btn" data-st="${s}" ${!DEV&&S.energy<floorCost(s)?'disabled':''}>${s===1?'從第 1 層出發':'從第 6 層出發（存檔點）'}</button>`).join('')}<button class="btn ghost" id="aeb2">✦ 補充冒險力</button><button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
+  <p class="sub">每關會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}（現在 <b>${aeTxt()}</b>）。第 5 關是存檔點，下次可以從第 6 關出發。</p>
+  <div class="row">${starts.map(s=>`<button class="btn" data-st="${s}" ${!DEV&&S.energy<floorCost(s)?'disabled':''}>${s===1?'從第 1 關出發':'從第 6 關出發（存檔點）'}</button>`).join('')}<button class="btn ghost" id="aeb2">✦ 補充冒險力</button><button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
   $('beads').onclick=()=>openBeads();$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
   $('panel').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>openTower(+b.dataset.tf));
   $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>enterForest(+b.dataset.st));
@@ -1479,7 +1494,7 @@ function enterForest(start){
   aeTick();if(!DEV&&S.energy<floorCost(start)){openAE(()=>openTower());return}
   const forms=Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.form);
   if(forms.length&&!S.secret){
-    openSheet(`<h2>進塔之前</h2><p class="sub">要喝下變身藥嗎？變身後，也許能走到平常去不了的地方。</p><div class="list">${forms.map(([k])=>`<button class="item" data-form="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>喝下${potName(k)}</b></div></button>`).join('')}<button class="item" data-form="" style="text-align:left;color:inherit"><span style="font-size:28px">🚶</span><div class="t"><b>不用，就這樣去</b></div></button></div>`);
+    openSheet(`<h2>進森林之前</h2><p class="sub">要喝下變身藥嗎？變身後，也許能走到平常去不了的地方。</p><div class="list">${forms.map(([k])=>`<button class="item" data-form="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>喝下${potName(k)}</b></div></button>`).join('')}<button class="item" data-form="" style="text-align:left;color:inherit"><span style="font-size:28px">🚶</span><div class="t"><b>不用，就這樣去</b></div></button></div>`);
     $('panel').querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>beginRun(b.dataset.form,start));
   }else beginRun('',start);
 }
@@ -1495,7 +1510,7 @@ function drawRun(){if(!S.run)return;if(S.run.enc){S.run.data=null;const e=ENC[S.
 function leaveTower(){
   const r=S.run;if(!r)return;S.run=null;save();
   if(r.enc){closeSheet();render();return}
-  openSheet(`<h2>回到小屋</h2><p>你順著樓梯爬回地面，森林的空氣好清新。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最高到達第 ${towerBest()} 層。</p><button class="btn" onclick="window.__close()">好</button>`);
+  openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p><button class="btn" onclick="window.__close()">好</button>`);
 }
 /* 魔法生物奇遇 */
 function roomCreature(){
@@ -1657,12 +1672,12 @@ const FLOORS={
   2:{mod:'spot',p:{theme:'cat'},t:'觀察力挑戰',sub:'一排白貓坐得整整齊齊……咦，好像混進了一隻假貓？'},
   3:{mod:'potion',t:'魔法組合',sub:'一道魔法封印擋住去路。'},
   4:{mod:'river',t:'趣味益智',sub:'前面是一條河，河上長滿蘑菇。'},
-  5:{mod:'simon',p:{reverse:true},mini:'guard',t:'小樓主試煉',sub:'一隻戴著小頭盔的蘑菇擋在門口：「站住！我是菇菇守門員！」'},
+  5:{mod:'simon',p:{reverse:true},mini:'guard',t:'小守護者試煉',sub:'一隻戴著小頭盔的蘑菇擋在門口：「站住！我是菇菇守門員！」'},
   6:{mod:'creature',t:'魔法生物奇遇',sub:'草叢裡有東西在動……'},
   7:{mod:'choice',t:'策略選擇',sub:'路在這裡分成兩條。'},
   8:{mod:'rush',p:{time:20,pass:5,s2:9,s3:13},t:'反應力挑戰',sub:'地面在震動……好多蘑菇從洞裡冒出來了！'},
-  9:{mod:'chest',clue:true,t:'隱藏寶箱與樓主線索',sub:'牆邊放著一個舊寶箱。'},
-  10:{mod:'boss',boss:'elder',t:'樓主試煉',sub:'空氣變得很安靜。有一位很老很老的存在，正在等你。'}
+  9:{mod:'chest',clue:true,t:'隱藏寶箱與守護者線索',sub:'牆邊放著一個舊寶箱。'},
+  10:{mod:'boss',boss:'elder',t:'森林守護者',sub:'空氣變得很安靜。有一位很老很老的存在，正在等你。'}
 };
 /* 樓主：每位連續三種不同小遊戲，中間有對話 */
 const BOSSES={
@@ -1679,8 +1694,8 @@ const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
 function floorIntro(){
   const r=S.run;r.data=null;r.room=null;r.boss=null;const f=r.floor,fd=floorDef(f),z=zoneOf(f);
   const cost=floorCost(f);
-  if(!aeSpend(cost)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 層需要 ${cost} 點冒險力，你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家種點藥草吧。下次帶著補給再來。」</p><div class="row" style="margin-top:12px"><button class="btn" id="aeb3">補充冒險力</button><button class="btn ghost" id="home">回家休息</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
-  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':f}</span></div><p class="dh" style="margin-top:12px">FLOOR ${f}</p><h2 style="margin:0">第 ${f} 層・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
+  if(!aeSpend(cost)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關需要 ${cost} 點冒險力，你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家種點藥草吧。下次帶著補給再來。」</p><div class="row" style="margin-top:12px"><button class="btn" id="aeb3">補充冒險力</button><button class="btn ghost" id="home">回家休息</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
+  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
@@ -1735,8 +1750,8 @@ function roomDone(html,reward){
   const cp=f%5===0&&f<OPEN_FLOORS;
   r.floor++;save();refreshBar();
   const nextOpen=r.floor<=OPEN_FLOORS;
-  openSheet(`<h2>第 ${f} 層・過關！</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}${cp?`<p class="sub">✦ 到達存檔點！下次可以從第 ${f+1} 層出發。</p>`:''}
-  <div class="row" style="margin-top:14px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 層</button>`:''}<button class="btn ghost" id="again">再挑戰一次</button><button class="btn ghost" id="home">回家休息</button></div>`);
+  openSheet(`<h2>第 ${f} 關・過關！</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}${cp?`<p class="sub">✦ 到達存檔點！下次可以從第 ${f+1} 關出發。</p>`:''}
+  <div class="row" style="margin-top:14px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再挑戰一次</button><button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
   $('home').onclick=leaveTower;
@@ -1748,7 +1763,7 @@ function bossPlay(){
   const k=r.boss.stage;
   if(k>=b.stages.length){r.boss.final=true;bossClear();return}
   const line=k<0?b.hello:b.stages[k].say;
-  openSheet(`<div class="dh">FLOOR ${r.floor} · BOSS TRIAL</div><h2>${b.icon} ${b.n}</h2>${k>=0?`<p class="sub">第 ${k+1} / ${b.stages.length} 回合</p>`:''}<div class="bosstalk"><span>${b.icon}</span><p>${line}</p></div>${r.boss.st.length?`<p class="sub">目前表現：${r.boss.st.map(starTxt).join('　')}</p>`:''}<p style="margin-top:12px"><button class="btn" id="bgo">${k<0?'好，來吧':'開始'}</button></p>`);
+  openSheet(`<div class="dh">STAGE ${r.floor} · GUARDIAN</div><h2>${b.icon} ${b.n}</h2>${k>=0?`<p class="sub">第 ${k+1} / ${b.stages.length} 回合</p>`:''}<div class="bosstalk"><span>${b.icon}</span><p>${line}</p></div>${r.boss.st.length?`<p class="sub">目前表現：${r.boss.st.map(starTxt).join('　')}</p>`:''}<p style="margin-top:12px"><button class="btn" id="bgo">${k<0?'好，來吧':'開始'}</button></p>`);
   $('bgo').onclick=()=>{if(k<0){r.boss.stage=0;save();bossPlay();return}const s=b.stages[k];r.boss.mod=s.mod;r.data=null;runMod(s.mod,s.p)};
 }
 function bossClear(){
@@ -1764,14 +1779,15 @@ function bossClear(){
   gainExp(20);
   const extra=(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px">🔷</span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">🍄</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
   roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);
-  if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sys('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span><br><br>得到第 1 顆記憶琉璃珠。可以在塔的地圖或個人資料裡重看。`),600)}
+  if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sys('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span><br><br>得到第 1 顆記憶琉璃珠。可以在森林地圖或個人資料裡重看。`),600)}
+  if(first&&f===OPEN_FLOORS&&!S.towerClue){const _c=()=>{if($('sys').classList.contains('on'))return setTimeout(_c,400);towerClue()};setTimeout(_c,1400)}
 }
 /* 記憶琉璃珠 */
 function openBeads(back){
   const have=S.catMems||{};
-  openSheet(`<h2>記憶琉璃珠</h2><p class="sub">每通過 10 層，就能找回一段白貓的記憶。已收集 ${Object.keys(have).length} / 10</p>
-  <div class="beads">${Array.from({length:10},(_,i)=>{const f=(i+1)*10;return `<button class="beadslot" data-bd="${f}" ${have[f]?'':'disabled'}><span class="bead ${have[f]?'':'off'}"></span><small>${f} 層</small></button>`}).join('')}</div>
-  <div class="tinfo" id="bdtx">${Object.keys(have).length?'點一顆琉璃珠，重看那段記憶。':'還沒有任何一顆。去遺忘之塔第 10 層看看吧。'}</div>
+  openSheet(`<h2>記憶琉璃珠</h2><p class="sub">白貓遺失的記憶，會變成一顆顆琉璃珠。已收集 ${Object.keys(have).length} / 10</p>
+  <div class="beads">${Array.from({length:10},(_,i)=>{const f=(i+1)*10;return `<button class="beadslot" data-bd="${f}" ${have[f]?'':'disabled'}><span class="bead ${have[f]?'':'off'}"></span><small>${f===10?'低語森林':'？'}</small></button>`}).join('')}</div>
+  <div class="tinfo" id="bdtx">${Object.keys(have).length?'點一顆琉璃珠，重看那段記憶。':'還沒有任何一顆。去低語森林深處，找蘑菇長老看看吧。'}</div>
   <p><button class="btn ghost" id="bdb">返回</button></p>`);
   $('panel').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{$('bdtx').innerHTML=`<span class="mem">${CAT_MEMS[+b.dataset.bd]||''}</span>`});
   $('bdb').onclick=back||openTower;
@@ -1874,7 +1890,7 @@ const TRAVEL={
     first:{enc:4,food:{bento:1},min:60},again:{enc:2,food:{bento:1},min:60},
     rw:()=>({paw:4+rnd(3),gold:20,seeds:{[randPlant()]:1}}),souv:['麵包店的小紙袋','古董鈕扣','市集的緞帶'],stat:'social'},
   forest:{n:'蘑菇森林',en:'A Little Forest Journey',stamp:'🍄',bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',deco:'🍄 🌲 ✨',
-    say:'「聽說森林裡有好多奇怪的蘑菇，我想去看看。」',unlock:()=>towerBest()>=10||tvCount()>=3,ul:'通過遺忘之塔第 10 層，或完成 3 次旅行',
+    say:'「聽說森林裡有好多奇怪的蘑菇，我想去看看。」',unlock:()=>towerBest()>=10||tvCount()>=3,ul:'通過低語森林第 10 關，或完成 3 次旅行',
     first:{enc:6,inv:{kaku:5},food:{forest:1},min:120},again:{enc:3,inv:{kaku:3},food:{forest:1},min:120},
     rw:()=>{const a=randPlant(),b=randPlant();return {paw:6+rnd(3),seeds:a===b?{[a]:2}:{[a]:1,[b]:1},inv:{kaku:2}}},souv:['發光的蘑菇孢子','蘑菇小帽','會唱歌的橡實'],stat:'magic'},
   coast:{n:'藍潮海岸',en:'A Little Seaside Trip',stamp:'🐚',bg:'linear-gradient(170deg,#e3f1f6,#9fcbe0 50%,#e9dcc0 80%,#d4c09a)',deco:'🌊 🐚 🕊️',
