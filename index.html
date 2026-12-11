@@ -49,6 +49,27 @@
 .cggot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cggot span{display:flex;flex-direction:column;align-items:center;font-size:24px;min-width:52px}.cggot small{font-size:11px;color:var(--soft)}
 .token .tknum{position:absolute;right:-4px;top:-6px;background:var(--gold);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .rm.hint{outline:4px solid #ffe27a;outline-offset:2px}.rm.hint::after{content:'✦';position:absolute;top:-6px;right:-2px;color:#ffd84a;font-size:18px}
+
+/* v0.9.6 世界地圖／散步地圖 */
+.wmhead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:8px}
+.wmcount{font-size:13px;color:var(--soft);white-space:nowrap}.wmcount b{color:var(--gold);font-size:16px}
+.wmap{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px #7a5c4055,0 4px 14px #0002;background:#f3e9d6}
+.wmap.walk{aspect-ratio:9/10}
+.wmsvg,.wmbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wspot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;color:#3f2e22;font:inherit;cursor:pointer;min-width:64px}
+.wspot .wsi{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#fbf6ec;box-shadow:0 0 0 2px #7a5c40,0 3px 6px #0003;transition:transform .15s}
+.wspot .wsi img{width:100%;height:100%;object-fit:contain}
+.wspot:active .wsi{transform:scale(.92)}
+.wspot b{font-size:12.5px;background:#fbf6eccc;padding:0 6px;border-radius:8px;white-space:nowrap;margin-top:2px}
+.wspot small{font-size:10.5px;color:#6b5440;background:#fbf6ec99;padding:0 5px;border-radius:6px;white-space:nowrap}
+.wspot em{position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#c0503a;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;padding:0 4px}
+.wspot.done em{background:#6f9a6c}
+.wspot.home .wsi{width:56px;height:56px;font-size:30px;box-shadow:0 0 0 3px #d9b778,0 3px 8px #0003}
+.wspot.glow .wsi{animation:wsglow 1.8s ease-in-out infinite}
+@keyframes wsglow{0%,100%{box-shadow:0 0 0 2px #7a5c40,0 0 0 0 #d9b77800}50%{box-shadow:0 0 0 2px #7a5c40,0 0 0 8px #d9b77866}}
+.wspot.fog{opacity:.72}.wspot.fog .wsi{background:#eef0f3;filter:grayscale(.4)}
+.wspot.lock,.wspot.done{opacity:.55}.wspot[disabled]{cursor:default}
+.wmap.night .wspot b{background:#2b2333cc;color:#f3e9d6}.wmap.night .wspot small{background:#2b233399;color:#d8cbe9}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -455,7 +476,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.5'};
+const BUILD={devAllowed:true,ver:'v0.9.6'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1018,21 +1039,83 @@ function openFate(){
 }
 
 /* ---------- 出門 ---------- */
+/* ---------- 世界地圖（v0.9.6） ----------
+   出門 → 打開地圖，點地標直接進入原本的功能。沒有走路、沒有移動時間。
+   座標系 360×480（美術畫布 1440×1920，4 倍）。正式水彩地圖來了以後，換掉 WMAP.bg 和各地標的 img 就好。 */
+const WMAP={W:360,H:480,bg:null,
+  spots:{
+    home:  {n:'魔法小屋',x:186,y:262,i:'🏡',d:'回家'},
+    town:  {n:'晨霧小鎮',x:276,y:356,i:'🥐',d:'麵包店・委託'},
+    forest:{n:'低語森林',x:78, y:212,i:'🌲',d:'地下城'},
+    walk:  {n:'白貓散步區',x:96,y:352,i:'🐾',d:'白貓奇遇'},
+    tower: {n:'遺忘之塔',x:284,y:78, i:'🗼',d:'尚未開放'},
+    far:   {n:'遠方的世界',x:76,y:70, i:'☁',d:'迷霧之外'}
+  }};
+function wmapSVG(night){
+  const ink='#7a5c40',land=night?'#3c4a52':'#e9dcbf',land2=night?'#33414a':'#dccb9f',water=night?'#2c3e58':'#a9d3de',tree=night?'#25392f':'#8fb38a',tree2=night?'#1f3028':'#6f9a6c';
+  const trees=[[40,170],[62,190],[95,180],[52,236],[110,228],[30,214],[84,250],[128,196],[150,300],[60,300],[30,390],[150,420],[320,250],[330,300],[214,180]].map(([x,y],i)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="10" rx="9" ry="3" fill="#0002"/><path d="M0 -14 L10 6 L-10 6Z" fill="${i%2?tree:tree2}"/><path d="M0 -6 L12 12 L-12 12Z" fill="${i%2?tree2:tree}"/></g>`).join('');
+  return `<svg viewBox="0 0 360 480" preserveAspectRatio="none" class="wmsvg" aria-hidden="true">
+  <defs><filter id="wmrough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+  <radialGradient id="wmfog" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${night?'#556':'#fff'}" stop-opacity=".95"/><stop offset="1" stop-color="${night?'#556':'#fff'}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="360" height="480" fill="${night?'#283039':'#f3e9d6'}"/>
+  <path filter="url(#wmrough)" d="M18 120 Q60 100 120 112 Q200 96 260 120 Q330 128 346 170 L350 452 Q300 470 200 462 Q100 474 22 456 Z" fill="${land}"/>
+  <path filter="url(#wmrough)" d="M200 116 Q250 70 290 60 Q330 64 340 120 Q300 130 260 124Z" fill="${land2}"/>
+  <path d="M232 112 C222 170 250 214 214 300 C190 360 222 410 200 470" stroke="${water}" stroke-width="13" fill="none" stroke-linecap="round" opacity=".9"/>
+  <ellipse cx="62" cy="334" rx="30" ry="15" fill="${water}"/>
+  <path d="M186 270 C150 300 120 320 100 345 M186 270 C220 300 250 330 272 350 M186 270 C150 250 110 230 82 215 M186 270 C220 220 250 160 280 96" stroke="${ink}" stroke-width="2" stroke-dasharray="4 5" fill="none" opacity=".6"/>
+  ${trees}
+  <path d="M268 352 l8 -10 l8 10 v10 h-16z M286 360 l6 -8 l6 8 v8 h-12z M252 362 l6 -8 l6 8 v8 h-12z" fill="${night?'#e9c46a':'#c98f5a'}" opacity=".55"/>
+  <ellipse cx="80" cy="64" rx="90" ry="58" fill="url(#wmfog)"/><ellipse cx="30" cy="110" rx="60" ry="40" fill="url(#wmfog)"/><ellipse cx="300" cy="40" rx="80" ry="40" fill="url(#wmfog)" opacity=".7"/>
+  <g opacity=".75" transform="translate(316,430)"><circle r="16" fill="none" stroke="${ink}" stroke-width="1"/><path d="M0 -20 L3 0 L0 20 L-3 0Z" fill="${ink}"/><text y="-23" font-size="8" text-anchor="middle" fill="${ink}">N</text></g>
+  </svg>`;
+}
+function wmapSpot(k,extra){
+  const p=WMAP.spots[k];const st=extra||{};
+  return `<button class="wspot ${st.cls||''}" id="ws_${k}" style="left:${p.x/WMAP.W*100}%;top:${p.y/WMAP.H*100}%" ${st.dis?'disabled':''}>
+  <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:p.i}${st.badge?`<em>${st.badge}</em>`:''}</span><b>${p.n}</b><small>${st.d||p.d}</small></button>`;
+}
 function openOut(){
   if(S.run){drawRun();return}
-  const open=S.fixed[2];
-  openSheet(`${USE_ART?`<div class="banner" style="background-image:url(${ART.exterior})"></div>`:''}<h2>出門</h2><p class="sub">晨霧小鎮就在小屋下坡的地方，森林在另一邊。</p>
-  <div class="list">
-    ${catOpen()?`<button class="item" id="encb" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>白貓奇遇</b><small>今天還剩 ${encLeft()} / ${CATCFG.encDaily} 次・${tvPrepLine().replace('🐾 ','')}</small></div></button>`:''}
-    <button class="item" id="bakery" style="text-align:left;color:inherit"><span style="font-size:28px">🥐</span><div class="t"><b>瑪莉奶奶的麵包店</b><small>買種子、聊天、看委託告示板</small></div></button>
-    <button class="item" id="forest" style="text-align:left;color:inherit;${open?'':'opacity:.55'}" ${open?'':'disabled'}><span style="font-size:28px">🌲</span><div class="t"><b>低語森林</b><small>${open?`第一座地下城，可以反覆探索。已到第 ${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS} 關・冒險力 ${aeTxt()}`:'修好命運牌後開放'}</small></div></button>
-    <button class="item" id="oblivion" style="text-align:left;color:inherit;opacity:.6"><span style="font-size:28px">🗼</span><div class="t"><b>遺忘之塔</b><small>${S.towerClue?'蘑菇長老提過它。塔門還沒有打開。':'遠方地平線上的一座高塔。尚未開放。'}</small></div></button>
-  ${rareOn('runaway')?`<button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🍄</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button>`:''}
-  </div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">回到小屋</button></p>`);
+  const open=S.fixed[2],night=S.phase>=2,cat=catOpen();
+  const left=cat?encLeft():0;
+  openSheet(`<div class="wmhead"><div><div class="dh">AEVORA · 翡翠森域</div><h2 style="margin:0">世界地圖</h2></div><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
+  <div class="wmap ${night?'night':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${WMAP.bg}" alt="">`:wmapSVG(night)}
+    ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
+    ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
+    ${wmapSpot('forest',{cls:open?'':'lock',d:open?`地下城・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
+    ${wmapSpot('home',{cls:'home'})}
+    ${wmapSpot('walk',{cls:cat?(left?'glow':''):'lock',d:cat?`今日奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
+    ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:rareOn('runaway')?'glow':''})}
+  </div>
+  <p class="sub" style="margin:8px 2px 0">點地圖上的地方就能直接過去。${night?'夜深了，小鎮的燈都亮了。':''}</p>
+  ${cat?`<p class="sub" style="margin:2px">${tvPrepLine()}</p>`:''}`);
   save();
-  const eb=$('encb');if(eb)eb.onclick=openEnc;$('bakery').onclick=openBakery;const ra=$('runaway');if(ra)ra.onclick=openRunaway;
-  const fb=$('forest');if(fb&&open)fb.onclick=()=>openTower();$('oblivion').onclick=openOblivion;
+  $('ws_home').onclick=()=>window.__close();
+  $('ws_town').onclick=openTown;
+  $('ws_forest').onclick=()=>{if(open)openTower();else say('白貓','「森林那邊……等命運牌修好再說。」')};
+  $('ws_walk').onclick=openEnc;
+  $('ws_tower').onclick=openOblivion;
+  $('ws_far').onclick=openFar;
   if(towerBest()>=OPEN_FLOORS&&!S.towerClue)setTimeout(towerClue,300);
+}
+/* 晨霧小鎮：目前只有麵包店；稀有任務（逃跑的角角菇）也從這裡進 */
+function openTown(){
+  if(!rareOn('runaway')){openBakery();return}
+  openSheet(`<h2>🏘 晨霧小鎮</h2><p class="sub">石板路上飄著麵包香。</p><div class="list">
+  <button class="item" id="bakery" style="text-align:left;color:inherit"><span style="font-size:28px">🥐</span><div class="t"><b>瑪莉奶奶的麵包店</b><small>買種子、聊天、看委託告示板</small></div></button>
+  <button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🍄</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button></div>
+  <p style="margin-top:12px"><button class="btn ghost" id="tback">回到地圖</button></p>`);
+  $('bakery').onclick=openBakery;$('runaway').onclick=openRunaway;$('tback').onclick=openOut;
+}
+/* 遠方：五大領域只露出名字，其餘都是迷霧；白貓會比玩家先去 */
+function openFar(){
+  const n=Object.keys(S.cards||{}).length;
+  openSheet(`<div class="dh">BEYOND THE MIST</div><h2>☁ 遠方的世界</h2>
+  <p>小屋所在的地方叫<b>翡翠森域</b>。迷霧的另一邊，聽說還有會長出玻璃的森林、看得見香氣的水都，和星星會掉下來的草原。</p>
+  <p class="tvsay"><span style="color:var(--gold)">白貓</span>${n?`「我去過一些地方喔。明信片你都收好了吧？」`:'「想知道外面長什麼樣子？……我可以先去幫你看看。」'}</p>
+  <p class="sub">你現在還不能親自前往。白貓可以先出發，把看到的地方寄成明信片給你。${n?`（已收到 ${n} 張）`:''}</p>
+  <div class="row"><button class="btn" id="tvgo">白貓的旅行計畫</button><button class="btn ghost" id="fback">回到地圖</button></div>`);
+  $('tvgo').onclick=()=>{if(catOpen())openTravel();else say('白貓','「現在還不想出門。等小屋的事情多處理一點，再說吧。」')};$('fback').onclick=openOut;
 }
 /* ---------- 遺忘之塔（尚未開放的主線地點） ----------
    2026-12-11 定案：遺忘之塔和地下城分開。塔是主線的神祕地點，內容等七章主線定案後再做。
@@ -1045,7 +1128,7 @@ function openOblivion(){
   openSheet(`<div class="dh">THE TOWER OF OBLIVION</div><h2>🗼 遺忘之塔</h2>
   <p>${S.towerClue?'蘑菇長老說，被這個世界忘掉的東西，最後都會到那座塔裡去。':'天氣好的時候，可以看見遠方的地平線上，有一座很高很高的塔。'}</p>
   <p class="tvsay"><span style="color:var(--gold)">白貓</span>${S.towerClue?'「……那裡，現在還不能去。」':'「那個啊？……今天天氣真好，對吧。」'}</p>
-  <p class="sub">尚未開放。之後會跟主線故事一起登場。</p><button class="btn ghost" onclick="window.__close()">好</button>`);
+  <p class="sub">尚未開放。之後會跟主線故事一起登場。</p><button class="btn ghost" id="oback">回到地圖</button>`);$('oback').onclick=openOut;
 }
 function openBakery(){
   if(!openBakery.on)track('bakery');openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
@@ -2022,23 +2105,47 @@ function daily(){
   return S.daily;
 }
 const encLeft=()=>{const d=daily();return Math.max(0,CATCFG.encDaily-d.done.length)};
+/* 白貓的散步地圖（v0.9.6）：五個地點都能去，一天最多玩 3 次，每個地點一天一次。
+   座標系 360×400（美術畫布 1440×1600）。 */
+const WALK={W:360,H:400,bg:null,spots:{
+  roof:  {n:'星空屋頂',x:250,y:64},
+  vault: {n:'小屋遊戲角',x:150,y:120},
+  garden:{n:'蝴蝶花園',x:84,y:228},
+  pond:  {n:'午後魚池',x:268,y:236},
+  mush:  {n:'蘑菇小徑',x:150,y:334}}};
+function walkSVG(night){
+  const g=night?'#33463c':'#cfe0b0',g2=night?'#2b3c33':'#b9d29a',w=night?'#2c3e58':'#a9d3de',ink='#7a5c40';
+  return `<svg viewBox="0 0 360 400" preserveAspectRatio="none" class="wmsvg" aria-hidden="true">
+  <rect width="360" height="400" fill="${g}"/><path d="M0 300 Q120 260 360 320 L360 400 L0 400Z" fill="${g2}"/>
+  <path d="M150 150 C120 200 110 240 140 280 C160 310 150 330 150 360 M150 150 C200 190 240 210 268 236 M150 150 C110 180 95 200 84 228" stroke="${ink}" stroke-width="2" stroke-dasharray="3 5" fill="none" opacity=".55"/>
+  <g transform="translate(150,110)"><rect x="-58" y="-10" width="116" height="62" rx="6" fill="${night?'#5b4636':'#e8d2b0'}"/><path d="M-70 -6 L0 -58 L70 -6Z" fill="${night?'#3d2c22':'#8a5a3c'}"/><rect x="58" y="-60" width="14" height="30" fill="${night?'#3d2c22':'#7a4a30'}"/><circle cx="-26" cy="18" r="12" fill="${night?'#f2d27a':'#bfe0ea'}"/><rect x="10" y="10" width="22" height="42" rx="11" fill="#6b4a33"/></g>
+  <ellipse cx="268" cy="240" rx="58" ry="28" fill="${w}"/><ellipse cx="250" cy="236" rx="14" ry="5" fill="#fff6" />
+  ${[[60,200,'#f4a6c0'],[96,250,'#f6d27a'],[52,246,'#b9a7e6'],[110,210,'#f4a6c0'],[70,268,'#9ccbe8']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}
+  ${[[120,330],[180,346],[136,362],[196,320],[100,352]].map(([x,y],i)=>`<g transform="translate(${x},${y})"><rect x="-2" y="0" width="4" height="9" fill="#f3e9d6"/><ellipse cx="0" cy="0" rx="${7+i%3}" ry="5" fill="${i%2?'#d9684f':'#c98f5a'}"/></g>`).join('')}
+  ${night?[[30,30],[80,18],[320,22],[200,30],[300,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join(''):''}
+  </svg>`;
+}
 function openEnc(){
   if(!catOpen()){say('白貓','「現在還不想出門。等小屋的事情多處理一點，再說吧。」');return}
-  const d=daily();
-  openSheet(`<h2>白貓奇遇</h2><p class="sub">陪白貓玩一下。每天 00:00 換三個新地點，玩完的次數會變成旅行準備。今天還剩 <b>${encLeft()} / ${CATCFG.encDaily}</b> 次。</p>
-  <div class="list">${d.picks.map(k=>{const e=ENC[k],done=d.done.includes(k);return `<button class="item" data-enc="${k}" style="text-align:left;color:inherit;${done?'opacity:.55':''}" ${done?'disabled':''}><span style="font-size:28px">${e.i}</span><div class="t"><b>${e.n}</b><small>${done?'今天已經玩過了 ✓':e.say}</small></div></button>`}).join('')}</div>
-  <p class="sub" style="margin-top:10px">${tvPrepLine()}</p>
-  ${DEV?'<p><button class="btn ghost" id="devday">［測試］跳到明天</button></p>':''}
-  <div class="row" style="margin-top:8px"><button class="btn ghost" id="tvgo">旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
+  const d=daily(),left=encLeft(),night=S.phase>=2;
+  const spots=Object.entries(WALK.spots).filter(([k])=>ENC[k]).map(([k,p])=>{const e=ENC[k],done=d.done.includes(k),dis=done||!left;
+    return `<button class="wspot ${done?'done':left?'glow':'lock'}" data-enc="${k}" style="left:${p.x/WALK.W*100}%;top:${p.y/WALK.H*100}%" ${dis?'disabled':''}>
+    <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:e.i}${done?'<em>✓</em>':''}</span><b>${p.n}</b><small>${done?'今天玩過了':e.n}</small></button>`}).join('');
+  openSheet(`<div class="wmhead"><div><div class="dh">THE WHITE CAT'S WALK</div><h2 style="margin:0">白貓的散步地圖</h2></div><span class="wmcount">今日奇遇 <b>${left}/${CATCFG.encDaily}</b></span></div>
+  <div class="wmap walk ${night?'night':''}">${WALK.bg?`<img class="wmbg" src="${WALK.bg}" alt="">`:walkSVG(night)}${spots}</div>
+  <p class="sub" style="margin:8px 2px 0">${left?'點一個地方，陪白貓玩一下。每天 00:00 重新開始。':'今天玩夠了。白貓在打哈欠，明天再來吧。'}</p>
+  <p class="sub" style="margin:2px">${tvPrepLine()}</p>
+  ${DEV?'<p><button class="btn ghost sm" id="devday">［測試］跳到明天</button></p>':''}
+  <div class="row" style="margin-top:8px"><button class="btn ghost" id="tvgo">旅行計畫</button><button class="btn ghost" id="wback">回到地圖</button></div>`);
   $('panel').querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>encIntro(b.dataset.enc));
-  $('tvgo').onclick=()=>openTravel();
+  $('tvgo').onclick=()=>openTravel();$('wback').onclick=openOut;
   const dd=$('devday');if(dd)dd.onclick=()=>{S.daily.done=[];save();openEnc()};
 }
 function encIntro(k){
   const e=ENC[k];
   openSheet(`<div class="enter"><div class="encart" style="background:${TRAVEL.home.bg}"><span>${e.i}</span>${USE_ART?`<img src="${ART.cat[e.game?'crouch':'playful']}" alt="">`:''}</div><p class="dh" style="margin-top:12px">CAT ENCOUNTER</p><h2 style="margin:0">${e.n}</h2></div>
   <div class="bosstalk"><span>🐈</span><p>${e.say}</p></div><p class="sub">${e.game?'沒有失敗，只有收穫。玩完一定會帶點什麼回來。':'沒有失敗的懲罰。一顆星也會有獎勵。'}</p>
-  <div class="row"><button class="btn" id="encgo">開始</button><button class="btn ghost" id="encback">換一個</button></div>`);
+  <div class="row"><button class="btn" id="encgo">開始</button><button class="btn ghost" id="encback">回散步地圖</button></div>`);
   $('encgo').onclick=()=>{S.run={enc:k,floor:0,form:'',data:null,room:e.mod||e.game,gold:0,gems:0};save();if(e.game)runCatGame(k);else runMod(e.mod,e.p)};
   $('encback').onclick=openEnc;
 }
