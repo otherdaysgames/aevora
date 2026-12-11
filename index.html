@@ -439,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.8.1'};
+const BUILD={devAllowed:true,ver:'v0.8.2'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -967,7 +967,7 @@ function gardenTap(i,el){
   if(!p){
     if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去麵包店買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
-    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};track('plant');save();gBusy=false;toast(`種下了${PLANTS[k].n}`);openGarden()},450/slow);return;
+    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
   if(p.age>=1){
     gBusy=true;el.classList.add('harvesting');const n=2+(p.w?1:0)+(fx('queen')?1:0);
@@ -976,7 +976,7 @@ function gardenTap(i,el){
   }
   if(!p.w){
     gBusy=true;el.insertAdjacentHTML('beforeend',`<span class="wcan">${CAN_SVG}</span>${[0,1,2].map(d=>`<i class="drop" style="left:${42+d*8}%;animation-delay:${.2+d*.12}s"></i>`).join('')}`);
-    setTimeout(()=>{p.w=true;track('water');save();gBusy=false;toast('澆好水了');openGarden()},800/slow);return;
+    setTimeout(()=>{p.w=true;track('water');save();gBusy=false;openGarden()},800/slow);return;
   }
   el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');$('ghint').textContent=`${PLANTS[p.k].n}喝飽水了，正在努力長大。明天就能採收。`;
 }
