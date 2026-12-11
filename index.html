@@ -14,6 +14,13 @@
 .cgbub{left:50%;top:2.5%;z-index:8;translate:-50% 0;white-space:nowrap;background:#fffaf0;color:#3f2e22;border:1px solid #e6d5b5;border-radius:12px;padding:4px 10px;font-size:13px;font-style:normal;opacity:0;transform:translateY(6px);transition:.2s;box-shadow:0 2px 6px #0002}
 .cgbub.on{opacity:1;transform:none}
 .cgtip{font-size:13px;color:var(--soft);margin:8px 2px 0;text-align:center}
+.cgstage.hide{background:radial-gradient(120% 60% at 50% 0,#fdf6dc 0,#e6efc6 40%,transparent 70%),linear-gradient(180deg,#eaf1d2 0,#cfe2ad 30%,#a9cf8c 60%,#8dbd76)}
+.hsground{inset:0;background:radial-gradient(60% 8% at 30% 92%,#0001,transparent),radial-gradient(50% 7% at 75% 70%,#0001,transparent)}
+.hspot{width:26%;transform:translate(-50%,-70%);cursor:pointer;display:flex;justify-content:center}.hspot .hsimg{width:100%;display:block;filter:drop-shadow(0 3px 3px #0002);transition:transform .2s}
+.hspot.peeked .hsimg{opacity:.75;transform:scale(.94)}.hspot.rustle .hsimg{animation:hsr .45s}
+@keyframes hsr{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateX(-2px)}50%{transform:rotate(5deg) translateX(2px)}80%{transform:rotate(-3deg)}}
+.hsclue{position:absolute;left:0;top:-8%;width:100%;animation:cgin .25s;pointer-events:none}
+.hscrit{width:18%;transform:translate(-50%,-60%);animation:fpop .35s ease-out;transition:opacity .5s,transform .5s;pointer-events:none}.hscrit img{width:100%}.hscrit.bye{opacity:0;transform:translate(-50%,-110%)}
 .cgstage.fish{background:linear-gradient(180deg,#dfe9c9 0,#c9dca8 22%,#8cc5c9 26%,#6fb0be 45%,#4f93a8 75%,#3f7f96)}
 .fbank{left:0;top:0;width:100%;height:27%;background:radial-gradient(120% 90% at 50% 0,#eef2d6,#cfdfa9 60%,#a9c98a);border-bottom:3px solid #e9e1c6;border-radius:0 0 40% 30%/0 0 14% 10%;box-shadow:0 6px 10px #3f7f9633}
 .freed{right:2%;top:12%;width:16%;height:30%;background:repeating-linear-gradient(80deg,transparent 0 7px,#7fa36a 7px 9px);opacity:.55;border-radius:40% 40% 0 0;pointer-events:none}
@@ -439,7 +446,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.2'};
+const BUILD={devAllowed:true,ver:'v0.9.3'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1868,7 +1875,7 @@ function roomRush(p){
    ========================================================== */
 const CATCFG={encDaily:3,fishG:20,fullMin:20,fullDrop:25,feedFull:30,feedBond:2,treatFull:40,treatBond:4,petBond:1,travelBond:3,fullBonus:60};
 const ENC={
-  mush:{n:'蘑菇森林小路',i:'🍄',mod:'rush',p:{time:20,pass:5,s2:9,s3:13},st:'agile',say:'「蘑菇在地上亂跑。抓有角的，毒菇別碰。」'},
+  mush:{n:'蘑菇捉迷藏',i:'🍄',game:'hide',st:'curio',say:'「我們來玩捉迷藏。我躲，你找。找不到也沒關係，我會自己跑出來。」',tip:'仔細看：耳朵、尾巴會偷偷露出來，草叢也可能會動。點你覺得白貓躲著的地方。'},
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'遺忘寶庫',i:'🗝️',mod:'simon',p:{},st:'wisdom',say:'「寶庫的石頭會發光。記住順序，別讓我等太久。」'},
   roof:{n:'古老屋頂',i:'🏠',mod:'river',p:{},st:'agile',say:'「屋頂上的瓦片會告訴你要走幾步。我先走，你跟上。」'},
@@ -1992,8 +1999,16 @@ function daily(){
   const t=today();
   if(S.daily.date!==t){
     let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
-    const keys=Object.keys(ENC),pk=[];while(pk.length<3){h=(h*1103515245+12345)>>>0;const k=keys[h%keys.length];if(!pk.includes(k))pk.push(k)}
-    S.daily={date:t,picks:pk,done:[]};
+    const g=Object.keys(ENC).filter(k=>ENC[k].game),o=Object.keys(ENC).filter(k=>!ENC[k].game),pk=[];
+    const take=keys=>{while(pk.length<3&&keys.some(k=>!pk.includes(k))){h=(h*1103515245+12345)>>>0;const k=keys[h%keys.length];if(!pk.includes(k))pk.push(k)}};
+    take(g);take(o);  // 新的白貓專屬小遊戲優先，還沒做好的才用舊的
+    S.daily={date:t,picks:pk,done:[],v:2};
+  }else if(S.daily.v!==2){  // 舊存檔：今天的清單換成新遊戲優先，已玩過的保留
+    const d=S.daily,g=Object.keys(ENC).filter(k=>ENC[k].game&&!d.done.includes(k));
+    const keep=d.picks.filter(k=>d.done.includes(k));const pk=keep.slice();
+    for(const k of g)if(pk.length<3&&!pk.includes(k))pk.push(k);
+    for(const k of d.picks)if(pk.length<3&&!pk.includes(k))pk.push(k);
+    d.picks=pk;d.v=2;
   }
   return S.daily;
 }
@@ -2073,7 +2088,7 @@ function cgFinish(tier,rw,got,line){
   openSheet(`<div class="cgres"><div class="dh">CAT ENCOUNTER</div><h2>${e.i} ${CG.tiers[tier]}</h2>
   <div class="cgresart"><img src="${ART.cat[pose]}" alt=""></div><p class="tvsay">${line||CG.tierSay[tier]}</p></div>
   ${evHtml}
-  ${got&&got.length?`<p class="sub" style="margin:8px 0 2px">白貓撈到的東西</p><div class="cggot">${got.map(g=>`<span title="${g.n}">${g.ic}<small>${g.n}</small></span>`).join('')}</div>`:''}
+  ${got&&got.length?`<p class="sub" style="margin:8px 0 2px">這次的收穫</p><div class="cggot">${got.map(g=>`<span title="${g.n}">${g.ic}<small>${g.n}</small></span>`).join('')}</div>`:''}
   ${lootHtml(rw)}
   <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點。<br>${tvPrepLine()}</p>
   <div class="row" style="margin-top:12px">${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
@@ -2084,8 +2099,71 @@ const CGEV={
   bottle:{i:fic('bottle','🍾'),n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
   pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
-function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k)}
+function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k)}
 
+/* ---------- 02 蘑菇捉迷藏 ----------
+   白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
+   點錯的地方有時會跑出青蛙、蝸牛，很少見的會是戴帽子的蘑菇獸（隱藏事件）。 */
+const HIDECFG={rounds:[{spots:5,clue:'ears',every:2400,show:1300},{spots:6,clue:'tail',every:2800,show:800},{spots:7,clue:'rustle',every:2600,show:450}],tries:3,
+  spotImg:['hs_bush1','hs_bush2','hs_bush3','hs_mush1','hs_mush2','hs_mush3'],critter:{frog:.3,snail:.3,beast:.08}};
+const HIDEK={frog:{n:'青蛙',t:['「呱。」青蛙跳走了。','一隻青蛙瞪著你看。']},snail:{n:'蝸牛',t:['蝸牛慢慢縮回殼裡。','是一隻在睡午覺的蝸牛。']},beast:{n:'戴帽子的蘑菇獸',t:['一隻戴著花帽子的蘑菇獸，害羞地看著你！']}};
+CGEV.beast={i:USE_ART?'<img class="fic" src="assets/hs_beast.webp" alt="">':'🍄',n:'戴帽子的蘑菇獸',t:'牠從草叢裡探出頭，塞給你兩顆角角菇，然後一溜煙跑走了。（角角菇 +2）'};
+function cgHide(k){
+  const c=cgOpen(k,'<div class="hsground"></div>',`<span id="hsr">第 1 / 3 回合</span><span id="hst">還能找 ${HIDECFG.tries} 次</span>`);
+  c.idle='sit';cgCat('happy');const catEl=$('cgcat');cgPos(catEl,180,300);
+  let round=0,found=0,tries=0,spots=[],catAt=-1,busy=true;const got=[];
+  cgSay('「我躲起來囉！數到三……」',1800);
+  cgLater(()=>{catEl.style.opacity=0;cgLater(startRound,500)},1900);
+  function layout(n){
+    const cols=n<=5?3:n<=6?3:4,pts=[];
+    for(let i=0;i<n;i++){const r=(i/cols)|0,cI=i%cols,rowN=Math.min(cols,n-r*cols);
+      const x=(cI+.5)*(CG.W/rowN)+(Math.random()-.5)*18,y=170+r*(n>6?78:100)+(Math.random()-.5)*14;pts.push({x,y})}
+    return pts;
+  }
+  function startRound(){
+    if(!cgAlive())return;
+    spots.forEach(sp=>sp.el.remove());const R=HIDECFG.rounds[round];tries=HIDECFG.tries;
+    $('hsr').textContent=`第 ${round+1} / 3 回合`;$('hst').textContent=`還能找 ${tries} 次`;
+    const pts=layout(R.spots);catAt=(Math.random()*R.spots)|0;
+    let crit=-1,critK=null;const roll=Math.random();const cf=HIDECFG.critter;
+    const beastOk=S.hsBeastDay!==today();
+    if(beastOk&&roll<cf.beast)critK='beast';else if(roll<cf.beast+cf.frog)critK='frog';else if(roll<cf.beast+cf.frog+cf.snail)critK='snail';
+    if(critK){do{crit=(Math.random()*R.spots)|0}while(crit===catAt)}
+    spots=pts.map((pt,i)=>{const img=HIDECFG.spotImg[(Math.random()*HIDECFG.spotImg.length)|0];
+      const el=cgEl('hspot',`<img class="hsimg" src="assets/${img}.webp" alt="">`,pt.x,pt.y);el.style.zIndex=10+Math.round(pt.y/10);
+      const sp={el,i,x:pt.x,y:pt.y,open:false,crit:i===crit?critK:null};el.onclick=e=>{e.stopPropagation();tap(sp)};return sp});
+    busy=false;clue();
+  }
+  function clue(){
+    if(!cgAlive()||busy)return;const R=HIDECFG.rounds[round],sp=spots[catAt];
+    if(R.clue==='rustle'){sp.el.classList.remove('rustle');void sp.el.offsetWidth;sp.el.classList.add('rustle');
+      if(Math.random()<.35){const o=spots.find(x=>x.crit&&!x.open);if(o){o.el.classList.remove('rustle');void o.el.offsetWidth;o.el.classList.add('rustle')}}}
+    else{const im=document.createElement('img');im.className='hsclue';im.src=ART.cat[R.clue==='ears'?'ears_only':'tail_tip'];sp.el.appendChild(im);cgLater(()=>im.remove(),R.show)}
+    cgLater(clue,R.every+Math.random()*600);
+  }
+  function tap(sp){
+    if(busy||sp.open||!cgAlive())return;sp.open=true;tries--;$('hst').textContent=`還能找 ${tries} 次`;
+    sp.el.classList.add('peeked');
+    if(sp.i===catAt){busy=true;found++;showCat(sp,true);return}
+    if(sp.crit){const v=HIDEK[sp.crit];const cr=cgEl('hscrit',`<img src="assets/hs_${sp.crit}.webp" alt="">`,sp.x,sp.y-26);cr.style.zIndex=60;cgLater(()=>cr.classList.add('bye'),1400);cgLater(()=>cr.remove(),2000);
+      cgSay(pick(v.t),1600);got.push({id:sp.crit,n:v.n,ic:`<img class="fic" src="assets/hs_${sp.crit}.webp" alt="">`});
+      if(sp.crit==='beast'){cgEvent('beast');S.hsBeastDay=today()}}
+    else cgSay(pick(['沙沙……這裡什麼也沒有。','只有幾片葉子。','嗯？不是這裡。']),1100);
+    if(tries<=0){busy=true;cgLater(()=>showCat(spots[catAt],false),900)}
+  }
+  function showCat(sp,ok){
+    catEl.style.transition='none';cgPos(catEl,sp.x,sp.y+10);catEl.style.zIndex=50;catEl.style.opacity=1;
+    cgCat(ok?'laugh':'playful');
+    cgSay(ok?pick(['「被你找到了！」','「哼，運氣不錯嘛。」','「你怎麼知道是這裡？」']):pick(['「我在這裡啦！」','「嘿嘿，找不到吧。」','「我躲得太好了。」']),1500);
+    if(ok)got.push({id:'kaku',n:'角角菇',ic:'<img class="fic" src="assets/hs_mush1.webp" alt="">'});
+    cgLater(()=>{round++;if(round>=3){endHide();return}catEl.style.opacity=0;cgLater(startRound,450)},1700);
+  }
+  function endHide(){
+    const evs=cg.ev.length,tier=evs?2:found>=2?1:0;
+    const rw={};const kaku=found+(cg.ev.includes('beast')?2:0);if(kaku)rw.inv={kaku};
+    cgFinish(tier,rw,got,found?null:'「三次都找不到我？……我果然很會躲。下次再來挑戰吧。」');
+  }
+}
 /* ---------- 01 小貓釣魚 ---------- */
 const FISHK={
   fish:{n:'小魚',ic:fic('fish','🐟'),w:50,sz:44,shape:'fish',v:1,sp:[38,62]},
