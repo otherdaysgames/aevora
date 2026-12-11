@@ -118,6 +118,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .overlay.on{display:flex}
 .overlay.artbg{background-size:cover;background-position:center top;justify-content:flex-end;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .introcard{background:#2a1d16e0;border:1px solid #ffffff22;border-radius:18px;padding:18px 16px;max-height:70%;overflow:auto;box-shadow:0 10px 30px #0006;animation:ink .6s ease-out}
+.covlogin{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;padding:6px 12px;border-radius:99px;border:1px solid #ffffff55;background:#2a1d16aa;color:#f6ecd8;font-size:13px}
 .introcard h1{font-size:34px}
 .banner{height:150px;margin:-18px -16px 12px;border-radius:20px 20px 0 0;background-size:cover;background-position:center 35%}
 .banner.tall{height:220px;background-position:center 30%}
@@ -438,7 +439,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.8.0'};
+const BUILD={devAllowed:true,ver:'v0.8.1'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1300,6 +1301,21 @@ function clBox(){
   if(!clOn())return `<div class="item" style="display:block"><b>☁ 雲端存檔</b><p class="sub" style="margin:4px 0 0">準備中。開放以後，用 Google 帳號登入，換手機也能接著玩。</p></div>`;
   if(!cl.user)return `<div class="item" style="display:block"><b>☁ 雲端存檔</b><p class="sub" style="margin:4px 0 8px">用 Google 帳號登入，進度會自動存到雲端，換手機或電腦也能接著玩。不登入也可以照常玩。</p><button class="btn" id="clin" ${cl.api?'':'disabled'}>${cl.api?'用 Google 登入':'載入中……'}</button><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
   return `<div class="item" style="display:block"><b>☁ 雲端存檔・已登入</b><p class="sub" style="margin:4px 0 8px">${esc(cl.user.email||cl.user.name)}<br>上次同步：${clTime(+clLS('sync'))}${cl.busy?'（同步中……）':''}</p><div class="row"><button class="btn ghost" id="clnow">立即同步</button><button class="btn ghost" id="clout">登出</button></div><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
+}
+
+/* 白貓提醒登入：只問一次。觸發時機在 LOGINHINT.trigger 換 */
+const LOGINHINT={trigger:'postcard',when:{postcard:()=>Object.keys(S.cards||{}).length>0,fix1:()=>S.fixed.filter(Boolean).length>0,day3:()=>S.day>=3,lv3:()=>S.lv>=3}};
+function loginHintCheck(){
+  if(!clOn()||S.loginAsk||cl.user||clLS('on')||S.intro||S.run)return;
+  if($('sheet').classList.contains('on')||$('sys').classList.contains('on'))return;
+  const f=LOGINHINT.when[LOGINHINT.trigger];if(!f||!f())return;
+  clLoad().then(()=>{if(cl.user||S.loginAsk||$('sheet').classList.contains('on'))return;
+    S.loginAsk='shown';save();
+    openSheet(`<div style="text-align:center">${USE_ART?`<img src="${ART.cat.happy}" alt="" style="height:120px">`:'🐈'}</div><p class="tvsay"><span style="color:var(--gold)">白貓</span>「${call()}，登入就不怕進度不見，換手機也能接著玩喔。」</p><p class="sub">用 Google 帳號登入就好，不登入也可以照常玩。之後也能在「⚙ 設定與存檔」登入。</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="lhin">用 Google 登入</button><button class="btn ghost" id="lhno">之後再說</button></div>`);
+    $('lhin').onclick=()=>cl.api.signInGoogle().then(()=>{S.loginAsk='done';save();closeSheet();toast('已登入，進度會自動存到雲端')},e=>{if(!(e&&e.code==='auth/popup-closed-by-user'))toast('登入沒有成功，可以之後在設定裡再試。')});
+    $('lhno').onclick=()=>{S.loginAsk='later';save();closeSheet();say('白貓','「好。想登入的時候，設定裡找得到。」')};
+  },()=>{});
 }
 function clBoxRefresh(){
   const b=$('cloudbox');if(!b)return;b.innerHTML=clBox();
@@ -2338,7 +2354,7 @@ function render(){
   $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?i:'🔒'}</span>${n}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>📖</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>☀️</span><span>🌙</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>🛏️</span>提早休息</button></div>`;
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x[0]===b.dataset.a);if(b.dataset.a==='sleep')earlyRest();else if(b.dataset.a==='journal')openJournal();else if(a&&a[3])a[4]();else if(a)say('白貓',LOCKHINT[a[0]]||'「還沒到時候。」')});
   $('me').onclick=openProfile;
-  catUnlockCheck();
+  catUnlockCheck();loginHintCheck();
 }
 
 /* ---------- 開場 ---------- */
@@ -2346,7 +2362,7 @@ let tmpName='',tmpG=4,tmpAsk=false;
 function startIntro(){
   S.intro=true;const o=$('intro');o.classList.add('on');
   const step=n=>{
-    if(n===0)o.innerHTML=`<p class="sub" style="color:var(--soft)">雨夜</p><h1>遺忘之境</h1><p>你一直覺得，自己的人生好像少了些什麼。那天晚上，窗外下著雨。你在門口發現了一封沒有郵票、沒有寄件地址的信。</p><button class="btn" id="nx">打開信封</button>`;
+    if(n===0)o.innerHTML=`<p class="sub" style="color:var(--soft)">雨夜</p><h1>遺忘之境</h1><p>你一直覺得，自己的人生好像少了些什麼。那天晚上，窗外下著雨。你在門口發現了一封沒有郵票、沒有寄件地址的信。</p><button class="btn" id="nx">打開信封</button>`+(clOn()?`<button class="covlogin" id="covin">☁ 登入</button>`:'');
     if(n===1)o.innerHTML=`<div class="letter"><b>致尚未完成命運的你</b><p>如果你有機會成為另一個自己，<br>你會選擇什麼樣的人生？<br>我們已經等候你很久了。<br>午夜之前，請找到那扇不屬於你家的門。</p><p class="sig">—— 無名的守門人</p></div><button class="btn" id="nx">……這是惡作劇嗎？</button>`;
     if(n===2&&!tmpAsk)o.innerHTML=`<p>身旁的白貓突然望向你，開口說話了。</p><p><span class="who" style="color:var(--gold)">白貓</span>「你終於收到信了。」</p><p>牠走向空無一物的牆壁，牆上慢慢浮現一扇發著微光的門。</p><button class="btn" id="nx">……貓會說話？</button>`;
     if(n===2&&tmpAsk)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「進去之前，先告訴我，你叫什麼名字？」</p>
@@ -2359,6 +2375,7 @@ function startIntro(){
     if(n===6)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「在這裡，你不必成為任何人期待的樣子。你可以研究魔法、照顧森林、探索未知，也可以只是種種花，過著平凡的生活。」</p><p>「至於你最後會成為誰……我也很好奇呢。」</p><button class="btn" id="nx">開始在這裡生活</button>`;
     if(USE_ART){o.classList.add('artbg');o.style.backgroundImage=`url(${ART.intro[n]})`;o.innerHTML=`<div class="introcard">${o.innerHTML}</div>`}
     const nx=$('nx');
+    if(n===0&&$('covin')){const cb=$('covin');cb.onclick=()=>{if(!cl.api){cb.textContent='載入中……';clLoad().then(()=>cb.textContent='☁ 再按一次登入',()=>cb.textContent='☁ 載入失敗');return}cl.api.signInGoogle().then(()=>toast('已登入。有雲端存檔的話會自動接上。'),e=>{if(!(e&&e.code==='auth/popup-closed-by-user'))toast('登入沒有成功，可以之後在設定裡再試。')})};if(clOn())clLoad().catch(()=>{});}
     if(n===2&&!tmpAsk){nx.onclick=()=>{tmpAsk=true;step(2)};return}
     if(n===2){o.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{tmpName=$('nm').value;tmpG=+b.dataset.g;step(2)});
       nx.onclick=()=>{const v=$('nm').value.trim();if(!v){$('nm').focus();$('nm').placeholder='請先寫下名字';return}S.name=v;S.gender=tmpG;step(3)};return}
