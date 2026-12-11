@@ -70,6 +70,23 @@
 .wspot.fog{opacity:.72}.wspot.fog .wsi{background:#eef0f3;filter:grayscale(.4)}
 .wspot.lock,.wspot.done{opacity:.55}.wspot[disabled]{cursor:default}
 .wmap.night .wspot b{background:#2b2333cc;color:#f3e9d6}.wmap.night .wspot small{background:#2b233399;color:#d8cbe9}
+
+.cgstage.roof{background:#1d2a52}
+.cgstage.roof .rfsky{inset:0;background:url(assets/rf_sky.webp) center top/cover}
+.cgstage.roof .rffar{left:0;right:0;top:54%;height:14%;background:url(assets/rf_far.webp) 0 100%/auto 100% repeat-x;opacity:.9}
+.cgstage.roof .rfwrap{inset:0;overflow:hidden}
+.rfplat{position:absolute;bottom:0}
+.rfplat i{position:absolute;left:-3%;right:-3%;top:0;height:46px;background-size:100% 100%;filter:drop-shadow(0 3px 3px #0004)}
+.rfplat::after{content:'';position:absolute;left:2%;right:2%;top:40px;bottom:0;background:linear-gradient(180deg,#4a4f78,#2c2f52);border-left:2px solid #22243f;border-right:2px solid #22243f}
+.rfchim{position:absolute;height:12%;transform:translate(-50%,-50%);z-index:3}
+.rfwin{position:absolute;height:9%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 0 6px #ffd98a)}
+.rfwin.seen{filter:drop-shadow(0 0 14px #fff1b8) brightness(1.3)}
+.rfstar{position:absolute;height:7%;transform:translate(-50%,-50%);z-index:4;animation:rfbob 1.4s ease-in-out infinite}
+.rfstar.got{animation:rfgot .5s forwards}
+@keyframes rfbob{50%{margin-top:-4px}}@keyframes rfgot{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
+.rfshoot{position:absolute;height:14%;transform:translate(-50%,-50%);z-index:6}
+.rfshoot.caught{animation:rfgot 1s forwards}
+.cgstage.roof .cgcat{height:15%;z-index:5}.cgstage.roof .cgcat.air img{height:62%}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -476,7 +493,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.6'};
+const BUILD={devAllowed:true,ver:'v0.9.7'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1970,7 +1987,7 @@ const ENC={
   mush:{n:'蘑菇捉迷藏',i:'🍄',game:'hide',st:'curio',say:'「我們來玩捉迷藏。我躲，你找。找不到也沒關係，我會自己跑出來。」',tip:'仔細看：耳朵、尾巴會偷偷露出來，草叢也可能會動。點你覺得白貓躲著的地方。'},
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'毛線球大冒險',i:'🧶',game:'yarn',st:'bond',say:'「那顆毛線球……一直在看我。你拿著它，陪我玩一下。」',tip:'拖著毛線球跑，白貓就會追。動得快牠會撲，放在牠旁邊不動，牠可能會翻肚抱球。'},
-  roof:{n:'古老屋頂',i:'🏠',mod:'river',p:{},st:'agile',say:'「屋頂上的瓦片會告訴你要走幾步。我先走，你跟上。」'},
+  roof:{n:'屋頂散步',i:'🌙',game:'roof',st:'agile',say:'「今晚的屋頂好安靜。我想去看星星……你幫我數著跳的時機。」',tip:'白貓會自己往前走。點一下＝跳，按久一點＝跳更高。掉下去也沒關係，牠會自己爬回來。'},
   garden:{n:'蝴蝶追逐戰',i:'🦋',game:'fly',st:'agile',say:'「花園裡好多蝴蝶……我只是想跟牠們打個招呼。真的。」',tip:'點蝴蝶，白貓就會跑過去。低的伸爪碰，高的跳起來撲。輕輕碰到就算，蝴蝶不會受傷。'},
   pond:{n:'午後的小魚池',i:'🐟',game:'fish',st:'agile',say:'「池塘裡的影子一直在動。陪我撈撈看，撈到什麼都算我的。」',tip:'點水面，白貓就會伸爪去撈。影子越大，可能越有料。'}
 };
@@ -2215,7 +2232,7 @@ const CGEV={
   bottle:{i:fic('bottle','🍾'),n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
   pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
-function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k);else if(g==='yarn')cgYarn(k)}
+function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k);else if(g==='yarn')cgYarn(k);else if(g==='roof')cgRoof(k)}
 
 /* ---------- 02 蘑菇捉迷藏 ----------
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
@@ -2390,6 +2407,89 @@ function cgYarn(k){
     const rw={};const n=1+tier;rw.inv={cat:n};if(cg.ev.includes('sleepball'))catGrow('bond',2);
     const got=Object.keys(acts).map(id=>({id,n:CATACT[id]+(acts[id]>1?` ×${acts[id]}`:''),ic:USE_ART?`<img class="fic" src="${ART.cat[id==='pounce'?'leap':id]}" alt="">`:'🐾'}));
     cgFinish(tier,rw,got,Object.keys(acts).length?null:'「今天先這樣。毛線球借我放在窩裡就好。」');
+  }
+}
+/* ---------- 05 屋頂散步 ----------
+   白貓自己往前走，點一下跳、按住跳更高。撿星星。掉下去不算失敗，白貓會爬回屋頂。
+   隱藏事件：流星（點它許願）、神祕的窗（點亮著的窗）、旅行線索（看到遠方的燈塔光）。 */
+const ROOFCFG={time:40,speed:118,g:1500,jump:500,hold:.32,holdG:.38,catX:92,floor:430};
+CGEV.shoot={i:USE_ART?'<img class="fic" src="assets/rf_shoot.webp" alt="">':'🌠',n:'流星',t:'你們一起對著流星許了願。白貓說牠的願望是祕密。（魔晶石 +1）'};
+CGEV.window={i:USE_ART?'<img class="fic" src="assets/rf_win.webp" alt="">':'🪟',n:'神祕的窗',t:'亮著燈的窗裡，桌上放著一張舊明信片。畫的是一間白色的小屋……白貓看了很久。'};
+CGEV.beacon={i:'🔦',n:'遠方的光',t:'地平線那頭，有一道光一閃一閃。白貓說：「那個方向……好像是海。」'};
+function cgRoof(k){
+  const c=cgOpen(k,'<div class="rfsky"></div><div class="rffar"></div><div class="rfwrap" id="rfw"></div>',`<span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
+  c.idle='walk_01';const catEl=$('cgcat'),img=catEl.querySelector('img'),wrap=$('rfw'),far=c.stage.querySelector('.rffar');
+  const C=ROOFCFG;let t0=performance.now(),last=t0,scroll=0,vy=0,y=300,air=false,hold=false,holdT=0,stars=0,falls=0,wf=0,ended=false,nextX=0,winDone=false,shootAt=8+Math.random()*20,shootDone=false,offT=0,jumped=false;
+  const plats=[],items=[];
+  const segs=['a','b','c'];
+  function addPlat(x,w,top){
+    const kind=pick(segs),el=document.createElement('div');el.className='rfplat';
+    el.innerHTML=`<i style="background-image:url(assets/rf_seg_${kind}.webp)"></i>`;wrap.appendChild(el);
+    const p={x,w,top,el,kind,chim:null,win:null};plats.push(p);
+    el.style.width=(w/CG.W*100)+'%';el.style.top=((top-14)/CG.H*100)+'%';
+    if(w>150&&Math.random()<.45){const cx=x+w*(.45+Math.random()*.3),ch=document.createElement('img');ch.className='rfchim';ch.src='assets/rf_chim'+(Math.random()<.4?'_glow':'')+'.webp';wrap.appendChild(ch);p.chim={x:cx,w:22,h:44,el:ch}}
+    if(kind==='b'&&!winDone&&Math.random()<.5){const wn=document.createElement('img');wn.className='rfwin';wn.src='assets/rf_win.webp';wrap.appendChild(wn);p.win={x:x+w*.5,y:top+34,el:wn}}
+    // 星星：屋頂上方，或跨過空隙的高處
+    const n=1+rnd(2);for(let i=0;i<n;i++)addStar(x+w*(.25+.5*i/Math.max(1,n-1||1)),top-50-Math.random()*40);
+  }
+  function addStar(x,yy){const el=document.createElement('img');el.className='rfstar';el.src='assets/rf_star.webp';wrap.appendChild(el);items.push({x,y:yy,el,got:false})}
+  function gen(){while(nextX<scroll+CG.W+260){
+    const first=!plats.length;const w=first?260:110+Math.random()*130,gap=first?0:30+Math.random()*(stars>6?62:42);
+    const prev=plats[plats.length-1],top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
+    const x=nextX+gap;if(gap>60)addStar(x-gap/2,top-120-Math.random()*30);
+    addPlat(x,w,top);nextX=x+w}}
+  gen();y=plats[0].top;
+  const groundAt=x=>{for(const p of plats)if(x>=p.x&&x<=p.x+p.w)return p;return null};
+  function hitTap(ev){const pt=cgPt(ev);
+    for(const it of items)if(it.shoot&&!it.got&&Math.hypot(pt.x-it.sx,pt.y-it.y)<46){it.got=true;it.el.classList.add('caught');cgEvent('shoot');cgSay('「快許願！」',1400);return true}
+    for(const p of plats)if(p.win&&!winDone&&Math.abs(pt.x-(p.win.x-scroll))<36&&Math.abs(pt.y-p.win.y)<36){winDone=true;p.win.el.classList.add('seen');cgEvent('window');cgSay('「……那張明信片，我好像看過。」',2200);return true}
+    return false}
+  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();if(hitTap(ev))return;
+    if(!air||(vy>=0&&performance.now()-offT<120&&!jumped)){air=true;jumped=true;vy=-C.jump;hold=true;holdT=0;img.src=ART.cat.leap}});
+  const up=()=>{hold=false};c.stage.addEventListener('pointerup',up);c.stage.addEventListener('pointercancel',up);c.stage.addEventListener('pointerleave',up);
+  cgSay('「走吧，去看星星。」',1500);
+  function loop(t){
+    if(!cgAlive()||ended)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+    const left=Math.max(0,C.time-(t-t0)/1000);$('rftime').textContent=Math.ceil(left)+' 秒';
+    scroll+=C.speed*dt;gen();
+    const cx=scroll+C.catX;
+    // 跳躍物理：按住時重力變小＝跳更高
+    if(air){if(hold&&holdT<C.hold&&vy<0){holdT+=dt;vy+=C.g*C.holdG*dt}else vy+=C.g*dt;
+      const ny=y+vy*dt,g=groundAt(cx);
+      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false}else y=ny}
+    else{const g=groundAt(cx);if(!g||g.top>y+2){air=true;vy=0;offT=performance.now()}else if(g.top<y-6){air=true;vy=-420;y=y-2}else y=g.top}
+    // 煙囪：撞到側面就自動小跳
+    for(const p of plats)if(p.chim){const h=p.chim;if(cx>h.x-h.w/2-8&&cx<h.x+h.w/2&&y>(p.top-h.h)+4&&!h.bump){h.bump=1;air=true;vy=-430;hold=false;cgSay('「咚！」',700)}}
+    // 掉下去：爬回下一個屋頂
+    if(y>C.floor){falls++;const nx=plats.find(p=>p.x+p.w>cx+20);if(nx){scroll=Math.max(scroll,nx.x-C.catX+10);y=nx.top-60;vy=0;air=true}
+      cgSay(pick(['「喵！差一點……」','「沒事沒事，我會爬。」','「剛剛那個不算。」']),1200)}
+    // 星星
+    for(const it of items){if(it.shoot)continue;if(!it.got&&Math.abs(it.x-cx)<24&&Math.abs(it.y-(y-30))<34){it.got=true;stars++;it.el.classList.add('got');$('rfst').textContent='⭐ '+stars}}
+    // 流星（一場最多一次）
+    if(!shootDone&&(t-t0)/1000>shootAt&&Math.random()<.6){shootDone=true;const el=document.createElement('img');el.className='rfshoot';el.src='assets/rf_shoot.webp';c.stage.appendChild(el);const it={shoot:1,sx:CG.W+40,y:50+Math.random()*60,el,got:false,born:t};items.push(it)}
+    else if(!shootDone&&(t-t0)/1000>shootAt)shootDone=true;
+    for(const it of items)if(it.shoot){if(!it.got)it.sx-=170*dt;cgPos(it.el,it.sx,it.y);if(it.sx<-60&&!it.got){it.el.remove();it.shoot=0;it.got=true}}
+    // 畫面
+    for(const p of plats){p.el.style.left=((p.x-scroll)/CG.W*100)+'%';if(p.chim)cgPos(p.chim.el,p.chim.x-scroll,p.top-p.chim.h/2-6);if(p.win)cgPos(p.win.el,p.win.x-scroll,p.win.y)}
+    for(const it of items)if(!it.shoot)cgPos(it.el,it.x-scroll,it.y);
+    while(plats.length&&plats[0].x+plats[0].w<scroll-60){const p=plats.shift();p.el.remove();if(p.chim)p.chim.el.remove();if(p.win)p.win.el.remove()}
+    for(let i=items.length-1;i>=0;i--)if(!items[i].shoot&&items[i].x<scroll-40){items[i].el.remove();items.splice(i,1)}
+    far.style.backgroundPositionX=(-scroll*.25)+'px';
+    if(!air){wf+=dt*9;img.src=ART.cat['walk_0'+(1+((wf|0)%4))]}else img.src=ART.cat.leap;catEl.classList.toggle('air',air);
+    cgPos(catEl,C.catX,y+4);
+    if(left<=0){finish();return}
+    cg.raf=requestAnimationFrame(loop);
+  }
+  cg.raf=requestAnimationFrame(loop);
+  function finish(){ended=true;
+    if(stars>=10&&Math.random()<.25)cgEvent('beacon');
+    img.src=ART.cat.sit;cgSay(stars>=10?'「今晚的星星，都被我們撿回家了。」':'「星星好漂亮……下次再多撿一點。」',1600);cgLater(endRoof,1700)}
+  function endRoof(){
+    const evs=cg.ev.length,tier=evs?2:stars>=10?1:0;
+    const rw={};const n=Math.min(3,Math.ceil(stars/5));if(n)rw.inv={star:n};if(cg.ev.includes('shoot'))rw.gems=1;
+    const got=[{n:`星星 ×${stars}`,ic:USE_ART?'<img class="fic" src="assets/rf_star.webp" alt="">':'⭐'}];
+    if(falls)got.push({n:`爬回屋頂 ×${falls}`,ic:'🐾'});
+    cgFinish(tier,rw,got,stars?null:'「一顆也沒撿到……不過月亮很圓。」');
   }
 }
 /* ---------- 01 小貓釣魚 ---------- */
