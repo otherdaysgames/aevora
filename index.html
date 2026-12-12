@@ -525,10 +525,35 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .pvw.res{margin-top:10px}
 .upcard{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(#f3e2a855,var(--card))}.upcard div{flex:1}.upcard small{display:block;font-size:12px;color:var(--soft)}
 .uplock{display:block;width:100%;margin-top:10px;opacity:.8;text-align:center;border:1px dashed var(--line);border-radius:10px;background:none;padding:6px;color:inherit}.uplock u{color:var(--gold)}
+#cs{position:fixed;inset:0;z-index:300;display:none;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:inherit}#cs.on{display:block}#cs.bye{opacity:0;transition:opacity .5s}
+.csbg{position:absolute;inset:-4%;background:#1a1426 center/cover no-repeat;will-change:transform}
+#cs.mem .csbg{filter:blur(2.5px) saturate(.75) brightness(1.08) sepia(.2)}.csmem{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#fff9 85%,#fff 100%)}#cs.mem .csmem{opacity:1}
+.csparts{position:absolute;inset:0;pointer-events:none}.csparts.motes,.csparts.mem{background-image:radial-gradient(2px 2px at 20% 30%,#fff6c0,transparent),radial-gradient(2px 2px at 70% 60%,#fff6c0,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(2px 2px at 85% 25%,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 15%,#fff6c0,transparent);background-size:100% 100%;animation:csmote 9s linear infinite}
+.csparts.mem{background-image:radial-gradient(3px 3px at 20% 30%,#cfeaff,transparent),radial-gradient(3px 3px at 70% 60%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#cfeaff,transparent),radial-gradient(3px 3px at 85% 25%,#fff,transparent),radial-gradient(2px 2px at 10% 70%,#cfeaff,transparent),radial-gradient(3px 3px at 55% 15%,#fff,transparent)}
+@keyframes csmote{0%{background-position:0 0;opacity:.4}50%{opacity:1}100%{background-position:0 -120px;opacity:.4}}
+.csbead{position:absolute;left:50%;top:62%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe6ff 30%,#5aa7d8 70%,#2c5f8a);box-shadow:0 0 30px 10px #9fd8ffaa,0 0 80px 30px #9fd8ff55;animation:csbead 2.2s ease-out forwards}
+@keyframes csbead{from{transform:translateY(60px) scale(.4);opacity:0}to{transform:translateY(-60px) scale(1);opacity:1}}
+.cschars{position:absolute;inset:0;pointer-events:none}.csch{position:absolute;bottom:24%;opacity:0;transition:opacity .6s,transform .6s,filter .4s}.csch.in{opacity:1}
+.csch.l{left:4%;transform:translateX(-20px)}.csch.r{right:4%;transform:translateX(20px)}.csch.c{left:50%;transform:translateX(-50%)}.csch.l.in,.csch.r.in{transform:none}
+.csch img{height:min(34vh,260px);display:block;filter:drop-shadow(0 6px 10px #0006)}.csch.dim{filter:brightness(.6) saturate(.7)}
+.csemo{display:flex;align-items:center;justify-content:center;width:min(30vh,200px);height:min(30vh,200px);font-size:min(20vh,130px);border-radius:50%;background:radial-gradient(#f7f1e8cc,#d9b77855 70%,transparent 72%)}
+.csch.breathe>*{animation:csbr 3.4s ease-in-out infinite;transform-origin:50% 100%}.csch.sway>*{animation:cssw 4s ease-in-out infinite;transform-origin:50% 100%}.csch.pop>*{animation:cspop .4s ease-out,csbr 3.4s 0.4s ease-in-out infinite}
+@keyframes csbr{50%{transform:scale(1.015,1.025)}}@keyframes cssw{25%{transform:rotate(-1.2deg)}75%{transform:rotate(1.2deg)}}@keyframes cspop{40%{transform:translateY(-10px)}}
+.csdlg{position:absolute;left:4%;right:4%;bottom:4%;min-height:22%;padding:14px 18px 22px;border-radius:16px;background:linear-gradient(#fbf6ecf2,#f3e9d6f2);border:2px solid #b89a6a;box-shadow:0 8px 24px #0006;color:#3f2e22;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s}
+.csdlg.on{opacity:1;transform:none}.csdlg b{display:inline-block;margin-top:-30px;padding:3px 14px;border-radius:10px;background:#5a3f2c;color:#f3d38a;font-size:15px;position:relative;top:-6px}.csdlg p{font-size:18px;line-height:1.7;margin:2px 0 0}
+.csnext{position:absolute;right:16px;bottom:8px;font-style:normal;color:#b89a6a;animation:csnx 1s ease-in-out infinite}@keyframes csnx{50%{transform:translateY(3px)}}
+.csnarr{position:absolute;left:5%;right:5%;top:38%;padding:14px 10px;border-radius:16px;background:radial-gradient(ellipse,#0007,#0000 75%);text-align:center;font-size:20px;line-height:1.8;color:#fff;text-shadow:0 2px 8px #000a,0 0 20px #0006;opacity:0;transform:translateY(8px);transition:opacity 1.1s,transform 1.1s;pointer-events:none}.csnarr.on{opacity:1;transform:none}
+#cs.mem .csnarr{color:#4a3a5a;text-shadow:0 0 12px #fff,0 0 4px #fff;background:radial-gradient(ellipse,#fff9,#fff0 75%)}
+.csbadge{position:absolute;left:50%;top:18%;transform:translate(-50%,-10px);background:#2c2440e6;border:1px solid #9fd8ff;border-radius:14px;padding:10px 22px;text-align:center;color:#e8f6ff;opacity:0;transition:opacity .6s,transform .6s}.csbadge.on{opacity:1;transform:translate(-50%,0)}.csbadge small{display:block;font-size:12px;color:#9fd8ff}.csbadge b{display:block;font-size:20px}.csbadge em{font-style:normal;font-size:11px;opacity:.8}
+.cscard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#120e1c;color:#f3e9d6;opacity:0;pointer-events:none;transition:opacity 1.4s}.cscard.on{opacity:1}
+.cscard small{font:600 11px system-ui;letter-spacing:.25em;color:#d9b778}.cscard b{font-size:38px;letter-spacing:.15em}.cscard i{font-style:italic;font-family:Georgia,serif;color:#b9aed9}.cscard em{font-style:normal;margin-top:14px;font-size:15px;letter-spacing:.3em;color:#d9b778}.cscard p{margin-top:26px;font-size:14px;color:#cfc4e6}
+.csfade{position:absolute;inset:0;pointer-events:none;opacity:1;background:#000;transition:opacity .9s,background .2s}.csfade.clear{opacity:0}.csfade.white{background:#fff;opacity:1}.csfade.black{background:#000;opacity:1}
+.csskip{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;background:#0006;color:#fff;border:1px solid #fff5;border-radius:99px;padding:5px 12px;font-size:13px}
 .xpf{position:fixed;z-index:99;transform:translate(-50%,0);font:700 13px system-ui;color:#f3d38a;background:#3a281bd9;border-radius:99px;padding:2px 9px;white-space:nowrap;pointer-events:none;animation:xpf 1.5s ease-out forwards}@keyframes xpf{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px)}}
 .lvban{position:fixed;z-index:98;left:50%;top:64px;transform:translateX(-50%);width:min(340px,90vw);background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0005;animation:lvin .35s ease-out;transition:opacity .5s,transform .5s}.lvban.out{opacity:0;transform:translate(-50%,-14px)}.lvban b{display:block;color:#f3d38a;font-size:15px}.lvban small{font-size:12px;line-height:1.5}@keyframes lvin{from{opacity:0;transform:translate(-50%,-14px)}}
 .skbar.ready{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77855}.skbar .nx{color:inherit;font-size:12px}.skbar .nx b{color:var(--gold)}
 .grw{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gl{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;border:1px solid var(--line)}.gl>div{flex:1}.gl b{font-size:14px}.gl small{display:block;font-size:11.5px;color:var(--soft)}.gl em{font:600 11px system-ui;font-style:normal;color:var(--soft);white-space:nowrap}.gl .gn{font:700 12px system-ui;width:34px;color:var(--soft)}
+.gtier{margin:8px 0 0;display:flex;gap:8px;align-items:baseline}.gtier b{font-size:13px;color:var(--gold)}.gtier small{font-size:11px;color:var(--soft)}
 .gl.on{background:#d9b77822;border-color:#d9b778}.gl.on em,.gl.on .gn{color:var(--gold)}.gl.fut{opacity:.5;border-style:dashed}
 .skbar{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;width:100%;margin:2px 0 6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:left}
 .skbar b{font-size:13px}.skbar .rushbar{grid-column:1/-1;height:7px;margin:0}.skbar em{font:700 12px system-ui;font-style:normal;color:var(--gold)}.skbar small{grid-column:1/-1;font-size:11px;color:var(--soft)}
@@ -808,7 +833,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.29.0'};
+const BUILD={devAllowed:true,ver:'v0.30.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2538,6 +2563,104 @@ function roomDone(html,reward){RULESNOW=null;
   $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
   $('home').onclick=leaveTower;
 }
+/* ===== 劇情演出系統 Cutscene Engine（2026-12-12，使用者規格）=====
+   CS.play(steps,{onEnd,skip}) 依序執行 steps。每個 step 是一個物件，常用欄位：
+   bg:'圖檔' (+cam:{s,x,y} 起始鏡頭, to:{s,x,y,t} 慢慢推到, blur:1 記憶模糊, origin:[x%,y%])
+   ch:{id,img|emoji,side:'l'|'r'|'c',anim:'breathe'|'sway'}　hide:'id'　pose:{id,img}
+   say:'名字', t:'台詞'（逐字，點擊繼續）　narr:'旁白'（畫面中央淡入，點擊繼續）　float:'字'（不需點，自動淡入淡出）
+   wait:ms　fade:'white'|'black'|'clear' (+t)　parts:'motes'|'mem'|'' 光粒　bead:1 琉璃珠升起　sfx:'glass'|'page'|'wind'
+   badge:{h,t,s} 收錄提示　card:{en,t,sub,line} 章節卡（點擊繼續）
+   音樂：目前沒有音檔，sfx 用 WebAudio 合成；之後有音檔再接 CS.music。 */
+const CS={live:false,
+  play(steps,o){o=o||{};this.steps=steps;this.i=-1;this.o=o;this.live=true;this.chars={};
+    let el=$('cs');if(!el){el=document.createElement('div');el.id='cs';document.body.appendChild(el)}
+    el.innerHTML=`<div class="csbg" id="csbg"></div><div class="csmem"></div><div class="csparts" id="csparts"></div><div class="cschars" id="cschars"></div>
+      <div class="csnarr" id="csnarr"></div><div class="csdlg" id="csdlg"><b id="csname"></b><p id="cstext"></p><i class="csnext">▼</i></div>
+      <div class="cscard" id="cscard"></div><div class="csbadge" id="csbadge"></div><div class="csfade" id="csfade"></div>
+      <button class="csskip" id="csskip">跳過 ››</button>`;
+    el.className='on';el.onclick=e=>{if(e.target.id==='csskip')return;this.tap()};
+    $('csskip').onclick=e=>{e.stopPropagation();this.end()};
+    this.next()},
+  tap(){if(this.typing){this.typing.done();return}if(this.waitTap){const f=this.waitTap;this.waitTap=null;f()}},
+  next(){if(!this.live)return;this.i++;const s=this.steps[this.i];if(!s){this.end();return}this.run(s)},
+  after(ms){clearTimeout(this.tm);this.tm=setTimeout(()=>this.next(),ms||0)},
+  run(s){const R=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(s.sfx)this.sfx(s.sfx);
+    if(s.parts!==undefined){const p=$('csparts');p.className='csparts '+(s.parts||'');p.innerHTML=''}
+    if(s.bg!==undefined){const b=$('csbg'),c=s.cam||{s:1,x:0,y:0};
+      b.style.transition='none';b.style.backgroundImage=s.bg?`url(${s.bg})`:'none';b.style.transformOrigin=s.origin?s.origin.map(v=>v+'%').join(' '):'50% 50%';
+      b.style.transform=`scale(${c.s}) translate(${c.x||0}%,${c.y||0}%)`;$('cs').classList.toggle('mem',!!s.blur);void b.offsetWidth;
+      if(s.to&&!R){b.style.transition=`transform ${s.to.t||6000}ms ease-in-out`;b.style.transform=`scale(${s.to.s}) translate(${s.to.x||0}%,${s.to.y||0}%)`}}
+    if(s.ch){const c=s.ch,w=$('cschars');let e=this.chars[c.id];if(!e){e=document.createElement('div');w.appendChild(e);this.chars[c.id]=e}
+      e.className=`csch ${c.side||'l'} ${c.anim||'breathe'}`;e.innerHTML=c.img?`<img src="${c.img}" alt="">`:`<span class="csemo">${c.emoji||'?'}</span>`;requestAnimationFrame(()=>e.classList.add('in'))}
+    if(s.pose){const e=this.chars[s.pose.id];if(e){e.innerHTML=s.pose.img?`<img src="${s.pose.img}" alt="">`:`<span class="csemo">${s.pose.emoji}</span>`;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+    if(s.hide){const e=this.chars[s.hide];if(e){e.classList.remove('in');delete this.chars[s.hide];setTimeout(()=>e.remove(),600)}}
+    if(s.speak!==undefined)Object.entries(this.chars).forEach(([k,e])=>e.classList.toggle('dim',!!s.speak&&k!==s.speak));
+    if(s.bead){const p=$('csparts');p.insertAdjacentHTML('beforeend','<i class="csbead"></i>')}
+    if(s.fade){const f=$('csfade');f.className='csfade '+s.fade;f.style.transitionDuration=(s.t||900)+'ms';return this.after((s.t||900)+80)}
+    if(s.say!==undefined){$('csnarr').classList.remove('on');const d=$('csdlg');d.classList.add('on');$('csname').textContent=s.say;this.type($('cstext'),s.t,()=>{this.waitTap=()=>this.next()});return}
+    $('csdlg').classList.remove('on');
+    if(s.narr){const n=$('csnarr');n.classList.remove('on');n.innerHTML=s.narr;void n.offsetWidth;n.classList.add('on');setTimeout(()=>{this.waitTap=()=>{n.classList.remove('on');this.after(350)}},R?0:700);return}
+    if(s.float){const n=$('csnarr');n.innerHTML=s.float;n.classList.add('on');setTimeout(()=>n.classList.remove('on'),(s.ms||2600)-700);return this.after(s.ms||2600)}
+    if(s.badge){const b=$('csbadge');b.innerHTML=`<small>${s.badge.h}</small><b>${s.badge.t}</b><em>${s.badge.s||''}</em>`;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800);return this.after(3000)}
+    if(s.card){const c=$('cscard');c.innerHTML=`<small>${s.card.en||''}</small><b>${s.card.t}</b><i>${s.card.sub||''}</i><em>${s.card.end||''}</em><p>${s.card.line||''}</p>`;c.classList.add('on');
+      setTimeout(()=>{this.waitTap=()=>{c.classList.remove('on');this.after(600)}},1500);return}
+    this.after(s.wait||0)},
+  type(el,t,done){const R=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0;const txt=t||'';
+    const fin=()=>{clearInterval(iv);el.textContent=txt;this.typing=null;done()};
+    const iv=setInterval(()=>{i++;el.textContent=txt.slice(0,i);if(i>=txt.length)fin()},R?1:45);this.typing={done:fin}},
+  end(){if(!this.live)return;this.live=false;clearTimeout(this.tm);this.typing=null;this.waitTap=null;const el=$('cs');el.classList.add('bye');
+    setTimeout(()=>{el.className='';el.innerHTML=''},500);const f=this.o.onEnd;this.o={};f&&f()},
+  ac:null,
+  sfx(k){try{const A=this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
+    const tone=(f,st,dur,vol,type)=>{const o=A.createOscillator(),g=A.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+dur);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+dur+.05)};
+    if(k==='glass'){[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.06))}
+    if(k==='page'){tone(380,0,.12,.03,'triangle')}
+    if(k==='wind'){const n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5;n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.linearRampToValueAtTime(0,t+2);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t)}
+  }catch(e){}}
+};
+/* 第 10 關首次通關：蘑菇長老的劇情（使用者 16:41 的五幕；台詞沿用既有故事＋使用者新增） */
+function elderScene(onEnd){const cn=catNm(),EL={id:'elder',emoji:'🍄',side:'l'},CT='assets/';
+  CS.play([
+    {bg:CT+'pc_forest_first.webp',origin:[0,12],cam:{s:2.3},to:{s:2.5,t:16000},parts:'motes',sfx:'wind'},
+    {fade:'clear',t:1200},
+    {ch:EL},{wait:500},
+    {speak:'elder',say:'蘑菇長老',t:'呵呵……原來是你。好久不見了。'},
+    {ch:{id:'cat',img:CT+'cat_sit.webp',side:'r',anim:'sway'},speak:'cat',say:cn,t:'你認識我？'},
+    {speak:'elder',say:'蘑菇長老',t:'怎麼，連我也忘了？'},
+    {speak:'cat',say:cn,t:'不知道……但你的聲音，好像在哪裡聽過。'},
+    {speak:'',narr:'長老放下手中的撲克牌，抬頭望向你。'},
+    {speak:'elder',say:'蘑菇長老',t:'原來如此……這一次，你們又一起來了。'},
+    {pose:{id:'cat',img:CT+'cat_surprised.webp'},speak:'cat',say:cn,t:'……又？'},
+    {speak:'',wait:1800},
+    {float:'長老沒有回答，只是微微笑著。',ms:2600},
+    {speak:'elder',say:'蘑菇長老',t:'有些事情，還是讓你們自己慢慢想起來吧。'},
+    {speak:'',bead:1,sfx:'glass',wait:2200},
+    {fade:'white',t:1400},
+    {hide:'elder'},{hide:'cat'},
+    {bg:CT+'pc_forest_friend.webp',blur:1,cam:{s:1.35,x:2},to:{s:1.25,x:-2,t:14000},parts:'mem'},
+    {fade:'clear',t:1600},
+    {narr:'一片熟悉的森林。'},
+    {narr:'有人在笑，而牠正追逐著那個人的腳步。'},
+    {narr:'可是，怎麼也看不清那個人的臉。'},
+    {sfx:'glass',badge:{h:'記憶琉璃珠・01',t:'似曾相識的森林',s:'已收錄至記憶琉璃珠'}},
+    {fade:'black',t:1200},
+    {bg:CT+'pc_forest_first.webp',origin:[0,12],cam:{s:2.4},parts:'motes'},
+    {ch:EL},{fade:'clear',t:1000},
+    {speak:'elder',say:'蘑菇長老',t:'看到那座塔了嗎？你們叫它遺忘之塔。'},
+    {hide:'elder',fade:'black',t:900},
+    {bg:CT+'map_life.webp',origin:[67,7],cam:{s:1},to:{s:2.2,t:7000},parts:'',blur:0},
+    {fade:'clear',t:1400},{wait:2600},
+    {say:'蘑菇長老',t:'被這個世界忘掉的東西，最後都會到那裡去。'},
+    {say:'蘑菇長老',t:'上一個走進去的人……我已經想不起她的名字了。'},
+    {fade:'black',t:1000},
+    {bg:CT+'pc_forest_first.webp',origin:[0,12],cam:{s:2.4},parts:'motes'},
+    {ch:{id:'cat',img:CT+'cat_sleep_ball.webp',side:'c',anim:'breathe'}},{fade:'clear',t:1000},
+    {narr:`${cn}沒有說話，只是把尾巴捲得緊緊的。`},
+    {fade:'black',t:1600},{hide:'cat'},
+    {card:{en:'AEVORA · THE WHISPERING FOREST',t:'低語森林',sub:'The Whispering Forest',end:'森林篇・完',line:'有些遺忘，或許只是另一種等待。'}}
+  ],{onEnd});
+}
 /* 樓主連戰 */
 function bossPlay(){
   const r=S.run,b=BOSSES[floorDef(r.floor).boss];
@@ -2562,7 +2685,9 @@ function bossClear(){
   gainExp(20);
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
   const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px">🃏</span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px">🔷</span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">🍄</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
-  roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);
+  const show=()=>roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);
+  if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();elderScene(show);return}
+  show();
   if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sys('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span><br><br>得到第 1 顆記憶琉璃珠。可以在森林地圖或個人資料裡重看。`),600)}
   if(first&&f===OPEN_FLOORS&&!S.towerClue){const _c=()=>{if($('sys').classList.contains('on'))return setTimeout(_c,400);towerClue()};setTimeout(_c,1400)}
 }
@@ -2763,11 +2888,13 @@ Object.assign(MATS,{
 const SKILL={
   max:5,need:[0,40,120,260,480,760,1100,1500,2000,2600],  /* 累計經驗到 need[i] → Lv i+1。max = 目前做好的最高等級；之後開放只要改 max */
   bot:{n:'植物學',i:'🌱',xp:{plant:2,newKind:15,harvest:5,mutate:30,cross:50},how:'種植 +2・收成 +5・第一次種新品種 +15・發現變異 +30・培育新品種 +50',
-    t:['','植物學徒','幼苗照護者','花園管理者','植物研究員','魔法園藝師','自然術士','植物培育師','溫室主人','月光園藝師','傳奇植物學家'],
-    unl:['','種子包上看得到兩種屬性','收成時有機會長出「變異植物」','花園擴建：+2 格和 1 個育苗床','變異植物會掉下變異種子','相鄰的兩種變異植物可以雜交出新品種','製作魔法肥料','自動灌溉裝置','建造魔法玻璃溫室','開闢月光花園','培育傳說級植物']},
+    t:['','植物學徒','綠芽照護者','花園管理者','異種探索者','魔法育種師','自然術士','森林園藝師','琉璃溫室主人','月光培育師','自然之賢者'],
+    unl:['','種子包上看得到兩種屬性','收成時有機會長出「變異植物」','花園擴建：+2 格和 1 個育苗床','變異植物會掉下變異種子','相鄰的兩種變異植物可以雜交出新品種','魔法肥料','自動灌溉、再次擴建','琉璃魔法溫室','月光花園','傳說植物培育']},
   alc:{n:'魔藥學',i:'⚗️',xp:{brew:3,newProfile:20,newPotion:30,gift:12,myRec:25},how:'煉藥 +3・新組合 +20・新魔藥 +30・送禮 +12・取名招牌 +25',
-    t:['','見習調藥師','藥草記錄者','實驗桌主人','魔藥研究員','招牌調藥師','萃取術士','祕方守護者','鍊金工房主人','星月調藥師','傳奇魔藥師'],
-    unl:['','自由研究：每種新組合都寫進實驗筆記','放材料時可以預覽鍋子裡的屬性','實驗桌升級：第 4 格和「雲霧蒸餾」','3★ 魔藥可以送給客人，換稀有種子','替沒有名字的配方取名，變成你的招牌','新的萃取手法','保存魔藥不會變質的祕方櫃','鍊金工房','用星象決定煉藥時機','傳說中的魔藥']},
+    t:['','見習調藥師','魔藥學徒','魔藥調製師','配方研究員','魔法煉金師','魔藥創造者','元素轉化師','高階煉金術師','秘法研究者','傳奇魔藥師'],
+    unl:['','自由研究：每種新組合都寫進實驗筆記','放材料時可以預覽鍋子裡的屬性','實驗桌升級：第 4 格和「雲霧蒸餾」','3★ 魔藥可以送給客人，換稀有種子','替沒有名字的配方取名，變成你的招牌','進階萃取技法','材料屬性轉化','特殊條件魔藥','傳說配方研究','自創專屬魔藥技法']},
+  tiers:[[1,'學徒階段','學習基礎操作，累積經驗就能升級'],[4,'職人階段','開始研究、創造與培育'],[7,'專家階段','進階工具、特殊空間、稀有材料'],[10,'大師階段','完成大師作品，取得稱號與證書']],
+  trial:[5,10],
   future:[['經營學','🏪','交易、委託','店面擴建與熟客'],['冒險學','🧭','探索、挑戰','新區域與探索能力'],['星象學','🔭','觀測、研究','天象預測'],['調香學','🌸','香氣創作','香水工坊'],['琉璃工藝','🔮','藝術製作','琉璃工坊']],
   up:{garden:{n:'花圃擴建',sk:'bot',lv:3,g:1500,d:'+2 格花圃，和 1 個育苗床（變異植物種在這裡，收成後會自己再長一次）'},
       lab:{n:'實驗桌升級',sk:'alc',lv:3,g:2000,d:'鍋子可以放第 4 份材料，多一種手法「雲霧蒸餾」（每種屬性 −1）'}},
@@ -2844,8 +2971,8 @@ function skBind(back){window.__skBack=back;$('panel').querySelectorAll('[data-sk
 function openGrowth(s,back){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp;
   openSheet(`<div class="labhd"><h2>${d.i} ${d.n}・成長手札</h2><button class="btn ghost sm" id="gback">返回</button></div>
   <p class="sub">現在：<b style="color:var(--gold)">Lv${l}「${d.t[l]}」</b>・經驗 ${x}<br>怎麼練：${d.how}</p>
-  <div class="grw">${d.t.slice(1).map((t,i)=>{const lv=i+1,st=lv<=l?'on':lv<=SKILL.max?'next':'fut';
-    return `<div class="gl ${st}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${d.unl[lv]}${Object.entries(SKILL.up).filter(([k,u])=>u.sk===s&&u.lv===lv).map(([k,u])=>`（${u.g.toLocaleString()} G${hasUp(k)?'・已完成':''}）`).join('')}</small></div><em>${lv<=l?'✦':st==='next'?`${SKILL.need[i]} EXP`:'之後開放'}</em></div>`}).join('')}</div>
+  <div class="grw">${d.t.slice(1).map((t,i)=>{const lv=i+1,st=lv<=l?'on':lv<=SKILL.max?'next':'fut',tr=SKILL.tiers.find(x=>x[0]===lv);
+    return `${tr?`<div class="gtier"><b>${tr[1]}</b><small>${tr[2]}</small></div>`:''}<div class="gl ${st}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${d.unl[lv]}${SKILL.trial.includes(lv)?'<br>🎓 之後會加入專業試煉'+(lv===10?'，通過可得大師證書':''):''}${Object.entries(SKILL.up).filter(([k,u])=>u.sk===s&&u.lv===lv).map(([k,u])=>`（${u.g.toLocaleString()} G${hasUp(k)?'・已完成':''}）`).join('')}</small></div><em>${lv<=l?'✦':st==='next'?`${SKILL.need[i]} EXP`:'之後開放'}</em></div>`}).join('')}</div>
   <h2 style="margin-top:14px;font-size:18px">其他專業</h2><div class="grw">${[s==='bot'?'alc':'bot'].map(o=>`<button class="gl on" data-go="${o}" style="width:100%;text-align:left;color:inherit;background:none"><span class="gn">${SKILL[o].i}</span><div><b>${SKILL[o].n} Lv${skLv(o)}</b><small>${SKILL[o].t[skLv(o)]}</small></div><em>›</em></button>`).join('')}
   ${SKILL.future.map(f=>`<div class="gl fut"><span class="gn">${f[1]}</span><div><b>${f[0]}</b><small>${f[2]} → ${f[3]}</small></div><em>之後開放</em></div>`).join('')}</div>`);
   $('gback').onclick=()=>back?back():closeSheet();$('panel').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.go,back))}
@@ -3612,7 +3739,7 @@ function openBeads(back){
   <div class="beads">${Array.from({length:10},(_,i)=>{const f=(i+1)*10;return `<button class="beadslot" data-bd="${f}" ${have[f]?'':'disabled'}><span class="bead ${have[f]?'':'off'}"></span><small>${f===10?'低語森林':'？'}</small></button>`}).join('')}</div>
   <div class="tinfo" id="bdtx">${Object.keys(have).length?'點一顆琉璃珠，重看那段記憶。':'還沒有任何一顆。去低語森林深處，找蘑菇長老看看吧。'}</div>
   <p><button class="btn ghost" id="bdb">返回</button></p>`);
-  $('panel').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{$('bdtx').innerHTML=`<span class="mem">${CAT_MEMS[+b.dataset.bd]||''}</span>`});
+  $('panel').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{const f=+b.dataset.bd;$('bdtx').innerHTML=`<span class="mem">${CAT_MEMS[f]||''}</span>${f===10?'<p style="margin-top:8px"><button class="btn" id="bdplay">▶ 重看劇情</button></p>':''}`;const p=$('bdplay');if(p)p.onclick=()=>elderScene(()=>openBeads(back))});
   $('bdb').onclick=back||openTower;
 }
 /* 找不同：主題可以是蘑菇、貓咪，之後可以加植物、魔法物品 */
