@@ -432,7 +432,16 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .kettle svg{width:100%;height:100%;overflow:visible;display:block}
 .kettle.splash{animation:splash .45s ease-out}
 @keyframes splash{30%{transform:scale(1.07,.93)}65%{transform:scale(.97,1.04)}}
-.kettle.stir .swirl{animation:spin .6s ease-out}
+.kettle.stir .swirl{animation:spin .8s ease-out}
+.ladle{transform:translate(40px,0);transition:transform .3s}
+.kettle:not([disabled]) .ladle{animation:ladidle 2.6s ease-in-out infinite}
+@keyframes ladidle{0%,100%{transform:translate(40px,0) rotate(0)}50%{transform:translate(36px,2px) rotate(-4deg)}}
+.kettle.stir .ladle{animation:ladstir .8s ease-in-out}
+@keyframes ladstir{0%{transform:translate(40px,0) rotate(0)}25%{transform:translate(0,9px) rotate(-10deg)}50%{transform:translate(-40px,0) rotate(-4deg)}75%{transform:translate(0,-6px) rotate(8deg)}100%{transform:translate(40px,0) rotate(0)}}
+.drops circle{opacity:0}
+.kettle.stir .drops circle{animation:drop .7s ease-out .15s}
+@keyframes drop{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-26px)}}
+.stirpips{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.stirpips i{width:11px;height:11px;border-radius:50%;border:2px solid #f3d58a;display:inline-block}.stirpips i.on{background:#f3d58a;box-shadow:0 0 8px #ffe39a}
 @keyframes spin{to{transform:rotate(360deg)}}
 .swirl{transform-box:fill-box;transform-origin:50% 50%}
 .bb{animation:bub 1.8s ease-in infinite;transform-box:fill-box}
@@ -442,8 +451,8 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .labscene.brewing{animation:glowb 1s ease-in forwards}
 .labscene.brewing .bb{animation-duration:.5s}
 @keyframes glowb{70%{box-shadow:inset 0 0 90px #fffc}100%{box-shadow:inset 0 0 160px #fff}}
-.stirhint{position:absolute;top:34px;left:0;right:0;text-align:center;font:700 15px system-ui;color:var(--gold);z-index:2;text-shadow:0 1px 3px #000}
-.stirhint.go{animation:tw 1.4s ease-in-out infinite}
+.stirhint{position:absolute;top:12px;left:50%;transform:translateX(-50%);text-align:center;font-size:15px;font-weight:700;color:#fbecc4;z-index:2;background:#2a1d16cc;padding:4px 14px;border-radius:14px;white-space:nowrap}.stirhint:empty{display:none}
+.stirhint.go:not(.on){animation:tw 1.4s ease-in-out infinite}
 .fires{display:flex;gap:6px;justify-content:center;margin:10px 0 2px}
 .fire{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;padding:4px}
 .fire span{font-size:20px;line-height:1.1}
@@ -584,7 +593,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.18'};
+const BUILD={devAllowed:true,ver:'v0.10.19'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -924,8 +933,10 @@ function cauldronSVG(col,items){
   <path d="M44 96 q10 50 60 58" stroke="#ffffff22" stroke-width="6" fill="none" stroke-linecap="round"/>
   <ellipse cx="115" cy="66" rx="90" ry="18" fill="#1d1930" stroke="#5a4f80" stroke-width="5"/>
   <ellipse class="liqel" cx="115" cy="68" rx="80" ry="13" fill="${col}"/>
-  <g class="swirl"><path d="M70 68 q45 -14 90 0 M85 72 q30 8 60 -2" stroke="#ffffff55" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-  ${fl2}${bubs}</svg>`;
+  <g transform="translate(115 68) scale(1 .16)"><g class="swirl"><path d="M0 0 m-8 0 a8 8 0 1 1 16 0 a18 18 0 1 1 -36 0 a30 30 0 1 1 60 0 a44 44 0 1 1 -88 0 a58 58 0 1 1 116 0" stroke="#ffffff" stroke-opacity=".55" stroke-width="2.4" vector-effect="non-scaling-stroke" fill="none" stroke-linecap="round"/></g></g>
+  ${fl2}${bubs}
+  <g transform="translate(115 70)"><g class="ladle"><path d="M2 -2 L34 -86" stroke="#5e3b22" stroke-width="9" stroke-linecap="round"/><path d="M2 -2 L34 -86" stroke="#a8743f" stroke-width="5.5" stroke-linecap="round"/><circle cx="35" cy="-88" r="4.5" fill="#7a4e2c"/><ellipse cx="0" cy="1" rx="11" ry="4.5" fill="#7a4e2c"/><ellipse cx="0" cy="0" rx="9" ry="3" fill="${col}" opacity=".9"/></g></g>
+  <g class="drops">${[0,1,2,3].map(i=>`<circle cx="${100+i*10}" cy="64" r="2.6" fill="${col}" style="--dx:${(i-1.5)*14}px"/>`).join('')}</g></svg>`;
 }
 function flyTo(fromEl,toEl,html,cb){
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -937,6 +948,7 @@ function flyTo(fromEl,toEl,html,cb){
   const an=f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-90}px) scale(1.15) rotate(160deg)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.45) rotate(320deg)`,opacity:.7}],{duration:560,easing:'ease-in'});
   an.onfinish=fin;setTimeout(fin,900);
 }
+const stirTxt=n=>`攪拌<span class="stirpips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 function openLab(){sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab()}
 function drawLab(){
   const cnt=k=>sel.filter(x=>x===k).length,full=sel.length>=maxSlots();
@@ -944,7 +956,7 @@ function drawLab(){
   openSheet(`<div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
   <p class="sub">${ready?`鍋裡有 ${sel.length} / ${maxSlots()} 份材料。${full?'鍋子滿了。':'還可以再加。'}選好火候，<b>點鍋子攪拌 3 下</b>就會煉成。`:`點下面的材料，把它丟進鍋子裡（最多 ${maxSlots()} 份）。沒有標準答案，任何組合都會煉出東西。`}</p>
   <div class="labscene m-${meth} ${USE_ART?'art':''}" id="lsc"><i class="shelfl"></i><i class="shelfr"></i>
-    <div class="stirhint ${ready?'go':''}" id="stirh">${ready?(stir?`攪拌 ${stir} / 3`:'點鍋子開始攪拌'):''}</div>
+    <div class="stirhint ${ready?'go':''} ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):'👆 點鍋子，用湯勺攪拌'):''}</div>
     <button class="kettle ${justAdded?'splash':''}" id="pot" aria-label="攪拌鍋子" ${ready?'':'disabled'}>${cauldronSVG(mixCol(sel),sel)}</button>
   </div>
   <div class="fires">${Object.entries(METHODS).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${m.i}</span>${m.n}</button>`).join('')}</div>
@@ -957,7 +969,7 @@ function drawLab(){
   $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(labBusy)return;meth=b.dataset.m;drawLab()});
   $('clr').onclick=()=>{if(labBusy)return;sel=[];stir=0;drawLab()};
   $('pot').onclick=()=>{if(labBusy||!sel.length)return;stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');
-    $('stirh').textContent=stir>=3?'咕嘟……咕嘟……':`攪拌 ${stir} / 3`;
+    $('stirh').classList.add('on');$('stirh').innerHTML=stir>=3?'咕嘟……咕嘟……✨':stirTxt(stir);
     if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');setTimeout(()=>{labBusy=false;stir=0;brew()},matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)}};
 }
 function brew(){
