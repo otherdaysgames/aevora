@@ -144,7 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{overflow-y:auto;overflow-x:hidden}
 .catimg image{transition:opacity .2s}
 .hot{cursor:pointer}
-.hot:hover .hl,.hot:focus .hl{opacity:.35}
+@media (hover:hover){.hot:hover .hl{opacity:.35}}.hot:focus-visible .hl{opacity:.35}
 .hl{opacity:0;transition:opacity .2s}
 .spark{animation:tw 1.8s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
@@ -516,7 +516,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.3'};
+const BUILD={devAllowed:true,ver:'v0.10.4'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -729,7 +729,7 @@ function sceneSVG(){
   <image href="${bg}" x="0" y="0" width="360" height="280" preserveAspectRatio="none"/>
   ${S.rain&&!night?`<defs><clipPath id="winclip"><circle cx="90" cy="100" r="44"/></clipPath></defs><g class="rain" clip-path="url(#winclip)">${rain.replace(/x1="(\d+(\.\d+)?)" y1="(\d+)"/g,(m,x,_,y)=>`x1="${+x+10}" y1="${+y+36}"`).replace(/y2="(\d+)"/g,(m,y)=>`y2="${+y+36}"`)}</g>`:''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="247" y="52" width="82" height="150" rx="6" fill="#fff"/></g>
-  <g class="hot" data-h="bottle">${f[3]?`<circle cx="302" cy="118" r="20" fill="#ffe9a8" opacity=".1"/><image href="${ART.obj.bottle[1]}" x="284" y="96" width="36" height="40"/>`:`<image href="${ART.obj.bottle[0]}" x="282" y="102" width="40" height="34"/>`}${spark(316,98,canFix[3])}<rect class="hl" x="284" y="96" width="36" height="42" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="bottle"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g>
   <g class="hot" data-h="collar"><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${CLR.y}" width="${CLR.w}" height="${CLR.w*0.69}"/>${spark(CLR.x+CLR.w,CLR.y+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${CLR.y}" width="${CLR.w}" height="${CLR.w*0.69}" rx="6" fill="#fff"/></g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
