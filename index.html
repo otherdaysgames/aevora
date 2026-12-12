@@ -56,6 +56,15 @@
 .wmap{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px #7a5c4055,0 4px 14px #0002;background:#f3e9d6}
 .wmap.walk{aspect-ratio:9/10}
 .wmsvg,.wmbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wmap.art::after{content:'';position:absolute;inset:0;pointer-events:none;background:#1b2148;mix-blend-mode:multiply;opacity:0;transition:opacity .4s}.wmap.art.night::after{opacity:.5}
+.wfog{position:absolute;left:52%;top:0;width:36%;height:22%;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#f4f1f8d0 0,#f4f1f880 45%,#f4f1f800 72%);animation:wfog 9s ease-in-out infinite alternate}
+@keyframes wfog{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.wart{position:absolute;background:none;border:0;padding:0;border-radius:18px;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.wart:active{background:#fff3}.wart.glow{animation:wartglow 2s ease-in-out infinite}
+@keyframes wartglow{0%,100%{box-shadow:0 0 0 0 #ffe9a800}50%{box-shadow:0 0 18px 6px #ffe9a8aa}}
+.wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
+.wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
+.wpill.lock,.wpill.fog{color:#7d6b5c;background:#efe9e0cc}
 .wspot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;color:#3f2e22;font:inherit;cursor:pointer;min-width:64px}
 .wspot .wsi{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#fbf6ec;box-shadow:0 0 0 2px #7a5c40,0 3px 6px #0003;transition:transform .15s}
 .wspot .wsi img{width:100%;height:100%;object-fit:contain}
@@ -516,7 +525,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.5'};
+const BUILD={devAllowed:true,ver:'v0.10.6'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1088,7 +1097,10 @@ function openFate(){
 /* ---------- 世界地圖（v0.9.6） ----------
    出門 → 打開地圖，點地標直接進入原本的功能。沒有走路、沒有移動時間。
    座標系 360×480（美術畫布 1440×1920，4 倍）。正式水彩地圖來了以後，換掉 WMAP.bg 和各地標的 img 就好。 */
-const WMAP={W:360,H:480,bg:null,
+const WMAP={W:360,H:480,bg:'assets/map_life.webp',
+  // painted map: hit box (x,y = centre, w,h) and status pill under the painted label (lx,ly)
+  art:{far:{x:66,y:68,w:90,h:70,lx:78,ly:102},tower:{x:244,y:52,w:80,h:80,lx:247,ly:89},forest:{x:250,y:165,w:140,h:70,lx:298,ly:165},
+       town:{x:70,y:155,w:120,h:80,lx:98,ly:197},home:{x:162,y:265,w:100,h:80,lx:169,ly:307},walk:{x:300,y:268,w:110,h:70,lx:308,ly:303}},
   spots:{
     home:  {n:'魔法小屋',x:186,y:262,i:'🏡',d:'回家'},
     town:  {n:'晨霧小鎮',x:276,y:356,i:'🥐',d:'麵包店・委託'},
@@ -1117,6 +1129,9 @@ function wmapSVG(night){
 }
 function wmapSpot(k,extra){
   const p=WMAP.spots[k];const st=extra||{};
+  if(WMAP.bg&&WMAP.art[k]){const a=WMAP.art[k],pc=(v,m)=>v/m*100+'%',lk=/lock|fog/.test(st.cls||'')&&k!=='far';
+    return `<button class="wart ${st.cls||''}" id="ws_${k}" aria-label="${p.n}" style="left:${pc(a.x-a.w/2,WMAP.W)};top:${pc(a.y-a.h/2,WMAP.H)};width:${pc(a.w,WMAP.W)};height:${pc(a.h,WMAP.H)}" ${st.dis?'disabled':''}></button>
+  <div class="wpill ${st.cls||''}" style="left:${pc(a.lx,WMAP.W)};top:${pc(a.ly,WMAP.H)}">${lk?'🔒 ':''}${st.d||p.d}${st.badge?`<em>${st.badge}</em>`:''}</div>`;}
   return `<button class="wspot ${st.cls||''}" id="ws_${k}" style="left:${p.x/WMAP.W*100}%;top:${p.y/WMAP.H*100}%" ${st.dis?'disabled':''}>
   <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:p.i}${st.badge?`<em>${st.badge}</em>`:''}</span><b>${p.n}</b><small>${st.d||p.d}</small></button>`;
 }
@@ -1125,7 +1140,7 @@ function openOut(){
   const open=S.fixed[2],night=S.phase>=2,cat=catOpen();
   const left=cat?encLeft():0;
   openSheet(`<div class="wmhead"><div><div class="dh">AEVORA · 翡翠森域</div><h2 style="margin:0">世界地圖</h2></div><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
-  <div class="wmap ${night?'night':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${WMAP.bg}" alt="">`:wmapSVG(night)}
+  <div class="wmap ${night?'night':''} ${WMAP.bg?'art':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${WMAP.bg}" alt=""><div class="wfog"></div>`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
     ${wmapSpot('forest',{cls:open?'':'lock',d:open?`地下城・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
