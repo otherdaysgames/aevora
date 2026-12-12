@@ -857,7 +857,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.33.0'};
+const BUILD={devAllowed:true,ver:'v0.33.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -4777,10 +4777,9 @@ let catTab='care';
 function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond'),hearts=Math.ceil(bl/2);
   const T={care:'陪伴',grow:'成長',kitchen:'廚房',travel:'旅行',wear:'衣櫥',album:'紀念冊'};
   let body='';
-  if(catTab==='care')body=`<div class="list">
+  if(catTab==='care')body=`<h3 style="margin:8px 0 4px">🍽️ 餵食和撫摸</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
     <div class="item"><span style="font-size:26px">🤲</span><div class="t"><b>撫摸</b><small>${care.petDay===S.day?'今天已經摸過了（牠假裝不在意）':'每天一次，親密度 +1'}</small></div><button class="btn" id="cpet" style="min-height:40px;padding:6px 12px">摸摸</button></div>
-    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div><button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px" ${(S.catFood[f]||0)>0?'':'disabled'}>餵牠</button></div>`).join('')}</div>
-    <p class="sub" style="margin-top:8px">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div>`;
+    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去麵包店買':'去廚房做'}</button>`}</div>`).join('')}</div>`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,lo=CATLV.need[l-1]||0,hi=CATLV.need[l];
     return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
     <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
@@ -4795,6 +4794,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   $('panel').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>openCat(b.dataset.ct));
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
+  $('panel').querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>b.dataset.get==='fish'?openBakery():openCat('kitchen'));
   $('panel').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>openCatPath(b.dataset.cg));
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{const f=b.dataset.cook,F=CATFOOD[f];if(!Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n))return;for(const [p,n] of Object.entries(F.need))S.inv[p]-=n;S.catFood[f]=(S.catFood[f]||0)+1;catGrow('magic',1);save();toast(`做好了一份${F.n}`);openCat()});
   const pt=$('cpet');if(pt)pt.onclick=()=>{const c=S.cat.care;if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond);track('cat');save();toast(`${catNm()}：「……就一下下喔。」（親密度 +1）`)}else toast(`${catNm()}把頭別過去，但沒有走開。`);catFace('happy',1800);openCat()};
@@ -4842,7 +4842,7 @@ function catTap(){
   say('白貓',`${line}<span class="catmenu"><button data-cm="pet">🤚 摸摸</button><button data-cm="care">🍽️ 照顧</button>${catOpen()?'<button data-cm="travel">🎒 旅行</button><button data-cm="album">💌 紀念冊</button>':''}</span>`);
   $('story').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const m=b.dataset.cm;
     if(m==='pet'){const c=S.cat.care;let t='「……就一下下喔。」';if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond);t='「……就一下下喔。」（親密度 +1）'}track('cat');catFace(pick(['happy','laugh']),2000);save();say('白貓',t)}
-    else if(m==='care')openCat();else if(m==='travel')openTravel();else openAlbum()});
+    else if(m==='care')openCat('care');else if(m==='travel')openTravel();else openAlbum()});
 }
 
 /* ---------- 主畫面 ---------- */
