@@ -382,6 +382,23 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .pillows{position:relative;height:110px;margin:16px 0}
 .pil{position:absolute;top:18px;width:30%;height:72px;border-radius:30px;border:2px solid #0003;background:linear-gradient(#f3c6c6,#c98a8a);font-size:30px;transition:left .35s ease-in-out}
 .pil.got{box-shadow:0 0 18px var(--gold)}
+.lcstage{position:relative;height:200px;margin:10px 0;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#3d3566 0 36%,transparent 37%),linear-gradient(#e9dcc3 0 40%,#7a5136 40% 42%,#a0714b 42% 100%)}
+.lcstage::before{content:'';position:absolute;left:0;right:0;top:42%;bottom:0;background:repeating-linear-gradient(90deg,#0000 0 58px,#0002 58px 60px)}
+.lcc{position:absolute;bottom:22px;width:28%;height:auto;border:0;background:none;padding:0;transition:left .45s ease-in-out;z-index:2}
+.lccsvg{width:100%;display:block;position:relative;z-index:2;transition:transform .35s ease}
+.lcc.lift .lccsvg{transform:translateY(-58px) rotate(-8deg)}
+.lcin{position:absolute;left:0;right:0;bottom:4px;height:64px;display:flex;align-items:flex-end;justify-content:center;z-index:1;font-size:26px}
+.lcin img{height:58px;object-fit:contain}.lcin .lccard.s{position:absolute;height:30px;bottom:6px;left:52%;transform:rotate(18deg)}
+.lcc.pick{animation:lcpk 1.2s ease-in-out infinite}.lcc.pick:nth-child(2){animation-delay:.2s}.lcc.pick:nth-child(3){animation-delay:.4s}
+@keyframes lcpk{50%{transform:translateY(-4px)}}
+.lcc.hopA{animation:lchopA .45s ease-in-out}.lcc.hopB{animation:lchopB .45s ease-in-out}
+@keyframes lchopA{50%{transform:translateY(-26px) scale(.96)}}@keyframes lchopB{50%{transform:translateY(10px) scale(1.04)}}
+.lcc.got .lccsvg{filter:drop-shadow(0 0 10px #ffe39a)}
+.lcdust{font-size:28px;animation:lcdu .8s ease-out forwards}@keyframes lcdu{to{opacity:0;transform:translateY(-14px) scale(1.4)}}
+.lccat{position:absolute;bottom:26px;left:-30%;width:26%;transition:left 1s ease-in-out,opacity .3s,transform .3s;z-index:1}
+.lccat img{width:100%;display:block}.lccat .lccard{position:absolute;width:30%;right:-6%;top:38%;transform:rotate(22deg)}
+.lccat.hide{opacity:0;transform:translateY(16px) scale(.85)}
+@media (prefers-reduced-motion:reduce){.lcc,.lccsvg,.lccat{transition:none}.lcc.hopA,.lcc.hopB,.lcc.pick{animation:none}}
 @media (prefers-reduced-motion:reduce){.bub,.bub.pop{animation:none}.diary>p{animation:none;opacity:1}.pil{transition:none}}
 .tower .dh,.enter .dh,.panel>.dh{font:700 12px/1.4 system-ui;letter-spacing:.22em;color:var(--mist)}
 .tgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-height:210px;overflow:auto;padding:4px;border-radius:12px;background:#1f1a33;border:1px solid var(--line)}
@@ -745,7 +762,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.23.1'};
+const BUILD={devAllowed:true,ver:'v0.24.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1726,23 +1743,45 @@ function openRunaway(){
       setTimeout(()=>openSheet(`<h2>找到了！</h2><p>角角菇被你抓到的時候，還在原地踏步。回到花園後，牠抖了抖菇傘，留下幾包會發光的種子，就安心地睡著了。</p>${lootHtml(rw)}<p style="margin-top:14px"><button class="btn" onclick="window.__close()">回家</button></p>`),500)}
     else{d.tried.push(i);b.classList.add('shake');setTimeout(openRunaway,400)}});
 }
-/* 稀有任務：消失的命運牌（白貓躲在哪個枕頭下） */
-function openLostCard(){
+/* 稀有任務：消失的命運牌（v2，2026-12-12 使用者：「這個牌卡好陽春」）
+   白貓叼著命運牌鑽進三個坐墊其中一個底下 → 坐墊洗來洗去 → 猜牠在哪個下面。 */
+const LCG={swaps:7,speed:[520,480,440,400,370,340,320]};
+const lcCushion=()=>`<svg viewBox="0 0 120 84" class="lccsvg"><ellipse cx="60" cy="76" rx="50" ry="7" fill="#0003"/>
+  <path d="M12 26 Q8 10 26 12 Q60 4 94 12 Q112 10 108 26 Q114 46 108 62 Q112 78 94 74 Q60 82 26 74 Q8 78 12 62 Q6 44 12 26Z" fill="#8f86c4" stroke="#5f5694" stroke-width="2.5"/>
+  <path d="M22 24 Q60 16 98 24 Q104 44 98 62 Q60 70 22 62 Q16 44 22 24Z" fill="none" stroke="#D9B778" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M60 30 l3 8 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z" fill="#D9B778"/>
+  <circle cx="12" cy="14" r="4" fill="#D9B778"/><circle cx="108" cy="14" r="4" fill="#D9B778"/><circle cx="12" cy="72" r="4" fill="#D9B778"/><circle cx="108" cy="72" r="4" fill="#D9B778"/></svg>`;
+function openLostCard(){rulesGate('lostcard',lcPlay)}
+function lcPlay(){
   const j=S.journal;const d=j.lc||(j.lc={cat:rnd(3)});d.pos=[0,1,2];d.busy=true;
-  const draw=(reveal)=>`<h2>🃏 消失的命運牌</h2><p class="sub" id="lcm">${reveal?'白貓叼著牌，鑽進了其中一個枕頭底下。看好喔……':'牠躲在哪一個下面？'}</p><div class="pillows">${[0,1,2].map(i=>`<button class="pil" data-pl="${i}" style="left:${d.pos[i]*35}%">${reveal&&i===d.cat?'🐈':'　'}</button>`).join('')}</div><p><button class="btn ghost" onclick="window.__close()">算了</button></p>`;
-  openSheet(draw(true));
-  const els=()=>[...$('panel').querySelectorAll('.pil')];
+  const art=USE_ART;
+  openSheet(`<h2>🃏 消失的命運牌</h2><p class="sub" id="lcm">白貓叼著你的命運牌跑過來……</p>
+  <div class="lcstage" id="lcst">${[0,1,2].map(i=>`<button class="lcc" data-pl="${i}" style="left:${4+d.pos[i]*32}%"><div class="lcin" id="lcin${i}"></div>${lcCushion()}</button>`).join('')}
+  <div class="lccat" id="lccat">${art?`<img src="${ART.cat.walk||'assets/cat_walk.webp'}" alt=""><img class="lccard" src="assets/fate_back.webp" alt="">`:'🐈🃏'}</div></div>
+  <p><button class="btn ghost" id="lcq">算了</button></p>`);
+  $('lcq').onclick=()=>{RULESNOW=null;window.__close()};
+  const els=()=>[...$('panel').querySelectorAll('.lcc')];const msg=t=>{const m=$('lcm');if(m)m.textContent=t};
+  const cat=$('lccat');
+  // 1) 白貓走到目標坐墊 → 坐墊抬起 → 鑽進去
+  setTimeout(()=>{if(!cat.isConnected)return;cat.style.left=(4+d.pos[d.cat]*32+3)+'%';msg('白貓叼著牌，鑽進了其中一個坐墊底下。看好喔……')},500);
+  setTimeout(()=>{if(!cat.isConnected)return;els()[d.cat].classList.add('lift')},1300);
+  setTimeout(()=>{if(!cat.isConnected)return;cat.classList.add('hide')},1700);
+  setTimeout(()=>{if(!cat.isConnected)return;els()[d.cat].classList.remove('lift')},2100);
+  // 2) 洗坐墊，越來越快
   let n=0;
-  const swap=()=>{if(!$('lcm'))return;if(n===0)els()[d.cat].textContent='　';
-    if(n>=6){d.busy=false;$('lcm').textContent='牠躲在哪一個下面？';return}
-    const a=rnd(3),b=(a+1+rnd(2))%3;const ia=d.pos.indexOf(a),ib=d.pos.indexOf(b);d.pos[ia]=b;d.pos[ib]=a;
-    els().forEach((e,i)=>e.style.left=d.pos[i]*35+'%');n++;setTimeout(swap,450)};
-  setTimeout(swap,1100);
-  els().forEach((e,i)=>e.onclick=()=>{if(d.busy)return;d.busy=true;
-    els()[d.cat].textContent='🐈';
-    if(i===d.cat){e.classList.add('got');rareDone();const first=!S.fateExtra;S.fateExtra=true;const rw=first?null:{gems:2};if(rw)giveReward(rw);save();
-      setTimeout(()=>{openSheet(`<h2>找到了！</h2><p>白貓不情願地吐出牌。牌的背面多了一個小小的貓掌印。</p>${first?`<div class="cards"><div></div><div class="fc up"><b>白貓</b><small>今天客人付的錢多 30%。</small></div><div></div></div><p class="sub">✦ 得到特殊命運牌「白貓」，以後抽牌有機會抽到它。</p>`:lootHtml(rw)}<p><button class="btn" id="tf">去抽今天的牌</button></p>`);$('tf').onclick=openFate},600)}
-    else{e.classList.add('shake');$('lcm').textContent='不是這個！白貓從另一個枕頭探出頭來，看起來很得意。';setTimeout(openLostCard,1300)}});
+  const swap=()=>{if(!$('lcm'))return;
+    if(n>=LCG.swaps){d.busy=false;msg('白貓躲在哪一個坐墊下面？點一個掀開看看。');els().forEach(e=>e.classList.add('pick'));return}
+    const a=rnd(3),b=(a+1+rnd(2))%3;const ia=d.pos.indexOf(a),ib=d.pos.indexOf(b);d.pos[ia]=b;d.pos[ib]=a;const sp=LCG.speed[n]||320;
+    els().forEach((e,i)=>{e.style.transitionDuration=sp+'ms';e.style.left=(4+d.pos[i]*32)+'%';if(i===ia||i===ib){e.classList.remove('hopA','hopB');void e.offsetWidth;e.classList.add(i===ia?'hopA':'hopB');e.style.animationDuration=sp+'ms'}});
+    n++;setTimeout(swap,sp+60)};
+  setTimeout(swap,2500);
+  els().forEach((e,i)=>e.onclick=()=>{if(d.busy)return;d.busy=true;els().forEach(x=>x.classList.remove('pick'));
+    const show=(k,ok)=>{$('lcin'+k).innerHTML=art?`<img src="${ok?'assets/cat_peek.webp':'assets/cat_peek.webp'}" alt=""><img class="lccard s" src="assets/fate_back.webp" alt="">`:'🐈🃏';els()[k].classList.add('lift','open')};
+    if(i===d.cat){show(i,true);e.classList.add('got');msg('找到了！白貓叼著牌，一臉被抓包的樣子。');rareDone();const first=!S.fateExtra;S.fateExtra=true;const rw=first?null:{gems:2};if(rw)giveReward(rw);save();
+      setTimeout(()=>{RULESNOW=null;openSheet(`<h2>找到了！</h2><p>白貓不情願地吐出牌。牌的背面多了一個小小的貓掌印。</p>${first?`<div class="cards"><div></div><div class="fc up"><b>白貓</b><small>今天客人付的錢多 30%。</small></div><div></div></div><p class="sub">✦ 得到特殊命運牌「白貓」，以後抽牌有機會抽到它。</p>`:lootHtml(rw)}<p><button class="btn" id="tf">去抽今天的牌</button></p>`);$('tf').onclick=openFate},1500)}
+    else{e.classList.add('lift','open','empty');$('lcin'+i).innerHTML='<span class="lcdust">💨</span>';msg('空的！……另一個坐墊動了一下。');
+      setTimeout(()=>{if(!$('lcm'))return;show(d.cat,false);msg('白貓從那個坐墊底下探出頭來，看起來很得意。再來一次？')},900);
+      setTimeout(()=>{if($('lcm'))lcPlay()},2600)}});
 }
 const MIDNIGHT={n:'午夜的客人',want:'midnight',h:'想找回記憶',say:'……我忘了自己是誰。有沒有一瓶，能讓人想起過去的藥？'};
 function earlyRest(){
@@ -3691,6 +3730,7 @@ const RULES_MORE={
   yarn:{t:'毛線球大冒險',goal:'拿著毛線球陪白貓玩。',how:['拖著毛線球跑，白貓就會追。','動得快牠會撲；放在牠旁邊不動，牠可能會抱住。'],win:'時間到時，玩得越開心收穫越好。',lose:'不會失敗。'},
   roof:{t:'屋頂散步',goal:'幫白貓在屋頂上跳過空隙。',how:['白貓會自己往前走。','點一下＝跳，按久一點＝跳更高。'],win:'走得越遠，收穫越好。',lose:'掉下去也沒關係，會再爬上來。'},
   fly:{t:'蝴蝶追逐戰',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
+  lostcard:{t:'消失的命運牌',goal:'找出叼著命運牌的白貓。',how:['白貓會鑽進三個坐墊其中一個底下。','坐墊會換來換去，越換越快，眼睛要跟好。','停下來後，點你覺得白貓在的那個。'],win:'猜中就拿回命運牌。',lose:'不會失敗，猜錯可以再來一次。'},
   fish:{t:'午後的小魚池',goal:'陪白貓撈魚。',how:['點水面，白貓就會伸爪去撈。','影子越大，可能越有料。'],win:'撈到越多越好。',lose:'不會失敗。'}
 };
 const RULES={
@@ -3712,6 +3752,7 @@ const RULES={
   yarn:{g:"陪白貓玩毛線球",k:[["🧶", "拖著毛線球跑"], ["🐱", "白貓會追"]],w:"玩得越開心越好",l:""},
   roof:{g:"幫白貓跳過屋頂",k:[["👆", "點一下跳"], ["✋", "按久跳更高"]],w:"走得越遠越好",l:""},
   fly:{g:"跟蝴蝶打招呼",k:[["🦋", "點蝴蝶"], ["🐾", "碰到就算"]],w:"碰到越多越好",l:""},
+  lostcard:{g:"找出叼走命運牌的白貓",k:[["🐈","白貓鑽進坐墊"],["🔀","坐墊會洗牌"],["👆","點牠躲的那個"]],w:"拿回命運牌",l:""},
   fish:{g:"陪白貓撈魚",k:[["👆", "點水面"], ["🐟", "影子大有料"]],w:"撈越多越好",l:""}
 };
 let RULESNOW=null,rulesShowing=false;
