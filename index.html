@@ -51,6 +51,7 @@
 .rm.hint{outline:4px solid #ffe27a;outline-offset:2px}.rm.hint::after{content:'✦';position:absolute;top:-6px;right:-2px;color:#ffd84a;font-size:18px}
 
 /* v0.9.6 世界地圖／散步地圖 */
+.wmhead.slim{align-items:center;margin-bottom:6px}.wmhead.slim h3{margin:0;font-size:16px}.wmfoot{margin:6px 2px 0;font-size:12px}
 .wmhead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:8px}
 .wmcount{font-size:13px;color:var(--soft);white-space:nowrap}.wmcount b{color:var(--gold);font-size:16px}
 .wmap{position:relative;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px #7a5c4055,0 4px 14px #0002;background:#f3e9d6}
@@ -62,10 +63,10 @@
 .wart{position:absolute;background:none;border:0;padding:0;border-radius:18px;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 .wart:active{background:#fff3}.wart.glow{animation:wartglow 2s ease-in-out infinite}
 @keyframes wartglow{0%,100%{box-shadow:0 0 0 0 #ffe9a800}50%{box-shadow:0 0 18px 6px #ffe9a8aa}}
-.wname{position:absolute;transform:translate(-50%,-100%);z-index:3;pointer-events:none;font-size:12.5px;letter-spacing:1px;color:#4a3423;background:linear-gradient(#fbf4e2,#efe2c4);border:1px solid #a8865c;padding:1px 9px;border-radius:3px;white-space:nowrap;box-shadow:0 2px 4px #0003;margin-top:-1px}
-.wname.lock,.wname.fog{color:#6d5c4c;background:linear-gradient(#f1ebe0,#e2d8c8)}
+.wname{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:11px;letter-spacing:.5px;color:#4a3423;background:#fbf4e2d0;border:1px solid #a8865c66;padding:0 7px;border-radius:9px;white-space:nowrap;box-shadow:0 1px 3px #0002}.wname em{position:absolute;top:-7px;right:-8px;min-width:15px;height:15px;border-radius:8px;background:#c0503a;color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 3px}
+.wname.lock,.wname.fog{color:#7d6b5c;background:#efe9e0b8}
 .wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
-.wmap.night .wname{color:#f3e9d6;background:linear-gradient(#3a3358,#2b2645);border-color:#b9a06a}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
+.wmap.night .wname{color:#f3e9d6;background:#2b2645c8;border-color:#b9a06a66}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
 .updbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:20px;padding:10px 18px;background:#5a3f2c;color:#fbf6ec;font:inherit;font-size:14px;box-shadow:0 4px 14px #0005;white-space:nowrap}
 .wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
 .wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
@@ -531,7 +532,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.12'};
+const BUILD={devAllowed:true,ver:'v0.10.13'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1140,7 +1141,7 @@ function wmapSpot(k,extra){
   const p=WMAP.spots[k];const st=extra||{};
   if(WMAP.bg&&WMAP.art[k]){const a=(WMAP.isNight&&WMAP.artNight||WMAP.art)[k],pc=(v,m)=>v/m*100+'%',lk=/lock|fog/.test(st.cls||'')&&k!=='far';
     return `<button class="wart ${st.cls||''}" id="ws_${k}" aria-label="${p.n}" style="left:${pc(a.x-a.w/2,WMAP.W)};top:${pc(a.y-a.h/2,WMAP.H)};width:${pc(a.w,WMAP.W)};height:${pc(a.h,WMAP.H)}" ${st.dis?'disabled':''}></button>
-  ${WMAP.codeLbl?`<div class="wname ${st.cls||''}" style="left:${pc(a.lx,WMAP.W)};top:${pc(a.ly-1,WMAP.H)}">${p.n}</div>`:''}<div class="wpill ${st.cls||''}" style="left:${pc(a.lx,WMAP.W)};top:${pc(a.ly,WMAP.H)}">${lk?'🔒 ':''}${st.d||p.d}${st.badge?`<em>${st.badge}</em>`:''}</div>`;}
+  ${WMAP.codeLbl?`<div class="wname ${st.cls||''}" style="left:${pc(a.lx,WMAP.W)};top:${pc(a.ly-4,WMAP.H)}">${lk?'🔒':''}${p.n}${st.badge?`<em>${st.badge}</em>`:''}</div>`:''}`;}
   return `<button class="wspot ${st.cls||''}" id="ws_${k}" style="left:${p.x/WMAP.W*100}%;top:${p.y/WMAP.H*100}%" ${st.dis?'disabled':''}>
   <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:p.i}${st.badge?`<em>${st.badge}</em>`:''}</span><b>${p.n}</b><small>${st.d||p.d}</small></button>`;
 }
@@ -1149,7 +1150,7 @@ function openOut(){
   const open=S.fixed[2],night=S.phase>=2,cat=catOpen();
   const left=cat?encLeft():0;
   WMAP.isNight=night;WMAP.codeLbl=!!WMAP.bg&&!(night&&WMAP.bgNight?WMAP.nightText:WMAP.dayText);
-  openSheet(`<div class="wmhead"><div><div class="dh">AEVORA · 翡翠森域</div><h2 style="margin:0">世界地圖</h2></div><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
+  openSheet(`<div class="wmhead slim"><h3>世界地圖</h3><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
   <div class="wmap ${night?'night':''} ${WMAP.bg?'art':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${night&&WMAP.bgNight?WMAP.bgNight:WMAP.bg}" alt="">${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
@@ -1158,8 +1159,7 @@ function openOut(){
     ${wmapSpot('walk',{cls:cat?(left?'glow':''):'lock',d:cat?`今日奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
     ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:rareOn('runaway')?'glow':''})}
   </div>
-  <p class="sub" style="margin:8px 2px 0">點地圖上的地方就能直接過去。${night?'夜深了，小鎮的燈都亮了。':''}</p>
-  ${cat?`<p class="sub" style="margin:2px">${tvPrepLine()}</p>`:''}`);
+  ${cat?`<p class="sub wmfoot">${tvPrepLine()}</p>`:''}`);
   save();
   $('ws_home').onclick=()=>window.__close();
   $('ws_town').onclick=openTown;
@@ -2259,13 +2259,12 @@ function openEnc(){
   const spots=Object.entries(WALK.spots).filter(([k])=>ENC[k]).map(([k,p])=>{const e=ENC[k],done=d.done.includes(k),dis=done||!left;
     if(WALK.bg){const a=Object.assign({},WALK.art[k],night&&WALK.artNight&&WALK.artNight[k]||{}),pc=(v,m)=>v/m*100+'%',c=done?'done':left?'glow':'lock';
       return `<button class="wart ${c}" data-enc="${k}" aria-label="${p.n}" style="left:${pc(a.x-a.w/2,WALK.W)};top:${pc(a.y-a.h/2,WALK.H)};width:${pc(a.w,WALK.W)};height:${pc(a.h,WALK.H)}" ${dis?'disabled':''}></button>
-      <div class="wname ${c}" style="left:${pc(a.lx,WALK.W)};top:${pc(a.ly-1,WALK.H)}">${e.i} ${p.n}</div><div class="wpill ${c}" style="left:${pc(a.lx,WALK.W)};top:${pc(a.ly,WALK.H)}">${done?'✓ 今天玩過了':e.n}</div>`}
+      <div class="wname ${c}" style="left:${pc(a.lx,WALK.W)};top:${pc(a.ly-4,WALK.H)}">${done?'✓':''}${p.n}</div>`}
     return `<button class="wspot ${done?'done':left?'glow':'lock'}" data-enc="${k}" style="left:${p.x/WALK.W*100}%;top:${p.y/WALK.H*100}%" ${dis?'disabled':''}>
     <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:e.i}${done?'<em>✓</em>':''}</span><b>${p.n}</b><small>${done?'今天玩過了':e.n}</small></button>`}).join('');
-  openSheet(`<div class="wmhead"><div><div class="dh">THE WHITE CAT'S WALK</div><h2 style="margin:0">白貓的散步地圖</h2></div><span class="wmcount">今日奇遇 <b>${left}/${CATCFG.encDaily}</b></span></div>
+  openSheet(`<div class="wmhead slim"><h3>白貓的散步地圖</h3><span class="wmcount">今日奇遇 <b>${left}/${CATCFG.encDaily}</b></span></div>
   <div class="wmap walk ${night?'night':''} ${WALK.bg?'art':''}">${WALK.bg?`<img class="wmbg" src="${night&&WALK.bgNight?WALK.bgNight:WALK.bg}" alt="">`:walkSVG(night)}${spots}</div>
-  <p class="sub" style="margin:8px 2px 0">${left?'點一個地方，陪白貓玩一下。每天 00:00 重新開始。':'今天玩夠了。白貓在打哈欠，明天再來吧。'}</p>
-  <p class="sub" style="margin:2px">${tvPrepLine()}</p>
+  ${left?'':'<p class="sub wmfoot">今天玩夠了，明天再來吧。</p>'}
   ${DEV?'<p><button class="btn ghost sm" id="devday">［測試］跳到明天</button></p>':''}
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="tvgo">旅行計畫</button><button class="btn ghost" id="wback">回到地圖</button></div>`);
   $('panel').querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>encIntro(b.dataset.enc));
