@@ -516,7 +516,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.4'};
+const BUILD={devAllowed:true,ver:'v0.10.5'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -693,7 +693,7 @@ const ART={bg:{day:'assets/cottage_bg_day.webp',night:'assets/cottage_bg_night.w
   exterior:'assets/cottage_exterior.webp',story:'assets/cottage_exterior_story.webp'};
 const USE_ART=true;
 if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,...ART.obj.bottle,...ART.obj.collar,ART.obj.table[0],'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
-const TBL={x:109,y:157,w:170},CLR={x:112,y:134,w:34};
+const TBL={x:109,y:157,w:170},CLR={x:111,b:158,w:37};
 function sceneSVG(){
   const night=S.phase>=2, f=S.fixed;
   const sky=night?['#141029','#2b2150']:S.rain?['#4c5a73','#7b88a3']:['#9fc6dc','#f3dfd2'];
@@ -730,7 +730,7 @@ function sceneSVG(){
   ${S.rain&&!night?`<defs><clipPath id="winclip"><circle cx="90" cy="100" r="44"/></clipPath></defs><g class="rain" clip-path="url(#winclip)">${rain.replace(/x1="(\d+(\.\d+)?)" y1="(\d+)"/g,(m,x,_,y)=>`x1="${+x+10}" y1="${+y+36}"`).replace(/y2="(\d+)"/g,(m,y)=>`y2="${+y+36}"`)}</g>`:''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="247" y="52" width="82" height="150" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="bottle"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g>
-  <g class="hot" data-h="collar"><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${CLR.y}" width="${CLR.w}" height="${CLR.w*0.69}"/>${spark(CLR.x+CLR.w,CLR.y+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${CLR.y}" width="${CLR.w}" height="${CLR.w*0.69}" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
   ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>`:''}
