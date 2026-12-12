@@ -69,6 +69,28 @@
 .wmap.night .wname{color:#f6ecd4;background:radial-gradient(ellipse at 30% 20%,#3e3762 0,#2b2645 80%);border-color:#c9a24fbb;outline-color:#2b264580}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
 .updbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:20px;padding:10px 18px;background:#5a3f2c;color:#fbf6ec;font:inherit;font-size:14px;box-shadow:0 4px 14px #0005;white-space:nowrap}
 .beastart{display:block;width:120px;margin:4px auto 2px;filter:drop-shadow(0 4px 6px #0003);animation:beastbob 2.4s ease-in-out infinite}@keyframes beastbob{50%{transform:translateY(-4px)}}
+.wmbg.wnight{opacity:0;transition:opacity 2.8s ease}.wmap.night .wmbg.wnight{opacity:1}
+.wtint{position:absolute;inset:0;pointer-events:none;z-index:1;--dawn:0;--dusk:0}
+.wtint::before,.wtint::after{content:'';position:absolute;inset:0;transition:opacity 3s}
+.wtint::before{background:linear-gradient(#ffe3cf 0,#fff1e4cc 18%,#ffffff00 34%),linear-gradient(#ffffff00 14%,#f6f4fb99 20%,#ffffff00 27%);mix-blend-mode:soft-light;opacity:calc(var(--dawn)*.9)}
+.wtint::after{background:linear-gradient(#ffb069 0,#ffc58a99 45%,#b07ab066 100%);mix-blend-mode:soft-light;opacity:calc(var(--dusk)*.85)}
+.wmap.rainy .wmbg{filter:saturate(.82) brightness(.95)}
+.wfog{opacity:var(--fog,1)}
+.fx-petal{fill:#f4c6d8;opacity:0;animation:fxpetal 7s linear infinite;transform-box:fill-box}
+@keyframes fxpetal{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.85}80%{opacity:.6}100%{opacity:0;transform:translate(-9px,26px) rotate(220deg)}}
+.fx-ripple{fill:none;stroke:#fff;stroke-width:.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:fxripple 7s ease-out infinite}
+@keyframes fxripple{0%{opacity:0;transform:scale(.4)}10%{opacity:.75}100%{opacity:0;transform:scale(2.6)}}
+.fx-star{fill:#fff8dc;opacity:.2;animation:fxstar 9s ease-in-out infinite}@keyframes fxstar{0%,100%{opacity:.15}50%{opacity:.85}}
+.fx-ff{fill:#e9f59a;filter:drop-shadow(0 0 1.5px #e9f59a);opacity:0;animation:fxff 10s ease-in-out infinite}
+@keyframes fxff{0%,100%{opacity:0;transform:translate(0,0)}30%{opacity:.9}50%{opacity:.4;transform:translate(var(--dx),var(--dy))}70%{opacity:.9}}
+.fx-door{fill:url(#fxwin);mix-blend-mode:screen;animation:fxdoor 6s ease-in-out infinite}@keyframes fxdoor{0%,100%{opacity:.35}50%{opacity:.95}}
+.wmap:not(.night) .fx-door{fill:#fff3b0;filter:url(#fxblur)}
+.fx-home{fill:#fff2c0;opacity:0;filter:url(#fxblur);transform-box:fill-box;transform-origin:center}.fx-home.on{animation:fxhome .65s ease-out forwards}
+@keyframes fxhome{0%{opacity:0;transform:scale(.5)}40%{opacity:.95}100%{opacity:0;transform:scale(1.6)}}
+.fx-rain{stroke:#eef3fa;stroke-width:.65;opacity:.7;animation:fxrain 1.3s linear infinite}@keyframes fxrain{to{transform:translate(-10px,40px)}}
+.fx-rvfog{transform-box:fill-box;transform-origin:center;animation:fxrvfog 2.4s ease-out forwards}@keyframes fxrvfog{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
+.fx-rvspark{fill:#ffd86a;opacity:0;animation:fxrvspark 1.8s ease-out forwards}@keyframes fxrvspark{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty))}}
+@media (prefers-reduced-motion:reduce){.wmbg.wnight,.wtint::before,.wtint::after{transition:none}}
 .wfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .fx-smoke{fill:#fbf8f2;opacity:0;filter:url(#fxblur);animation:fxsmoke 9.6s linear infinite}
 @keyframes fxsmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.55}70%{opacity:.25}100%{opacity:0;transform:translate(7px,-30px) scale(2.4)}}
@@ -85,7 +107,7 @@
 .fx-paw{fill:#7a5c40;opacity:0;animation:fxpaw 9s ease-in-out infinite}.wmap.night .fx-paw{fill:#f3e9d6}
 @keyframes fxpaw{0%{opacity:0}8%{opacity:.85}45%{opacity:.55}65%,100%{opacity:0}}
 .wfog{animation-duration:18s!important}
-@media (prefers-reduced-motion:reduce){.wfx *{animation:none!important;opacity:0}.wfx .fx-win{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.wfx *{animation:none!important;opacity:0}.wfx .fx-win,.wfx .fx-door{opacity:.6}}
 .wmen{font-size:10px;letter-spacing:2px;color:var(--soft);font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;margin-left:4px}
 .tvbar{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:6px 12px 6px 6px;border-radius:14px;border:1px solid #c9a96a;background:linear-gradient(#fbf6ec,#f1e5cb);box-shadow:inset 0 0 0 2px #fbf6ec,0 2px 6px #0001;font:inherit;color:#4a3423;text-align:left;cursor:pointer}
 .tvbar img{width:40px;height:40px;object-fit:contain;border-radius:50%;background:#efe2c4;padding:2px}.tvbar>span{font-size:24px}
@@ -555,7 +577,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.15'};
+const BUILD={devAllowed:true,ver:'v0.10.16'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1135,8 +1157,8 @@ const WMAP={W:360,H:480,bg:'assets/map_life.webp',bgNight:'assets/map_life_night
   artNight:{far:{x:68,y:86,w:90,h:44,lx:70,ly:102},tower:{x:242,y:64,w:80,h:60,lx:244,ly:86},forest:{x:236,y:200,w:110,h:56,lx:236,ly:220},
        town:{x:64,y:178,w:110,h:60,lx:70,ly:204},home:{x:156,y:286,w:90,h:56,lx:156,ly:310},walk:{x:290,y:290,w:90,h:50,lx:290,ly:310}},titleAtNight:[104,22],
   // ambient life (map units): chimney, water glints, forest gate, windows (night), moon, far realm
-  fx:{day:{chim:[156,224],water:[[38,210],[72,204],[262,268],[316,264],[104,262]],gate:[224,166],win:[],moon:null,far:[62,64],tower:[242,38]},
-      night:{chim:[156,242],water:[[75,225],[52,236],[262,288],[300,290]],gate:[235,190],win:[[134,285,7],[177,266,6],[215,296,5],[12,185,5],[80,177,5],[102,178,5],[30,190,4]],moon:[125,47],far:[69,78],tower:[242,55]}},
+  fx:{day:{chim:[156,224],water:[[38,210],[72,204],[262,268],[316,264],[104,262]],gate:[224,166],win:[],moon:null,far:[62,64],tower:[242,38],tree:[318,228,30,14],pond:[[266,270],[312,268]],door:[172,268],fly:[[150,320],[200,360],[120,400]],firefly:[]},
+      night:{chim:[156,242],water:[[75,225],[52,236],[262,288],[300,290]],gate:[235,190],win:[[134,285,7],[177,266,6],[215,296,5],[12,185,5],[80,177,5],[102,178,5],[30,190,4]],moon:[125,47],far:[69,78],tower:[242,55],tree:[305,250,34,16],pond:[[262,290],[300,292]],door:[175,292],fly:[],firefly:[[236,200,24],[290,280,26],[160,318,30],[70,250,22]],stars:[[40,24],[175,20],[205,60],[300,30],[330,70],[90,40],[150,70]]}},
   spots:{
     home:  {n:'魔法小屋',x:186,y:262,i:'🏡',d:'回家'},
     town:  {n:'晨霧小鎮',x:276,y:356,i:'🥐',d:'麵包店・委託'},
@@ -1172,11 +1194,31 @@ function wmapFX(night){
   F.win.forEach(([x,y,r],i)=>o.push(`<circle class="fx-win" cx="${x}" cy="${y}" r="${r}" style="animation-delay:${-R(0,6).toFixed(1)}s;animation-duration:${R(5,8).toFixed(1)}s"/>`));
   if(F.moon)o.push(`<circle class="fx-moon" cx="${F.moon[0]}" cy="${F.moon[1]}" r="20"/>`);
   const [fx_,fy]=F.far,seen=S.cards&&Object.keys(S.cards).length;for(let i=0;i<(seen?6:3);i++)o.push(`<path class="fx-spark" d="M0 -2.4 L.5 -.5 L2.4 0 L.5 .5 L0 2.4 L-.5 .5 L-2.4 0 L-.5 -.5Z" transform="translate(${(fx_+R(-30,30)).toFixed(1)} ${(fy+R(-14,10)).toFixed(1)})" style="animation-delay:${-R(0,8).toFixed(1)}s;animation-duration:${R(6,9).toFixed(1)}s"/>`);
+  // 白貓散步區：花瓣飄落、水面漣漪、白天偶爾有蝴蝶
+  {const [tx,ty,tw,th]=F.tree;for(let i=0;i<5;i++)o.push(`<ellipse class="fx-petal" cx="${(tx+R(-tw/2,tw/2)).toFixed(1)}" cy="${(ty+R(-th/2,th/2)).toFixed(1)}" rx="1.3" ry=".8" style="animation-delay:${-R(0,8).toFixed(1)}s;animation-duration:${R(6,8.5).toFixed(1)}s"/>`)}
+  const pondN=S.rain?F.pond.length*3:F.pond.length;for(let i=0;i<pondN;i++){const [x,y]=F.pond[i%F.pond.length];o.push(`<ellipse class="fx-ripple" cx="${(x+(i>=F.pond.length?R(-12,12):0)).toFixed(1)}" cy="${(y+(i>=F.pond.length?R(-3,3):0)).toFixed(1)}" rx="3.2" ry="1.1" style="animation-delay:${-R(0,7).toFixed(1)}s;animation-duration:${(S.rain?R(3,5):R(6,8)).toFixed(1)}s"/>`)}
+  if(!night&&!S.rain&&F.fly.length){const pts=F.fly.concat([[F.tree[0],F.tree[1]+20],[F.tree[0]-30,F.tree[1]+10]]),path='M'+pts.map(p=>p.join(' ')).join(' L');
+    o.push(`<g class="fx-fly"><g><path d="M0 0 C-3 -4 -5 -1 -3 1 Z M0 0 C3 -4 5 -1 3 1Z" fill="#f2d16b"/><path d="M0 0 C-2 2 -3 3 -1 3Z M0 0 C2 2 3 3 1 3Z" fill="#e8a6c8"/><animateTransform attributeName="transform" type="scale" values="1 1;.3 1;1 1" dur=".45s" repeatCount="indefinite"/></g><animateMotion dur="26s" repeatCount="indefinite" rotate="0" path="${path}"/><animate attributeName="opacity" values="0;0;.9;.9;0;0" keyTimes="0;.55;.62;.9;.97;1" dur="26s" repeatCount="indefinite"/></g>`)}
+  // 夜晚：星光、螢火蟲
+  if(night){(F.stars||[]).forEach(([x,y],i)=>o.push(`<path class="fx-star" d="M0 -2 L.4 -.4 L2 0 L.4 .4 L0 2 L-.4 .4 L-2 0 L-.4 -.4Z" transform="translate(${x} ${y})" style="animation-delay:${-R(0,9).toFixed(1)}s;animation-duration:${R(7,11).toFixed(1)}s"/>`));
+    (F.firefly||[]).forEach(([x,y,r])=>{for(let i=0;i<3;i++){const dx=R(-r,r),dy=R(-r/2,r/2);o.push(`<circle class="fx-ff" cx="${(x+dx).toFixed(1)}" cy="${(y+dy).toFixed(1)}" r="1.1" style="--dx:${R(-8,8).toFixed(1)}px;--dy:${R(-6,4).toFixed(1)}px;animation-delay:${-R(0,10).toFixed(1)}s;animation-duration:${R(8,13).toFixed(1)}s"/>`)}})}
+  // 神祕客人來訪：小屋門口的特殊光芒
+  if(fx('wheel')||rareOn('midnight'))o.push(`<circle class="fx-door" cx="${F.door[0]}" cy="${F.door[1]}" r="14"/>`);
+  o.push(`<circle class="fx-home" id="fxhome" cx="${F.door[0]}" cy="${F.door[1]}" r="18"/>`);
+  // 下雨：細雨
+  if(S.rain){for(let i=0;i<46;i++){const x=R(0,370),y=R(-40,480);o.push(`<line class="fx-rain" x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x-2).toFixed(0)}" y2="${(y+9).toFixed(0)}" style="animation-delay:${-R(0,1.4).toFixed(2)}s;animation-duration:${R(1.1,1.6).toFixed(2)}s"/>`)}}
   if(tvAway()){const a=(WMAP.isNight&&WMAP.artNight||WMAP.art),h=a.home,f=a.far,P=t=>{const c={x:h.x-10,y:(h.y+f.y)/2+30},u=1-t;return[u*u*h.x+2*u*t*c.x+t*t*f.x,u*u*(h.y-14)+2*u*t*c.y+t*t*(f.y+8)]};
     for(let i=1;i<10;i++){const t=i/10,[x,y]=P(t),[x2,y2]=P(t+.01),ang=Math.atan2(y2-y,x2-x)*180/Math.PI+90,side=i%2?3:-3;
       o.push(`<g class="fx-paw" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)}) translate(${side} 0) scale(1.9)" style="animation-delay:${(i*0.9).toFixed(1)}s"><ellipse cy="1.4" rx="1.6" ry="1.3"/><circle cx="-1.6" cy="-1.2" r=".6"/><circle cx="0" cy="-1.9" r=".6"/><circle cx="1.6" cy="-1.2" r=".6"/></g>`)}}
-  return `<svg class="wfx" viewBox="0 0 ${WMAP.W} ${WMAP.H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="fxblur"><feGaussianBlur stdDeviation="1.6"/></filter><radialGradient id="fxwin"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient><radialGradient id="fxmoon"><stop offset=".45" stop-color="#fff6d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs>${o.join('')}</svg>`;
+  (WMAP.reveal||[]).forEach(k=>{const a=(night&&WMAP.artNight||WMAP.art)[k];o.push(`<g class="fx-reveal"><circle class="fx-rvfog" cx="${a.x}" cy="${a.y}" r="40" fill="url(#fxfog)"/>${Array.from({length:10},(_,i)=>{const an=i/10*Math.PI*2;return `<circle class="fx-rvspark" cx="${a.x}" cy="${a.y}" r="1.4" style="--tx:${(Math.cos(an)*R(16,30)).toFixed(1)}px;--ty:${(Math.sin(an)*R(10,22)).toFixed(1)}px;animation-delay:${(.6+R(0,.4)).toFixed(2)}s"/>`}).join('')}</g>`)});
+  return `<svg class="wfx" viewBox="0 0 ${WMAP.W} ${WMAP.H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="fxblur"><feGaussianBlur stdDeviation="1.6"/></filter><radialGradient id="fxwin"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient><radialGradient id="fxfog"><stop offset="0" stop-color="#f4f1f8" stop-opacity=".95"/><stop offset=".6" stop-color="#f4f1f8" stop-opacity=".7"/><stop offset="1" stop-color="#f4f1f8" stop-opacity="0"/></radialGradient><radialGradient id="fxmoon"><stop offset=".45" stop-color="#fff6d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs>${o.join('')}</svg>`;
 }
+/* 遺忘之塔的迷霧：隨主線慢慢變淡（不是一次解鎖）。1 = 最濃 */
+function mapFog(){const m=Object.keys(S.catMems||{}).length,n=(S.mems||[]).length;return Math.max(.35,1-(S.towerClue?.15:0)-m*.1-n*.03)}
+/* 清晨、黃昏用輕微色彩濾鏡（遊戲時間 S.t：0 = 06:00） */
+function mapTint(){const el=$('wtint');if(!el)return;const t=S.t||0;
+  const dawn=t<100?1-t/100:0,dusk=t>=560&&t<720?(t-560)/160:0;
+  el.style.setProperty('--dawn',dawn.toFixed(2));el.style.setProperty('--dusk',dusk.toFixed(2))}
 function wmapSpot(k,extra){
   const p=WMAP.spots[k];const st=extra||{};
   if(WMAP.bg&&WMAP.art[k]){const a=(WMAP.isNight&&WMAP.artNight||WMAP.art)[k],pc=(v,m)=>v/m*100+'%',lk=/lock|fog/.test(st.cls||'')&&k!=='far';
@@ -1189,9 +1231,14 @@ function openOut(){
   if(S.run){drawRun();return}
   const open=S.fixed[2],night=S.phase>=2,cat=catOpen();
   const left=cat?encLeft():0;
+  const wasNight=WMAP.isNight,fade=arguments[0]==='fade'&&wasNight!=null&&wasNight!==night;
+  // 新發現的地點：第一次看到時迷霧散開＋金色光點（舊存檔第一次只記下，不播）
+  const openNow={home:1,town:1,forest:open,walk:cat,tower:!!S.towerClue,far:!!(S.cards&&Object.keys(S.cards).length)};
+  if(!S.mapSeen){S.mapSeen={};for(const k in openNow)if(openNow[k])S.mapSeen[k]=1}
+  WMAP.reveal=fade?[]:Object.keys(openNow).filter(k=>openNow[k]&&!S.mapSeen[k]);WMAP.reveal.forEach(k=>S.mapSeen[k]=1);
   WMAP.isNight=night;WMAP.codeLbl=!!WMAP.bg&&!(night&&WMAP.bgNight?WMAP.nightText:WMAP.dayText);
   openSheet(`<div class="wmhead slim"><h3>翡翠森域 <small class="wmen">EMERALD WILDS</small></h3><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
-  <div class="wmap ${night?'night':''} ${WMAP.bg?'art':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${night&&WMAP.bgNight?WMAP.bgNight:WMAP.bg}" alt="">${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
+  <div class="wmap ${(fade?!night:night)?'night':''} ${WMAP.bg?'art':''} ${S.rain?'rainy':''}" id="wmap" style="--fog:${mapFog().toFixed(2)}">${WMAP.bg?`<img class="wmbg wday" src="${WMAP.bg}" alt="">${WMAP.bgNight?`<img class="wmbg wnight" src="${WMAP.bgNight}" alt="">`:''}<div class="wtint" id="wtint"></div>${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
     ${wmapSpot('forest',{cls:open?'':'lock',d:open?`地下城・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
@@ -1201,7 +1248,9 @@ function openOut(){
   </div>
   ${cat?`<button class="tvbar" id="tvbar">${USE_ART?`<img src="${ART.cat[tvAway()?'walk':'sit']||ART.cat.sit}" alt="">`:'<span>🐈</span>'}<div><small>${catNm()}的旅行</small><b>${tvPrepLine().replace(/^🐾\s*/,'')}</b></div><i>›</i></button>`:''}`);
   save();
-  $('ws_home').onclick=()=>window.__close();
+  $('ws_home').onclick=()=>{const h=$('fxhome');if(h&&!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('on');setTimeout(()=>window.__close(),650)}else window.__close()};
+  if(fade)requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('wmap');if(m)m.classList.toggle('night',night)}));
+  mapTint();clearInterval(WMAP.timer);WMAP.timer=setInterval(()=>{if(!$('wmap')||S.run){clearInterval(WMAP.timer);return}mapTint();if((S.phase>=2)!==WMAP.isNight)openOut('fade')},4000);
   {const tb=$('tvbar');if(tb)tb.onclick=()=>openTravel();}
   $('ws_town').onclick=openTown;
   $('ws_forest').onclick=()=>{if(open)openTower();else say('白貓','「森林那邊……等命運牌修好再說。」')};
