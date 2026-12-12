@@ -762,7 +762,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.24.0'};
+const BUILD={devAllowed:true,ver:'v0.24.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2325,7 +2325,7 @@ function floorIntro(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
-function runMod(mod,p){rulesGate(mod,()=>runMod0(mod,p))}
+function runMod(mod,p){rulesGate(mod,()=>runMod0(mod,p),!!(S.run&&!S.run.enc))}  // 地下城：每次開始前都先看一眼規則卡（使用者 15:15）
 function runMod0(mod,p){
   p=p||{};const r=S.run;
   if(r&&!r.enc){p=chParams(mod,p);const d=r.data;if(d){d.busy=false;if(d.up&&d.up.length>=2)d.up=[]}}
@@ -3760,8 +3760,8 @@ function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]
   return `<div class="rgoal">🎯 ${R.g}</div><div class="rchips">${R.k.map(([i,t])=>`<div class="rchip"><span>${i}</span>${t}</div>`).join('')}</div>
   <div class="rwl"><span>🏆 ${R.w}</span>${R.l?`<span>💔 ${R.l}${cost?'（−1 冒險力）':''}</span>`:'<span>🌼 不會失敗</span>'}</div>
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
-function rulesGate(id,start){if(!RULES[id]){RULESNOW=null;start();return}
-  S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]){RULESNOW=id;start();return}
+function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
+  S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]&&!always){RULESNOW=id;start();return}
   rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2>📜 ${RULES_MORE[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
   $('rulok').onclick=()=>{S.rulesSeen2[id]=1;save();RULESNOW=id;start()}}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
