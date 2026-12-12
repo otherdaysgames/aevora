@@ -91,6 +91,13 @@
 .fx-rvfog{transform-box:fill-box;transform-origin:center;animation:fxrvfog 2.4s ease-out forwards}@keyframes fxrvfog{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
 .fx-rvspark{fill:#ffd86a;opacity:0;animation:fxrvspark 1.8s ease-out forwards}@keyframes fxrvspark{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty))}}
 @media (prefers-reduced-motion:reduce){.wmbg.wnight,.wtint::before,.wtint::after{transition:none}}
+.formfx .formpic{width:140px;height:140px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#fff8e0,#f3e3bf 60%,#f3e3bf00 72%);animation:formin 1.1s ease-out}
+.formfx .formpic img{width:110px;height:110px;object-fit:contain;animation:formbob 2.6s ease-in-out 1.1s infinite}.cloudme{font-size:84px;color:#cfe9ee;text-shadow:0 2px 8px #7aa5b8;animation:formbob 3s ease-in-out infinite}
+@keyframes formin{0%{transform:scale(.2) rotate(-40deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.12) rotate(6deg);opacity:1;filter:brightness(1.6)}100%{transform:none;filter:none}}
+@keyframes formbob{50%{transform:translateY(-6px)}}
+.formbadge{display:inline-block;margin:6px auto 0;padding:2px 12px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:13px;color:#5a3f2c}
+.runform{float:right;margin:-4px 0 4px 8px;padding:1px 10px;border-radius:10px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c}
+.formperk{color:#8a6a2a!important}
 .wfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .fx-smoke{fill:#fbf8f2;opacity:0;filter:url(#fxblur);animation:fxsmoke 9.6s linear infinite}
 @keyframes fxsmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.55}70%{opacity:.25}100%{opacity:0;transform:translate(7px,-30px) scale(2.4)}}
@@ -577,7 +584,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.16'};
+const BUILD={devAllowed:true,ver:'v0.10.17'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -741,7 +748,7 @@ function gainExp(n){
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
 }
-function openSheet(html){$('panel').innerHTML=html;$('sheet').classList.add('on')}
+function openSheet(html){const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=fb+html;$('sheet').classList.add('on')}
 function closeSheet(){$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
@@ -1788,11 +1795,20 @@ function openTower(sel){
   $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>enterForest(+b.dataset.st));
   const sb=$('panel').querySelector('.tf.sel');if(sb)sb.scrollIntoView({block:'nearest'});
 }
+/* 變身：整趟都有看得見的小能力（v0.10.17，玩家回報「喝了變身藥跟沒喝一樣」） */
+const FORMS={
+  catform:{n:'一隻小貓',badge:'🐱 貓咪形態',pic:()=>USE_ART?`<img src="${ART.cat.playful}" alt="">`:'🐱',say:()=>`「${S.name||'你'}……變成跟我一樣了。尾巴不要一直甩啦。」`,
+    perk:'貓鼻子：每過一關，會在草叢裡多聞到一株植物。第 7 關可以鑽進牆角的小洞。',
+    room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
+  cloudform:{n:'一朵小雲',badge:'☁ 浮雲形態',pic:()=>'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
+    perk:'高空的風：每過一關，風會把亮晶晶的東西吹到你身邊（+6 金幣）。第 7 關可以飄過斷掉的橋。',
+    room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
+};
 function enterForest(start){
   if(typeof start!=='number'){openTower();return}
   aeTick();if(!DEV&&S.energy<floorCost(start)){openAE(()=>openTower());return}
   const forms=Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.form);
-  if(forms.length&&!S.secret){
+  if(forms.length){
     openSheet(`<h2>進森林之前</h2><p class="sub">要喝下變身藥嗎？變身後，也許能走到平常去不了的地方。</p><div class="list">${forms.map(([k])=>`<button class="item" data-form="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>喝下${potName(k)}</b></div></button>`).join('')}<button class="item" data-form="" style="text-align:left;color:inherit"><span style="font-size:28px">🚶</span><div class="t"><b>不用，就這樣去</b></div></button></div>`);
     $('panel').querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>beginRun(b.dataset.form,start));
   }else beginRun('',start);
@@ -1802,7 +1818,10 @@ function beginRun(formKey,start){
   if(formKey){S.pots[formKey]--;form=formKey.split(':')[0]}
   S.visited=true;passTime(60);
   S.run={floor:start||1,form,secretDone:false,data:null,room:null,gold:0,gems:0};
-  save();floorIntro();
+  save();
+  if(form){const F=FORMS[form];openSheet(`<div class="enter formfx ${form}"><div class="formpic">${F.pic()}</div><p class="dh" style="margin-top:10px">TRANSFORM</p><h2 style="margin:0">你變成了${F.n}！</h2></div>
+    <div class="bosstalk"><span>🐈</span><p>${F.say()}</p></div><p class="sub">✦ ${F.perk}</p><button class="btn" id="formgo" style="width:100%">出發</button>`);$('formgo').onclick=floorIntro}
+  else floorIntro();
 }
 const nextDoors=floorIntro;
 function drawRun(){if(!S.run)return;if(S.run.enc){S.run.data=null;const e=ENC[S.run.enc];if(e.game)runCatGame(S.run.enc);else runMod(e.mod,e.p);return}if(S.run.room)playFloor();else floorIntro()}
@@ -1825,7 +1844,7 @@ function roomCreature(){
 }
 /* 策略選擇 */
 function roomChoice(){
-  const r=S.run;const sec=r.form&&!r.secretDone&&!S.secret;
+  const r=S.run;const sec=r.form&&!r.secretDone;
   const secTxt=r.form==='catform'?'牆角的小洞（只有貓咪鑽得進去）':'斷掉的橋（只有雲飄得過去）';
   openSheet(`<h2>岔路</h2><p class="sub">左邊的小路很安靜；右邊的岔路一閃一閃的，好像放著命運牌寶箱。</p>
   <div class="list"><button class="item" id="safe" style="text-align:left;color:inherit"><span style="font-size:28px">🌿</span><div class="t"><b>安靜的小路</b><small>穩穩地撿到一些植物和金幣</small></div></button>
@@ -1833,7 +1852,7 @@ function roomChoice(){
   ${sec?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`:''}</div>`);
   $('safe').onclick=()=>{const a=randPlant();roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>',{gold:15,inv:{[a]:2}})};
   $('glow').onclick=roomChest;
-  const s=$('secret');if(s)s.onclick=()=>{r.secretDone=true;S.secret=true;roomDone(`<p>${r.form==='catform'?'你鑽過小洞，':'你飄過斷橋，'}來到一間很小的房間。牆上掛著一幅畫：這間小屋、一隻白貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">✦ 找到隱藏房間！</p>`,{gold:80,gems:5,seeds:{kaku:2}})};
+  const s=$('secret');if(s)s.onclick=()=>{r.secretDone=true;if(S.secret){roomDone(r.form==='catform'?'<p>你又鑽進了那個小洞。小房間裡多了一個沒見過的小鈴鐺，和一小袋發亮的石頭。白貓聞了聞：「……有人來過。」</p>':'<p>你又飄過了斷橋。橋的另一邊，雲裡藏著一個小小的星星罐子。</p>',{gold:20,gems:1});return}S.secret=true;roomDone(`<p>${r.form==='catform'?'你鑽過小洞，':'你飄過斷橋，'}來到一間很小的房間。牆上掛著一幅畫：這間小屋、一隻白貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">✦ 找到隱藏房間！</p>`,{gold:80,gems:5,seeds:{kaku:2}})};
 }
 /* 翻牌配對 */
 function roomMatch(pairs,title,opt){
@@ -1994,7 +2013,7 @@ function floorIntro(){
   const r=S.run;r.data=null;r.room=null;r.boss=null;const f=r.floor,fd=floorDef(f),z=zoneOf(f);
   const cost=floorCost(f);
   if(!aeSpend(cost)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關需要 ${cost} 點冒險力，你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家種點藥草吧。下次帶著補給再來。」</p><div class="row" style="margin-top:12px"><button class="btn" id="aeb3">補充冒險力</button><button class="btn ghost" id="home">回家休息</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
-  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
+  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
@@ -2035,6 +2054,7 @@ function roomDone(html,reward){
   track('room');const f=r.floor,fd=floorDef(f);
   const stars=r.boss?Math.round(r.boss.st.reduce((a,b)=>a+b,0)/r.boss.st.length):starsOf(fd.mod,r.data);
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
+  if(r.form&&FORMS[r.form]){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(fd.clue)html+=`<p class="dreammem">寶箱底下壓著一張紙條：「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」</p>`;
   if(fd.mini==='guard')html=`<p>守門員摘下小頭盔，擦了擦汗：「你、你居然連倒過來的都記得！……好吧，這個存檔點借你用。」</p>`+html;
   S.tower=S.tower||{best:0};S.tower.stars=S.tower.stars||{};S.tower.rec=S.tower.rec||{};
