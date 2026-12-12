@@ -697,13 +697,13 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.14.0'};
+const BUILD={devAllowed:true,ver:'v0.15.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 /* ===== Other Days 開發者模式 =====
    開發者帳號：只放 Google 帳號 uid 的雜湊代碼（不放 email）。清單是空的時候＝設定階段：登入後會顯示代碼，把代碼加進來就鎖定。
    注意：這只是前端檢查，能擋住一般玩家，擋不住會改程式的人。正式上線前要改成伺服器驗證（Firestore 規則 / 後端）。 */
-const DEV_IDS=[];
+const DEV_IDS=['16e2572a71683c51'];
 const devGate={ok:null,code:'',why:'驗證中……'};
 async function devCode(uid){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aevora:'+uid));return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function devCheck(u){
@@ -1235,11 +1235,12 @@ function give(c,key){
   if(c.want==='midnight')pay=150;
   if(fx('whitecat'))pay=Math.round(pay*1.3);
   if(fx('hermit'))pay=Math.round(pay*1.5);
+  const fullPay=pay;pay=econCust(pay);const late=pay<fullPay;
   S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   gainExp(12);save();closeSheet();
-  say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。`);
+  say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?'<br><small>（今天的訂單已經很多了，之後的謝禮會少一點。明天就恢復。）</small>':''}`);
   if(S.fixed[1]&&!S.fixed[2]&&S.sold>=3)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
 }
 
@@ -1614,7 +1615,7 @@ function makeJournal(){
   const picked=shuf(av).slice(0,5);
   const rs=Object.keys(RARE).filter(k=>RARE[k].req());
   const rare=S.day>=3&&rs.length&&Math.random()<.35?pick(rs):null;
-  S.journal={day:S.day,tasks:picked.map(k=>({k,p:0,c:false})),gift:false,rare,rareDone:false};
+  econDay().jd++;S.journal={day:S.day,tasks:picked.map(k=>({k,p:0,c:false})),gift:false,rare,rareDone:false};
 }
 function ensureJournal(){if(!S.journal||S.journal.day!==S.day)makeJournal()}
 /* ---------- 玩家的「第一次」（塔 91–99 層回憶展覽要用，v0.11.1 起記錄） ----------
@@ -1640,7 +1641,7 @@ function track(ev,n=1){
   j.tasks.forEach(x=>{const t=TASKS[x.k];if(t.ev!==ev||x.p>=t.need)return;x.p=Math.min(t.need,x.p+n);if(x.p>=t.need)setTimeout(()=>toast(`📖 手札完成：${t.t}`),300)});
   jPay();
 }
-function jPay(){const j=S.journal;if(!j)return;let g=0;j.tasks.forEach(x=>{const t=TASKS[x.k];if(x.p>=t.need&&!x.c){x.c=true;g+=t.g}});if(g){S.gold+=g;glIn('journal',g);setTimeout(()=>{toast(`📖 手札獎勵 +${g} 金幣`);refreshBar()},900)}}
+function jPay(){const j=S.journal;if(!j)return;let g=0;j.tasks.forEach(x=>{const t=TASKS[x.k];if(x.p>=t.need&&!x.c){x.c=true;g+=econJ(t.g)}});if(g){S.gold+=g;glIn('journal',g);setTimeout(()=>{toast(`📖 手札獎勵 +${g} 金幣`);refreshBar()},900)}}
 const jDone=()=>S.journal.tasks.filter(x=>x.p>=TASKS[x.k].need).length;
 const jGoal=()=>Math.min(3,S.journal.tasks.length);
 function openJournal(){
@@ -1656,7 +1657,7 @@ function openJournal(){
   </div>
   ${rare?`<div class="item rare" style="display:block;margin-top:12px"><b>✦ 稀有任務・${rare.n}</b><p style="margin:4px 0">${rare.d}</p><small>獎勵：${rare.r}・${j.rareDone?'已完成':rare.how}</small></div>`:''}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">闔上手札</button></p>`);
-  $('panel').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const x=j.tasks[+b.dataset.claim];if(x.c)return;x.c=true;S.gold+=TASKS[x.k].g;glIn('journal',TASKS[x.k].g);save();render();toast(`+${TASKS[x.k].g} 金幣`);openJournal()});
+  $('panel').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const x=j.tasks[+b.dataset.claim];if(x.c)return;x.c=true;const jg=econJ(TASKS[x.k].g);S.gold+=jg;glIn('journal',jg);save();render();toast(`+${TASKS[x.k].g} 金幣`);openJournal()});
   const g=$('gift');if(g)g.onclick=()=>{if(j.gift)return;j.gift=true;const a=randPlant(),rw=pick([{seeds:{[a]:2},gems:1},{inv:{[a]:3},gems:1},{gold:50,gems:1}]);giveReward(rw,'journal');save();render();
     openSheet(`<h2>🎁 今日小禮物</h2><p>手札的最後一頁夾著一個小包裹。</p>${lootHtml(rw)}<p style="margin-top:14px"><button class="btn" id="bj">回到手札</button></p>`);$('bj').onclick=openJournal};
 }
@@ -2338,17 +2339,18 @@ function roomDone(html,reward){
   const dk=r.diff||'normal',D=dgRec(dk),firstD=!D.clr[f];
   if(reward){reward=Object.assign({},reward);
     if(firstD){if(reward.gold)reward.gold=Math.round(reward.gold*DIFF[dk].mult);if(dk==='hard')reward.gems=(reward.gems||0)+HARD_FIRST_GEM;html+=`<p class="sub">✦ ${DIFF[dk].n}・首次通關獎勵${DIFF[dk].mult>1?`（金幣 ×${DIFF[dk].mult}）`:''}</p>`}
-    else{reward.gold=Math.round((reward.gold||0)*REPEAT.gold*DIFF[dk].mult);reward.gems=REPEAT.gems||0;if(!reward.gold)delete reward.gold;if(!reward.gems)delete reward.gems;html+='<p class="sub">重複挑戰獎勵（首次通關的大獎只給一次）</p>'}}
+    else{reward.gold=econCap(Math.round((reward.gold||0)*REPEAT.gold*DIFF[dk].mult));reward.gems=REPEAT.gems||0;if(!reward.gold)delete reward.gold;if(!reward.gems)delete reward.gems;html+='<p class="sub">重複挑戰獎勵（首次通關的大獎只給一次）</p>'}}
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
   if(r.form&&FORMS[r.form]&&!dupRw){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(fd.clue)html+=`<p class="dreammem">寶箱底下壓著一張紙條：「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」</p>`;
   if(fd.mini==='guard')html=`<p>守門員摘下小頭盔，擦了擦汗：「你、你居然連倒過來的都記得！……好吧，這個存檔點借你用。」</p>`+html;
   S.tower=S.tower||{best:0};S.tower.stars=S.tower.stars||{};S.tower.rec=S.tower.rec||{};
-  const prev=D.stars[f]||0;let bonus='';D.clr[f]=1;D.best=Math.max(D.best||0,f);
-  if(stars>(S.tower.stars[f]||0))S.tower.stars[f]=stars;
-  if(stars>prev){D.stars[f]=stars;if(stars===3){fst('star3',{floor:f});reward=Object.assign({},reward||{});reward.gems=(reward.gems||0)+1;bonus=`<p class="sub">✦ ${DIFF[dk].n}第一次三星，多送 1 顆魔晶石！</p>`}}
+  const prev=D.stars[f]||0;let bonus='';D.clr[f]=1;D.best=Math.max(D.best||0,f);const noRec=ECON.hintNoRecord&&r.hint;  // 進度照算，紀錄不算
+  if(noRec)html+='<p class="sub">這趟用了提示道具：可以過關，但不算三星和最佳紀錄。</p>';
+  if(!noRec&&stars>(S.tower.stars[f]||0))S.tower.stars[f]=stars;
+  if(!noRec&&stars>prev){D.stars[f]=stars;if(stars===3){fst('star3',{floor:f});reward=Object.assign({},reward||{});reward.gems=(reward.gems||0)+1;bonus=`<p class="sub">✦ ${DIFF[dk].n}第一次三星，多送 1 顆魔晶石！</p>`}}
   // 固定格式的通關紀錄：之後做朋友分數挑戰、分享關卡可以直接用
-  const rec={floor:f,stars,mod:fd.mod,diff:dk,day:S.day,at:Date.now()};const old=S.tower.rec[f];if(!old||stars>=old.stars)S.tower.rec[f]=rec;D.rec=D.rec||{};const od=D.rec[f];if(!od||stars>=od.stars)D.rec[f]=rec;
+  if(!noRec){const rec={floor:f,stars,mod:fd.mod,diff:dk,day:S.day,at:Date.now()};const old=S.tower.rec[f];if(!old||stars>=old.stars)S.tower.rec[f]=rec;D.rec=D.rec||{};const od=D.rec[f];if(!od||stars>=od.stars)D.rec[f]=rec;}
   giveReward(reward,(r.boss?'boss':'room')+(firstD?'_first':'_repeat'));
   const rk0=rankName();const firstClear=f>S.tower.best;if(firstClear)S.tower.best=f;
   if(rankName()!==rk0){S.energy=Math.max(S.energy,maxEnergy());bonus+=`<p class="sub">✦ 冒險者階級提升為「${rankName()}」！冒險力完全恢復。</p>`}
@@ -2379,7 +2381,8 @@ function bossClear(){
   const first=!(S.tower.boss||{})[f];
   const shard=!S.shard;
   let html=`<p>${b.win.replace('${name}',call())}</p>`;
-  const rw=first?{gold:60,gems:3}:{gold:40,gems:2,seeds:{kaku:2}};
+  let rw=first?{gold:60,gems:3}:{gold:40,gems:2,seeds:{kaku:2}};
+  if(b.stages.some(x=>ECON.cardGames.includes(x.mod))){rw=Object.assign({},rw);delete rw.gold;rw.inv=Object.assign({},rw.inv,{[randPlant()]:first?3:2})}  // 牌類對決不給金幣
   if(shard){S.shard=true;html+='<p>他從菌褶裡拿出一片閃著藍光的琉璃碎片：「這是很久以前，一位住在山坡小屋的人留下的。你應該知道要拿它去哪裡。」</p>'}
   if(first){fst('boss',{id:b.n,floor:f});S.tower.boss=Object.assign({},S.tower.boss,{[f]:true});S.pets=Object.assign({},S.pets,{tribeast:true});
     html+=(USE_ART?'<img class="beastart" src="assets/kaku_beast.webp" alt="三角菇獸">':'')+'<p>一隻頭上長著三隻小角的菇獸，從長老身後跑出來，一路跟著你。</p><p class="sub">✦ 首次通關：三角菇獸成為你的夥伴，會住進小屋。</p>'}
@@ -2708,7 +2711,7 @@ function openElderTea(){
   $('tgo').onclick=()=>bjStart('tea',()=>{
     let html='<p>長老把牌收好，笑得鬍子一抖一抖：「好、好。下次再來。」</p>',rw=null;
     if(!(S.collect||{}).elderCards){S.collect=Object.assign({},S.collect,{elderCards:true});rw={inv:{catnip:1,scale:1}};html+='<p>他從菌褶裡拿出一個舊木盒：「這副牌陪了我很多年。以前有個人老是輸給我……送你吧。」</p><p class="sub">✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。</p>'}
-    if(S.elderDay!==today()){S.elderDay=today();const k=randPlant();rw=Object.assign({gold:15},rw||{});rw.inv=Object.assign({},rw.inv,{[k]:((rw.inv||{})[k]||0)+1});html+='<p class="sub">✦ 今天的小禮物。</p>'}
+    if(S.elderDay!==today()){S.elderDay=today();const k=randPlant();rw=Object.assign({},rw||{});rw.inv=Object.assign({},rw.inv,{[k]:((rw.inv||{})[k]||0)+1});html+='<p class="sub">✦ 今天的小禮物。</p>'}
     if(rw)giveReward(rw,'elder');gainExp(3);save();refreshBar();
     openSheet(`<h2>🍄 打完牌了</h2>${html}${rw?lootHtml(rw):''}<div class="row"><button class="btn" id="tag">再來一局</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
     $('tag').onclick=openElderTea;
@@ -3618,6 +3621,31 @@ function catTap(){
 }
 
 /* ---------- 主畫面 ---------- */
+/* ===== 金幣經濟設定（方案 C，2026-12-12）：所有數字都在這裡調 =====
+   「一天」= 現實日期（午夜換日），不是遊戲裡的一天（遊戲一天只有 18 分鐘，會被一直睡覺刷）。
+   目標：輕度一天（約 20 分鐘）≈ 600 金幣；重度一天最多 ≈ 1,500 金幣。 */
+const ECON={
+  custFull:5,          // 每天前 N 位客人全額付款
+  custLate:.5,         // 之後的客人付款倍率
+  journalFull:2,       // 每天前 N 本遊戲日手札的任務獎勵全額（手札每個遊戲日都會換）
+  journalLate:.5,      // 之後的手札獎勵倍率
+  cardGames:['bj'],    // 牌類遊戲：贏了不給金幣（只給收藏、材料、星星），輸了也不拿走金幣或道具
+  softCap:1500,        // 每天客人＋手札＋重複地下城的金幣到 1,500 以後……
+  capMult:.2,          // ……再拿到的只剩 20%（首次通關、劇情獎勵不受影響）
+  energyPotionDaily:10,// 商店冒險力藥水：每天最多補 10 點（商店還沒做）
+  hintNoRecord:true,   // 用了提示道具（智慧卷軸、探索羅盤、探測器）可以過關，但不算三星、不算各難度最佳紀錄
+  neverSell:['catform','cloudform','catnip','scale','clouddew','stardust'] // 變身藥水和變身專屬材料永遠不賣
+};
+/* 商店資料（只有資料，還沒有商店畫面，也不收錢）。金幣包：價格是新台幣。 */
+const SHOPDATA={
+  packs:[{id:'g1000',gold:1000,ntd:30},{id:'g3300',gold:3300,ntd:90},{id:'g5800',gold:5800,ntd:150},{id:'g12000',gold:12000,ntd:300},{id:'g25000',gold:25000,ntd:600},{id:'g65000',gold:65000,ntd:1500}],
+  items:{encTix:{n:'白貓奇遇券',g:400},ae1:{n:'冒險力藥水（小）',g:200},ae2:{n:'冒險力藥水（中）',g:550},ae3:{n:'冒險力藥水（大）',g:800},ex1:{n:'擴充（一）',g:3000},ex2:{n:'擴充（二）',g:5000},ex3:{n:'擴充（三）',g:8000}}
+};
+function econDay(){const t=today();if(!S.econ||S.econ.d!==t)S.econ={d:t,cust:0,jd:0,aePot:0};return S.econ}
+function econCap(g){const e=econDay();e.earn=e.earn||0;const o=e.earn>=ECON.softCap?Math.round(g*ECON.capMult):g;e.earn+=o;return o}
+function econCust(pay){const e=econDay();e.cust++;return econCap(e.cust>ECON.custFull?Math.round(pay*ECON.custLate):pay)}
+const econJ=g=>{const e=econDay();return econCap(e.jd>ECON.journalFull?Math.round(g*ECON.journalLate):g)};
+const shopAeLeft=()=>Math.max(0,ECON.energyPotionDaily-econDay().aePot);
 /* ===== 金幣帳本：每天（現實日期）金幣從哪裡來、花到哪裡、冒險力用量、白貓奇遇有沒有用完。
    跟存檔一起匯出，用來決定商店價格。只記數字，不記個人資料。 ===== */
 const GL_KEEP=60;
@@ -3676,7 +3704,7 @@ function openDev(tab){
     <div class="row">${b('bk','備份開發存檔')}${b('rs','還原備份')}</div>
     <h3>重來</h3><div class="row">${b('copy','把正式存檔複製進來（點兩下）')}${b('reset','重設開發存檔（點兩下）')}</div>
     <p class="sub" style="margin-top:14px">開發者代碼：<b>${devGate.code}</b><br>${DEV_IDS.length?'已綁定開發者帳號。':'設定階段：請把這組代碼傳給 Claude，鎖定成只有你的帳號能進。'}<br>注意：目前是瀏覽器端檢查，正式上線前會改成伺服器驗證。</p>`;
-  if(tab==='stat')body=`<p class="sub">每天金幣從哪來、花到哪去（這個存檔）。玩家匯出的存檔也帶著這份帳本，可以拿來訂價。</p>${glTable(S.gl,7)}`;
+  if(tab==='stat')body=`<p class="sub">每天金幣從哪來、花到哪去（這個存檔）。玩家匯出的存檔也帶著這份帳本，可以拿來訂價。</p><p class="sub">今天（${econDay().d}）：第 ${econDay().cust} 位客人（前 ${ECON.custFull} 位全額）・第 ${econDay().jd} 本手札（前 ${ECON.journalFull} 本全額）・計入上限的金幣 ${econDay().earn||0} / ${ECON.softCap}</p>${glTable(S.gl,7)}`;
   openSheet(`<div class="dh">OTHER DAYS・DEVELOPER</div><h2>開發者工具</h2>
   <div class="diffseg">${Object.entries(T).map(([k,v])=>`<button class="${k===tab?'on':''}" data-dvt="${k}">${v}</button>`).join('')}</div>
   <div class="devbody">${body}</div><p class="sub" id="dvmsg"></p>
