@@ -67,7 +67,7 @@
 .wname.lock,.wname.fog{color:#7d6b5c;background:#efe9e0b8}
 .wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
 .wmap.night .wname{color:#f6ecd4;background:radial-gradient(ellipse at 30% 20%,#3e3762 0,#2b2645 80%);border-color:#c9a24fbb;outline-color:#2b264580}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
-.updbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:20px;padding:10px 18px;background:#5a3f2c;color:#fbf6ec;font:inherit;font-size:14px;box-shadow:0 4px 14px #0005;white-space:nowrap}
+.updbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:9999;width:min(92vw,400px);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:#3a281bf2;color:#fbf6ec;box-shadow:0 6px 18px #0006;animation:updin .35s ease-out;transition:opacity .6s,transform .6s}.updbar .ut{flex:1;display:flex;flex-direction:column;line-height:1.35}.updbar b{font-size:14px;font-weight:600}.updbar small{font-size:11.5px;color:#e9dcc4}.updbar .ugo{border:0;border-radius:10px;padding:8px 14px;background:#d9b778;color:#3a281b;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}.updbar .ugo:disabled{opacity:.85}.updbar .ux{border:0;background:none;color:#e9dcc4;font-size:16px;padding:6px}.updbar.done{background:#4f6b45f2}.updbar.out{opacity:0;transform:translate(-50%,-12px)}.uspin{width:12px;height:12px;border:2px solid #3a281b55;border-top-color:#3a281b;border-radius:50%;animation:uspin .8s linear infinite}@keyframes uspin{to{transform:rotate(360deg)}}@keyframes updin{from{opacity:0;transform:translate(-50%,-10px)}}
 .beastart{display:block;width:120px;margin:4px auto 2px;filter:drop-shadow(0 4px 6px #0003);animation:beastbob 2.4s ease-in-out infinite}@keyframes beastbob{50%{transform:translateY(-4px)}}
 .wmbg.wnight{opacity:0;transition:opacity 2.8s ease}.wmap.night .wmbg.wnight{opacity:1}
 .wtint{position:absolute;inset:0;pointer-events:none;z-index:1;--dawn:0;--dusk:0}
@@ -584,7 +584,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.17'};
+const BUILD={devAllowed:true,ver:'v0.10.18'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -3043,13 +3043,24 @@ function updCheck(){
   if(!/^https?:/.test(location.protocol)||document.hidden||Date.now()-updAt<60000||$('updbar'))return;updAt=Date.now();
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=t.match(/ver:'(v[\d.]+)'/);if(!m||m[1]===BUILD.ver)return;
-    const b=document.createElement('button');b.id='updbar';b.className='updbar';b.textContent='✨ 有新版本 '+m[1]+'，點這裡更新';
-    b.onclick=()=>{try{save()}catch(e){}location.reload()};document.body.appendChild(b);
+    let tried='';try{tried=sessionStorage.getItem('aevora-upd-try')||''}catch(e){}
+    const stuck=tried===m[1];
+    const b=document.createElement('div');b.id='updbar';b.className='updbar';
+    b.innerHTML=`<div class="ut"><b>✨ 新版本 ${m[1]}</b><small>${stuck?'手機還在用舊的畫面。請把遊戲完全關掉（往上滑掉）再打開。':'更新只要幾秒，存檔會保留。'}</small></div>${stuck?'':'<button class="ugo">更新</button>'}<button class="ux" aria-label="稍後">✕</button>`;
+    document.body.appendChild(b);
+    b.querySelector('.ux').onclick=()=>b.remove();
+    const g=b.querySelector('.ugo');if(g)g.onclick=()=>{
+      g.disabled=true;g.innerHTML='<span class="uspin"></span>更新中';b.querySelector('small').textContent='正在下載新版，畫面會重新載入……';
+      try{save();sessionStorage.setItem('aevora-upd-try',m[1])}catch(e){}
+      setTimeout(()=>location.replace(location.pathname+'?v='+m[1].replace(/^v/,'')),400);
+      setTimeout(()=>{if(document.body.contains(b))b.querySelector('small').textContent='好像沒反應？請把遊戲完全關掉再打開。'},8000)};
   }).catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
 window.addEventListener('pageshow',updCheck);setInterval(updCheck,600000);
-function verNote(){let o=null;try{o=localStorage.getItem('aevora-ver');localStorage.setItem('aevora-ver',BUILD.ver)}catch(e){}if(o&&o!==BUILD.ver&&!S.intro)setTimeout(()=>toast('已更新到新版 '+BUILD.ver),1200)}
+function verNote(){let o=null;try{o=localStorage.getItem('aevora-ver');localStorage.setItem('aevora-ver',BUILD.ver);sessionStorage.removeItem('aevora-upd-try')}catch(e){}
+  if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(o&&o!==BUILD.ver&&!S.intro)setTimeout(()=>{const d=document.createElement('div');d.className='updbar done';d.innerHTML=`<div class="ut"><b>✓ 已更新到 ${BUILD.ver}</b><small>存檔都在，繼續玩吧！</small></div>`;document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),3800);setTimeout(()=>d.remove(),4600)},900)}
 function start(d){
   load(d);if(!S.pid){S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}S.tower=Object.assign({best:0,stars:{},rec:{}},S.tower);if(S.run&&S.run.floor==null)S.run=null;
   catInit();
