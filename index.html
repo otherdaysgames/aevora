@@ -96,6 +96,16 @@
 .cnlist button{font:inherit;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;padding:6px 12px;border-radius:999px;border:1px solid #d9b778;background:#fffaf0;color:#3f2e22;cursor:pointer}
 .cnlist button:first-child{border-width:2px;font-weight:600}
 .cnjoy{animation:cnjoy .6s ease-out}@keyframes cnjoy{0%{transform:scale(.8) rotate(-6deg)}60%{transform:scale(1.08) rotate(3deg)}100%{transform:none}}
+
+.fc.art{background:url(assets/fate_back.webp) center/100% 100% no-repeat;border:0;padding:0;border-radius:6%;box-shadow:0 4px 10px #3f2e2244;overflow:visible;position:relative}
+.fc.art.up{background:none;box-shadow:none}
+.fc.art .fimg{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px #3f2e2244)}
+.fc.art .fpeek{position:absolute;bottom:-1.5em;left:0;right:0;font-size:11px;color:var(--soft)}
+.cards.fate{gap:14px;margin:16px 4px}
+.fres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;align-items:stretch}
+.fres .fc{cursor:default}
+.fdesc{aspect-ratio:2/3;background:url(assets/fate_blank.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22% 16%;color:#3f2e22}
+.fdesc b{font-size:20px;letter-spacing:2px;margin-bottom:10px}.fdesc p{margin:0;font-size:14px;line-height:1.6}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -502,7 +512,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.0'};
+const BUILD={devAllowed:true,ver:'v0.10.1'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -674,11 +684,11 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={bg:{day:'assets/cottage_bg_day.webp',night:'assets/cottage_bg_night.webp',rain:'assets/cottage_bg_rain.webp'},
   cat:{sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp'},
-  obj:{book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
+  obj:{cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',story:'assets/cottage_exterior_story.webp'};
 const USE_ART=true;
-if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant].forEach(u=>{const i=new Image();i.src=u})}
+if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
 function sceneSVG(){
   const night=S.phase>=2, f=S.fixed;
   const sky=night?['#141029','#2b2150']:S.rain?['#4c5a73','#7b88a3']:['#9fc6dc','#f3dfd2'];
@@ -693,7 +703,7 @@ function sceneSVG(){
   const book=f[0]
     ?`<path d="M150 186 l24 -6 l24 6 v4 l-24 -6 l-24 6z" fill="#f7f1e8"/><path d="M150 186 l24 -6 v-2 l-24 6z M174 178 l24 6 v2" fill="#e3d6f5"/><circle cx="174" cy="180" r="18" fill="#ffe9a8" opacity=".18"/>`
     :`<rect x="152" y="176" width="40" height="10" rx="2" fill="#6b5a8a"/><rect x="152" y="174" width="40" height="4" rx="2" fill="#8574a6"/>`;
-  const cards=f[2]
+  const cards=USE_ART?(f[2]?`${glow?'':'<circle cx="222" cy="176" r="22" fill="#ffe9a8" opacity=".18"/>'}<image href="${ART.obj.cards[1]}" x="205" y="155" width="35" height="40"/>`:`<image href="${ART.obj.cards[0]}" x="199" y="163" width="46" height="41"/>`):f[2]
     ?`<rect x="210" y="170" width="16" height="22" rx="2" fill="#f7f1e8" stroke="#D9B778"/><rect x="214" y="166" width="16" height="22" rx="2" fill="#3d3366" stroke="#D9B778"/><circle cx="222" cy="177" r="3" fill="#D9B778"/>`
     :`<rect x="206" y="180" width="14" height="9" rx="1" fill="#3d3366" transform="rotate(-20 213 184)"/><rect x="222" y="181" width="14" height="9" rx="1" fill="#3d3366" transform="rotate(15 229 185)"/><rect x="214" y="186" width="14" height="9" rx="1" fill="#3d3366"/>`;
   const bottle=`<path d="M296 112 h10 v6 q8 6 8 16 q0 12 -13 12 q-13 0 -13 -12 q0 -10 8 -16z" fill="#ADDDE5" opacity=".55"/><path d="M294 128 l8 6 l-4 8" stroke="#302A48" stroke-width="1.5" fill="none"/>`;
@@ -1049,19 +1059,22 @@ function gardenTap(i,el){
 
 /* ---------- 命運牌 ---------- */
 let fateDeal=null;
+const fateImg=k=>`assets/fate_${k}.webp`;
+const FATE_WC={n:'白貓',d:'今天客人付的錢多 30%。',k:'whitecat'};
+function fateFace(c){return USE_ART?`<img class="fimg" src="${fateImg(c.k)}" alt="${c.n}">`:`<b>${c.n}</b><small>${c.d}</small>`}
 function openFate(){
   S.newBtn.fate=false;
   if(rareOn('lostcard')&&!(S.fateDay===S.day&&S.fate)){openLostCard();return}
-  if(S.fateDay===S.day&&S.fate){const c=FATE.find(x=>x.k===S.fate)||{n:'白貓',d:'今天客人付的錢多 30%。',k:'whitecat'};openSheet(`<h2>今日的命運指引</h2><div class="cards"><div></div><div class="fc up"><b>${c.n}</b><small>${c.d}</small></div><div></div></div><p class="sub">明天早上可以再抽。抽牌只影響遊戲裡的世界。</p>${S.lv>=7&&!S.reroll?`<button class="btn ghost" id="rr">重抽一次</button> `:''}<button class="btn ghost" onclick="window.__close()">好</button>`);const r=$('rr');if(r)r.onclick=()=>{S.reroll=true;S.fate=null;fateDeal=null;openFate()};return}
-  if(!fateDeal){const pool=FATE.concat(S.fateExtra?[{n:'白貓',d:'今天客人付的錢多 30%。',k:'whitecat'}]:[]);fateDeal=[0,1,2].map(()=>pool.splice(rnd(pool.length),1)[0])}
+  if(S.fateDay===S.day&&S.fate){const c=FATE.find(x=>x.k===S.fate)||FATE_WC;openSheet(`<h2>今日的命運指引</h2>${USE_ART?`<div class="fres"><div class="fc up art">${fateFace(c)}</div><div class="fdesc"><b>${c.k==='whitecat'?catNm():c.n}</b><p>${c.d}</p></div></div>`:`<div class="cards"><div></div><div class="fc up"><b>${c.n}</b><small>${c.d}</small></div><div></div></div>`}<p class="sub">明天早上可以再抽。抽牌只影響遊戲裡的世界。</p>${S.lv>=7&&!S.reroll?`<button class="btn ghost" id="rr">重抽一次</button> `:''}<button class="btn ghost" onclick="window.__close()">好</button>`);const r=$('rr');if(r)r.onclick=()=>{S.reroll=true;S.fate=null;fateDeal=null;openFate()};return}
+  if(!fateDeal){const pool=FATE.concat(S.fateExtra?[FATE_WC]:[]);fateDeal=[0,1,2].map(()=>pool.splice(rnd(pool.length),1)[0])}
   const peekN=S.talent==='intuit'?(trank()>=3?2:1):0;const peek=peekN?0:-1;
   openSheet(`<h2>今日的命運指引</h2><p class="sub">選一張牌，看看今天的世界有什麼變化。</p>
-  <div class="cards">${fateDeal.map((c,i)=>`<button class="fc ${i<peekN?'up':''}" data-f="${i}">${i<peekN?`<b>${c.n}</b><small>（直覺偷看）</small>`:'<b>✦</b>'}</button>`).join('')}</div>`);
+  <div class="cards fate">${fateDeal.map((c,i)=>`<button class="fc ${i<peekN?'up':''} ${USE_ART?'art':''}" data-f="${i}">${i<peekN?(USE_ART?fateFace(c)+'<small class="fpeek">直覺偷看</small>':`<b>${c.n}</b><small>（直覺偷看）</small>`):(USE_ART?'':'<b>✦</b>')}</button>`).join('')}</div><p class="sub" id="fcap" style="text-align:center;min-height:2.6em"></p>`);
   $('panel').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
     const c=fateDeal[+b.dataset.f];S.fate=c.k;S.fateDay=S.day;fateDeal=null;track('fate');
     if(c.k==='rain')S.rain=true;
     save();$('panel').querySelectorAll('[data-f]').forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity='.35'});
-    b.classList.add('flip');setTimeout(()=>{b.classList.add('up');b.innerHTML=`<b>${c.n}</b><small>${c.d}</small>`},250);setTimeout(()=>{render();openFate()},1300);
+    b.classList.add('flip');setTimeout(()=>{b.classList.add('up');b.innerHTML=USE_ART?fateFace(c):`<b>${c.n}</b><small>${c.d}</small>`;const cp=$('fcap');if(cp)cp.innerHTML=`<b>${c.n}</b>　${c.d}`},250);setTimeout(()=>{render();openFate()},USE_ART?1900:1300);
   });
 }
 
