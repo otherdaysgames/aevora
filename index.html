@@ -66,6 +66,7 @@
 .wname.lock,.wname.fog{color:#6d5c4c;background:linear-gradient(#f1ebe0,#e2d8c8)}
 .wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
 .wmap.night .wname{color:#f3e9d6;background:linear-gradient(#3a3358,#2b2645);border-color:#b9a06a}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
+.updbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:20px;padding:10px 18px;background:#5a3f2c;color:#fbf6ec;font:inherit;font-size:14px;box-shadow:0 4px 14px #0005;white-space:nowrap}
 .wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
 .wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
 .wname.done,.wpill.done{opacity:.7}.wart.done,.wart.lock{cursor:default}
@@ -530,7 +531,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.11'};
+const BUILD={devAllowed:true,ver:'v0.10.12'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1114,7 +1115,7 @@ const WMAP={W:360,H:480,bg:'assets/map_life.webp',bgNight:'assets/map_life_night
     town:  {n:'晨霧小鎮',x:276,y:356,i:'🥐',d:'麵包店・委託'},
     forest:{n:'低語森林',x:78, y:212,i:'🌲',d:'地下城'},
     walk:  {n:'白貓散步區',x:96,y:352,i:'🐾',d:'白貓奇遇'},
-    tower: {n:'遺忘之塔',x:284,y:78, i:'🗼',d:'尚未開放'},
+    tower: {n:'遺忘之塔',x:284,y:78, i:'🏰',d:'尚未開放'},
     far:   {n:'遠方的世界',x:76,y:70, i:'☁',d:'迷霧之外'}
   }};
 function wmapSVG(night){
@@ -1195,7 +1196,7 @@ function towerClue(){
   sys('遺忘之塔的線索',`蘑菇長老望向森林外的地平線：「看到那座塔了嗎？你們叫它<b>遺忘之塔</b>。」<br><br>「被這個世界忘掉的東西，最後都會到那裡去。上一個走進去的人……我已經想不起她的名字了。」<br><br>白貓沒有說話，只是把尾巴捲得緊緊的。`);
 }
 function openOblivion(){
-  openSheet(`<div class="dh">THE TOWER OF OBLIVION</div><h2>🗼 遺忘之塔</h2>
+  openSheet(`<div class="dh">THE TOWER OF OBLIVION</div><h2>🏰 遺忘之塔</h2>
   <p>${S.towerClue?'蘑菇長老說，被這個世界忘掉的東西，最後都會到那座塔裡去。':'天氣好的時候，可以看見遠方的地平線上，有一座很高很高的塔。'}</p>
   <p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>${S.towerClue?'「……那裡，現在還不能去。」':'「那個啊？……今天天氣真好，對吧。」'}</p>
   <p class="sub">尚未開放。之後會跟主線故事一起登場。</p><button class="btn ghost" id="oback">回到地圖</button>`);$('oback').onclick=openOut;
@@ -2927,6 +2928,18 @@ function startIntro(){
 }
 
 /* 新版提示：版本號變了就跳一次小提示（第一次玩不跳） */
+/* 新版檢查：回到遊戲或每 10 分鐘看一次伺服器上的版本，有新版就出現「點這裡更新」 */
+let updAt=0;
+function updCheck(){
+  if(!/^https?:/.test(location.protocol)||document.hidden||Date.now()-updAt<60000||$('updbar'))return;updAt=Date.now();
+  fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=t.match(/ver:'(v[\d.]+)'/);if(!m||m[1]===BUILD.ver)return;
+    const b=document.createElement('button');b.id='updbar';b.className='updbar';b.textContent='✨ 有新版本 '+m[1]+'，點這裡更新';
+    b.onclick=()=>{try{save()}catch(e){}location.reload()};document.body.appendChild(b);
+  }).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
+window.addEventListener('pageshow',updCheck);setInterval(updCheck,600000);
 function verNote(){let o=null;try{o=localStorage.getItem('aevora-ver');localStorage.setItem('aevora-ver',BUILD.ver)}catch(e){}if(o&&o!==BUILD.ver&&!S.intro)setTimeout(()=>toast('已更新到新版 '+BUILD.ver),1200)}
 function start(d){
   load(d);if(!S.pid){S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}S.tower=Object.assign({best:0,stars:{},rec:{}},S.tower);if(S.run&&S.run.floor==null)S.run=null;
