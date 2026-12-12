@@ -666,6 +666,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .diffseg button{border-radius:12px;display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:6px 4px}
 .diffseg button small{font-size:11px;opacity:.75}
 .diffseg button.on{background:#5a3f2c;color:#fbf3df;border-color:#3a281b}
+.devpill{color:#ADDDE5;font-weight:700;letter-spacing:.05em}.devbody h3{margin:12px 0 6px;font-size:15px}.devbody .row{flex-wrap:wrap;gap:6px}.devbody .btn.sm{padding:6px 10px;font-size:13px}
 .giveup{text-align:center;margin-top:14px}.giveup .btn{font-size:13px;opacity:.8}
 </style>
 </head>
@@ -696,10 +697,27 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.13.0'};
+const BUILD={devAllowed:true,ver:'v0.14.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+/* ===== Other Days 開發者模式 =====
+   開發者帳號：只放 Google 帳號 uid 的雜湊代碼（不放 email）。清單是空的時候＝設定階段：登入後會顯示代碼，把代碼加進來就鎖定。
+   注意：這只是前端檢查，能擋住一般玩家，擋不住會改程式的人。正式上線前要改成伺服器驗證（Firestore 規則 / 後端）。 */
+const DEV_IDS=[];
+const devGate={ok:null,code:'',why:'驗證中……'};
+async function devCode(uid){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aevora:'+uid));return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function devCheck(u){
+  if(!DEV)return;
+  if(!u){devGate.ok=false;devGate.code='';devGate.why='開發者工具要先用 Google 登入（設定裡的雲端存檔）。';if(DEV_IDS.length)devKick('沒有登入開發者帳號，已回到正式模式。');return}
+  try{devGate.code=await devCode(u.uid)}catch(e){devGate.ok=false;devGate.why='這個瀏覽器不能驗證帳號。';return}
+  devGate.ok=!DEV_IDS.length||DEV_IDS.includes(devGate.code);
+  devGate.why=devGate.ok?'':'這個帳號沒有開發者權限。';
+  if(!devGate.ok)devKick('這個帳號沒有開發者權限，已回到正式模式。');
+}
+function devKick(msg){try{localStorage.removeItem('aevora-mode')}catch(e){}window.__noSave=1;try{toast(msg)}catch(e){}setTimeout(()=>location.reload(),1800)}
+const devOff=()=>{if(!DEV)return 0;try{return +localStorage.getItem('aevora-devoff')||0}catch(e){return 0}};
+const aeInf=()=>DEV&&typeof S!=='undefined'&&S&&S.devInf!==false;
+const today=()=>{const d=new Date(Date.now()+devOff()*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 /* ---------- 資料 ---------- */
 const PLANTS={
@@ -791,7 +809,7 @@ const fresh=()=>({v:1,intro:true,name:'',gender:4,talent:'',day:1,phase:0,energy
   rain:false,catSill:true,parcel:null,read:0,firstBrew:true,newBtn:{},visited:false,shard:false,secret:false,run:null,pid:'',tower:{best:0,stars:{},rec:{}},pets:{},catMems:{},lastGoal:'',gems:0,furn:{},t:0,journal:null,mems:[],hints:{},life:{},fateExtra:false,
   /* v0.6 白貓奇遇與旅行 */cat:{name:'白貓',wear:{},stats:{bond:0,curio:0,agile:0,wisdom:0,magic:0,social:0},care:{full:60,petDay:0,fed:0}},paw:0,daily:{date:'',picks:[],done:[]},catFood:{fish:1},travel:{plan:'home',enc:0,active:null,count:0,visits:{},history:[]},cards:{},souv:{},ledger:{},mig:2});
 let S=fresh();
-const save=()=>{S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof clQueue==='function')clQueue()};
+const save=()=>{if(window.__noSave)return;S.sv=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof clQueue==='function')clQueue()};
 const load=d=>{
   if(d&&d.S){S=Object.assign(fresh(),d.S);return}
   try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(fresh(),JSON.parse(t))}catch(e){}
@@ -815,16 +833,16 @@ function aeTick(){
   S.energy=Math.min(mx,S.energy+n);S.eAt=S.energy>=mx?now:S.eAt+n*ms;save();return true;
 }
 const aeNextMin=()=>Math.max(1,Math.ceil((AE.regenMin*60000-(Date.now()-(S.eAt||Date.now())))/60000));
-function aeSpend(n){if(DEV)return true;aeTick();if(S.energy<n)return false;S.energy-=n;if(S.energy<maxEnergy()&&S.energy+n>=maxEnergy())S.eAt=Date.now();save();refreshBar();return true}
+function aeSpend(n){if(aeInf()){glDay().en+=n;return true}aeTick();if(S.energy<n)return false;S.energy-=n;glDay().en+=n;if(S.energy<maxEnergy()&&S.energy+n>=maxEnergy())S.eAt=Date.now();save();refreshBar();return true}
 function aeGain(n){S.energy+=n;save();refreshBar()}
-const aeTxt=()=>DEV?'∞':`${S.energy}/${maxEnergy()}`;
+const aeTxt=()=>aeInf()?'∞':`${S.energy}/${maxEnergy()}`;
 const runCost=()=>DGCOST.entry; // 進森林 1 點；新樓層、失敗另計（見挑戰框架 DGCOST）
 const floorCost=f=>floorDef(f).mod==='boss'?AE.cost.boss:(f%10===5?AE.cost.elite:AE.cost.normal);
 const AE_POTS=()=>Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.ae);
 function openAE(back){
   aeTick();const mx=maxEnergy(),pots=AE_POTS(),food=S.food||0;
-  openSheet(`<div class="dh">ADVENTURE ENERGY</div><h2>✦ 冒險力 ${DEV?'∞':`${S.energy} / ${mx}`}</h2>
-  ${DEV?'<p class="sub">測試模式：冒險力無限，挑戰不消耗。</p>':`<p class="sub">${S.energy>=mx?'已經滿了。滿的時候不會再自然恢復。':`每 ${AE.regenMin} 分鐘（現實時間）恢復 1 點，離開遊戲也會繼續恢復。下一點約 ${aeNextMin()} 分鐘後。`}</p>`}
+  openSheet(`<div class="dh">ADVENTURE ENERGY</div><h2>✦ 冒險力 ${aeInf()?'∞':`${S.energy} / ${mx}`}</h2>
+  ${aeInf()?'<p class="sub">開發者模式：冒險力無限，挑戰不消耗。</p>':`<p class="sub">${S.energy>=mx?'已經滿了。滿的時候不會再自然恢復。':`每 ${AE.regenMin} 分鐘（現實時間）恢復 1 點，離開遊戲也會繼續恢復。下一點約 ${aeNextMin()} 分鐘後。`}</p>`}
   <p class="sub">挑戰地下城關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
@@ -1021,7 +1039,7 @@ function hot(h){
     openSheet(`<h2>${s[0]}</h2><p class="sub">書架上的異世界小故事</p><p>${s[1]}</p><button class="btn" onclick="window.__close()">放回書架</button>`);
   }else if(h==='parcel'){
     const p=S.parcel;S.parcel=null;
-    if(p.t==='gold'){S.gold+=p.v;toast(`包裹裡是 ${p.v} 金幣`)}
+    if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);toast(`包裹裡是 ${p.v} 金幣`)}
     else if(p.t==='seed'){S.seeds[p.v]=(S.seeds[p.v]||0)+2;toast(`包裹裡是 2 包${PLANTS[p.v].n}種子`)}
     else{S.inv[p.v]=(S.inv[p.v]||0)+2;toast(`包裹裡是 2 份${PLANTS[p.v].n}`)}
     say('','包裹上沒有署名，只畫了一個小小的貓爪印。');save();render();
@@ -1174,7 +1192,7 @@ function openBag(){
   <h2 style="margin-top:16px;font-size:20px">魔藥</h2>
   <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}</div>`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
-  const b=$('panel').querySelector('[data-sellfail]');if(b)b.onclick=()=>{S.pots.fail--;S.gold+=5;save();openBag()};
+  const b=$('panel').querySelector('[data-sellfail]');if(b)b.onclick=()=>{S.pots.fail--;S.gold+=5;glIn('sellfail',5);save();openBag()};
   $('panel').querySelectorAll('[data-drink]').forEach(x=>x.onclick=()=>{const k=x.dataset.drink;if(!(S.pots[k]>0))return;S.pots[k]--;const v=POTIONS[k.split(':')[0]].ae;aeGain(v);toast(`✦ 冒險力 +${v}`);openBag()});
 }
 
@@ -1217,7 +1235,7 @@ function give(c,key){
   if(c.want==='midnight')pay=150;
   if(fx('whitecat'))pay=Math.round(pay*1.3);
   if(fx('hermit'))pay=Math.round(pay*1.5);
-  S.pots[key]--;S.gold+=pay;S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
+  S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   gainExp(12);save();closeSheet();
@@ -1456,10 +1474,10 @@ function openBakery(){
   <div class="list">${Object.entries(FURN).filter(([,f])=>!f.gift).map(([k,f])=>{const own=S.furn&&S.furn[k];const can=!own&&S.gold>=f.g&&(S.gems||0)>=f.m;return `<div class="item"><div class="t"><b>${f.n}</b><small>${f.d}</small></div>${own?'<span class="tag">已擁有</span>':`<button class="btn" data-furn="${k}" style="min-height:40px;padding:6px 10px" ${can?'':'disabled'}>${f.g} G + ${f.m}◆</button>`}</div>`}).join('')}</div>
   <p class="sub" style="margin-top:12px">委託告示板：${S.fixed[0]?`「急徵：${pick(CUST).say.slice(0,14)}……」看來有人會上門找你。`:'目前沒有委託。'}</p>
   <p><button class="btn ghost" onclick="window.__close()">回到小屋</button></p>`);
-  $('panel').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{if(S.gold<8)return;S.gold-=8;const k=b.dataset.buy;S.seeds[k]=(S.seeds[k]||0)+1;save();toast(`買了 1 包${PLANTS[k].n}種子`);openBakery()});
-  $('buyfood').onclick=()=>{if(S.foodDay!==today()){S.foodDay=today();S.foodN=0}if(S.foodN>=AE.food.daily||S.gold<AE.food.g)return;S.gold-=AE.food.g;S.foodN++;S.food=(S.food||0)+1;save();refreshBar();toast(`買了 1 個${AE.food.n}`);openBakery()};
-  $('buyfish').onclick=()=>{if(S.gold<CATCFG.fishG)return;S.gold-=CATCFG.fishG;S.catFood.fish=(S.catFood.fish||0)+1;save();refreshBar();toast('買了 1 份小魚乾');openBakery()};
-  $('panel').querySelectorAll('[data-furn]').forEach(b=>b.onclick=()=>{const k=b.dataset.furn,f=FURN[k];if(S.gold<f.g||(S.gems||0)<f.m)return;S.gold-=f.g;S.gems-=f.m;fst('furn',{k,n:f.n});S.furn=S.furn||{};S.furn[k]=true;save();render();toast(`${f.n} 搬進小屋了！`);openBakery()});
+  $('panel').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{if(S.gold<8)return;S.gold-=8;glOut('seeds',8);const k=b.dataset.buy;S.seeds[k]=(S.seeds[k]||0)+1;save();toast(`買了 1 包${PLANTS[k].n}種子`);openBakery()});
+  $('buyfood').onclick=()=>{if(S.foodDay!==today()){S.foodDay=today();S.foodN=0}if(S.foodN>=AE.food.daily||S.gold<AE.food.g)return;S.gold-=AE.food.g;glOut('energyfood',AE.food.g);S.foodN++;S.food=(S.food||0)+1;save();refreshBar();toast(`買了 1 個${AE.food.n}`);openBakery()};
+  $('buyfish').onclick=()=>{if(S.gold<CATCFG.fishG)return;S.gold-=CATCFG.fishG;glOut('fish',CATCFG.fishG);S.catFood.fish=(S.catFood.fish||0)+1;save();refreshBar();toast('買了 1 份小魚乾');openBakery()};
+  $('panel').querySelectorAll('[data-furn]').forEach(b=>b.onclick=()=>{const k=b.dataset.furn,f=FURN[k];if(S.gold<f.g||(S.gems||0)<f.m)return;S.gold-=f.g;S.gems-=f.m;glOut('furn',f.g);glOut('furn',f.m,1);fst('furn',{k,n:f.n});S.furn=S.furn||{};S.furn[k]=true;save();render();toast(`${f.n} 搬進小屋了！`);openBakery()});
 }
 
 /* ---------- 夜晚：夢境 ---------- */
@@ -1510,7 +1528,7 @@ function sleep(early){
     const d=pool[+b.dataset.d];
     setTimeout(()=>{
       const r=dreamOutcome(d);
-      const has=Object.keys(r.rw).length;if(has)giveReward(r.rw);
+      const has=Object.keys(r.rw).length;if(has)giveReward(r.rw,'dream');
       save();
       openSheet(`<h2>${d.i} ${d.n}</h2><p>${r.txt}</p>${r.mem?`<p class="dreammem">✦ 記憶碎片<br>${r.mem}</p>`:''}${r.hint?`<p class="dreammem">✦ 夢裡的線索<br>「${r.hint}」<br><small>已記進魔法書</small></p>`:''}${has?lootHtml(r.rw):''}${r.energy?`<p class="sub">✦ 明天體力 +${r.energy}</p>`:''}<p style="margin-top:14px"><button class="btn" id="wake">醒來</button></p>`);
       $('wake').onclick=()=>wake(early,r.energy);
@@ -1519,7 +1537,7 @@ function sleep(early){
 }
 function wake(early,bonus){
   const grown=S.plots.filter(p=>p&&p.age<1).map(p=>PLANTS[p.k].n);
-  S.day++;S.phase=0;S.t=0;S.warned=false;if(bonus)S.energy+=bonus;S.firstBrew=true;S.reroll=false;S.starFound=0;
+  S.day++;glDay().days++;S.phase=0;S.t=0;S.warned=false;if(bonus)S.energy+=bonus;S.firstBrew=true;S.reroll=false;S.starFound=0;
   S.plots.forEach(p=>{if(p){p.age++;}});
   S.rain=Math.random()<.3;
   S.plots.forEach(p=>{if(p&&p.age<1&&S.rain)p.w=true});
@@ -1562,7 +1580,7 @@ const LIFE=[
 function checkLife(){
   const out=[];
   LIFE.forEach(m=>{if(S.day>=m.d&&!S.life[m.d]){S.life[m.d]=true;
-    if(m.rw)giveReward(m.rw);
+    if(m.rw)giveReward(m.rw,'lifegift');
     if(m.furn){S.furn=S.furn||{};S.furn[m.furn]=true}
     if(m.recipe){const k=Object.keys(HINTS).find(k=>!S.found[k]&&!S.hints[k]);if(k)S.hints[k]=true;else giveReward({gems:2})}
     out.push(`在這裡生活的第 ${m.d} 天。白貓拖來一份禮物：${m.n}${m.recipe?'（已記進魔法書）':m.furn?'（已放進小屋）':''}。`)}});
@@ -1622,7 +1640,7 @@ function track(ev,n=1){
   j.tasks.forEach(x=>{const t=TASKS[x.k];if(t.ev!==ev||x.p>=t.need)return;x.p=Math.min(t.need,x.p+n);if(x.p>=t.need)setTimeout(()=>toast(`📖 手札完成：${t.t}`),300)});
   jPay();
 }
-function jPay(){const j=S.journal;if(!j)return;let g=0;j.tasks.forEach(x=>{const t=TASKS[x.k];if(x.p>=t.need&&!x.c){x.c=true;g+=t.g}});if(g){S.gold+=g;setTimeout(()=>{toast(`📖 手札獎勵 +${g} 金幣`);refreshBar()},900)}}
+function jPay(){const j=S.journal;if(!j)return;let g=0;j.tasks.forEach(x=>{const t=TASKS[x.k];if(x.p>=t.need&&!x.c){x.c=true;g+=t.g}});if(g){S.gold+=g;glIn('journal',g);setTimeout(()=>{toast(`📖 手札獎勵 +${g} 金幣`);refreshBar()},900)}}
 const jDone=()=>S.journal.tasks.filter(x=>x.p>=TASKS[x.k].need).length;
 const jGoal=()=>Math.min(3,S.journal.tasks.length);
 function openJournal(){
@@ -1638,8 +1656,8 @@ function openJournal(){
   </div>
   ${rare?`<div class="item rare" style="display:block;margin-top:12px"><b>✦ 稀有任務・${rare.n}</b><p style="margin:4px 0">${rare.d}</p><small>獎勵：${rare.r}・${j.rareDone?'已完成':rare.how}</small></div>`:''}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">闔上手札</button></p>`);
-  $('panel').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const x=j.tasks[+b.dataset.claim];if(x.c)return;x.c=true;S.gold+=TASKS[x.k].g;save();render();toast(`+${TASKS[x.k].g} 金幣`);openJournal()});
-  const g=$('gift');if(g)g.onclick=()=>{if(j.gift)return;j.gift=true;const a=randPlant(),rw=pick([{seeds:{[a]:2},gems:1},{inv:{[a]:3},gems:1},{gold:50,gems:1}]);giveReward(rw);save();render();
+  $('panel').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const x=j.tasks[+b.dataset.claim];if(x.c)return;x.c=true;S.gold+=TASKS[x.k].g;glIn('journal',TASKS[x.k].g);save();render();toast(`+${TASKS[x.k].g} 金幣`);openJournal()});
+  const g=$('gift');if(g)g.onclick=()=>{if(j.gift)return;j.gift=true;const a=randPlant(),rw=pick([{seeds:{[a]:2},gems:1},{inv:{[a]:3},gems:1},{gold:50,gems:1}]);giveReward(rw,'journal');save();render();
     openSheet(`<h2>🎁 今日小禮物</h2><p>手札的最後一頁夾著一個小包裹。</p>${lootHtml(rw)}<p style="margin-top:14px"><button class="btn" id="bj">回到手札</button></p>`);$('bj').onclick=openJournal};
 }
 function rareDone(){S.journal.rareDone=true;gainExp(20);save()}
@@ -1690,7 +1708,7 @@ setInterval(()=>{
   const busy=$('sheet').classList.contains('on')||$('sys').classList.contains('on');
   if((S.t||0)>=DAYLEN){if(!busy&&!S.run)sleep(false);return}
   const before=S.phase;
-  S.t=Math.min(S.run?DAYLEN-1:DAYLEN,(S.t||0)+1);S.phase=phaseOf(S.t);
+  S.t=Math.min(S.run?DAYLEN-1:DAYLEN,(S.t||0)+1);S.phase=phaseOf(S.t);glDay().sec++;
   if(S.t>=960&&!S.warned){S.warned=true;if(!busy)say('白貓','「已經很晚了。再過一下，你就會睏得睜不開眼睛。」','「晚上要早點睡。」')}
   if(S.phase!==before&&S.phase===2&&rareOn('midnight'))setTimeout(()=>say('白貓','「天黑了。門外……好像有人在等。」','「天黑以後，門外好像會有人來。」'),50);
   if(S.phase!==before&&!busy)render();
@@ -1712,7 +1730,7 @@ function clLoad(){
     sc.onload=()=>{try{cl.api=window.AevoraFB.init(CLOUD.cfg);cl.api.onUser(clUser);ok(cl.api)}catch(e){no(e)}};sc.onerror=no;document.head.appendChild(sc)}));
 }
 function clUser(u){
-  const was=cl.user;cl.user=u;clLS('on',u?1:null);
+  const was=cl.user;cl.user=u;clLS('on',u?1:null);devCheck(u);
   if(u&&(!was||was.uid!==u.uid))clSyncCheck();
   clBoxRefresh();
 }
@@ -1827,8 +1845,12 @@ function openSettings(){
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
   <textarea id="imp" rows="3" placeholder="把存檔碼貼在這裡"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="im">匯入</button><button class="btn ghost" id="rs">重新開始</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>
-  <p class="sub" id="msg"></p><p class="sub" id="ver" style="margin-top:16px;opacity:.6">遺忘之境 Aevora・${BUILD.ver}${DEV?'・開發測試模式（存檔和正式版分開）':''}</p>${DEV?'<p><button class="btn ghost" id="toreal">回到正式模式</button></p>':''}`);
-  {let n=0;const v=$('ver');if(BUILD.devAllowed&&!DEV)v.onclick=()=>{if(++n<7)return;v.innerHTML='要切換到開發測試模式嗎？冒險力無限，存檔和正式版分開。 <button class="btn" id="todev">切換</button>';$('todev').onclick=()=>{try{localStorage.setItem('aevora-mode','dev')}catch(e){}location.reload()}};const tr=$('toreal');if(tr)tr.onclick=()=>{try{localStorage.removeItem('aevora-mode')}catch(e){}location.reload()}}
+  <p class="sub" id="msg"></p><p class="sub" id="ver" style="margin-top:16px;opacity:.6">遺忘之境 Aevora・${BUILD.ver}${DEV?'・開發者模式（存檔和正式版分開）':''}</p>${DEV?'<p><button class="btn ghost" id="opdev">開發者工具</button> <button class="btn ghost" id="toreal">回到正式存檔</button></p>':''}`);
+  {let n=0;const v=$('ver');if(BUILD.devAllowed&&!DEV)v.onclick=async()=>{if(++n<7)return;n=0;
+    if(!cl.user){v.innerHTML='開發者模式要先用 Google 登入（上面的雲端存檔）。';return}
+    let c='';try{c=await devCode(cl.user.uid)}catch(e){}
+    if(DEV_IDS.length&&!DEV_IDS.includes(c)){v.innerHTML='這個帳號沒有開發者權限。';return}
+    v.innerHTML='要切換到 Other Days 開發者模式嗎？開發存檔和正式存檔完全分開，不會互相影響。 <button class="btn" id="todev">切換</button>';$('todev').onclick=()=>{try{localStorage.setItem('aevora-mode','dev')}catch(e){}window.__noSave=1;location.reload()}};const od=$('opdev');if(od)od.onclick=()=>openDev();const tr=$('toreal');if(tr)tr.onclick=()=>{try{localStorage.removeItem('aevora-mode')}catch(e){}location.reload()}}
   clBoxRefresh();if(clOn()&&!cl.api)clLoad().then(clBoxRefresh,()=>{cl.msg='雲端功能載入失敗，請檢查網路。';clBoxRefresh()});
   $('cp').onclick=()=>{navigator.clipboard?.writeText(code).then(()=>$('msg').textContent='已複製。',()=>{$('code').select();$('msg').textContent='請長按上面的文字手動複製。'})};
   $('im').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);save();closeSheet();toast('匯入成功')}catch(e){$('msg').textContent='存檔碼好像不太對，請確認有完整貼上。'}};
@@ -1870,7 +1892,7 @@ function goal(){
     return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/3）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
   }
   if(!f[2])return {id:'g5',t:'點桌上發光的命運牌',cat:'「桌上那副牌……好像在發光。」'};
-  const rest=!DEV&&S.energy<1&&!S.run;
+  const rest=!aeInf()&&S.energy<1&&!S.run;
   if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」，去低語森林':'先按「命運牌」抽今天的牌，再「出門」去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「每天早上抽一張牌，看看今天運氣怎麼樣。然後，我們去森林走走。」'};
   if(!S.shard)return {id:'g7',t:rest?`冒險力用完了。等它慢慢恢復（約 ${aeNextMin()} 分鐘 1 點），或做「晨露魔藥」補充`:'按「出門」去低語森林，走到第 10 關通過蘑菇長老的考驗',b:rest?'lab':'out',cat:'「森林最深的地方，住著一位很老很老的蘑菇。瓶子的碎片在他那裡。」'};
   if(!f[3])return {id:'g8',t:'點架上破掉的琉璃香水瓶，用碎片修好它',cat:'「把碎片拿去架上的瓶子那裡試試。」'};
@@ -1905,10 +1927,10 @@ const FURN={
 };
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const randPlant=()=>pick(Object.keys(PLANTS));
-function giveReward(rw){
-  if(!rw)return;
-  if(rw.gold){S.gold+=rw.gold;track('earn',rw.gold);if(S.run)S.run.gold+=rw.gold}
-  if(rw.gems){S.gems=(S.gems||0)+rw.gems;if(S.run)S.run.gems=(S.run.gems||0)+rw.gems}
+function giveReward(rw,src){
+  if(!rw)return;src=src||(S.run?(S.run.enc?'cat_enc':'dungeon'):'other');
+  if(rw.gold){S.gold+=rw.gold;track('earn',rw.gold);if(S.run)S.run.gold+=rw.gold;glIn(src,rw.gold)}
+  if(rw.gems){S.gems=(S.gems||0)+rw.gems;glIn(src,rw.gems,1);if(S.run)S.run.gems=(S.run.gems||0)+rw.gems}
   if(rw.inv)for(const [k,n] of Object.entries(rw.inv))S.inv[k]=(S.inv[k]||0)+n;
   if(rw.seeds)for(const [k,n] of Object.entries(rw.seeds))S.seeds[k]=(S.seeds[k]||0)+n;
   if(rw.furn){S.furn=S.furn||{};S.furn[rw.furn]=true}
@@ -1961,7 +1983,7 @@ function openTower(sel){
   <p class="sub" style="margin:2px 0 6px">${DIFF[dk].d}</p>
   <div class="tgrid">${tiles}</div><div class="tinfo">${info}</div></div>
   <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：進森林 ${DGCOST.entry} 點；${cleared?'已經通關，裡面走到哪都不再扣（自由探索）':`第一次走到的新樓層每層再 ${DGCOST.newFloor} 點（牌類對決的樓層不收）`}；挑戰失敗 ${DGCOST.fail} 點（牌類、骰子輸了不扣）。在樓層之間回家不扣點。</p>
-  <div class="row"><button class="btn" data-st="${pick_}" ${(!DEV&&S.energy<runCost())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>`:''}<button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
+  <div class="row"><button class="btn" data-st="${pick_}" ${(!aeInf()&&S.energy<runCost())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>`:''}<button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
   $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
   $('beads').onclick=()=>openBeads();const tb=$('tea');if(tb)tb.onclick=openElderTea;
   if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sys('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」<br><br>（低語森林頁面多了「找長老打牌」，不用冒險力。）')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
@@ -1981,7 +2003,7 @@ const FORMS={
 function enterForest(start){
   if(S.run&&!S.run.enc){drawRun();return}
   if(typeof start!=='number'){openTower();return}
-  aeTick();if(!DEV&&S.energy<runCost()){openAE(()=>openTower());return}
+  aeTick();if(!aeInf()&&S.energy<runCost()){openAE(()=>openTower());return}
   const forms=Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.form);
   if(forms.length){
     openSheet(`<h2>進森林之前</h2><p class="sub">要喝下變身藥嗎？變身後，也許能走到平常去不了的地方。</p><div class="list">${forms.map(([k])=>`<button class="item" data-form="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>喝下${potName(k)}</b></div></button>`).join('')}<button class="item" data-form="" style="text-align:left;color:inherit"><span style="font-size:28px">🚶</span><div class="t"><b>不用，就這樣去</b></div></button></div>`);
@@ -2287,11 +2309,11 @@ function roomFail(html){
   const r=S.run;if(!r||r.enc)return;
   const mod=r.boss?r.boss.mod:r.room,cost=chCost(mod);
   r.chal=null;r.data=null;track('fail');
-  let paid=true;if(cost&&!DEV){aeTick();if(S.energy>=cost)aeSpend(cost);else{paid=false;r.owe=cost}}
+  let paid=true;if(cost&&!aeInf()){aeTick();if(S.energy>=cost)aeSpend(cost);else{paid=false;r.owe=cost}}
   save();refreshBar();
-  const retry=()=>{if(r.owe&&!DEV){if(!aeSpend(r.owe)){openAE(retry);return}r.owe=0}save();playFloor()};
+  const retry=()=>{if(r.owe&&!aeInf()){if(!aeSpend(r.owe)){openAE(retry);return}r.owe=0}save();playFloor()};
   openSheet(`<h2>挑戰失敗</h2><p class="bigstars"><span>★</span><span>★</span><span>★</span></p>${html||''}
-  <p class="sub">${cost?(paid?`冒險力 −${cost}（剩 ${DEV?'∞':S.energy}）。可以馬上原地再挑戰，再挑戰不另外扣。`:`冒險力用完了。補充 ${cost} 點後可以再挑戰，或先回家休息（不扣點，進度會保存）。`):'這是有運氣成分的對決，輸了不扣冒險力，可以免費再戰。'}</p>
+  <p class="sub">${cost?(paid?`冒險力 −${cost}（剩 ${aeInf()?'∞':S.energy}）。可以馬上原地再挑戰，再挑戰不另外扣。`:`冒險力用完了。補充 ${cost} 點後可以再挑戰，或先回家休息（不扣點，進度會保存）。`):'這是有運氣成分的對決，輸了不扣冒險力，可以免費再戰。'}</p>
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="fhome">回家休息</button><button class="btn" id="fre">${paid?'再挑戰一次':'補充冒險力後再挑戰'}</button></div>`);
   $('fhome').onclick=()=>{r.owe=0;leaveTower()};$('fre').onclick=retry;
 }
@@ -2327,7 +2349,7 @@ function roomDone(html,reward){
   if(stars>prev){D.stars[f]=stars;if(stars===3){fst('star3',{floor:f});reward=Object.assign({},reward||{});reward.gems=(reward.gems||0)+1;bonus=`<p class="sub">✦ ${DIFF[dk].n}第一次三星，多送 1 顆魔晶石！</p>`}}
   // 固定格式的通關紀錄：之後做朋友分數挑戰、分享關卡可以直接用
   const rec={floor:f,stars,mod:fd.mod,diff:dk,day:S.day,at:Date.now()};const old=S.tower.rec[f];if(!old||stars>=old.stars)S.tower.rec[f]=rec;D.rec=D.rec||{};const od=D.rec[f];if(!od||stars>=od.stars)D.rec[f]=rec;
-  giveReward(reward);
+  giveReward(reward,(r.boss?'boss':'room')+(firstD?'_first':'_repeat'));
   const rk0=rankName();const firstClear=f>S.tower.best;if(firstClear)S.tower.best=f;
   if(rankName()!==rk0){S.energy=Math.max(S.energy,maxEnergy());bonus+=`<p class="sub">✦ 冒險者階級提升為「${rankName()}」！冒險力完全恢復。</p>`}
   r.room=null;r.data=null;r.boss=null;gainExp(6);
@@ -2687,7 +2709,7 @@ function openElderTea(){
     let html='<p>長老把牌收好，笑得鬍子一抖一抖：「好、好。下次再來。」</p>',rw=null;
     if(!(S.collect||{}).elderCards){S.collect=Object.assign({},S.collect,{elderCards:true});rw={inv:{catnip:1,scale:1}};html+='<p>他從菌褶裡拿出一個舊木盒：「這副牌陪了我很多年。以前有個人老是輸給我……送你吧。」</p><p class="sub">✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。</p>'}
     if(S.elderDay!==today()){S.elderDay=today();const k=randPlant();rw=Object.assign({gold:15},rw||{});rw.inv=Object.assign({},rw.inv,{[k]:((rw.inv||{})[k]||0)+1});html+='<p class="sub">✦ 今天的小禮物。</p>'}
-    if(rw)giveReward(rw);gainExp(3);save();refreshBar();
+    if(rw)giveReward(rw,'elder');gainExp(3);save();refreshBar();
     openSheet(`<h2>🍄 打完牌了</h2>${html}${rw?lootHtml(rw):''}<div class="row"><button class="btn" id="tag">再來一局</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
     $('tag').onclick=openElderTea;
   },openElderTea);
@@ -2926,6 +2948,7 @@ function catInit(){
   if(!S.catUnl&&(tvCount()||tvAct()||Object.keys(S.cards).length||(S.daily.done||[]).length))S.catUnl=1;
   // 舊存檔第一次進入新版：依照已經玩過的進度給白貓一個起點
   firstsInit();dgInit();
+  if(DEV&&!S.devInit){S.devInit=1;S.gold=Math.max(S.gold||0,DEVCFG.gold);S.encTix=(S.encTix||0)+DEVCFG.tix;S.devInf=true}
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
@@ -2947,7 +2970,10 @@ function daily(){
   }
   return S.daily;
 }
-const encLeft=()=>{const d=daily();return Math.max(0,CATCFG.encDaily-d.done.length)};
+const encPlays=d=>d.n==null?d.done.length:d.n;
+const encLeft=()=>{const d=daily();return Math.max(0,CATCFG.encDaily+(d.extra||0)-encPlays(d))};
+function encCount(d){d.n=encPlays(d)+1;const g=glDay();g.enc++;}
+function encAfter(){if(!encLeft())glDay().encOut=1}
 /* 白貓的散步地圖（v0.9.6）：五個地點都能去，一天最多玩 3 次，每個地點一天一次。
    座標系 360×400（美術畫布 1440×1600）。 */
 const WALK={W:360,H:400,bg:'assets/walk_day.webp',bgNight:'assets/walk_night.webp',
@@ -2975,7 +3001,7 @@ function walkSVG(night){
 function openEnc(){
   if(!catOpen()){say('白貓','「現在還不想出門。等小屋的事情多處理一點，再說吧。」');return}
   const d=daily(),left=encLeft(),night=S.phase>=2;
-  const spots=Object.entries(WALK.spots).filter(([k])=>ENC[k]).map(([k,p])=>{const e=ENC[k],done=d.done.includes(k),dis=done||!left;
+  const spots=Object.entries(WALK.spots).filter(([k])=>ENC[k]).map(([k,p])=>{const e=ENC[k],done=d.done.includes(k)&&!(d.extra>0),dis=done||!left;
     if(WALK.bg){const a=Object.assign({},WALK.art[k],night&&WALK.artNight&&WALK.artNight[k]||{}),pc=(v,m)=>v/m*100+'%',c=done?'done':left?'glow':'lock';
       return `<button class="wart ${c}" data-enc="${k}" aria-label="${p.n}" style="left:${pc(a.x-a.w/2,WALK.W)};top:${pc(a.y-a.h/2,WALK.H)};width:${pc(a.w,WALK.W)};height:${pc(a.h,WALK.H)}" ${dis?'disabled':''}></button>
       <div class="wname ${c}" style="left:${pc(a.lx,WALK.W)};top:${pc(a.ly-4,WALK.H)}">${done?'✓':''}${p.n}</div>`}
@@ -2983,12 +3009,13 @@ function openEnc(){
     <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:e.i}${done?'<em>✓</em>':''}</span><b>${p.n}</b><small>${done?'今天玩過了':e.n}</small></button>`}).join('');
   openSheet(`<div class="wmhead slim"><h3>白貓的散步地圖</h3><span class="wmcount">今日奇遇 <b>${left}/${CATCFG.encDaily}</b></span></div>
   <div class="wmap walk ${night?'night':''} ${WALK.bg?'art':''}">${WALK.bg?`<img class="wmbg" src="${night&&WALK.bgNight?WALK.bgNight:WALK.bg}" alt="">`:walkSVG(night)}${spots}</div>
-  ${left?'':'<p class="sub wmfoot">今天玩夠了，明天再來吧。</p>'}
-  ${DEV?'<p><button class="btn ghost sm" id="devday">［測試］跳到明天</button></p>':''}
+  ${left?'':(S.encTix>0?`<p class="sub wmfoot">今天的奇遇玩完了。<button class="btn sm" id="usetix">🎟 用一張白貓奇遇券（剩 ${S.encTix} 張）</button></p>`:'<p class="sub wmfoot">今天玩夠了，明天再來吧。</p>')}
+  ${DEV?'<p><button class="btn ghost sm" id="devday">［開發］今天的奇遇重來</button></p>':''}
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="tvgo">旅行計畫</button><button class="btn ghost" id="wback">回到地圖</button></div>`);
   $('panel').querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>encIntro(b.dataset.enc));
   $('tvgo').onclick=()=>openTravel();$('wback').onclick=openOut;
-  const dd=$('devday');if(dd)dd.onclick=()=>{S.daily.done=[];save();openEnc()};
+  const dd=$('devday');if(dd)dd.onclick=()=>{S.daily.done=[];S.daily.n=0;S.daily.extra=0;save();openEnc()};
+  const ut=$('usetix');if(ut)ut.onclick=()=>{if(!(S.encTix>0))return;S.encTix--;d.extra=(d.extra||0)+1;glDay().tix++;save();toast('🎟 多一次白貓奇遇');openEnc()};
 }
 function encIntro(k){
   const e=ENC[k];
@@ -3001,9 +3028,9 @@ function encIntro(k){
 function encDone(html){
   fst('catgame',{k:S.run.enc,n:ENC[S.run.enc].n});
   const r=S.run,e=ENC[r.enc],stars=starsOf(e.mod,r.data);
-  const d=daily();if(!d.done.includes(r.enc))d.done.push(r.enc);
+  const d=daily();encCount(d);if(!d.done.includes(r.enc))d.done.push(r.enc);encAfter();
   const a=randPlant();const rw={paw:1+stars};if(Math.random()<.5)rw.inv={[a]:1};else rw.seeds={[a]:1};
-  giveReward(rw);S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);catGrow('bond',1);
+  giveReward(rw,'cat_enc');S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);catGrow('bond',1);
   S.run=null;gainExp(4);save();refreshBar();
   const left=encLeft();
   openSheet(`<h2>${e.i} ${e.n}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html||''}${lootHtml(rw)}
@@ -3045,10 +3072,10 @@ function cgFinish(tier,rw,got,line){
   if(cg&&cg.onDone){const f=cg.onDone;cgStop();f(tier);return}
   fst('catgame',{k:cg.k,n:ENC[cg.k].n,tier});
   const k=cg.k,e=ENC[k],evs=cg.ev.slice();cgStop();
-  const d=daily();if(!d.done.includes(k))d.done.push(k);
+  const d=daily();encCount(d);if(!d.done.includes(k))d.done.push(k);encAfter();
   rw=rw||{};rw.paw=(rw.paw||0)+2+tier;
   const a=randPlant();if(Math.random()<.5)rw.inv=Object.assign({},rw.inv,{[a]:((rw.inv||{})[a]||0)+1});else rw.seeds=Object.assign({},rw.seeds,{[a]:1});
-  giveReward(rw);
+  giveReward(rw,'cat_game');
   (got||[]).forEach(g=>{if(g.souv)S.souv[g.souv]=(S.souv[g.souv]||0)+1});
   S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);catGrow('bond',1);
   S.run=null;gainExp(4);save();refreshBar();
@@ -3431,7 +3458,7 @@ function openTravel(){
     openSheet(`<div class="tvhead"><div class="dh">THE LITTLE TRAVELLER</div><h2>白貓正在${t.n}</h2></div>
     <div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.playful}" alt="">`:''}</div>
     <div class="rushbar" style="margin-top:12px"><i style="width:${pct}%"></i></div><p class="sub">還要 ${leftTxt(a.end-now())} 回來。關掉遊戲也會繼續旅行，你可以照常做自己的事。</p>
-    ${DEV?'<p><button class="btn ghost" id="devback">［測試］馬上回來</button></p>':''}
+    ${DEV?'<p><button class="btn ghost" id="devback">［開發］馬上回來</button></p>':''}
     <div class="row"><button class="btn ghost" id="alb">旅行紀念冊</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
     const db=$('devback');if(db)db.onclick=()=>{a.end=now()-1;save();render();openReturn()};
     $('alb').onclick=()=>openAlbum();
@@ -3494,7 +3521,7 @@ function openReturn(){
   const t=TRAVEL[a.k],c=POSTCARDS[a.card],isNew=!S.cards[a.card];
   const rw=Object.assign({},a.rw);if(!isNew)rw.paw=(rw.paw||0)+2;
   // 領取（只會發生一次）
-  S.ledger[a.id]=true;giveReward(rw);
+  S.ledger[a.id]=true;giveReward(rw,'travel');
   fst('postcard',{k:a.card,n:(POSTCARDS[a.card]||{}).n,place:(POSTCARDS[a.card]||{}).place});const rec=S.cards[a.card]||{n:0,first:a.date};rec.n++;rec.last=a.date;rec.souv=a.souv;rec.trip=rec.trip||a.trip;rec.tale=a.tale;S.cards[a.card]=rec;
   S.souv[a.souv]=(S.souv[a.souv]||0)+1;
   S.travel.history.push({id:a.id,k:a.k,card:a.card,date:a.date,souv:a.souv});if(S.travel.history.length>200)S.travel.history.shift();
@@ -3556,12 +3583,12 @@ function openCat(){
   <h3 style="margin:12px 0 4px">成長</h3>
   <div class="stats">${Object.keys(STATN).map(k=>`<div><b>${STATN[k]}</b><span>${statWord(st[k]||0)}</span><small>${STATD[k]}</small></div>`).join('')}</div>
   <h3 style="margin:12px 0 4px">衣櫥</h3><p class="sub">項圈、蝴蝶結和旅行裝備，之後用貓咪幣在貓咪商店買。（即將開放）</p>
-  ${DEV?'<p><button class="btn ghost" id="devres">［測試］加資源</button></p>':''}
+  ${DEV?'<p><button class="btn ghost" id="devres">［開發］加白貓資源</button></p>':''}
   <div class="row" style="margin-top:8px"><button class="btn" id="tv">旅行</button><button class="btn ghost" id="alb">紀念冊</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{const f=b.dataset.cook,F=CATFOOD[f];if(!Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n))return;for(const [p,n] of Object.entries(F.need))S.inv[p]-=n;S.catFood[f]=(S.catFood[f]||0)+1;catGrow('magic',1);save();toast(`做好了一份${F.n}`);openCat()});
   $('tv').onclick=()=>openTravel();$('alb').onclick=()=>openAlbum();$('cnre').onclick=()=>openCatName(!!S.catNamed);
-  const dr=$('devres');if(dr)dr.onclick=()=>{S.paw+=20;S.catFood.fish=(S.catFood.fish||0)+3;S.catFood.bento=(S.catFood.bento||0)+2;S.catFood.forest=(S.catFood.forest||0)+2;Object.keys(PLANTS).forEach(k=>S.inv[k]=(S.inv[k]||0)+5);S.travel.enc=(S.travel.enc||0)+6;save();toast('測試資源已加入');openCat()};
+  const dr=$('devres');if(dr)dr.onclick=()=>{devCatRes();toast('白貓資源已加入');openCat()};
 }
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
@@ -3591,9 +3618,113 @@ function catTap(){
 }
 
 /* ---------- 主畫面 ---------- */
+/* ===== 金幣帳本：每天（現實日期）金幣從哪裡來、花到哪裡、冒險力用量、白貓奇遇有沒有用完。
+   跟存檔一起匯出，用來決定商店價格。只記數字，不記個人資料。 ===== */
+const GL_KEEP=60;
+const GL_N={customer:'客人',sellfail:'賣失敗品',parcel:'神祕包裹',journal:'手札',dream:'夢境',lifegift:'生活禮物',room_first:'地下城首通',room_repeat:'地下城重複',boss_first:'Boss 首通',boss_repeat:'Boss 重複',dungeon:'地下城祕密/寶物',elder:'長老每日禮物',cat_enc:'白貓奇遇(舊)',cat_game:'白貓小遊戲',travel:'白貓旅行',other:'其他',dev:'開發者加減',pay_test:'模擬購買',seeds:'種子',energyfood:'冒險便當',fish:'小魚乾',furn:'家具'};
+const glT=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+function glDay(){S.gl=S.gl||{};const t=today();let g=S.gl[t];
+  if(!g){g=S.gl[t]={in:{},out:{},gin:{},gout:{},en:0,enc:0,encOut:0,tix:0,days:0,sec:0};const ks=Object.keys(S.gl);if(ks.length>GL_KEEP)ks.sort((a,b)=>glT(a)-glT(b)).slice(0,ks.length-GL_KEEP).forEach(k=>delete S.gl[k])}
+  return g}
+function glIn(src,n,gem){if(!n||typeof S==='undefined'||!S)return;const g=glDay(),o=gem?g.gin:g.in;o[src]=(o[src]||0)+n}
+function glOut(sink,n,gem){if(!n||typeof S==='undefined'||!S)return;const g=glDay(),o=gem?g.gout:g.out;o[sink]=(o[sink]||0)+n}
+const glSum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+function glTable(gl,days){
+  const ks=Object.keys(gl||{}).sort((a,b)=>glT(b)-glT(a)).slice(0,days||7);
+  if(!ks.length)return '<p class="sub">還沒有紀錄。</p>';
+  return ks.map(k=>{const g=gl[k],mins=Math.round((g.sec||0)/60),inn=glSum(g.in),out=glSum(g.out);
+    const li=(o,sign)=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`${GL_N[s]||s} ${sign}${n}`).join('、')||'—';
+    return `<div class="item" style="display:block"><b>${k}</b>　玩了約 ${mins} 分鐘・遊戲天數 +${g.days||0}<br><small>金幣 +${inn} / −${out}${mins?`（每小時約 +${Math.round(inn/mins*60)}）`:''}<br>來源：${li(g.in,'+')}<br>花費：${li(g.out,'−')}<br>魔晶石 +${glSum(g.gin)} / −${glSum(g.gout)}・冒險力用 ${g.en||0}・白貓奇遇 ${g.enc||0} 次${g.encOut?'（用完了）':''}${g.tix?`・用券 ${g.tix}`:''}</small></div>`}).join('')}
+
+/* ===== 開發者工具（只在開發者模式出現） ===== */
+const DEVCFG={gold:1000000,tix:100};
+/* 金流只預留架構：正式版要接 App Store / Google Play / 金流商，收據一律由伺服器驗證後才發金幣。現在只有開發者模式能「模擬購買成功」。 */
+const PAY={live:false,
+  products:{test_gold_s:{n:'測試金幣包（假）',gold:1000}},
+  simulate(id){if(!DEV)return false;const p=this.products[id];if(!p)return false;S.gold+=p.gold;glIn('pay_test',p.gold);S.payLog=S.payLog||[];S.payLog.push({id,gold:p.gold,at:Date.now(),test:1});save();refreshBar();return true}};
+function devCatRes(){S.paw+=20;S.catFood.fish=(S.catFood.fish||0)+3;S.catFood.bento=(S.catFood.bento||0)+2;S.catFood.forest=(S.catFood.forest||0)+2;Object.keys(PLANTS).forEach(k=>S.inv[k]=(S.inv[k]||0)+5);S.travel.enc=(S.travel.enc||0)+6;save()}
+function devJump(f,dk){
+  dgInit();dk=dk||S.dgDiff||'normal';S.dgDiff=dk;const D=dgRec(dk);
+  for(let i=1;i<f;i++){D.clr[i]=D.clr[i]||1;if(D.best<i)D.best=i}
+  if(towerBest()<f-1)S.tower.best=f-1;
+  S.run=null;save();closeSheet();beginRun('',f);
+}
+function openDev(tab){
+  if(!DEV)return;
+  if(!devGate.ok){openSheet(`<div class="dh">OTHER DAYS・DEVELOPER</div><h2>開發者工具</h2><p>${devGate.why||'驗證中……'}</p><p class="sub">開發者模式綁定 Google 帳號。登入後再打開一次。</p><div class="row"><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);if(!cl.api)clLoad().catch(()=>{});return}
+  tab=tab||openDev.tab||'res';openDev.tab=tab;
+  const T={res:'資源',play:'關卡/時間',save:'存檔',stat:'帳本'};
+  const b=(id,t,x)=>`<button class="btn ghost sm" data-dv="${id}" ${x||''}>${t}</button>`;
+  let body='';
+  if(tab==='res')body=`<p class="sub">金幣 ${S.gold}・魔晶石 ${S.gems||0}・白貓奇遇券 ${S.encTix||0}・冒險力 ${aeInf()?'∞（無限）':S.energy}</p>
+    <h3>金幣</h3><div class="row">${b('g+1e4','+1萬')}${b('g+1e5','+10萬')}${b('g+1e6','+100萬')}${b('g-1e4','−1萬')}${b('g0','歸零')}</div>
+    <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +100')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}</div>
+    <h3>冒險力</h3><div class="row">${b('inf',aeInf()?'無限：開（點一下關掉）':'無限：關（點一下打開）')}${b('efull','補滿')}${b('e0','歸零（測試用完）')}</div>
+    <h3>全部解鎖</h3><div class="row">${b('rec','全部配方')}${b('furn','全部家具')}${b('fix','修好 5 個物件')}${b('floors','地下城全樓層')}</div>
+    <h3>模擬購買</h3><p class="sub">不會真的收錢。正式金流還沒接，價格也還沒決定。</p><div class="row">${b('pay','模擬「測試金幣包」購買成功（+1000）')}</div>`;
+  if(tab==='play'){const dk=S.dgDiff||'normal';
+    body=`<h3>地下城：直接跳到某一層</h3><div class="row">${Object.entries(DIFF).map(([k,v])=>b('df:'+k,(k===dk?'● ':'')+v.n)).join('')}</div>
+    <div class="row">${Array.from({length:10},(_,i)=>b('fl:'+(i+1),(i+1)+'F')).join('')}</div>
+    <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}</div>
+    <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
+    <h3>時間和天氣</h3><p class="sub">第 ${S.day} 天 ${clockTxt()}・${S.rain?'下雨':'晴天'}・現實日期 ${today()}${devOff()?`（偏移 ${devOff()} 天）`:''}</p>
+    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('next','睡到隔天')}</div>
+    <div class="row">${b('d+1','現實日期 +1 天')}${b('d0','日期回到今天')}${b('enc','今天的奇遇重來')}${S.travel&&S.travel.active?b('tvback','白貓旅行馬上回來'):''}</div>`}
+  if(tab==='save')body=`<p class="sub">你現在在「開發存檔」。正式存檔完全沒有被動到。開發存檔的雲端同步也是分開的（saves_dev）。</p>
+    <div class="row">${b('real','切回正式存檔')}</div>
+    <h3>備份</h3><p class="sub">${(()=>{try{const x=JSON.parse(localStorage.getItem('aevora-dev-backup')||'null');return x?'上次備份：'+clTime(x.at)+'・第 '+(x.s.day||1)+' 天':'還沒有備份'}catch(e){return '還沒有備份'}})()}</p>
+    <div class="row">${b('bk','備份開發存檔')}${b('rs','還原備份')}</div>
+    <h3>重來</h3><div class="row">${b('copy','把正式存檔複製進來（點兩下）')}${b('reset','重設開發存檔（點兩下）')}</div>
+    <p class="sub" style="margin-top:14px">開發者代碼：<b>${devGate.code}</b><br>${DEV_IDS.length?'已綁定開發者帳號。':'設定階段：請把這組代碼傳給 Claude，鎖定成只有你的帳號能進。'}<br>注意：目前是瀏覽器端檢查，正式上線前會改成伺服器驗證。</p>`;
+  if(tab==='stat')body=`<p class="sub">每天金幣從哪來、花到哪去（這個存檔）。玩家匯出的存檔也帶著這份帳本，可以拿來訂價。</p>${glTable(S.gl,7)}`;
+  openSheet(`<div class="dh">OTHER DAYS・DEVELOPER</div><h2>開發者工具</h2>
+  <div class="diffseg">${Object.entries(T).map(([k,v])=>`<button class="${k===tab?'on':''}" data-dvt="${k}">${v}</button>`).join('')}</div>
+  <div class="devbody">${body}</div><p class="sub" id="dvmsg"></p>
+  <div class="row"><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
+  const P=$('panel');P.querySelectorAll('[data-dvt]').forEach(x=>x.onclick=()=>openDev(x.dataset.dvt));
+  P.querySelectorAll('[data-dv]').forEach(x=>x.onclick=()=>devDo(x.dataset.dv,x));
+}
+function devDo(a,btn){
+  const msg=t=>{toast(t)};const re=()=>{save();refreshBar();render();openDev()};
+  const twice=t=>{if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent=t;return false}return true};
+  const [k,v]=a.split(':');
+  if(k.startsWith('g')&&/^g[+-]?\d/.test(k)){const n=+k.slice(1);const d=n<0?Math.max(n,-S.gold):n;S.gold+=d;if(d>0)glIn('dev',d);else glOut('dev',-d);msg(`金幣 ${d>0?'+':''}${d}`);return re()}
+  switch(k){
+    case 'g0':glOut('dev',S.gold);S.gold=0;return re();
+    case 'gem':S.gems=(S.gems||0)+100;return re();
+    case 'tix':S.encTix=(S.encTix||0)+100;return re();
+    case 'mat':Object.keys(PLANTS).concat(Object.keys(MATS)).forEach(x=>S.inv[x]=(S.inv[x]||0)+20);msg('植物和材料各 +20');return re();
+    case 'seed':Object.keys(PLANTS).forEach(x=>S.seeds[x]=(S.seeds[x]||0)+10);return re();
+    case 'cat':devCatRes();msg('白貓資源已加入');return re();
+    case 'inf':S.devInf=!aeInf();return re();
+    case 'efull':S.energy=Math.max(S.energy,maxEnergy());return re();
+    case 'e0':S.devInf=false;S.energy=0;return re();
+    case 'rec':Object.keys(POTIONS).concat(Object.keys(HIDDEN)).forEach(x=>S.found[x]=true);msg('全部配方已解鎖');return re();
+    case 'furn':S.furn=S.furn||{};Object.keys(FURN).forEach(x=>S.furn[x]=true);msg('全部家具已解鎖');return re();
+    case 'fix':for(let i=0;i<5;i++)S.fixed[i]=true;S.catUnl=1;S.visited=true;msg('5 個物件都修好了');return re();
+    case 'floors':{dgInit();const D=dgRec(S.dgDiff||'normal');for(let i=1;i<=10;i++){D.clr[i]=D.clr[i]||1}D.best=Math.max(D.best||0,10);S.tower.best=Math.max(towerBest(),10);msg('全部樓層已開放');return re()}
+    case 'pay':PAY.simulate('test_gold_s')&&msg('模擬購買成功 +1000 金幣（測試，沒有收錢）');return re();
+    case 'df':S.dgDiff=v;return re();
+    case 'fl':return devJump(+v);
+    case 'endrun':S.run=null;return re();
+    case 'fate':S.fate=v;S.fateDay=S.day;if(v==='rain')S.rain=true;msg('今日命運牌已設定');return re();
+    case 't':S.t=+v;S.phase=phaseOf(S.t);S.warned=S.t>=960;return re();
+    case 'rain':S.rain=!S.rain;return re();
+    case 'next':save();closeSheet();wake(true,0);return;
+    case 'd+1':try{localStorage.setItem('aevora-devoff',devOff()+1)}catch(e){}msg('現實日期 +1 天（白貓奇遇、長老禮物等每日內容會換）');return re();
+    case 'd0':try{localStorage.removeItem('aevora-devoff')}catch(e){}return re();
+    case 'enc':{const d=daily();d.done=[];d.n=0;d.extra=0;msg('今天的奇遇重來');return re()}
+    case 'tvback':S.travel.active.end=now()-1;msg('白貓旅行馬上回來，回小屋就會看到');return re();
+    case 'real':try{localStorage.removeItem('aevora-mode')}catch(e){}save();window.__noSave=1;location.reload();return;
+    case 'bk':try{localStorage.setItem('aevora-dev-backup',JSON.stringify({at:Date.now(),s:S}))}catch(e){}msg('已備份');return re();
+    case 'rs':{let x=null;try{x=JSON.parse(localStorage.getItem('aevora-dev-backup')||'null')}catch(e){}if(!x){msg('還沒有備份');return}if(!twice('確定還原？（再點一次）'))return;window.__noSave=1;try{localStorage.setItem(KEY,JSON.stringify(x.s))}catch(e){}location.reload();return}
+    case 'copy':{const t=localStorage.getItem('aevora-save-v1');if(!t){msg('這台裝置沒有正式存檔');return}if(!twice('確定用正式存檔覆蓋開發存檔？'))return;window.__noSave=1;try{const o=JSON.parse(t);o.devInit=0;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.reload();return}
+    case 'reset':if(!twice('確定重設？開發存檔會清空'))return;window.__noSave=1;try{localStorage.removeItem(KEY)}catch(e){}location.reload();return;
+  }
+}
 function refreshBar(){
-  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ⚙</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill">Lv<b>${S.lv}</b></span><span class="pill gold">◎ <b>${S.gold}</b></span><span class="pill gem" title="魔晶石">◆ <b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<span class="pill" style="color:#ADDDE5">測試</span>':''}`;
-  const m=$('me');if(m)m.onclick=openProfile;const ab=$('aeb');if(ab)ab.onclick=()=>openAE();
+  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ⚙</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill">Lv<b>${S.lv}</b></span><span class="pill gold">◎ <b>${S.gold}</b></span><span class="pill gem" title="魔晶石">◆ <b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
+  const m=$('me');if(m)m.onclick=openProfile;const ab=$('aeb');if(ab)ab.onclick=()=>openAE();const dvb=$('devb');if(dvb)dvb.onclick=()=>openDev();
 }
 const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。花園照顧好以後，桌上那副缺一張的牌會開始發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
 function render(){
@@ -3677,6 +3808,7 @@ function verNote(){let o=null;try{o=localStorage.getItem('aevora-ver');localStor
 function start(d){
   load(d);if(!S.pid){S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}S.tower=Object.assign({best:0,stars:{},rec:{}},S.tower);if(S.run&&S.run.floor==null)S.run=null;
   catInit();
+  if(DEV)clLoad().catch(()=>{devGate.ok=false;devGate.why='連不上帳號服務，請檢查網路。'});
   if(clOn()&&clLS('on'))clLoad().catch(()=>{});
   verNote();
   if(S.intro)startIntro();
