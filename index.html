@@ -68,6 +68,7 @@
 .wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
 .wmap.night .wname{color:#f3e9d6;background:#2b2645c8;border-color:#b9a06a66}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
 .updbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:20px;padding:10px 18px;background:#5a3f2c;color:#fbf6ec;font:inherit;font-size:14px;box-shadow:0 4px 14px #0005;white-space:nowrap}
+.beastart{display:block;width:120px;margin:4px auto 2px;filter:drop-shadow(0 4px 6px #0003);animation:beastbob 2.4s ease-in-out infinite}@keyframes beastbob{50%{transform:translateY(-4px)}}
 .wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
 .wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
 .wname.done,.wpill.done{opacity:.7}.wart.done,.wart.lock{cursor:default}
@@ -532,7 +533,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.13'};
+const BUILD={devAllowed:true,ver:'v0.10.14'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -783,7 +784,7 @@ function furnSVG(night){
   if(F.napmat)o+=T(46,`<rect x="58" y="103" width="60" height="7" rx="3" fill="#8aa4e8"/><path d="M60 110 h56" stroke="#D9B778" stroke-dasharray="2 3"/>`);
   if(F.glasswin)o+=T(30,`<circle cx="62" cy="56" r="7" fill="#f3a6c8" opacity=".55"/><circle cx="114" cy="56" r="7" fill="#ADDDE5" opacity=".6"/><circle cx="88" cy="40" r="6" fill="#D9B778" opacity=".6"/><circle cx="64" cy="90" r="5" fill="#b7d98b" opacity=".5"/><circle cx="112" cy="90" r="5" fill="#b9aed9" opacity=".6"/>`);
   if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;
-  if(S.pets&&S.pets.tribeast)o+=`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
+  if(S.pets&&S.pets.tribeast)o+=USE_ART?`<g class="bob"><ellipse cx="114" cy="254" rx="16" ry="3" fill="#0003"/><image href="assets/kaku_beast.webp" x="94" y="208" width="40" height="44"/></g>`:`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
   if(F.curtain)o+=T(22,`<path d="M34 26 q10 40 0 86 h14 q-8 -40 2 -86z M142 26 q-10 40 0 86 h-14 q8 -40 -2 -86z" fill="#B9AED9" opacity=".85"/><path d="M30 24 H146" stroke="#D9B778" stroke-width="3"/>`);
   if(F.rug)o+=`<ellipse cx="190" cy="252" rx="70" ry="14" fill="#5a4c8a"/><ellipse cx="190" cy="252" rx="58" ry="10" fill="none" stroke="#D9B778" stroke-dasharray="3 5"/><path d="M190 246 l2 4 l4 1 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -1z" fill="#ffe9a8" class="spark"/>`;
   if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;
@@ -1726,7 +1727,7 @@ function roomCreature(){
   const r=S.run;
   if(!r.data){const have=Object.keys(PLANTS).filter(k=>(S.inv[k]||0)>0);r.data={like:randPlant(),opts:shuf(have).slice(0,3)}}
   const d=r.data;
-  openSheet(`<h2>迷路的角角菇獸</h2><p>一隻圓滾滾的角角菇獸從草叢裡探出頭，肚子「咕嚕」叫了一聲。牠盯著你的背包看。</p><p class="sub">分牠一點植物吧。（牠最喜歡${ATTR[PLANTS[d.like].a]}的味道）</p>
+  openSheet(`<h2>迷路的角角菇獸</h2>${USE_ART?'<img class="beastart" src="assets/kaku_beast.webp" alt="">':''}<p>一隻圓滾滾的角角菇獸從草叢裡探出頭，肚子「咕嚕」叫了一聲。牠盯著你的背包看。</p><p class="sub">分牠一點植物吧。（牠最喜歡${ATTR[PLANTS[d.like].a]}的味道）</p>
   <div class="grid">${d.opts.length?d.opts.map(k=>`<button class="tile" data-g="${k}"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${PLANTS[k].n}</b><small>${ATTR[PLANTS[k].a]}</small></button>`).join(''):''}</div>
   <div class="row" style="margin-top:10px"><button class="btn ghost" id="pet">摸摸牠</button></div>`);
   $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.inv[k]--;const love=PLANTS[k].a===PLANTS[d.like].a;d.love=love;
@@ -1983,7 +1984,7 @@ function bossClear(){
   const rw=first?{gold:60,gems:3}:{gold:40,gems:2,seeds:{kaku:2}};
   if(shard){S.shard=true;html+='<p>他從菌褶裡拿出一片閃著藍光的琉璃碎片：「這是很久以前，一位住在山坡小屋的人留下的。你應該知道要拿它去哪裡。」</p>'}
   if(first){S.tower.boss=Object.assign({},S.tower.boss,{[f]:true});S.pets=Object.assign({},S.pets,{tribeast:true});
-    html+='<p>一隻頭上長著三隻小角的菇獸，從長老身後跑出來，一路跟著你。</p><p class="sub">✦ 首次通關：三角菇獸成為你的夥伴，會住進小屋。</p>'}
+    html+=(USE_ART?'<img class="beastart" src="assets/kaku_beast.webp" alt="三角菇獸">':'')+'<p>一隻頭上長著三隻小角的菇獸，從長老身後跑出來，一路跟著你。</p><p class="sub">✦ 首次通關：三角菇獸成為你的夥伴，會住進小屋。</p>'}
   else html+='<p>「常來玩。」</p>';
   gainExp(20);
   const extra=(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px">🔷</span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">🍄</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
