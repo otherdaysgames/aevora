@@ -65,7 +65,7 @@
 .wname{position:absolute;transform:translate(-50%,-100%);z-index:3;pointer-events:none;font-size:12.5px;letter-spacing:1px;color:#4a3423;background:linear-gradient(#fbf4e2,#efe2c4);border:1px solid #a8865c;padding:1px 9px;border-radius:3px;white-space:nowrap;box-shadow:0 2px 4px #0003;margin-top:-1px}
 .wname.lock,.wname.fog{color:#6d5c4c;background:linear-gradient(#f1ebe0,#e2d8c8)}
 .wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
-.wmap.night .wname{color:#f3e9d6;background:linear-gradient(#3a3358,#2b2645);border-color:#b9a06a}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#4a3423}
+.wmap.night .wname{color:#f3e9d6;background:linear-gradient(#3a3358,#2b2645);border-color:#b9a06a}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
 .wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
 .wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
 .wpill.lock,.wpill.fog{color:#7d6b5c;background:#efe9e0cc}
@@ -529,7 +529,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.9'};
+const BUILD={devAllowed:true,ver:'v0.10.10'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1105,6 +1105,9 @@ const WMAP={W:360,H:480,bg:'assets/map_life.webp',bgNight:'assets/map_life_night
   // painted map: hit box (x,y = centre, w,h) and status pill under the painted label (lx,ly)
   art:{far:{x:66,y:68,w:90,h:70,lx:78,ly:102},tower:{x:244,y:52,w:80,h:80,lx:247,ly:89},forest:{x:250,y:165,w:140,h:70,lx:298,ly:165},
        town:{x:70,y:155,w:120,h:80,lx:98,ly:197},home:{x:162,y:265,w:100,h:80,lx:169,ly:307},walk:{x:300,y:268,w:110,h:70,lx:308,ly:303}},
+  // night map v2 has its landmarks a little lower
+  artNight:{far:{x:60,y:84,w:90,h:70,lx:66,ly:112},tower:{x:242,y:62,w:80,h:84,lx:250,ly:104},forest:{x:255,y:195,w:140,h:70,lx:298,ly:192},
+       town:{x:72,y:175,w:120,h:80,lx:98,ly:218},home:{x:158,y:288,w:100,h:80,lx:162,ly:326},walk:{x:298,y:292,w:110,h:70,lx:306,ly:326}},titleAtNight:[104,22],
   spots:{
     home:  {n:'魔法小屋',x:186,y:262,i:'🏡',d:'回家'},
     town:  {n:'晨霧小鎮',x:276,y:356,i:'🥐',d:'麵包店・委託'},
@@ -1133,7 +1136,7 @@ function wmapSVG(night){
 }
 function wmapSpot(k,extra){
   const p=WMAP.spots[k];const st=extra||{};
-  if(WMAP.bg&&WMAP.art[k]){const a=WMAP.art[k],pc=(v,m)=>v/m*100+'%',lk=/lock|fog/.test(st.cls||'')&&k!=='far';
+  if(WMAP.bg&&WMAP.art[k]){const a=(WMAP.isNight&&WMAP.artNight||WMAP.art)[k],pc=(v,m)=>v/m*100+'%',lk=/lock|fog/.test(st.cls||'')&&k!=='far';
     return `<button class="wart ${st.cls||''}" id="ws_${k}" aria-label="${p.n}" style="left:${pc(a.x-a.w/2,WMAP.W)};top:${pc(a.y-a.h/2,WMAP.H)};width:${pc(a.w,WMAP.W)};height:${pc(a.h,WMAP.H)}" ${st.dis?'disabled':''}></button>
   ${WMAP.codeLbl?`<div class="wname ${st.cls||''}" style="left:${pc(a.lx,WMAP.W)};top:${pc(a.ly-1,WMAP.H)}">${p.n}</div>`:''}<div class="wpill ${st.cls||''}" style="left:${pc(a.lx,WMAP.W)};top:${pc(a.ly,WMAP.H)}">${lk?'🔒 ':''}${st.d||p.d}${st.badge?`<em>${st.badge}</em>`:''}</div>`;}
   return `<button class="wspot ${st.cls||''}" id="ws_${k}" style="left:${p.x/WMAP.W*100}%;top:${p.y/WMAP.H*100}%" ${st.dis?'disabled':''}>
@@ -1143,9 +1146,9 @@ function openOut(){
   if(S.run){drawRun();return}
   const open=S.fixed[2],night=S.phase>=2,cat=catOpen();
   const left=cat?encLeft():0;
-  WMAP.codeLbl=!!WMAP.bg&&!(night&&WMAP.bgNight?WMAP.nightText:WMAP.dayText);
+  WMAP.isNight=night;WMAP.codeLbl=!!WMAP.bg&&!(night&&WMAP.bgNight?WMAP.nightText:WMAP.dayText);
   openSheet(`<div class="wmhead"><div><div class="dh">AEVORA · 翡翠森域</div><h2 style="margin:0">世界地圖</h2></div><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
-  <div class="wmap ${night?'night':''} ${WMAP.bg?'art':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${night&&WMAP.bgNight?WMAP.bgNight:WMAP.bg}" alt="">${WMAP.codeLbl?`<div class="wtitle" style="left:${WMAP.titleAt[0]/WMAP.W*100}%;top:${WMAP.titleAt[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>`:wmapSVG(night)}
+  <div class="wmap ${night?'night':''} ${WMAP.bg?'art':''}" id="wmap">${WMAP.bg?`<img class="wmbg" src="${night&&WMAP.bgNight?WMAP.bgNight:WMAP.bg}" alt="">${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
     ${wmapSpot('forest',{cls:open?'':'lock',d:open?`地下城・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
