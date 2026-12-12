@@ -3,11 +3,12 @@
 <head>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="遺忘之境">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>遺忘之境</title>
 <meta name="claude:search" content="遺忘之境是一款手機直屏的療癒奇幻生活小遊戲。玩家收到神祕來信，跟著會說話的白貓繼承一間荒廢小屋，用魔法植物自由調配魔藥、照顧花園、抽每日命運牌、幫上門的客人解決煩惱、到低語森林地下城解謎（翻牌配對、符文記憶、蘑菇渡河，拿到金幣、魔晶石和家具），並修好屋裡的神祕物品找回被遺忘的記憶。畫面是夜幕紫與星光金的插畫風小屋場景。類似療癒系生活模擬與魔藥製作遊戲。">
 <link rel="preload" href="assets/iansui-sub.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
+html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cgstage{position:relative;width:100%;aspect-ratio:360/420;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line)}
 .cgstage>*{position:absolute}
 .cgcat{height:21%;transform:translate(-50%,-100%);z-index:5;pointer-events:none;display:flex;justify-content:center;align-items:flex-end}.cgcat img{height:100%;width:auto;display:block;filter:drop-shadow(0 4px 5px #0002)}
@@ -146,7 +147,7 @@
 .cgstage.roof .rfwrap{inset:0;overflow:hidden}
 .rfplat{position:absolute;bottom:0}
 .rfplat i{position:absolute;left:-3%;right:-3%;top:0;height:46px;background-size:100% 100%;filter:drop-shadow(0 3px 3px #0004)}
-.rfplat::after{content:'';position:absolute;left:2%;right:2%;top:40px;bottom:0;background:linear-gradient(180deg,#4a4f78,#2c2f52);border-left:2px solid #22243f;border-right:2px solid #22243f}
+.rfplat::after{content:'';position:absolute;left:3%;right:3%;top:40px;bottom:0;background:radial-gradient(ellipse 5px 7px at 50% 50%,#ffd98ad0 0 70%,#ffd98a33 85%,transparent 100%) 10px 16px/44px 52px,repeating-linear-gradient(180deg,transparent 0 12px,#00000024 12px 13px),linear-gradient(180deg,#46497a,#2a2d55 70%,#1e2046);border-left:2px solid #2a2c4a;border-right:2px solid #2a2c4a;-webkit-mask-image:linear-gradient(#000 45%,transparent 100%);mask-image:linear-gradient(#000 45%,transparent 100%)}
 .rfchim{position:absolute;height:12%;transform:translate(-50%,-50%);z-index:3}
 .rfwin{position:absolute;height:9%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 0 6px #ffd98a)}
 .rfwin.seen{filter:drop-shadow(0 0 14px #fff1b8) brightness(1.3)}
@@ -606,6 +607,15 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sneak.win .snme{opacity:0;transition:opacity .6s}
 .sntrack{position:absolute;left:4%;right:4%;bottom:8px;height:6px;border-radius:3px;background:#0002}.sntrack i{display:block;height:100%;border-radius:3px;background:#D9B778}
 #snhold.on{filter:brightness(1.15);transform:scale(.98)}
+.pawp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;margin:10px auto}.pawp .pr,.pawp .pt{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
+.pawp .pr{background:#0001;opacity:.55}.pawp .pt{border:2px solid #cdb68e;background:#efe3cb;color:#3f2e22;opacity:.85}.pawp .pt.can{border-color:#D9B778;box-shadow:0 0 0 3px #f3d98a88;opacity:1}.pawp .pt.on{background:#9fc9a6;border-color:#6f9e78}.pawp .pt.cur{background:#ffe9a8;border-color:#B07A32}.pawp .pt b{font-family:system-ui;font-size:16px}
+.pads{position:relative;height:120px;margin:14px 0;background:linear-gradient(#a7d3d8,#7fb7bf);border-radius:16px;overflow:hidden}.pad{position:absolute;top:26px;width:26%;height:70px;border:0;background:none;transition:left .3s ease-in-out;padding:0}.pad .pl{font-size:58px;position:relative;z-index:1;transition:transform .3s}.pad .pf{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:28px;opacity:0;transition:opacity .2s}.pad.show .pl{transform:translateY(-34px) rotate(-12deg)}.pad.show .pf{opacity:1}.pad:not(:disabled) .pl{filter:drop-shadow(0 0 6px #fff8)}
+.bjc.still{animation:none}.bjc .fs{position:absolute;right:5px;top:4px;font-size:11px}.bjc.flipin{animation:flipin .5s ease-out both}
+@keyframes flipin{0%{transform:rotateY(90deg)}100%{transform:none}}
+.elderpic .emood{position:absolute;left:2px;top:2px;font-style:normal;font-size:24px;animation:moodpop .3s ease-out}@keyframes moodpop{from{transform:scale(.4);opacity:0}}
+.bjtable{position:relative}.bjtable.tense{box-shadow:0 0 0 3px #f3d98a66 inset;animation:tensebg 1s ease-in-out infinite alternate}
+@keyframes tensebg{from{filter:brightness(1)}to{filter:brightness(.92)}}
+.bjres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 18px;border-radius:999px;font-size:20px;font-weight:700;background:#fbf3df;color:#5a3f2c;box-shadow:0 4px 14px #0006;animation:respop .4s ease-out both;white-space:nowrap}@keyframes respop{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}.bjres.r1{background:#ffe9a8}.bjres.r-1{background:#e9d9f3}
 .bjtop{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .elderpic{position:relative;width:86px;height:86px;border-radius:50%;margin:4px auto;background:radial-gradient(circle at 50% 40%,#f4ead2,#c9b48a);border:2px solid #D9B778;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
 .elderpic span{font-size:50px}.elderpic i{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:20px}
@@ -615,12 +625,12 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .bjtable{background:radial-gradient(ellipse at 50% 40%,#4f7a5a,#2f4f3a);border:3px solid #8a6a44;border-radius:18px;padding:10px 12px;color:#fbf3df;margin:8px 0}
 .bjrow{margin:4px 0 8px}.bjrow small{font-size:13px}.bjrow small b{color:#ffe9a8}
 .pcards{display:flex;gap:6px;margin-top:4px;min-height:74px;flex-wrap:wrap}
-.pcard{position:relative;width:52px;height:74px;border-radius:7px;background:#fbf6ec;color:#2f2a3a;box-shadow:0 2px 5px #0005;display:flex;align-items:center;justify-content:center;animation:deal .35s ease-out both;animation-delay:var(--d)}
-.pcard.red{color:#b8433f}
-.pcard span{font-size:26px}
-.pcard b{position:absolute;left:5px;top:3px;font-size:14px;font-family:system-ui}.pcard b.br{left:auto;top:auto;right:5px;bottom:3px;transform:rotate(180deg)}
-.pcard.back{background:repeating-linear-gradient(45deg,#5d4a7e 0 6px,#6c5890 6px 12px);border:2px solid #D9B778}
-.pcard.back i{font-style:normal;font-size:24px}.pcard.back img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.bjc{position:relative;width:52px;height:74px;border-radius:7px;background:#fbf6ec;color:#2f2a3a;box-shadow:0 2px 5px #0005;display:flex;align-items:center;justify-content:center;animation:deal .35s ease-out both;animation-delay:var(--d)}
+.bjc.red{color:#b8433f}
+.bjc span{font-size:26px}
+.bjc b{position:absolute;left:5px;top:3px;font-size:14px;font-family:system-ui}.bjc b.br{left:auto;top:auto;right:5px;bottom:3px;transform:rotate(180deg)}
+.bjc.back{background:repeating-linear-gradient(45deg,#5d4a7e 0 6px,#6c5890 6px 12px);border:2px solid #D9B778}
+.bjc.back i{font-style:normal;font-size:24px}.bjc.back img{width:100%;height:100%;object-fit:cover;border-radius:5px}
 @keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-8deg)}to{opacity:1;transform:none}}
 .grove{position:relative;height:250px;border-radius:16px;margin:8px 0;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#6a8a5a,#3f5a44 60%,#2e4434)}
 .gspot{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:0;background:#ffffff10;font-size:24px;cursor:pointer}
@@ -634,7 +644,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .fbhd{display:flex;align-items:center;gap:10px;margin:12px 0 6px}.fbhd img{width:58px;height:58px;object-fit:contain}.fbhd b{display:block}.fbhd small{font-size:12px;opacity:.75}
 .fsil{opacity:.75}.fsil b{letter-spacing:2px}
 .formpic img[src*="form_cat"]{max-height:150px}
-@media(prefers-reduced-motion:reduce){.secbtn,.glowbtn,.gspot.glow,.pcard,.snme.walk img{animation:none}}
+@media(prefers-reduced-motion:reduce){.secbtn,.glowbtn,.gspot.glow,.bjc,.snme.walk img{animation:none}}
 /* ---- v1.0b 浮雲 ---- */
 .secbtn.cloud{background:linear-gradient(180deg,#8fb4d8,#6a8fb8)!important}
 .float{position:relative;height:220px;border-radius:16px;overflow:hidden;margin:8px 0;background:linear-gradient(180deg,#9cc8e8 0%,#cfe6f2 60%,#eaf4f0 100%);touch-action:none;user-select:none}
@@ -697,7 +707,9 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.15.1'};
+const BUILD={devAllowed:true,ver:'v0.16.0'};
+/* iPhone：連點不要放大畫面（小遊戲常常會連點） */
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 /* ===== Other Days 開發者模式 =====
@@ -761,7 +773,7 @@ const OBJ=[
   {id:'plant',n:'枯萎的植物',unl:'魔法花園',mem:'葉子一片一片舒展開來。你好像聽見有人在哼歌，是一首你從沒聽過、卻覺得很熟悉的歌。'},
   {id:'cards',n:'缺一張的命運牌',unl:'每日命運牌',mem:'牌一張張飛回盒子裡，只剩第 22 張的位置空著。盒蓋內側寫著：「命運缺的那一張，要由你自己來畫。」'},
   {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，裡面飄出一縷香氣。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻白貓。那個人轉過頭來，畫面就散了。'},
-  {id:'collar',n:'刻著你名字的貓咪項圈',unl:'第一章結局',mem:'你把項圈拿下來，背面還刻著一行更小的字：「給下一個無名之人。歡迎回家。」白貓看著你很久很久，然後說：「……你比我想的還要快。」'}
+  {id:'collar',n:'刻著你名字的貓咪項圈',unl:'第一章結局',mem:'你把項圈拿下來，背面還刻著一行更小的字：「歡迎回家。」白貓盯著那行字看了很久，歪著頭說：「……奇怪。我好像在哪裡見過這個字。」'}
 ];
 const FATE=[
   {n:'旅人',d:'今天第一次實驗，品質多一顆星。',k:'traveler'},
@@ -974,7 +986,7 @@ function furnSVG(night){
   if(F.curtain)o+=T(22,`<path d="M34 26 q10 40 0 86 h14 q-8 -40 2 -86z M142 26 q-10 40 0 86 h-14 q8 -40 -2 -86z" fill="#B9AED9" opacity=".85"/><path d="M30 24 H146" stroke="#D9B778" stroke-width="3"/>`);
   if(F.rug)o+=`<ellipse cx="190" cy="252" rx="70" ry="14" fill="#5a4c8a"/><ellipse cx="190" cy="252" rx="58" ry="10" fill="none" stroke="#D9B778" stroke-dasharray="3 5"/><path d="M190 246 l2 4 l4 1 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -1z" fill="#ffe9a8" class="spark"/>`;
   if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;
-  if(F.stool)o+=`<rect x="114" y="216" width="6" height="22" fill="#e8dcc8"/><ellipse cx="117" cy="214" rx="16" ry="8" fill="#c96a5a"/><circle cx="111" cy="212" r="2" fill="#f7f1e8"/><circle cx="121" cy="214" r="2" fill="#f7f1e8"/>`;
+  if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;  // 蘑菇小凳：放在桌子前面，不要壓到角角菇獸
   if(F.lamp&&USE_ART)o+=`<radialGradient id="lg"><stop offset="0" stop-color="#cfeef5" stop-opacity=".6"/><stop offset=".5" stop-color="#ADDDE5" stop-opacity=".25"/><stop offset="1" stop-color="#ADDDE5" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="193" cy="80" r="${night?58:30}" fill="url(#lg)" opacity="${night?1:.6}"/>${[[180,82],[206,78],[193,94]].map(([x,y],i)=>`<circle class="lampmote" cx="${x}" cy="${y}" r="1.2" fill="#e6f8fc" style="animation-delay:-${i*1.3}s"/>`).join('')}`;
   else if(F.lamp)o+=`<path d="M190 30 l-10 14 h20z" fill="#ADDDE5" opacity=".85"/><radialGradient id="lg"><stop offset="0" stop-color="#ADDDE5" stop-opacity=".45"/><stop offset="1" stop-color="#ADDDE5" stop-opacity="0"/></radialGradient><circle cx="190" cy="48" r="${night?60:36}" fill="url(#lg)" opacity="${night?1:.5}"/>`;
   return o;
@@ -1904,7 +1916,7 @@ function goal(){
   return {id:'g12',t:`自由生活：收集全部配方（${Object.keys(S.found).length}/${all}）`,cat:'「第一章結束了。不過，這裡的生活還很長。」'};
 }
 function openEnding(){
-  openSheet(`${USE_ART?`<div class="banner tall" style="background-image:url(${ART.story})"></div>`:''}<h2>第一章・最後的無名之人</h2><p>項圈背面的字在燈下閃著光：「給下一個無名之人。歡迎回家。」字的下面，刻著「${call()}」。</p><p>前任主人是誰？為什麼這個世界會記得你的名字？白貓什麼都沒說，只是跳上窗台，看著外面的晨霧。</p><p class="sub">第一章完。第二章「消失的村莊」敬請期待。你可以繼續在小屋生活、收集配方、探索森林。</p><button class="btn" onclick="window.__close()">繼續生活</button>`);
+  openSheet(`${USE_ART?`<div class="banner tall" style="background-image:url(${ART.story})"></div>`:''}<h2>第一章・最後的無名之人</h2><p>項圈背面的字在燈下閃著光：「歡迎回家。」字的下面，刻著「${call()}」。</p><p>前任主人是誰？為什麼這個世界會記得你的名字？白貓什麼都沒說，只是跳上窗台，看著外面的晨霧。</p><p class="sub">第一章完。第二章「似曾相識的世界」敬請期待。你可以繼續在小屋生活、收集配方、探索森林。</p><button class="btn" onclick="window.__close()">繼續生活</button>`);
 }
 
 /* ---------- 低語森林地下城 ---------- */
@@ -2413,8 +2425,13 @@ function curDef(f){
   const fd=floorDef(f),r=S.run;if(!fd.pool||!r)return fd;
   r.pick=r.pick||{};const pool=POOLS[fd.pool];
   if(r.pick[f]==null||!pool[r.pick[f]]){
+    // 同一趟不重複：避開已經抽到的、固定樓層會出現的小遊戲（例如第 5 關的符文），也盡量不跟上一趟同一關一樣
     const used=Object.entries(r.pick).filter(([k])=>+k!==f&&floorDef(+k).pool===fd.pool).map(([,v])=>v);
-    const free=pool.map((_,i)=>i).filter(i=>!used.includes(i));r.pick[f]=pick(free.length?free:pool.map((_,i)=>i));
+    const usedMods=Object.entries(r.pick).filter(([k])=>+k!==f&&floorDef(+k).pool).map(([k,v])=>(POOLS[floorDef(+k).pool][v]||{}).mod);
+    for(let i=1;i<=10;i++){const d=FLOORS[i];if(d&&!d.pool&&i!==f)usedMods.push(d.mod)}
+    const last=(S.lastPick||{})[f],all=pool.map((_,i)=>i);
+    const tiers=[all.filter(i=>!used.includes(i)&&!usedMods.includes(pool[i].mod)&&i!==last),all.filter(i=>!used.includes(i)&&!usedMods.includes(pool[i].mod)),all.filter(i=>!used.includes(i)),all];
+    r.pick[f]=pick(tiers.find(t=>t.length));S.lastPick=Object.assign({},S.lastPick,{[f]:r.pick[f]});
   }
   return Object.assign({},fd,pool[r.pick[f]]);
 }
@@ -2429,10 +2446,10 @@ const ingAttr=k=>ingA(k).map(a=>ATTR[a]).join('・');
 /* 貓咪祕密：每趟每個祕密只給一次獎勵；S.formSec 記錄「找到過」（變身圖鑑用） */
 const CATSEC={
   hole:{f:1,n:'門縫下的小洞',tease:'門縫下好像有味道……去聞聞看',hint:'第 1 關：門縫下好像有風吹出來。',found:'用貓鼻子在草叢裡找到夜光貓薄荷。'},
-  fish:{f:4,n:'河邊的魚影',tease:'河邊有銀色的魚影！',hint:'第 4 關：河邊有銀色的影子在游。',found:'撈魚影，拿到會映出彩虹的銀鱗。'},
+  fish:{f:4,n:'河邊的魚影',tease:'河邊有銀色的魚影！',hint:'第 4 關：河邊有銀色的影子在游。',found:'跟住荷葉下的魚影，拿到會映出彩虹的銀鱗。'},
   talk:{f:6,n:'聽懂角角菇獸',tease:'',hint:'第 6 關：牠好像一直想跟你說什麼。',found:'變成貓以後，聽得懂角角菇獸在說什麼。'},
   tree:{f:7,n:'牆角的樹洞',tease:'',hint:'第 7 關：牆角有個很小、很小的洞。',found:'溜過睡著的菇菇守衛，鑽進樹洞後面的小房間。'},
-  chest:{f:9,n:'第四個寶箱',tease:'這裡還有第四個寶箱的味道……',hint:'第 9 關：寶箱好像不只三個。',found:'只有貓聞得到的第四個寶箱，裡面總有稀有的東西。'}
+  chest:{f:9,n:'第四個寶箱',tease:'這裡還有第四個寶箱的味道……',hint:'第 9 關：寶箱好像不只三個。',found:'踩過肉球機關，打開只有貓找得到的第四個寶箱。'}
 };
 const CLOUDSEC={bridge:{f:7,n:'斷掉的橋',hint:'第 7 關：橋斷了，只有會飄的東西過得去。',found:'飄過斷橋，找到橋另一邊的房間。'}};
 const secAfter=f=>Object.keys(CATSEC).find(k=>CATSEC[k].f===f&&CATSEC[k].tease);
@@ -2441,10 +2458,10 @@ const secHad=id=>!!(S.run&&S.run.sec&&S.run.sec[id]);
 function playSecret(id){
   if(id==='hole')sniffGame({title:'門縫下的小洞',intro:'門縫下吹出一陣風，帶著淡淡的薄荷味。是哪一叢草呢？',
     win:()=>secDone('hole','<p>你把鼻子湊近那叢草，葉子底下藏著一小把會發光的薄荷。白貓：「……好香。分我一點。」</p>',{inv:{catnip:1},gold:10})});
-  else if(id==='chest')sniffGame({title:'第四個寶箱',intro:'三個寶箱旁邊的草叢裡，還有一股舊木頭和金屬的味道。',
+  else if(id==='chest')pawPath({title:'第四個寶箱',intro:'草叢後面露出一塊石板地，每塊石板上都有一個淺淺的肉球印。白貓：「要把每一塊都踩過一次，而且不能踩兩次。」',
     win:()=>{const nf=Object.keys(FURN).filter(k=>!FURN[k].gift&&!(S.furn||{})[k]);const pool=[{gems:3},{inv:{catnip:1,scale:1}},{gold:50,gems:1},{inv:{scale:2}}];if(nf.length)pool.push({furn:pick(nf)});
       secDone('chest','<p>草叢底下埋著一個小小的寶箱，上面畫著一隻貓的腳印。「喀」一聲，自己打開了。</p>',pick(pool))}});
-  else if(id==='fish'){cgHook={title:'🐟 河邊的魚影',done:tier=>secDone('fish',`<p>${tier?'魚影甩了甩尾巴，留下好幾片銀色的鱗。':'魚影一下就游走了，不過河邊留下了一片銀色的鱗。'}白貓：「河裡的魚……都長這麼漂亮嗎？」</p>`,{inv:{scale:tier>=1?2:1}})};cgFish('pond')}
+  else if(id==='fish')padGame({title:'🐟 河邊的魚影',win:tier=>secDone('fish',`<p>${tier?'魚影甩了甩尾巴，留下好幾片銀色的鱗。':'魚影一下就游走了，不過荷葉底下留下了一片銀色的鱗。'}白貓：「河裡的魚……都長這麼漂亮嗎？」</p>`,{inv:{scale:tier>=2?2:1}})});
 }
 function secDone(id,html,rw){
   const r=S.run;if(!r)return;const dup=secHad(id);const first=secMark(id);
@@ -2475,6 +2492,49 @@ function sniffGame(o){
     });
   };
   draw();
+}
+/* ===== 肉球機關（第 9 關貓咪祕密）：一筆畫。從亮的石板出發，上下左右走，每塊石板剛好踩一次。不會失敗，可以重來。 ===== */
+const PAWP={n:4,len:12};
+function pawPathGen(){const n=PAWP.n;for(let t=0;t<200;t++){const st=rnd(n*n),path=[st],seen=new Set(path);
+  while(path.length<PAWP.len){const c=path[path.length-1],nb=[c-n,c+n,c%n?c-1:-1,c%n<n-1?c+1:-1].filter(x=>x>=0&&x<n*n&&!seen.has(x));if(!nb.length)break;const x=pick(nb);path.push(x);seen.add(x)}
+  if(path.length===PAWP.len)return path}return null}
+function pawPath(o){
+  const n=PAWP.n,sol=pawPathGen(),on=new Set(sol);const d={path:[sol[0]]};
+  const adj=(a,b)=>(Math.abs(a-b)===n)||(Math.abs(a-b)===1&&((a/n)|0)===((b/n)|0));
+  const draw=msg=>{const last=d.path[d.path.length-1],done=d.path.length===sol.length;
+    openSheet(`<h2>🐾 ${o.title}</h2><p class="sub">${o.intro}</p>
+    <div class="pawp">${Array.from({length:n*n},(_,i)=>{if(!on.has(i))return '<i class="pr">🪨</i>';const k=d.path.indexOf(i);const can=!done&&k<0&&adj(last,i);
+      return `<button class="pt ${k>=0?'on':''} ${i===last?'cur':''} ${can?'can':''}" data-p="${i}">${k>=0?`<b>${k+1}</b>`:'🐾'}</button>`}).join('')}</div>
+    <p class="sub" id="ppm">${msg||`踩過 ${d.path.length} / ${sol.length} 塊`}</p>
+    <div class="row">${d.path.length>1&&!done?'<button class="btn ghost" id="ppu">退一步</button><button class="btn ghost" id="ppr">從頭來</button>':''}<button class="btn ghost" id="ppq">算了</button></div>`);
+    $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(done)return;
+      if(d.path.includes(i)){if(i===d.path[d.path.length-2]){d.path.pop();draw()}return}
+      if(!adj(last,i)){draw('白貓：「要走旁邊那一塊，貓不會飛。」');return}
+      d.path.push(i);
+      if(d.path.length===sol.length){draw('「喀」——石板一起亮了起來。');setTimeout(o.win,900);return}
+      const l=d.path[d.path.length-1],stuck=![l-n,l+n,l%n?l-1:-1,l%n<n-1?l+1:-1].some(x=>x>=0&&on.has(x)&&!d.path.includes(x));
+      draw(stuck?'白貓歪頭：「……走不下去了。退一步試試？」':'')});
+    const u=$('ppu');if(u)u.onclick=()=>{d.path.pop();draw()};const r2=$('ppr');if(r2)r2.onclick=()=>{d.path=[sol[0]];draw()};
+    $('ppq').onclick=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
+  };draw();
+}
+/* ===== 荷葉下的魚影（第 4 關貓咪祕密）：銀色魚影躲進其中一片荷葉，荷葉交換位置，用眼睛跟住牠。3 輪越來越快，不會失敗。 ===== */
+const PADG={pads:3,rounds:[{sw:3,ms:650},{sw:5,ms:520},{sw:7,ms:420}]};
+function padGame(o){
+  const d={round:0,hit:0};
+  const play=()=>{const R=PADG.rounds[d.round],N=PADG.pads;let pos=Array.from({length:N},(_,i)=>i);const fish=rnd(N);
+    openSheet(`<h2>${o.title}</h2><p class="sub">第 ${d.round+1} / ${PADG.rounds.length} 輪：銀色的魚影躲進荷葉下面了。眼睛跟好牠！</p>
+    <div class="pads" id="pds">${Array.from({length:N},(_,i)=>`<button class="pad" data-k="${i}" style="left:${12+i*30}%" disabled><span class="pf">${i===fish?'🐟':''}</span><span class="pl">🍃</span></button>`).join('')}</div>
+    <p class="sub" id="pdm">白貓的尾巴一動也不動……</p>`);
+    const els=[...$('panel').querySelectorAll('.pad')];els[fish].classList.add('show');
+    setTimeout(()=>{if(!els[0].isConnected)return;els[fish].classList.remove('show');let k=0;
+      const step=()=>{if(!els[0].isConnected)return;if(k>=R.sw){$('pdm').textContent='魚影在哪一片荷葉下面？';els.forEach(e=>e.disabled=false);return}
+        let a=rnd(N),b=rnd(N-1);if(b>=a)b++;[pos[a],pos[b]]=[pos[b],pos[a]];
+        els.forEach((e,i)=>e.style.left=(12+pos[i]*30)+'%');k++;setTimeout(step,R.ms)};setTimeout(step,500)},1100);
+    els.forEach((e,i)=>e.onclick=()=>{els.forEach(x=>x.disabled=true);const ok=i===fish;if(ok)d.hit++;els[fish].classList.add('show');
+      $('pdm').innerHTML=ok?'<b>撈到了！</b>白貓的爪子濕濕的，很得意。':'不是這片……魚影在那裡！';
+      setTimeout(()=>{if(!els[0].isConnected)return;d.round++;if(d.round<PADG.rounds.length)play();else o.win(d.hit)},1300)});
+  };play();
 }
 function bushSVG(i){const c=['#7fae7a','#8fbd84','#73a37a'][i%3];return `<svg viewBox="0 0 48 40" width="54" height="45" aria-hidden="true"><ellipse cx="24" cy="36" rx="18" ry="3" fill="#0002"/><circle cx="14" cy="24" r="11" fill="${c}"/><circle cx="34" cy="24" r="11" fill="${c}"/><circle cx="24" cy="16" r="12" fill="${c}"/><circle cx="20" cy="13" r="3" fill="#fff" opacity=".18"/></svg>`}
 /* 樹洞潛行：一二三木頭人。按住前進；守衛睜眼時不能動，被看到只是退回入口。 */
@@ -2601,43 +2661,69 @@ const SUITS=['♠','♥','♦','♣'],RANKS_=['A','2','3','4','5','6','7','8','9
 let bj=null;
 const bjVal=h=>{let s=0,a=0;h.forEach(c=>{const v=c.r===1?1:Math.min(10,c.r);s+=v;if(c.r===1)a++});return a&&s+10<=21?s+10:s};
 const bjDeck=()=>shuf(Array.from({length:52},(_,i)=>({r:i%13+1,s:SUITS[(i/13)|0]})));
-const cardHtml=(c,hide,i)=>hide?`<div class="pcard back" style="--d:${i*.12}s">${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`:`<div class="pcard ${c.s==='♥'||c.s==='♦'?'red':''}" style="--d:${i*.12}s"><b>${RANKS_[c.r-1]}</b><span>${c.s}</span><b class="br">${RANKS_[c.r-1]}</b></div>`;
-const elderPic=()=>`<div class="elderpic">${USE_ART&&ART.elder?`<img src="${ART.elder}" alt="蘑菇長老">`:'<span>🍄</span><i>🃏</i>'}</div>`;
-function bjStart(mode,onWin,onQuit){bj={mode,onWin,onQuit,pw:0,ew:0,streak:0,round:0,hist:[]};bjDeal('「規矩很簡單：誰比較接近 21 點，誰就贏。超過 21 點就輸了。老頭子我啊，<b>不到 '+bjLimit()+' 點一定會再抽一張</b>。三局兩勝。」')}
+const FACE={11:'🐈',12:'🌙',13:'🍄'};   // J＝白貓、Q＝月亮、K＝蘑菇長老自己
+const cardHtml=(c,hide,i,anim)=>{const st=anim?`style="--d:${i*.12}s"`:'class-still';const cls=anim?'':' still';
+  if(hide)return `<div class="bjc back${cls}" ${anim?st:''}>${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`;
+  const rk=RANKS_[c.r-1];return `<div class="bjc ${c.s==='♥'||c.s==='♦'?'red':''}${cls}${c.flip?' flipin':''}" ${anim?st:''}><b>${rk}</b><span>${FACE[c.r]||c.s}</span>${FACE[c.r]?`<small class="fs">${c.s}</small>`:''}<b class="br">${rk}</b></div>`};
+const ELDER_FACE={calm:'😌',think:'🤔',smug:'😏',shock:'😲',laugh:'😆',sad:'🥲',tense:'😬'};
+const elderPic=()=>`<div class="elderpic">${USE_ART&&ART.elder?`<img src="${ART.elder}" alt="蘑菇長老">`:'<span>🍄</span><i>🃏</i>'}${bj&&bj.mood?`<em class="emood">${ELDER_FACE[bj.mood]||''}</em>`:''}</div>`;
+const BJL={
+  hitLow:['「再一張？嗯，合理。」','「慢慢來，牌不會跑。」','「嗯哼。」'],
+  hitHigh:v=>[`「${v} 點還要？呵呵，老頭子欣賞你的膽子。」`,`「${v} 點……你確定？蘑菇都替你緊張了。」`],
+  standLow:v=>[`「${v} 點就停？這麼保守啊……」`,`「才 ${v} 點。你在等老頭子自己爆掉嗎？呵呵。」`],
+  standHigh:v=>[`「${v} 點，不錯不錯。換我了。」`,`「${v} 點。嗯……讓老頭子想想。」`],
+  draw:v=>[`「${v} 點……不夠，再一張。」`,`「${v}？規矩就是規矩，我得再抽。」`,`「嗯——${v} 點。老頭子手有點抖……」`],
+  hold:v=>[`「${v} 點。我停。」`,`「${v} 點，夠了夠了。」`],
+  bust:v=>[`「${v} 點？！哎呀呀，老頭子抽太多了。」`,`「爆了……${v} 點。蘑菇也會撐破肚子啊。」`],
+  pBust:['「呵呵，貪心的孩子，蘑菇也會撐破肚子的。」','「爆了！哎呀呀，二十一可不是越多越好。」'],
+  peekSmall:'白貓偷偷瞄了一眼牌堆，小聲說：「下一張……是<b>小的</b>（A～6）。」',
+  peekBig:'白貓偷偷瞄了一眼牌堆，小聲說：「下一張……是<b>大的</b>（7～K）。」'
+};
+function bjStart(mode,onWin,onQuit){bj={mode,onWin,onQuit,pw:0,ew:0,streak:0,round:0,hist:[],peek:1,mood:'calm'};bjDeal('「規矩很簡單：誰比較接近 21 點，誰就贏。超過 21 點就輸了。老頭子我啊，<b>不到 '+bjLimit()+' 點一定會再抽一張</b>。三局兩勝。<br>對了，你的貓在旁邊……一局牌可以讓牠偷看一次，老頭子不介意。」')}
 function bjDeal(line){
-  const d=bjDeck();bj.deck=d;bj.p=[d.pop(),d.pop()];bj.e=[d.pop(),d.pop()];bj.over=false;bj.line=line||'';bj.round++;
-  if(bjVal(bj.p)===21){bj.line='「二十一！一開牌就是二十一……你這孩子，運氣跟你的貓一樣好。」';bjDraw();setTimeout(bjStand,900);return}
+  const d=bjDeck();bj.deck=d;bj.p=[d.pop(),d.pop()];bj.e=[d.pop(),d.pop()];bj.over=false;bj.line=line||pick(['「洗好了。來吧。」','「新的一局。」','「呵呵，再來。」']);bj.round++;bj.anim=0;bj.eAnim=0;bj.busy=false;bj.peeked=null;bj.mood='calm';
+  if(bjVal(bj.p)===21){bj.line='「二十一！一開牌就是二十一……你這孩子，運氣跟你的貓一樣好。」';bj.mood='shock';bjDraw();bj.busy=true;setTimeout(()=>{bj.busy=false;bjStand()},1100);return}
   bjDraw();
 }
 function bjDraw(){
-  const ev=bjVal(bj.e),pv=bjVal(bj.p);
-  openSheet(`<div class="dh">MAGIC 21 · ${bj.mode==='boss'?'GUARDIAN':'TEA TIME'}</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>三局兩勝</small><b>${bj.pw} : ${bj.ew}</b><small>你 : 長老</small></div></div>
+  const ev=bjVal(bj.e),pv=bjVal(bj.p),reveal=bj.over||bj.reveal;
+  openSheet(`<div class="dh">MAGIC 21 · ${bj.mode==='boss'?'GUARDIAN':'TEA TIME'}</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>三局兩勝・第 ${bj.round} 局</small><b>${bj.pw} : ${bj.ew}</b><small>你 : 長老</small></div></div>
   <div class="bosstalk"><span>🍄</span><p>${bj.line||'「慢慢想，老頭子不趕時間。」'}</p></div>
-  <div class="bjtable"><div class="bjrow"><small>長老 ${bj.over?`<b>${ev} 點</b>`:`<b>${bjVal([bj.e[0]])} + ?</b>`}</small><div class="pcards">${bj.e.map((c,i)=>cardHtml(c,!bj.over&&i===1,i)).join('')}</div></div>
-  <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} 點</b>${pv>21?'（爆了）':''}</small><div class="pcards">${bj.p.map((c,i)=>cardHtml(c,false,i)).join('')}</div></div></div>
-  <div class="row" id="bjact">${bj.over?'':`<button class="btn" id="bjhit">抽牌</button><button class="btn" id="bjstand">停牌</button>`}</div>
-  <p class="sub">${bj.over?'':'A 可以當 1 或 11；J、Q、K 都是 10。'}</p>`);
-  const h=$('bjhit');if(h){h.onclick=bjHit;$('bjstand').onclick=bjStand}
+  <div class="bjtable ${bj.tense?'tense':''}"><div class="bjrow"><small>長老 ${reveal?`<b>${ev} 點</b>`:`<b>${bjVal([bj.e[0]])} + ?</b>`}</small><div class="pcards">${bj.e.map((c,i)=>cardHtml(c,!reveal&&i===1,i,i>=bj.eAnim)).join('')}</div></div>
+  <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} 點</b>${pv>21?'（爆了）':''}</small><div class="pcards">${bj.p.map((c,i)=>cardHtml(c,false,i,i>=bj.anim)).join('')}</div></div>
+  ${bj.res!=null&&bj.over?`<div class="bjres r${bj.res}">${bj.res>0?'這局你贏！':bj.res<0?'長老贏了這局':'平手'}</div>`:''}</div>
+  ${bj.peeked?`<div class="bosstalk"><span>🐈</span><p>${bj.peeked}</p></div>`:''}
+  <div class="row" id="bjact">${bj.over||bj.busy?'':`<button class="btn" id="bjhit">抽牌</button><button class="btn" id="bjstand">停牌</button>${bj.peek?'<button class="btn ghost" id="bjpeek">🐈 白貓偷看（1 次）</button>':''}`}</div>
+  <p class="sub">${bj.over||bj.busy?'':'A 可以當 1 或 11；J、Q、K 都是 10。'}</p>`);
+  bj.anim=bj.p.length;bj.eAnim=bj.e.length;bj.e.forEach(c=>c.flip=false);
+  const h=$('bjhit');if(h){h.onclick=bjHit;$('bjstand').onclick=bjStand;const pk=$('bjpeek');if(pk)pk.onclick=bjPeek}
 }
-function bjHit(){if(bj.over)return;bj.p.push(bj.deck.pop());const v=bjVal(bj.p);
-  if(v>21){bj.line=pick(['「呵呵，貪心的孩子，蘑菇也會撐破肚子的。」','「爆了！哎呀呀，二十一可不是越多越好。」']);bjEnd(-1);return}
-  if(v===21){bj.line='「二十一！……好了好了，換老頭子了。」';bjDraw();setTimeout(bjStand,800);return}
-  bj.line=pick(['「再一張？膽子不小。」','「嗯哼。」','「慢慢來。」']);bjDraw()}
-function bjStand(){if(bj.over)return;
-  while(bjVal(bj.e)<bjLimit())bj.e.push(bj.deck.pop());
-  const ev=bjVal(bj.e),pv=bjVal(bj.p);
-  if(ev>21){bj.line=`「${bj.e.length>2?'抽到 '+ev+' 點……':''}哎呀，老頭子抽太多了。」`;bjEnd(1)}
-  else if(pv>ev){bj.line=pv===21?'「二十一！你這孩子，運氣跟你的貓一樣好。」':`「你 ${pv}，我 ${ev}。嗯，這局是你的。」`;bjEnd(1)}
-  else if(pv<ev){bj.line=`「我 ${ev}，你 ${pv}。這局老頭子拿下了。」`;bjEnd(-1)}
-  else{bj.line=`「都是 ${pv}？一樣大，這局不算，再來。」`;bjEnd(0)}
+function bjPeek(){if(!bj.peek||bj.over)return;bj.peek=0;const c=bj.deck[bj.deck.length-1];bj.peeked=c.r<=6?BJL.peekSmall:BJL.peekBig;bj.mood='smug';bj.line=pick(['「呵呵，偷看就偷看吧。」','「那隻貓……眼睛真尖。」']);bjDraw()}
+function bjHit(){if(bj.over||bj.busy)return;const v0=bjVal(bj.p);bj.p.push(bj.deck.pop());bj.peeked=null;const v=bjVal(bj.p);
+  if(v>21){bj.line=pick(BJL.pBust);bj.mood='laugh';bjEnd(-1);return}
+  if(v===21){bj.line='「二十一！……好了好了，換老頭子了。」';bj.mood='shock';bjDraw();bj.busy=true;setTimeout(()=>{bj.busy=false;bjStand()},900);return}
+  bj.line=pick(v0>=15?BJL.hitHigh(v0):BJL.hitLow);bj.mood=v>=17?'think':'calm';bjDraw()}
+function bjStand(){if(bj.over||bj.busy)return;
+  const pv=bjVal(bj.p);bj.busy=true;bj.reveal=true;bj.e[1].flip=true;bj.eAnim=2;bj.peeked=null;
+  bj.line=pick(pv<=13?BJL.standLow(pv):BJL.standHigh(pv));bj.mood=pv>=19?'tense':'think';bj.tense=pv>=18;bjDraw();
+  const step=()=>{const ev=bjVal(bj.e);
+    if(ev<bjLimit()){bj.line=pick(BJL.draw(ev));bj.mood='tense';bjDraw();setTimeout(()=>{bj.e.push(bj.deck.pop());const nv=bjVal(bj.e);bj.line=nv>21?'「……啊。」':`「${nv} 點。」`;bj.mood=nv>21?'shock':'think';bjDraw();setTimeout(nv>21?finish:step,850)},850);return}
+    finish()};
+  const finish=()=>{bj.busy=false;bj.reveal=false;bj.tense=false;const ev=bjVal(bj.e);
+    if(ev>21){bj.line=pick(BJL.bust(ev));bj.mood='shock';bjEnd(1)}
+    else if(pv>ev){bj.line=pv===21?'「二十一！你這孩子，運氣跟你的貓一樣好。」':`「你 ${pv}，我 ${ev}。嗯……這局是你的。」`;bj.mood='sad';bjEnd(1)}
+    else if(pv<ev){bj.line=`「我 ${ev}，你 ${pv}。呵呵，這局老頭子拿下了。」`;bj.mood='laugh';bjEnd(-1)}
+    else{bj.line=`「都是 ${pv}？一樣大，這局不算，再來。」`;bj.mood='think';bjEnd(0)}};
+  setTimeout(step,1100);
 }
 function bjEnd(res){
-  bj.over=true;if(res>0){bj.pw++;bj.streak=bj.streak>0?bj.streak+1:1}else if(res<0){bj.ew++;bj.streak=bj.streak<0?bj.streak-1:-1}
+  bj.over=true;bj.res=res;if(res>0){bj.pw++;bj.streak=bj.streak>0?bj.streak+1:1}else if(res<0){bj.ew++;bj.streak=bj.streak<0?bj.streak-1:-1}
   if(res>0&&bj.streak===2)bj.line+='<br>「連贏兩局……好久沒輸得這麼乾脆了。」';
   if(res<0&&bj.streak===-2&&bj.ew<BJ.need)bj.line+='<br>「老頭子連贏兩局了，要不要歇一下？」';
-  bjDraw();
+  if(bj.pw===1&&bj.ew===1&&res!==0)bj.line+='<br>「一比一。最後一局了……老頭子的菇傘都在冒汗。」';
+  bjDraw();bj.res=null;
   const a=$('bjact'),fin=bj.pw>=BJ.need||bj.ew>=BJ.need;
-  if(!fin){a.innerHTML=`<button class="btn" id="bjnext">${res===0?'重打這局':'下一局'}</button>`;$('bjnext').onclick=()=>bjDeal(res===0?'「平手不算。再來。」':'');return}
+  if(!fin){a.innerHTML=`<button class="btn" id="bjnext">${res===0?'重打這局':'下一局'}</button>`;$('bjnext').onclick=()=>{bj.peek=1;bjDeal(res===0?'「平手不算。再來。」':'')};return}
   if(bj.pw>=BJ.need){const st=bj.ew===0?3:2;fst('elderwin',{score:bj.pw+':'+bj.ew});S.elderRec=S.elderRec||{w:0,l:0};S.elderRec.w++;save();
     a.innerHTML=`<button class="btn" id="bjwin">${bj.mode==='boss'?'繼續':'收下'}</button>`;$('bjact').insertAdjacentHTML('beforebegin',`<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<st?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p><p class="sub" style="text-align:center">${bj.pw}:${bj.ew} 獲勝！</p>`);
     $('bjwin').onclick=()=>bj.onWin(st);return}
@@ -3166,7 +3252,7 @@ function cgHide(k){
 /* ---------- 03 蝴蝶追逐戰 ----------
    點蝴蝶 → 白貓跑過去；低的伸爪（reach），高的撲跳（leap）。輕輕碰到就算，蝴蝶會飛走，不會受傷。
    撲空會鬧彆扭（pout）。很少見的金色蝴蝶是隱藏事件。 */
-const FLYCFG={tries:8,max:4,spawn:[700,1500],ground:392,low:180,mid:335,reach:42,dodge:.25,
+const FLYCFG={tries:6,max:4,spawn:[700,1500],ground:392,low:180,mid:335,reach:42,dodge:.25,
   kinds:{blue:{n:'藍色蝴蝶',w:34,sp:[26,40]},pink:{n:'粉紅蝴蝶',w:34,sp:[24,38]},yellow:{n:'黃色蝴蝶',w:30,sp:[30,46]},gold:{n:'金色蝴蝶',w:4,sp:[44,60],dodge:.5}}};
 CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'🦋',n:'金色蝴蝶',t:'牠停在白貓的鼻子上一下下，翅膀灑下一點點金粉。金粉落地，變成了一顆魔晶石。（魔晶石 +1）'};
 function cgFly(k){
@@ -3223,7 +3309,7 @@ function cgFly(k){
 /* ---------- 04 毛線球大冒險 ----------
    拖著毛線球，白貓會追。快速晃過去 → 撲跳；放在旁邊不動 → 翻肚抱球；離太遠沒事做 → 伸懶腰。
    玩得很開心時結束，偶爾會抱著球睡著（隱藏事件）。看過的動作記在 S.catActs（動作收藏）。 */
-const YARNCFG={time:35,speed:85,near:70,top:190,bot:405,cool:2200};
+const YARNCFG={time:28,speed:85,near:70,top:190,bot:405,cool:2200};
 const CATACT={pounce:'撲毛線球',belly_ball:'翻肚抱球',stretch:'伸懶腰',sleep_ball:'抱著球睡著'};
 CGEV.sleepball={i:USE_ART?'<img class="fic" src="assets/cat_sleep_ball.webp" alt="" style="height:1.6em">':'😴',n:'抱著毛線球睡著了',t:'玩到最後，白貓抱著毛線球，在地毯上睡著了。你輕輕幫牠蓋上一條小毯子。（親密度 +2）'};
 function cgYarn(k){
@@ -3278,7 +3364,7 @@ function cgYarn(k){
 /* ---------- 05 屋頂散步 ----------
    白貓自己往前走，點一下跳、按住跳更高。撿星星。掉下去不算失敗，白貓會爬回屋頂。
    隱藏事件：流星（點它許願）、神祕的窗（點亮著的窗）、旅行線索（看到遠方的燈塔光）。 */
-const ROOFCFG={time:40,speed:118,g:1500,jump:500,hold:.32,holdG:.38,catX:92,floor:430};
+const ROOFCFG={time:28,speed:118,g:1500,jump:500,hold:.32,holdG:.38,catX:92,floor:430};
 CGEV.shoot={i:USE_ART?'<img class="fic" src="assets/rf_shoot.webp" alt="">':'🌠',n:'流星',t:'你們一起對著流星許了願。白貓說牠的願望是祕密。（魔晶石 +1）'};
 CGEV.window={i:USE_ART?'<img class="fic" src="assets/rf_win.webp" alt="">':'🪟',n:'神祕的窗',t:'亮著燈的窗裡，桌上放著一張舊明信片。畫的是一間白色的小屋……白貓看了很久。'};
 CGEV.beacon={i:'🔦',n:'遠方的光',t:'地平線那頭，有一道光一閃一閃。白貓說：「那個方向……好像是海。」'};
@@ -3471,12 +3557,14 @@ function openTravel(){
   openSheet(`<div class="tvhead"><div class="dh">THE LITTLE TRAVELLER</div><h2>下一站，${t.n}</h2></div>
   <div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.sit}" alt="">`:''}</div>
   <p class="tvsay">${t.say}</p>
-  <div class="tvreq">${cs.map(c=>`<div class="tvr ${c.have>=c.need?'ok':''}"><div class="tvrt"><span>${c.have>=c.need?'✓':'○'} ${c.n}</span><b>${c.have}/${c.need}</b></div><div class="rushbar"><i style="width:${100*c.have/c.need}%"></i></div>${c.food&&c.have<c.need?`<small>${CATFOOD[c.food].d}</small>`:''}${c.enc&&c.have<c.need?`<small>白貓奇遇是陪白貓玩的小遊戲，在「出門」裡面，每天 3 次。每玩完一次，旅行準備就 +1。${encLeft()?'<button class="btn ghost tvencgo" style="margin-top:6px;padding:6px 14px">現在去玩（今天還剩 '+encLeft()+' 次）</button>':'今天的 3 次玩完了，午夜 00:00 會換新的地點。'}</small>`:''}</div>`).join('')}</div>
+  <div class="tvreq">${cs.map(c=>`<div class="tvr ${c.have>=c.need?'ok':''}"><div class="tvrt"><span>${c.have>=c.need?'✓':'○'} ${c.n}</span><b>${c.have}/${c.need}</b></div><div class="rushbar"><i style="width:${100*c.have/c.need}%"></i></div>${c.food&&c.have<c.need?`<small>${CATFOOD[c.food].d}${(()=>{const F=CATFOOD[c.food],miss=Object.entries(F.need).filter(([p,n])=>(S.inv[p]||0)<n);return miss.length?`<br>還缺：${miss.map(([p,n])=>PLANTS[p].n+' '+((S.inv[p]||0))+'/'+n).join('、')}。花園種得到。<br><button class="btn ghost tvgard" style="margin-top:6px;padding:6px 14px">去花園</button>`:`<br><button class="btn tvcook" data-food="${c.food}" style="margin-top:6px;padding:6px 14px">🍱 現在做一份</button>`})()}</small>`:''}${c.enc&&c.have<c.need?`<small>白貓奇遇是陪白貓玩的小遊戲，在「出門」裡面，每天 3 次。每玩完一次，旅行準備就 +1。${encLeft()?'<button class="btn ghost tvencgo" style="margin-top:6px;padding:6px 14px">現在去玩（今天還剩 '+encLeft()+' 次）</button>':'今天的 3 次玩完了，午夜 00:00 會換新的地點。'}</small>`:''}</div>`).join('')}</div>
   <p class="sub">預計旅行時間 <b>${durTxt(q.min)}</b>${q.tut?'（第一次旅行，很快就回來）':''}。旅行準備不會過期，慢慢來就好。</p>
   <div class="row"><button class="btn" id="tvdep" ${ready?'':'disabled'}>${ready?'出發！':'旅行準備中'}</button><button class="btn ghost" id="tvpick">換地點</button><button class="btn ghost" id="alb">紀念冊</button></div>
   ${ready?'':'<p class="sub">「不用著急，我們慢慢準備吧。」</p>'}
   <p><button class="btn ghost" onclick="window.__close()">回到小屋</button></p>`);
   $('tvpick').onclick=openPlaces;$('alb').onclick=()=>openAlbum();$('panel').querySelectorAll('.tvencgo').forEach(b=>b.onclick=openEnc);
+  $('panel').querySelectorAll('.tvcook').forEach(b=>b.onclick=()=>{const f=b.dataset.food,F=CATFOOD[f];if(!Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n))return;for(const [p,n] of Object.entries(F.need))S.inv[p]-=n;S.catFood[f]=(S.catFood[f]||0)+1;catGrow('magic',1);save();toast(`做好了一份${F.n}`);openTravel()});
+  $('panel').querySelectorAll('.tvgard').forEach(b=>b.onclick=()=>{closeSheet();openGarden()});
   $('tvdep').onclick=()=>{if(tvReady(k))confirmDepart(k)};
 }
 function openPlaces(){
