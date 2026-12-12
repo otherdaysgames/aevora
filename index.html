@@ -68,6 +68,7 @@
 .wmap.night .wname{color:#f3e9d6;background:linear-gradient(#3a3358,#2b2645);border-color:#b9a06a}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
 .wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
 .wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
+.wname.done,.wpill.done{opacity:.7}.wart.done,.wart.lock{cursor:default}
 .wpill.lock,.wpill.fog{color:#7d6b5c;background:#efe9e0cc}
 .wspot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;color:#3f2e22;font:inherit;cursor:pointer;min-width:64px}
 .wspot .wsi{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#fbf6ec;box-shadow:0 0 0 2px #7a5c40,0 3px 6px #0003;transition:transform .15s}
@@ -529,7 +530,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.10'};
+const BUILD={devAllowed:true,ver:'v0.10.11'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -2229,7 +2230,11 @@ function daily(){
 const encLeft=()=>{const d=daily();return Math.max(0,CATCFG.encDaily-d.done.length)};
 /* 白貓的散步地圖（v0.9.6）：五個地點都能去，一天最多玩 3 次，每個地點一天一次。
    座標系 360×400（美術畫布 1440×1600）。 */
-const WALK={W:360,H:400,bg:null,spots:{
+const WALK={W:360,H:400,bg:'assets/walk_day.webp',bgNight:'assets/walk_night.webp',
+  art:{roof:{x:108,y:68,w:90,h:56,lx:112,ly:104},vault:{x:86,y:192,w:84,h:50,lx:86,ly:224},pond:{x:118,y:268,w:100,h:56,lx:120,ly:302},
+       garden:{x:300,y:252,w:90,h:56,lx:292,ly:284},mush:{x:316,y:182,w:80,h:70,lx:314,ly:220}},
+  artNight:{roof:{x:92,y:72,w:90,h:56,lx:100,ly:106},vault:{x:80,y:198,w:84,h:50,lx:82,ly:228}},
+  spots:{
   roof:  {n:'星空屋頂',x:250,y:64},
   vault: {n:'小屋遊戲角',x:150,y:120},
   garden:{n:'蝴蝶花園',x:84,y:228},
@@ -2251,10 +2256,13 @@ function openEnc(){
   if(!catOpen()){say('白貓','「現在還不想出門。等小屋的事情多處理一點，再說吧。」');return}
   const d=daily(),left=encLeft(),night=S.phase>=2;
   const spots=Object.entries(WALK.spots).filter(([k])=>ENC[k]).map(([k,p])=>{const e=ENC[k],done=d.done.includes(k),dis=done||!left;
+    if(WALK.bg){const a=Object.assign({},WALK.art[k],night&&WALK.artNight&&WALK.artNight[k]||{}),pc=(v,m)=>v/m*100+'%',c=done?'done':left?'glow':'lock';
+      return `<button class="wart ${c}" data-enc="${k}" aria-label="${p.n}" style="left:${pc(a.x-a.w/2,WALK.W)};top:${pc(a.y-a.h/2,WALK.H)};width:${pc(a.w,WALK.W)};height:${pc(a.h,WALK.H)}" ${dis?'disabled':''}></button>
+      <div class="wname ${c}" style="left:${pc(a.lx,WALK.W)};top:${pc(a.ly-1,WALK.H)}">${e.i} ${p.n}</div><div class="wpill ${c}" style="left:${pc(a.lx,WALK.W)};top:${pc(a.ly,WALK.H)}">${done?'✓ 今天玩過了':e.n}</div>`}
     return `<button class="wspot ${done?'done':left?'glow':'lock'}" data-enc="${k}" style="left:${p.x/WALK.W*100}%;top:${p.y/WALK.H*100}%" ${dis?'disabled':''}>
     <span class="wsi">${p.img?`<img src="${p.img}" alt="">`:e.i}${done?'<em>✓</em>':''}</span><b>${p.n}</b><small>${done?'今天玩過了':e.n}</small></button>`}).join('');
   openSheet(`<div class="wmhead"><div><div class="dh">THE WHITE CAT'S WALK</div><h2 style="margin:0">白貓的散步地圖</h2></div><span class="wmcount">今日奇遇 <b>${left}/${CATCFG.encDaily}</b></span></div>
-  <div class="wmap walk ${night?'night':''}">${WALK.bg?`<img class="wmbg" src="${WALK.bg}" alt="">`:walkSVG(night)}${spots}</div>
+  <div class="wmap walk ${night?'night':''} ${WALK.bg?'art':''}">${WALK.bg?`<img class="wmbg" src="${night&&WALK.bgNight?WALK.bgNight:WALK.bg}" alt="">`:walkSVG(night)}${spots}</div>
   <p class="sub" style="margin:8px 2px 0">${left?'點一個地方，陪白貓玩一下。每天 00:00 重新開始。':'今天玩夠了。白貓在打哈欠，明天再來吧。'}</p>
   <p class="sub" style="margin:2px">${tvPrepLine()}</p>
   ${DEV?'<p><button class="btn ghost sm" id="devday">［測試］跳到明天</button></p>':''}
