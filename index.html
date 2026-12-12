@@ -88,6 +88,14 @@
 .rfshoot.caught{animation:rfgot 1s forwards}
 .cgstage.roof .cgcat{height:15%;z-index:5}.cgstage.roof .cgcat.air img{height:62%}
 .cgstage.fly .cgcat.tall{height:30%}
+
+.cnrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.cnrow input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fffaf0;color:#3f2e22}
+.cnlist{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;padding:10px;border-radius:12px;background:#fbf3e2;border:1px solid var(--line)}
+.cnlist.on{display:flex}
+.cnlist button{font:inherit;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;padding:6px 12px;border-radius:999px;border:1px solid #d9b778;background:#fffaf0;color:#3f2e22;cursor:pointer}
+.cnlist button:first-child{border-width:2px;font-weight:600}
+.cnjoy{animation:cnjoy .6s ease-out}@keyframes cnjoy{0%{transform:scale(.8) rotate(-6deg)}60%{transform:scale(1.08) rotate(3deg)}100%{transform:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -494,7 +502,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.9.9'};
+const BUILD={devAllowed:true,ver:'v0.10.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -645,6 +653,7 @@ function say(who,text,hint){
     const a=S.travel.active,m=Math.max(1,Math.ceil((a.end-Date.now())/60000));
     who='白貓留下的紙條';text=`「我去${TRAVEL[a.k].n}旅行了，大概 ${durTxt(m)}後回來。不用等我。」`+(hint?`<br><small style="color:var(--soft)">紙條背面還寫著：${hint===1?'':hint}</small>`:'');
   }
+  if(who==='白貓')who=catNm();else if(who==='白貓留下的紙條')who=catNm()+'留下的紙條';
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text}
 function gainExp(n){
   if(fx('sun'))n*=2;
@@ -1130,7 +1139,7 @@ function openFar(){
   const n=Object.keys(S.cards||{}).length;
   openSheet(`<div class="dh">BEYOND THE MIST</div><h2>☁ 遠方的世界</h2>
   <p>小屋所在的地方叫<b>翡翠森域</b>。迷霧的另一邊，聽說還有會長出玻璃的森林、看得見香氣的水都，和星星會掉下來的草原。</p>
-  <p class="tvsay"><span style="color:var(--gold)">白貓</span>${n?`「我去過一些地方喔。明信片你都收好了吧？」`:'「想知道外面長什麼樣子？……我可以先去幫你看看。」'}</p>
+  <p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>${n?`「我去過一些地方喔。明信片你都收好了吧？」`:'「想知道外面長什麼樣子？……我可以先去幫你看看。」'}</p>
   <p class="sub">你現在還不能親自前往。白貓可以先出發，把看到的地方寄成明信片給你。${n?`（已收到 ${n} 張）`:''}</p>
   <div class="row"><button class="btn" id="tvgo">白貓的旅行計畫</button><button class="btn ghost" id="fback">回到地圖</button></div>`);
   $('tvgo').onclick=()=>{if(catOpen())openTravel();else say('白貓','「現在還不想出門。等小屋的事情多處理一點，再說吧。」')};$('fback').onclick=openOut;
@@ -1145,7 +1154,7 @@ function towerClue(){
 function openOblivion(){
   openSheet(`<div class="dh">THE TOWER OF OBLIVION</div><h2>🗼 遺忘之塔</h2>
   <p>${S.towerClue?'蘑菇長老說，被這個世界忘掉的東西，最後都會到那座塔裡去。':'天氣好的時候，可以看見遠方的地平線上，有一座很高很高的塔。'}</p>
-  <p class="tvsay"><span style="color:var(--gold)">白貓</span>${S.towerClue?'「……那裡，現在還不能去。」':'「那個啊？……今天天氣真好，對吧。」'}</p>
+  <p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>${S.towerClue?'「……那裡，現在還不能去。」':'「那個啊？……今天天氣真好，對吧。」'}</p>
   <p class="sub">尚未開放。之後會跟主線故事一起登場。</p><button class="btn ghost" id="oback">回到地圖</button>`);$('oback').onclick=openOut;
 }
 function openBakery(){
@@ -1439,13 +1448,48 @@ function clBox(){
 
 /* 白貓提醒登入：只問一次。觸發時機在 LOGINHINT.trigger 換 */
 const LOGINHINT={trigger:'postcard',when:{postcard:()=>Object.keys(S.cards||{}).length>0,fix1:()=>S.fixed.filter(Boolean).length>0,day3:()=>S.day>=3,lv3:()=>S.lv>=3}};
+/* ---------- 白貓取名（v0.10.0） ----------
+   CATNAME.trigger 決定什麼時候問：open＝白貓第一次可以出門時；postcard＝收到第一張明信片。
+   取名前遊戲裡都叫「白貓」；S.catNamed 之後，對話、選單、明信片署名都用 S.cat.name。 */
+const CATNAME={trigger:'open',max:8,presets:['Donut','Mochi','Snowball','Cotton','Milk','Cloud','Pudding','Luna'],
+  when:{open:()=>catOpen(),postcard:()=>Object.keys(S.cards||{}).length>0}};
+const catNm=()=>S&&S.catNamed&&S.cat&&S.cat.name?S.cat.name:'白貓';
+function catNameCheck(){
+  if(S.catNamed||S.intro||S.run)return false;
+  if($('sheet').classList.contains('on')||$('sys').classList.contains('on'))return false;
+  const f=CATNAME.when[CATNAME.trigger];if(!f||!f())return false;
+  if(catNameCheck.shown)return false;catNameCheck.shown=1;
+  setTimeout(()=>{if(!S.catNamed&&!$('sheet').classList.contains('on'))openCatName(false)},600);return true;
+}
+function openCatName(rename){
+  const cur=S.catNamed?S.cat.name:'';
+  const intro=rename?`<p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>「又要換？……好吧，最後一次喔。」</p>`:
+   `<p class="tvsay"><span style="color:var(--gold)">白貓</span>牠突然坐到你面前，尾巴繞了一圈。<br>「……你每天都叫我『白貓』。這樣好像不太公平。」</p>
+    <p class="tvsay">「我以前好像有名字。可是想不起來了。」<br>「那……你幫我取一個吧。我不會隨便答應的喔。」</p>`;
+  openSheet(`<div style="text-align:center">${USE_ART?`<img src="${ART.cat[rename?'pout':'sit']}" alt="" style="height:120px">`:'🐈'}</div>${intro}
+  <div class="cnrow"><input id="cnin" maxlength="${CATNAME.max}" placeholder="幫白貓取個名字" value="${cur.replace(/"/g,'&quot;')}" autocomplete="off"><button class="btn ghost sm" id="cnpick">選一個名字 ▾</button></div>
+  <div class="cnlist" id="cnlist">${CATNAME.presets.map(n=>`<button data-cn="${n}">${n}</button>`).join('')}</div>
+  <p class="sub" id="cnmsg">最多 ${CATNAME.max} 個字，中文英文都可以。之後在「照顧」裡可以改。</p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="cnok">就叫這個</button>${rename?'<button class="btn ghost" onclick="window.__close()">算了</button>':''}</div>`);
+  const inp=$('cnin'),lst=$('cnlist');
+  $('cnpick').onclick=()=>lst.classList.toggle('on');
+  lst.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.cn;lst.classList.remove('on')});
+  $('cnok').onclick=()=>{const v=inp.value.trim().slice(0,CATNAME.max);
+    if(!v){inp.focus();$('cnmsg').textContent='請先寫下或選一個名字';return}
+    if(v==='白貓'){$('cnmsg').textContent='「這不算名字吧……」';return}
+    S.cat.name=v;S.catNamed=1;save();
+    openSheet(`<div style="text-align:center">${USE_ART?`<img class="cnjoy" src="${ART.cat.happy}" alt="" style="height:130px">`:'🐈'}</div>
+    <p class="tvsay"><span style="color:var(--gold)">${v}</span>「……${v}。」<br>牠歪著頭想了一下。<br>「嗯。聽起來，好像本來就是我的名字。」</p>
+    <button class="btn" onclick="window.__close()">好</button>`);
+  };
+}
 function loginHintCheck(){
   if(!clOn()||S.loginAsk||cl.user||clLS('on')||S.intro||S.run)return;
   if($('sheet').classList.contains('on')||$('sys').classList.contains('on'))return;
   const f=LOGINHINT.when[LOGINHINT.trigger];if(!f||!f())return;
   clLoad().then(()=>{if(cl.user||S.loginAsk||$('sheet').classList.contains('on'))return;
     S.loginAsk='shown';save();
-    openSheet(`<div style="text-align:center">${USE_ART?`<img src="${ART.cat.happy}" alt="" style="height:120px">`:'🐈'}</div><p class="tvsay"><span style="color:var(--gold)">白貓</span>「${call()}，登入就不怕進度不見，換手機也能接著玩喔。」</p><p class="sub">用 Google 帳號登入就好，不登入也可以照常玩。之後也能在「⚙ 設定與存檔」登入。</p>
+    openSheet(`<div style="text-align:center">${USE_ART?`<img src="${ART.cat.happy}" alt="" style="height:120px">`:'🐈'}</div><p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>「${call()}，登入就不怕進度不見，換手機也能接著玩喔。」</p><p class="sub">用 Google 帳號登入就好，不登入也可以照常玩。之後也能在「⚙ 設定與存檔」登入。</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="lhin">用 Google 登入</button><button class="btn ghost" id="lhno">之後再說</button></div>`);
     $('lhin').onclick=()=>cl.api.signInGoogle().then(()=>{S.loginAsk='done';save();closeSheet();toast('已登入，進度會自動存到雲端')},e=>{if(!(e&&e.code==='auth/popup-closed-by-user'))toast('登入沒有成功，可以之後在設定裡再試。')});
     $('lhno').onclick=()=>{S.loginAsk='later';save();closeSheet();say('白貓','「好。想登入的時候，設定裡找得到。」')};
@@ -2706,7 +2750,7 @@ function openCard(id,fromReturn){
   const c=POSTCARDS[id],t=TRAVEL[c.r]||{},rec=S.cards[id]||{};
   openSheet(`<div class="pcflip" id="pcf"><div class="pcin">
     <div class="pcface front"><div class="pcard big">${pcArt(id,true)}<div class="pctxt"><b>${c.n}</b><small>${t.n}・${c.place}・${rec.first||''}${rec.trip?`・第 ${rec.trip} 次旅行`:''}</small></div></div></div>
-    <div class="pcface back"><div class="pcback"><div class="pcbh"><span>FROM：白貓</span><span>${c.place}</span></div><p class="pcmsg">${c.t}</p>
+    <div class="pcface back"><div class="pcback"><div class="pcbh"><span>FROM：${catNm()}</span><span>${c.place}</span></div><p class="pcmsg">${c.t}</p>
       <div class="pcmeta"><span>帶回來的紀念：${c.souv} ×1</span><span>${PCTYPE[c.type]}・${c.mood}${c.rare!=='common'?`・<em class="rare">${PCRARE[c.rare]}</em>`:''}</span><span>收到 ${rec.n||0} 次</span></div><i class="pcpaw">🐾</i></div></div>
   </div></div>
   <p class="sub" style="text-align:center;margin:8px 0 0">點明信片翻面</p>
@@ -2731,7 +2775,7 @@ const fullTxt=f=>f>=80?'吃得飽飽的':f>=50?'剛剛好':'肚子有點空';
 const statWord=v=>v>=40?'非常高':v>=20?'很不錯':v>=8?'慢慢長大中':'剛開始';
 function openCat(){
   const c=S.cat,st=c.stats,care=c.care;
-  openSheet(`<div class="catcard">${USE_ART?`<img src="${ART.cat[care.full>=50?'happy':'sit']}" alt="">`:''}<div><h2>白貓</h2><p class="sub">親密度 Lv.${catLv()}・貓咪幣 🐾 ${S.paw}<br>飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div></div></div>
+  openSheet(`<div class="catcard">${USE_ART?`<img src="${ART.cat[care.full>=50?'happy':'sit']}" alt="">`:''}<div><h2>${catNm()} <button class="btn ghost sm" id="cnre" style="vertical-align:middle">✎ 改名</button></h2><p class="sub">親密度 Lv.${catLv()}・貓咪幣 🐾 ${S.paw}<br>飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div></div></div>
   <h3 style="margin:12px 0 4px">餵食</h3>
   <div class="list">${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div><button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px" ${(S.catFood[f]||0)>0?'':'disabled'}>餵牠</button></div>`).join('')}</div>
   <h3 style="margin:12px 0 4px">貓咪廚房</h3><p class="sub">用花園的植物做旅行補給和零食。</p>
@@ -2743,7 +2787,7 @@ function openCat(){
   <div class="row" style="margin-top:8px"><button class="btn" id="tv">旅行</button><button class="btn ghost" id="alb">紀念冊</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{const f=b.dataset.cook,F=CATFOOD[f];if(!Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n))return;for(const [p,n] of Object.entries(F.need))S.inv[p]-=n;S.catFood[f]=(S.catFood[f]||0)+1;catGrow('magic',1);save();toast(`做好了一份${F.n}`);openCat()});
-  $('tv').onclick=()=>openTravel();$('alb').onclick=()=>openAlbum();
+  $('tv').onclick=()=>openTravel();$('alb').onclick=()=>openAlbum();$('cnre').onclick=()=>openCatName(!!S.catNamed);
   const dr=$('devres');if(dr)dr.onclick=()=>{S.paw+=20;S.catFood.fish=(S.catFood.fish||0)+3;S.catFood.bento=(S.catFood.bento||0)+2;S.catFood.forest=(S.catFood.forest||0)+2;Object.keys(PLANTS).forEach(k=>S.inv[k]=(S.inv[k]||0)+5);S.travel.enc=(S.travel.enc||0)+6;save();toast('測試資源已加入');openCat()};
 }
 function feedCat(f){
@@ -2800,7 +2844,7 @@ function render(){
   $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?i:'🔒'}</span>${n}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>📖</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>☀️</span><span>🌙</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>🛏️</span>提早休息</button></div>`;
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x[0]===b.dataset.a);if(b.dataset.a==='sleep')earlyRest();else if(b.dataset.a==='journal')openJournal();else if(a&&a[3])a[4]();else if(a)say('白貓',LOCKHINT[a[0]]||'「還沒到時候。」')});
   $('me').onclick=openProfile;
-  catUnlockCheck();loginHintCheck();
+  catUnlockCheck();if(!catNameCheck())loginHintCheck();
 }
 
 /* ---------- 開場 ---------- */
