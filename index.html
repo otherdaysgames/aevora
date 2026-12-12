@@ -629,6 +629,12 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .mdsp{display:flex;gap:4px;width:100%;margin-top:4px}.mdsp .btn{flex:1;padding:5px 2px;font-size:12.5px}.mdsp .btn[disabled]{opacity:.4}
 .mdpeek{text-align:center;color:#ffe9a8;font-size:12px;margin:2px 0}.mdpeek b{background:#fbf6ec;color:#3f2e22;border-radius:4px;padding:0 6px}
 .tofpot{text-align:center;font-weight:700;color:#ffe9a8;margin:2px 0;letter-spacing:.05em}.tofchips{font-size:24px!important}
+.frb{max-width:290px;margin:6px auto;background:#5b8fb0;border-radius:12px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.frbank{grid-column:1/-1;text-align:center;font-size:11px;color:#fff;opacity:.85}
+.frc{aspect-ratio:1;border:0;border-radius:8px;padding:0;font-size:20px;background:transparent;position:relative}
+.frc.tb{background:#8fb46a}.frc.ts{background:#a9a59a}.frc.tp{background:#5f9e6e;border-radius:50%}.frc.tw{background:rgba(255,255,255,.08)}
+.frc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.frc.last::after{content:'';position:absolute;inset:2px;border-radius:inherit;border:2px dashed rgba(255,255,255,.55)}
+.frc b{font-weight:400}.spsc .ofr{background:#9fd1a8;padding:2px 10px;border-radius:10px}
 .spb{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:300px;margin:6px auto;background:#5a7a4a;padding:6px;border-radius:12px}
 .spc{aspect-ratio:1;border:0;border-radius:8px;background:#e9e0c9;padding:0;font-size:24px;position:relative;transition:background .3s}
 .spc.op{background:#D9B778}.spc.oe{background:#B9AED9}.spc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.spc.sel{box-shadow:inset 0 0 0 3px #3f2e22}
@@ -731,7 +737,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.20.0'};
+const BUILD={devAllowed:true,ver:'v0.21.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1946,6 +1952,7 @@ function openEnding(){
 /* ---------- 低語森林地下城 ---------- */
 const ROOMS={
   door:{n:'魔法石門',i:'🚪',f:'門上刻著發光的印記。'},
+  frog:{n:'青蛙渡河',i:'🐸',f:'一隻青蛙在河邊等著跟你比賽。'},
   spore:{n:'菇菇棋局',i:'🍄',f:'一塊 5×5 的苔蘚棋盤，兩邊各站著三朵蘑菇。'},
   simon:{n:'符文記憶',i:'🪨',f:'四塊石頭在黑暗裡輪流發光。'},
   river:{n:'蘑菇渡河',i:'🍄',f:'河上長滿了寫著數字的蘑菇。'},
@@ -2239,7 +2246,7 @@ const FLOORS={
   1:{pool:'memory',mod:'match',p:{pairs:3,title:'入口的石門'},t:'新區域探索',sub:'新的區域。先熟悉一下這裡的魔法吧。'},
   2:{pool:'observe',mod:'spot',p:{theme:'cat'},t:'觀察力挑戰',sub:'一排白貓坐得整整齊齊……咦，好像混進了一隻假貓？'},
   3:{pool:'puzzle',mod:'potion',t:'魔法組合',sub:'一道魔法封印擋住去路。'},
-  4:{pool:'puzzle',mod:'river',t:'趣味益智',sub:'前面是一條河，河上長滿蘑菇。'},
+  4:{mod:'frog',t:'青蛙渡河',sub:'前面是一條河，河上有石頭和荷葉。一隻青蛙正在岸邊伸懶腰。'},  // 2026-12-12 改成和青蛙比賽的試玩版
   5:{mod:'spore',mini:'guard',t:'菇菇棋局',sub:'一隻戴著小頭盔的蘑菇擋在門口：「站住！我是菇菇守門員！」'},  // 原本是倒序符文記憶；2026-12-12 改成菇菇棋局試玩
   6:{mod:'creature',t:'魔法生物奇遇',sub:'草叢裡有東西在動……'},
   7:{mod:'choice',t:'策略選擇',sub:'路在這裡分成兩條。'},
@@ -2287,6 +2294,7 @@ function runMod(mod,p){
   else if(mod==='tof')roomTOF();
   else if(mod==='mind')roomMind();
   else if(mod==='spore')roomSpore();
+  else if(mod==='frog')roomFrog();
   else if(mod==='secret')roomSecret();
 }
 function playFloor(){
@@ -2332,6 +2340,7 @@ const CH={
   bj:{n:'魔法 21 點',fail:'三局兩勝落敗',luck:true,cost:0,
     easy:{stand:15},normal:{stand:17},hard:{stand:18},
     stars:d=>d.stars||2,s3:'2:0 獲勝'},
+  frog:{n:'青蛙渡河',fail:'青蛙先到對岸',cost:1,easy:{ai:.5,block:0,head:0},normal:{ai:.85,block:1,head:0},hard:{ai:.7,block:1,head:1},stars:d=>!d?1:d.left>=3?3:d.left>=2?2:1,s3:'到對岸時青蛙還差 3 跳以上'},
   spore:{n:'菇菇棋局',fail:'地盤比守門員少',cost:1,easy:{ai:.45,look:0},normal:{ai:.8,look:0},hard:{ai:.95,look:1},stars:d=>!d?1:d.margin>=5?3:d.margin>=2?2:1,s3:'地盤贏 5 格以上'},
   mind:{n:'魔藥推理',fail:'魔藥師先猜中',easy:{ai:.35},normal:{ai:.6},hard:{ai:.9},stars:d=>!d||!d.tries?1:d.tries<=4?3:d.tries<=6?2:1,s3:'4 次內猜中'},
   tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏的時候護盾還有 8 點以上'},
@@ -3032,6 +3041,55 @@ function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).len
   if(res==='lose'){e.innerHTML='<button class="btn" id="mfl">知道了</button>';$('mfl').onclick=()=>roomFail('<p>魔藥師先猜出了你的配方。</p>');return}
   S.run.data={tries:M.round};e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>`,{gold:fx('star')?50:25,gems:1});
 }
+/* ===== 4F 青蛙渡河（試玩原型，2026-12-12）：和青蛙搶同一條河 =====
+   河是 5 欄 × 6 排，上下是岸。🪨 石頭一直都在；🍃 荷葉被踩過、離開後就會沉下去。
+   你先跳，青蛙再跳（普通、困難時青蛙的路近 1 跳，要搶荷葉擋牠）：每次往 8 個方向跳 1 格，只能跳到石頭、荷葉或岸上，不能跳到對方站的格子。
+   誰先到對岸誰贏。荷葉會沉，所以可以搶走青蛙要走的荷葉、擋住牠的路。 */
+const FROG={cols:5,rows:6,stone:.14,pad:.42,maxTurns:24};
+let frog=null;
+const FRDIR=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+function frOk(B,r,c){return r>=0&&c>=0&&r<=FROG.rows+1&&c<FROG.cols&&B.g[r][c]!=='w'}
+function frDist(B,from,block){const R=FROG.rows+2,seen=new Set([from.join()]);let q=[from],d=0;
+  while(q.length){const nq=[];for(const [r,c] of q){if(r===0)return d;for(const [dr,dc] of FRDIR){const rr=r+dr,cc=c+dc,k=rr+','+cc;if(!frOk(B,rr,cc)||seen.has(k)||(block&&block.join()===k))continue;seen.add(k);nq.push([rr,cc])}}q=nq;d++}
+  return 99}
+function frMoves(B,who){const me=who==='p'?B.p:B.e,ot=who==='p'?B.e:B.p;
+  return FRDIR.map(([dr,dc])=>[me[0]+dr,me[1]+dc]).filter(([r,c])=>frOk(B,r,c)&&!(r===ot[0]&&c===ot[1]))}
+function frGen(head){head=head||0;for(let t=0;t<400;t++){const R=FROG.rows+2,g=[];for(let r=0;r<R;r++){g.push([]);for(let c=0;c<FROG.cols;c++){if(r===0||r===R-1){g[r].push('b');continue}const x=Math.random();g[r].push(x<FROG.stone?'s':x<FROG.stone+FROG.pad?'p':'w')}}
+    const B={g,p:[R-1,1],e:[R-1,3]};const dp=frDist(B,B.p),de=frDist(B,B.e);
+    if(dp<99&&de<99&&de===dp-head&&dp<=FROG.rows+2){return B}}
+  const R=FROG.rows+2,g=Array.from({length:R},(_,r)=>Array.from({length:FROG.cols},()=>r===0||r===R-1?'b':'p'));return {g,p:[R-1,1],e:[R-1,3]}}
+function frStep(B,who,to){const me=who==='p'?B.p:B.e;const [r,c]=me;if(B.g[r][c]==='p')B.g[r][c]='w';if(who==='p')B.p=to.slice();else B.e=to.slice();B.last=[[r,c],to]}
+function frAI(){const B=frog,ms=frMoves(B,'e');if(!ms.length)return null;
+  if(Math.random()>B.c.ai)return pick(ms);
+  let best=1e9,bm=[];ms.forEach(m=>{const T={g:B.g.map(x=>x.slice()),p:B.p.slice(),e:B.e.slice()};frStep(T,'e',m);
+    let v=frDist(T,T.e,T.p)*10;if(B.c.block)v-=Math.min(frDist(T,T.p,T.e),20)*4;v+=Math.random();if(v<best){best=v;bm=[m]}});return bm[0]}
+function roomFrog(){const c=chParams('frog');const B=frGen(c.head);frog=Object.assign(B,{c,turn:0,busy:false,over:false,last:null,line:'一隻戴著葉子帽的青蛙跳到你旁邊：「呱！比賽誰先過河！先說好，荷葉踩過就會沉喔。」'});frDraw()}
+function frDraw(){const B=frog,R=FROG.rows+2;const tg=B.over||B.busy?[]:frMoves(B,'p');const ts=new Set(tg.map(x=>x.join()));
+  const dp=frDist(B,B.p,B.e),de=frDist(B,B.e,B.p);
+  let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];
+    const lst=B.last&&B.last.some(x=>x.join()===k);
+    cells+=`<button class="frc t${t}${ts.has(k)?' tg':''}${lst?' last':''}" data-fr="${k}">${B.p.join()===k?'<b class="frp">🧒</b>':B.e.join()===k?'<b>🐸</b>':t==='s'?'🪨':t==='p'?'🍃':''}</button>`}
+  openSheet(`<h2>🐸 青蛙渡河</h2><div class="bosstalk"><span>🐸</span><p>${B.line}</p></div>
+  <div class="spsc"><span class="op">你還要 ${dp<99?dp:'？'} 跳</span><small>第 ${B.turn+1} 回合</small><span class="ofr">青蛙還要 ${de<99?de:'？'} 跳</span></div>
+  <div class="frb"><div class="frbank">對岸（終點）</div>${cells}<div class="frbank">出發的岸邊</div></div>
+  <p class="sub">${B.over?'':B.busy?'青蛙在想……':'點發亮的格子跳過去（8 個方向都可以，一次 1 格）。🪨 石頭不會沉，🍃 荷葉離開後就沉了。'}</p>
+  <div class="row" id="frend"></div>`);
+  if(B.over||B.busy)return;
+  if(!tg.length){B.line='你被困住了，這回合只能等。';B.busy=true;setTimeout(frFrog,700);return}
+  $('panel').querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{const k=b.dataset.fr;if(!ts.has(k))return;frStep(B,'p',k.split(',').map(Number));
+    if(B.p[0]===0){frEnd('p');return}B.busy=true;B.line=pick(['「呱？」','「換我！」','「呱呱。」']);frDraw();setTimeout(frFrog,650)})}
+function frFrog(){const B=frog;if(!$('frend'))return;const m=frAI();
+  if(m){frStep(B,'e',m);if(B.e[0]===0){B.busy=false;frEnd('e');return}
+    const T=B.last[0];B.line=B.g[T[0]][T[1]]==='w'&&Math.random()<.5?'「呱，那片荷葉沉下去了。」':pick(['「換你了，呱。」','「呱！」','「嘿嘿。」'])}
+  else B.line='「呱……我跳不過去了。」';
+  B.turn++;B.busy=false;
+  if(B.turn>=FROG.maxTurns||(!frMoves(B,'p').length&&!frMoves(B,'e').length)){const dp=frDist(B,B.p,B.e),de=frDist(B,B.e,B.p);frEnd(dp<de?'p':dp>de?'e':'t');return}
+  frDraw()}
+function frEnd(w){const B=frog;B.over=true;const de=frDist(B,B.e,B.p);
+  B.line=w==='p'?'「呱！你居然先到了！」':w==='e'?'「呱呱！我先到啦！」':'「呱……我們都過不去。這次不算，再比一次！」';frDraw();const e=$('frend');
+  if(w==='t'){e.innerHTML='<button class="btn" id="frre">再來一次（不扣冒險力）</button>';$('frre').onclick=roomFrog;return}
+  if(w==='e'){e.innerHTML='<button class="btn" id="frfl">知道了</button>';$('frfl').onclick=()=>roomFail('<p>青蛙先跳到了對岸。</p>');return}
+  S.run.data={left:de>=99?5:de};e.innerHTML='<button class="btn" id="frwin">繼續</button>';$('frwin').onclick=()=>roomDone(`<p>你比青蛙先到了對岸。</p>`,{gold:fx('star')?50:25,gems:1})}
 /* ===== 5F 菇菇棋局（試玩原型，2026-12-12）：5×5 孢子地盤 =====
    你和菇菇守門員各有 3 朵蘑菇。輪流走一朵：直線或斜線走 1～2 格，不能穿過其他蘑菇。
    走過和停下的格子都會染成自己的顏色（可以蓋掉對方的）。各走 10 步後（守門員先走，你最後走），地盤多的人贏。沒有特殊地形。 */
