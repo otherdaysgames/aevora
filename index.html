@@ -661,6 +661,12 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .swarn{position:absolute;right:30%;top:14px;font-size:30px;opacity:0;transform:scale(.6);transition:.2s}
 .sneak.warn .swarn,.sneak.awake .swarn{opacity:1;transform:scale(1);animation:shk .5s infinite}
 .sneak.warn{box-shadow:inset 0 0 0 4px #e0a040}.sneak.awake{box-shadow:inset 0 0 0 4px #c9664f}
+/* v0.13.0 挑戰框架 */
+.diffseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px}
+.diffseg button{border-radius:12px;display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:6px 4px}
+.diffseg button small{font-size:11px;opacity:.75}
+.diffseg button.on{background:#5a3f2c;color:#fbf3df;border-color:#3a281b}
+.giveup{text-align:center;margin-top:14px}.giveup .btn{font-size:13px;opacity:.8}
 </style>
 </head>
 <body>
@@ -690,7 +696,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.12.1'};
+const BUILD={devAllowed:true,ver:'v0.13.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -812,7 +818,7 @@ const aeNextMin=()=>Math.max(1,Math.ceil((AE.regenMin*60000-(Date.now()-(S.eAt||
 function aeSpend(n){if(DEV)return true;aeTick();if(S.energy<n)return false;S.energy-=n;if(S.energy<maxEnergy()&&S.energy+n>=maxEnergy())S.eAt=Date.now();save();refreshBar();return true}
 function aeGain(n){S.energy+=n;save();refreshBar()}
 const aeTxt=()=>DEV?'∞':`${S.energy}/${maxEnergy()}`;
-const runCost=()=>AE.cost.normal; // v1.0a：進森林一次扣 1 點，裡面不再扣
+const runCost=()=>DGCOST.entry; // 進森林 1 點；新樓層、失敗另計（見挑戰框架 DGCOST）
 const floorCost=f=>floorDef(f).mod==='boss'?AE.cost.boss:(f%10===5?AE.cost.elite:AE.cost.normal);
 const AE_POTS=()=>Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.ae);
 function openAE(back){
@@ -858,7 +864,7 @@ function gainExp(n){
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
 }
-function openSheet(html){const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=fb+html;$('sheet').classList.add('on')}
+function openSheet(html){const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=fb+html+(typeof giveUpBtn==='function'?giveUpBtn():'');$('sheet').classList.add('on')}
 function closeSheet(){$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
@@ -1942,16 +1948,21 @@ const CAT_MEMS={10:'蘑菇長老瞇起眼睛，望著你身旁的白貓。<br><b
 /* 記憶原則（2026-12-11 定案）：白貓忘記事情，沒有忘記感情。蘑菇長老記得玩家與白貓曾經來過森林。
    之後白貓記憶恢復，再見到長老時台詞要跟著變（第一次「你認識我？」→「我好像想起了一點事情。」→「老頭子，你還是跟以前一樣囉唆。」）。 */
 function openTower(sel){
-  S.tower=S.tower||{best:0};const best=towerBest();
-  const pick_=sel||Math.min(best+1,OPEN_FLOORS);
-  const z=zoneOf(pick_),open=pick_<=OPEN_FLOORS,canGo=open&&pick_<=best+1;
-  const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=f<=best?'done':f===best+1&&f<=OPEN_FLOORS?'here':f>OPEN_FLOORS?'lock':'';const st=starsOfFloor(f);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
-  const info=open?`第 ${pick_} 關｜低語森林<br><small>${FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}・難度 ${Math.ceil(pick_/10)} / 10<br>${pick_<=best?`已通過・最佳 ${starTxt(starsOfFloor(pick_))}`:canGo?'可進入挑戰。':'要先通過前面的關卡。'}</small>`:`第 ${pick_} 關<br><small>尚未開放。</small>`;
-  const starts=[1];if(best>=5)starts.push(6);
-  openSheet(`<div class="tower"><div class="dh">THE WHISPERING WOODS</div><h2>低語森林</h2><p class="sub">小屋另一邊的森林，越往深處越安靜。第一座地下城，可以反覆探索。<br>探索進度 <b>${Math.min(best,OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關・冒險者階級：<b>${rankName()}</b></p>
+  S.tower=S.tower||{best:0};dgInit();const best=towerBest(),dk=S.dgDiff||'normal',D=dgRec(dk);
+  const firstOpen=Array.from({length:OPEN_FLOORS},(_,i)=>i+1).find(f=>!D.clr[f]&&f<=best+1)||Math.min(best+1,OPEN_FLOORS);
+  const pick_=Math.min(sel||firstOpen,OPEN_FLOORS);
+  const z=zoneOf(pick_),canGo=pick_<=best+1;
+  const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=D.clr[f]?'done':f<=best+1?'here':'lock';const st=starsOfFloor(f,dk);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
+  const fd=floorDef(pick_),ch=CH[fd.mod==='boss'?'bj':fd.mod]||{};
+  const info=`第 ${pick_} 關｜${fd.pool?'隨機關卡（'+POOLS[fd.pool].map(x=>(CH[x.mod]||{}).n).filter((v,i,a)=>v&&a.indexOf(v)===i).join('／')+'）':FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}<br><small>${D.clr[pick_]?`${DIFF[dk].n}已通過・最佳 ${starTxt(starsOfFloor(pick_,dk))}`:canGo?(pick_>best?'還沒去過的新樓層。':'這個難度還沒通過。'):'要先通過前面的關卡。'}${ch.fail&&!fd.pool?`<br>輸的條件：${ch.fail}${ch.luck?'（有運氣成分，輸了不扣冒險力）':''}`:''}</small>`;
+  const cleared=!!((S.tower.boss||{})[10]);
+  openSheet(`<div class="tower"><div class="dh">THE WHISPERING WOODS</div><h2>低語森林</h2><p class="sub">小屋另一邊的森林，越往深處越安靜。走到哪裡都會記著，下次可以接著走。<br>探索進度 <b>${Math.min(best,OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關・冒險者階級：<b>${rankName()}</b></p>
+  <div class="seg diffseg">${Object.entries(DIFF).map(([k,v])=>`<button data-dif="${k}" class="${k===dk?'on':''}"><b>${v.n}</b><small>${v.sub}・${Object.keys(dgRec(k).clr).length}/${OPEN_FLOORS}</small></button>`).join('')}</div>
+  <p class="sub" style="margin:2px 0 6px">${DIFF[dk].d}</p>
   <div class="tgrid">${tiles}</div><div class="tinfo">${info}</div></div>
-  <p class="sub">每次進森林用掉 ${runCost()} 點冒險力，裡面不再扣（現在 <b>${aeTxt()}</b>）。失敗可以免費重來，隨時回家，拿到的東西都留著。第 5 關是存檔點，下次可以從第 6 關出發。</p>
-  <div class="row">${starts.map(s=>`<button class="btn" data-st="${s}" ${!DEV&&S.energy<runCost()?'disabled':''}>${s===1?'從第 1 關出發':'從第 6 關出發（存檔點）'}</button>`).join('')}<button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>`:''}<button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
+  <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：進森林 ${DGCOST.entry} 點；${cleared?'已經通關，裡面走到哪都不再扣（自由探索）':`第一次走到的新樓層每層再 ${DGCOST.newFloor} 點（牌類對決的樓層不收）`}；挑戰失敗 ${DGCOST.fail} 點（牌類、骰子輸了不扣）。在樓層之間回家不扣點。</p>
+  <div class="row"><button class="btn" data-st="${pick_}" ${(!DEV&&S.energy<runCost())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>`:''}<button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
+  $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
   $('beads').onclick=()=>openBeads();const tb=$('tea');if(tb)tb.onclick=openElderTea;
   if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sys('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」<br><br>（低語森林頁面多了「找長老打牌」，不用冒險力。）')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
   $('panel').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>openTower(+b.dataset.tf));
@@ -1960,7 +1971,7 @@ function openTower(sel){
 }
 /* 變身：整趟都有看得見的小能力（v0.10.17，玩家回報「喝了變身藥跟沒喝一樣」） */
 const FORMS={
-  catform:{n:'一隻小貓（凝凝）',badge:'🐱 貓咪形態',pic:()=>USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱',say:()=>`「${S.name||'你'}……變成跟我一樣了。披風還挺好看的。尾巴不要一直甩啦。」`,
+  catform:{n:'一隻灰色小貓（零零）',badge:'🐱 貓咪形態',pic:()=>USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱',say:()=>`「${S.name||'你'}……變成跟我一樣了。灰灰圓圓的……還挺可愛的。尾巴不要一直甩啦。」`,
     perk:'貓鼻子、貓耳朵：第 1、4、9 關過關後可以聞聞看有沒有祕密；第 6 關聽得懂角角菇獸說話；第 7 關可以溜進牆角的樹洞。（每關也會多聞到一株植物）',
     room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
   cloudform:{n:'一朵小雲',badge:'☁ 浮雲形態',pic:()=>'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
@@ -1968,6 +1979,7 @@ const FORMS={
     room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
 };
 function enterForest(start){
+  if(S.run&&!S.run.enc){drawRun();return}
   if(typeof start!=='number'){openTower();return}
   aeTick();if(!DEV&&S.energy<runCost()){openAE(()=>openTower());return}
   const forms=Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.form);
@@ -1978,10 +1990,10 @@ function enterForest(start){
 }
 function beginRun(formKey,start){
   let form='';
-  if(!aeSpend(runCost())){openAE(()=>openTower());return}
+  dgInit();if(!aeSpend(runCost())){openAE(()=>openTower());return}
   if(formKey){S.pots[formKey]--;form=formKey.split(':')[0];fst('form',{form});fst('form_'+form)}
   S.visited=true;passTime(60);
-  S.run={floor:start||1,form,secretDone:false,data:null,room:null,gold:0,gems:0,got:{},sec:{},pick:{}};
+  S.run={floor:start||1,start:start||1,diff:S.dgDiff||'normal',paid:{},form,secretDone:false,data:null,room:null,gold:0,gems:0,got:{},sec:{},pick:{}};
   save();
   if(form){const F=FORMS[form];openSheet(`<div class="enter formfx ${form}"><div class="formpic">${F.pic()}</div><p class="dh" style="margin-top:10px">TRANSFORM</p><h2 style="margin:0">你變成了${F.n}！</h2></div>
     <div class="bosstalk"><span>🐈</span><p>${F.say()}</p></div><p class="sub">✦ ${F.perk}</p><button class="btn" id="formgo" style="width:100%">出發</button>`);$('formgo').onclick=floorIntro}
@@ -2033,17 +2045,17 @@ function roomMatch(pairs,title,opt){
   opt=opt||{};
   const r=S.run;
   if(!r.data){const sy=['☾','✦','❀','◆','☘','♪'].slice(0,pairs||4);r.data={cards:shuf(sy.concat(sy)),up:[],done:[],flips:0,title:title||'魔法石門'}}
-  const d=r.data;const rm=()=>roomMatch(pairs,title,opt);
-  openSheet(`<h2>${d.title}</h2>${d.note?`<div class="bosstalk"><span>🍄</span><p>${d.note}</p></div>`:''}<p class="sub">把相同的印記找出來，門就會打開。翻牌次數：${d.flips}</p>
+  const d=r.data;const rm=()=>roomMatch(pairs,title,opt);const mx=opt.maxFlips?opt.maxFlips+(opt.sneeze?2:0):0;
+  openSheet(`<h2>${d.title}</h2>${d.note?`<div class="bosstalk"><span>🍄</span><p>${d.note}</p></div>`:''}<p class="sub">把相同的印記找出來，門就會打開。翻牌次數：<b>${d.flips}${mx?` / ${mx}`:''}</b>${mx?'（超過就失敗）':''}</p>
   <div class="cards c4">${d.cards.map((c,i)=>{const show=d.up.includes(i)||d.done.includes(i);return `<button class="fc ${show?'up':''} ${d.done.includes(i)?'got':''}" data-c="${i}"><b style="font-size:28px">${show?c:'✧'}</b></button>`}).join('')}</div>`);
   $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.c;if(d.up.length>=2||d.up.includes(i)||d.done.includes(i))return;
     d.up.push(i);
-    if(d.up.length===2){d.flips++;const [a,b2]=d.up;
+    if(d.up.length===2){d.flips++;save();const [a,b2]=d.up;
       if(d.cards[a]===d.cards[b2]){d.done.push(a,b2);d.up=[];
         if(opt.sneeze&&!d.sneezed&&d.done.length===4&&d.cards.length>6){d.sneezed=true;const idx=d.cards.map((_,k)=>k).filter(k=>!d.done.includes(k));const vals=shuf(idx.map(k=>d.cards[k]));idx.forEach((k,n)=>d.cards[k]=vals[n]);d.note='「哈——哈啾！」長老打了一個大噴嚏，剩下的牌全被吹亂了！（你剛剛記住的位置不算數了）';rm();$('panel').querySelectorAll('.fc:not(.got)').forEach(e=>e.classList.add('flip'));return}
         if(d.done.length===d.cards.length){rm();setTimeout(()=>{const np=d.cards.length/2;const g=8+np*3+Math.max(0,np*3-d.flips)*2;roomDone(`<p>石門上的印記全都亮了，門慢慢打開。</p>`,{gold:g,gems:d.flips<=np+3?1:0})},500);return}}
-      else{rm();setTimeout(()=>{d.up=[];if(S.run&&S.run.data===d)rm()},750);return}}
+      else{rm();setTimeout(()=>{d.up=[];if(!(S.run&&S.run.data===d))return;if(mx&&d.flips>=mx){roomFail(`<p>翻了 ${d.flips} 次，石門上的印記暗了下來。還差 ${(d.cards.length-d.done.length)/2} 對沒配到。</p>`);return}rm()},750);return}}
     rm();
   });
 }
@@ -2051,9 +2063,9 @@ function roomMatch(pairs,title,opt){
 const SR=[{s:'☾',c:'#8aa4e8'},{s:'✦',c:'#D9B778'},{s:'❀',c:'#f3a6c8'},{s:'◆',c:'#9fd4a8'}];
 function roomSimon(p){
   p=p||{};const r=S.run;
-  if(!r.data)r.data={seq:Array.from({length:6},()=>rnd(4)),round:0,inp:[],miss:0,busy:false};
-  const d=r.data;const len=3+d.round;const rev=p.reverse&&d.round===2;const want=i=>rev?d.seq[len-1-i]:d.seq[i];
-  openSheet(`<h2>${p.reverse?'菇菇守門員的符文':'符文記憶'}</h2>${rev?'<div class="bosstalk"><span>🍄</span><p>「嘿嘿，最後一輪！這次要<b>倒過來</b>點！」</p></div>':''}<p class="sub" id="sm">第 ${d.round+1} / 3 輪：記住石頭發光的順序（${len} 個），然後${rev?'<b>從最後一個倒著</b>':'照順序'}點回去。${d.miss?`　失誤 ${d.miss} 次`:''}</p>
+  if(!r.data)r.data={seq:Array.from({length:8},()=>rnd(4)),round:0,inp:[],miss:0,busy:false};
+  const d=r.data;const len=(p.start||3)+d.round;const rev=p.reverse&&d.round===2;const want=i=>rev?d.seq[len-1-i]:d.seq[i];
+  openSheet(`<h2>${p.reverse?'菇菇守門員的符文':'符文記憶'}</h2>${rev?'<div class="bosstalk"><span>🍄</span><p>「嘿嘿，最後一輪！這次要<b>倒過來</b>點！」</p></div>':''}<p class="sub" id="sm">第 ${d.round+1} / 3 輪：記住石頭發光的順序（${len} 個），然後${rev?'<b>從最後一個倒著</b>':'照順序'}點回去。${p.maxMiss!=null?`　<b>還可以錯 ${Math.max(0,p.maxMiss-d.miss)} 次</b>`:d.miss?`　失誤 ${d.miss} 次`:''}</p>
   <div class="stones">${SR.map((x,i)=>`<button class="stone" data-s="${i}" style="--c:${x.c}">${x.s}</button>`).join('')}</div>
   <div class="dots">${Array.from({length:len},(_,i)=>`<i class="${i<d.inp.length?'on':''}"></i>`).join('')}</div>
   <p style="margin-top:10px"><button class="btn ghost" id="replay">再看一次</button></p>`);
@@ -2064,7 +2076,7 @@ function roomSimon(p){
     setTimeout(tick,500)};
   st.forEach(b=>b.onclick=()=>{
     if(d.busy)return;const k=+b.dataset.s;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),200);
-    if(k!==want(d.inp.length)){d.miss++;b.classList.add('shake');d.inp=[];setTimeout(()=>{roomSimon(p)},500);return}
+    if(k!==want(d.inp.length)){d.miss++;b.classList.add('shake');d.inp=[];save();if(p.maxMiss!=null&&d.miss>p.maxMiss){setTimeout(()=>roomFail('<p>符文石的光一顆一顆熄掉了。順序記錯太多次了。</p>'),500);return}setTimeout(()=>{roomSimon(p)},500);return}
     d.inp.push(k);
     $('panel').querySelectorAll('.dots i').forEach((e,i)=>e.classList.toggle('on',i<d.inp.length));
     if(d.inp.length===len){d.round++;d.inp=[];
@@ -2093,15 +2105,15 @@ function riverNext(d){const dist=Array(16).fill(-1),prev=Array(16).fill(-1);dist
   if(dist[15]<0)return -1;let k=15;while(prev[k]!==d.pos&&prev[k]>=0)k=prev[k];return k}
 function riverMoves(d){const x=d.pos%4,y=(d.pos/4)|0,n=d.g[d.pos];const m=[];
   for(let k=0;k<16;k++){if(k===d.pos)continue;if(Math.abs(k%4-x)+Math.abs(((k/4)|0)-y)===n)m.push(k)}return m}
-function roomRiver(){
-  const r=S.run;if(!r.data||r.data.r!==2)r.data=makeRiver();const d=r.data;
+function roomRiver(p){
+  p=p||{};const r=S.run;if(!r.data||r.data.r!==2)r.data=makeRiver();const d=r.data;const mx=p.slack!=null?d.best+p.slack:0;
   const mv=riverMoves(d),cur=d.g[d.pos],nx=riverNext(d);
   openSheet(`<h2>蘑菇渡河</h2><p class="sub">帶白貓從左上角跳到右下角的對岸。<b>蘑菇上的數字，就是下一步要走幾步</b>：每步往上下左右走一格，中間可以轉彎（例如右、右、下），要剛好走完。亮著的是現在走得到的蘑菇，暗掉的走不到。</p>
   <div class="river"><div class="rgrid">${d.g.map((n,i)=>{const goal=i===15;return `<button class="rm ${mv.includes(i)?'can':'no'} ${d.path.includes(i)?'been':''} ${goal?'goal':''}" data-i="${i}" ${mv.includes(i)?'':'tabindex="-1"'}>${goal?'<span>對岸</span>':`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M6 28 q0 -18 18 -18 q18 0 18 18z" fill="${mv.includes(i)?'#e7d9ff':'#c9b8ec'}"/><rect x="18" y="28" width="12" height="12" rx="4" fill="#f7f1e8"/></svg><em>${n}</em>`}</button>`}).join('')}</div>
   <div class="token" style="left:${(d.pos%4)*25}%;top:${((d.pos/4)|0)*25}%"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path d="M8 40 q0 -22 16 -22 q16 0 16 22z" fill="#f7f1e8"/><path d="M12 22 l3 -10 l7 8z M26 20 l7 -8 l3 10z" fill="#f7f1e8"/><circle cx="19" cy="29" r="2" fill="#302A48"/><circle cx="29" cy="29" r="2" fill="#302A48"/></svg>${d.pos?`<b class="tknum">${cur}</b>`:''}</div></div>
-  <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以走剛好 ${cur} 步。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要走剛好 <b>${cur}</b> 步。`}跳了 ${d.steps} 次。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):'<br>這顆蘑菇哪裡都走不到了！回到起點重新走吧。'}</p>
-  <div class="row">${r.form==='cloudform'?'<button class="btn secbtn cloud" id="rfly">☁ 直接從河上飄過去</button>':''}<button class="btn ghost" id="rback">回到起點</button>${nx>=0&&mv.length?'<button class="btn ghost" id="rhint">🐾 白貓提示</button>':''}</div>`);
-  const fl=$('rfly');if(fl)fl.onclick=()=>floatGame({title:'從河上飄過去',intro:'河面上的風很涼。順著風飄過去，順便收集水面上的雲之露。',lv:'river',quit:roomRiver,
+  <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以走剛好 ${cur} 步。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要走剛好 <b>${cur}</b> 步。`}跳了 <b>${d.steps}${mx?` / ${mx}`:''}</b> 次${mx?'（用完還沒到對岸就失敗，最少要 '+d.best+' 次）':''}。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):'<br>這顆蘑菇哪裡都走不到了！回到起點重新走吧。'}</p>
+  <div class="row">${r.form==='cloudform'?'<button class="btn secbtn cloud" id="rfly">☁ 直接從河上飄過去</button>':''}<button class="btn ghost" id="rback">回到起點</button>${nx>=0&&mv.length&&p.hint!==false?'<button class="btn ghost" id="rhint">🐾 白貓提示</button>':''}</div>`);
+  const fl=$('rfly');if(fl)fl.onclick=()=>floatGame({title:'從河上飄過去',intro:'河面上的風很涼。順著風飄過去，順便收集水面上的雲之露。',lv:'river',quit:()=>roomRiver(p),
     win:(got,c)=>{const dup=secHad('over');secMark('over');d.steps=d.best;const rw={gold:20,gems:1,inv:{kaku:1}};if(!dup)rw.inv.clouddew=floatAmt(got,c);
       roomDone(`<p>你輕飄飄地越過整條河，蘑菇們抬頭看著你，一臉不服氣。白貓在後面一顆一顆跳過來：「……作弊。」</p>${dup?'':'<p class="sub formperk">☁ 河風裡的雲之露凝在你身上。</p>'}`,rw)}});
   const hb=$('rhint');if(hb)hb.onclick=()=>{const b=$('panel').querySelector(`.rm[data-i="${nx}"]`);if(b)b.classList.add('hint');hb.disabled=true;$('rinfo').insertAdjacentHTML('beforeend','<br>白貓用尾巴指了指閃著星星的那顆。')};
@@ -2109,32 +2121,32 @@ function roomRiver(){
     d.pos=+b.dataset.i;d.steps++;if(!d.path.includes(d.pos))d.path.push(d.pos);
     const tk=$('panel').querySelector('.token');tk.style.left=(d.pos%4)*25+'%';tk.style.top=((d.pos/4)|0)*25+'%';tk.classList.add('hop');
     save();
-    setTimeout(()=>{if(d.pos===15)roomDone(`<p>白貓輕輕一跳，落在對岸，甩了甩尾巴：「${d.steps<=d.best?'完美的路線。':'還行吧。'}」</p>`,{gold:20,gems:d.steps<=d.best?2:1,inv:{kaku:1}});else roomRiver()},380);
+    setTimeout(()=>{if(d.pos!==15&&mx&&d.steps>=mx){roomFail(`<p>跳了 ${d.steps} 次還沒到對岸，白貓累得坐在蘑菇上：「……今天的河好寬。」</p>`);return}if(d.pos===15)roomDone(`<p>白貓輕輕一跳，落在對岸，甩了甩尾巴：「${d.steps<=d.best?'完美的路線。':'還行吧。'}」</p>`,{gold:20,gems:d.steps<=d.best?2:1,inv:{kaku:1}});else roomRiver(p)},380);
   });
-  $('rback').onclick=()=>{d.pos=0;d.path=[0];roomRiver()};
+  $('rback').onclick=()=>{d.pos=0;d.path=[0];roomRiver(p)};
 }
 /* 封印的房間 */
-function roomPotion(){
-  const r=S.run;
+function roomPotion(p){
+  p=p||{};const r=S.run;const tries=p.tries||0;
   if(!r.data){const opts=Object.entries(POTIONS).filter(([,p])=>p.k.length===2&&!p.form);const [,p]=pick(opts);r.data={need:p.k,sel:[],meth:'moon',fail:0}}
   const d=r.data;const cnt=k=>d.sel.filter(x=>x===k).length;
-  openSheet(`<h2>封印的房間</h2><p class="sub">封印上寫著：「用<b>${ATTR[d.need[0]]}</b>與<b>${ATTR[d.need[1]]}</b>打開我。」調一份魔藥，讓最強的兩種屬性剛好是這兩種。</p>
+  openSheet(`<h2>封印的房間</h2><p class="sub">封印上寫著：「用<b>${ATTR[d.need[0]]}</b>與<b>${ATTR[d.need[1]]}</b>打開我。」調一份魔藥，讓最強的兩種屬性剛好是這兩種。${tries?`<b>還有 ${tries-d.fail} 次機會</b>。`:''}</p>
   <div class="grid">${Object.entries(PLANTS).map(([k,p])=>{const left=(S.inv[k]||0)-cnt(k);return `<button class="tile" data-p="${k}" ${left<=0?'disabled':''}><span class="n">${left}</span>${plantIcon(k,32)}<b>${p.n}</b><small>${ATTR[p.a]}</small></button>`}).join('')}</div>
   <div class="slots">${[0,1,2].map(i=>`<div class="slot ${d.sel[i]?'f':''}">${d.sel[i]?PLANTS[d.sel[i]].n:'空'}</div>`).join('')}</div>
   <div class="seg">${Object.entries(METHODS).map(([k,m])=>`<button data-m="${k}" class="${d.meth===k?'on':''}">${m.i} ${m.n}</button>`).join('')}</div>
   ${d.fail?'<p class="sub">封印閃了一下，又合上了。</p>':''}
-  <div class="row"><button class="btn" id="try" ${d.sel.length?'':'disabled'}>倒在封印上</button><button class="btn ghost" id="pc">清空</button><button class="btn ghost" id="skip">繞過去（沒有獎勵）</button></div>`);
-  $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(d.sel.length<3){d.sel.push(b.dataset.p);roomPotion()}});
-  $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.meth=b.dataset.m;roomPotion()});
-  $('pc').onclick=()=>{d.sel=[];roomPotion()};
-  $('skip').onclick=()=>{d.skipped=1;roomDone('<p>你沿著牆邊的小路繞了過去。</p>',null)};
+  <div class="row"><button class="btn" id="try" ${d.sel.length?'':'disabled'}>倒在封印上</button><button class="btn ghost" id="pc">清空</button>${tries?'':'<button class="btn ghost" id="skip">繞過去（沒有獎勵）</button>'}</div>`);
+  $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(d.sel.length<3){d.sel.push(b.dataset.p);roomPotion(p)}});
+  $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.meth=b.dataset.m;roomPotion(p)});
+  $('pc').onclick=()=>{d.sel=[];roomPotion(p)};
+  const sk_=$('skip');if(sk_)sk_.onclick=()=>{d.skipped=1;roomDone('<p>你沿著牆邊的小路繞了過去。</p>',null)};
   $('try').onclick=()=>{
     const sc={};d.sel.forEach(k=>{S.inv[k]--;const a=PLANTS[k].a;sc[a]=(sc[a]||0)+1});
     METHODS[d.meth].up.forEach(a=>{if(sc[a])sc[a]*=1.5});
     const ord=Object.entries(sc).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
     d.sel=[];
     if(ord.length>=2&&d.need.includes(ord[0])&&d.need.includes(ord[1])){const a=randPlant(),b=randPlant();roomDone(`<p>封印像冰一樣融化了，後面堆著一些稀有材料。</p>`,{gold:20,gems:2,inv:a===b?{[a]:3}:{[a]:2,[b]:1}})}
-    else{d.fail++;save();roomPotion()}
+    else{d.fail++;save();if(tries&&d.fail>=tries){roomFail('<p>封印閃了最後一下，徹底合上了。材料沒有調對。</p>');return}roomPotion(p)}
   };
 }
 /* 寶箱 */
@@ -2187,17 +2199,24 @@ const BOSSES={
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
 function floorIntro(){
-  const r=S.run;r.data=null;r.room=null;r.boss=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);save();
+  const r=S.run;r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
+  // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
+  r.paid=r.paid||{};
+  if(f>towerBest()&&f!==r.start&&!r.paid[f]&&!floorFree(f)){
+    if(!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新樓層，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
+    r.paid[f]=1}
+  save();
   openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
 function runMod(mod,p){
-  p=p||{};
+  p=p||{};const r=S.run;
+  if(r&&!r.enc){p=chParams(mod,p);const d=r.data;if(d){d.busy=false;if(d.up&&d.up.length>=2)d.up=[]}}
   if(mod==='match')roomMatch(p.pairs,p.title,p);
   else if(mod==='spot')roomSpot(p);
-  else if(mod==='potion')roomPotion();
-  else if(mod==='river')roomRiver();
+  else if(mod==='potion')roomPotion(p);
+  else if(mod==='river')roomRiver(p);
   else if(mod==='simon')roomSimon(p);
   else if(mod==='creature')roomCreature();
   else if(mod==='choice')roomChoice();
@@ -2209,39 +2228,105 @@ function runMod(mod,p){
 function playFloor(){
   const r=S.run;if(!r)return;const fd=curDef(r.floor);r.room=fd.mod;
   if(fd.mod==='boss'){bossPlay();return}
+  const c=CH[fd.mod];r.chal=c&&!c.noFail&&!c.luck?fd.mod:null;save();
   runMod(fd.mod,fd.p);
 }
+/* ==========================================================
+   地下城挑戰框架（v0.13.0 Phase 1）——要調平衡，只改這一區
+   ========================================================== */
+/* 三種難度：進森林前選。各自記錄最佳成績。mult = 首次通關金幣倍率 */
+const DIFF={
+  easy:{n:'漫遊者',sub:'簡單',mult:1,d:'容錯多，照顧想輕鬆玩的人。'},
+  normal:{n:'冒險家',sub:'普通',mult:1.5,d:'要專心，失誤空間不多。'},
+  hard:{n:'探秘者',sub:'困難',mult:2,d:'幾乎不能出錯。首次通關多 1 顆魔晶石。'}
+};
+const DGCOST={entry:1,newFloor:1,fail:1}; // 進場、第一次走到的新樓層、挑戰失敗
+const REPEAT={gold:.35,gems:0};            // 重複挑戰：金幣只給首次的 35%，不給魔晶石（植物、種子照給）
+const HARD_FIRST_GEM=1;
+/* 挑戰設定表：每個小遊戲的難度參數、失敗條件、三星條件、輸了扣不扣冒險力。
+   cost = 失敗扣幾點；luck = 有運氣成分（牌類、骰子），輸了不扣、首次開荒也不收新樓層費；noFail = 沒有輸贏的房間。
+   stars(d) 回傳 1–3，和輸贏分開：只拿一顆星也算贏。 */
+const CH={
+  match:{n:'翻牌配對',fail:'翻牌次數用完還沒配完',cost:1,
+    easy:{pairs:3,maxFlips:10},normal:{pairs:4,maxFlips:9},hard:{pairs:5,maxFlips:10},
+    stars:d=>{const np=d.cards.length/2;return d.flips<=np+2?3:d.flips<=np*2?2:1},s3:'翻牌次數 ≤ 對數 + 2'},
+  spot:{n:'找不同',fail:'點錯超過允許次數',cost:1,
+    easy:{maxMiss:4,lvl:0},normal:{maxMiss:2,lvl:1},hard:{maxMiss:1,lvl:2},
+    stars:d=>d.miss===0?3:d.miss<=1?2:1,s3:'一次都沒點錯'},
+  simon:{n:'符文記憶',fail:'記錯超過允許次數',cost:1,
+    easy:{start:3,maxMiss:3,reverse:false},normal:{start:3,maxMiss:2},hard:{start:4,maxMiss:1,reverse:true},
+    stars:d=>d.miss===0?3:d.miss<=1?2:1,s3:'一次都沒記錯'},
+  river:{n:'蘑菇渡河',fail:'跳的次數用完還沒到對岸',cost:1,
+    easy:{slack:6,hint:true},normal:{slack:3,hint:true},hard:{slack:1,hint:false},
+    stars:d=>d.steps<=d.best?3:d.steps<=d.best+2?2:1,s3:'用最少的次數跳到對岸'},
+  potion:{n:'魔法封印',fail:'試的機會用完',cost:1,
+    easy:{tries:3},normal:{tries:2},hard:{tries:1},
+    stars:d=>d.fail===0?3:d.fail===1?2:1,s3:'第一次就調對'},
+  rush:{n:'蘑菇大暴走',fail:'時間到分數不夠',cost:1,
+    easy:{time:20,pass:4,s2:8,s3:12},normal:{time:20,pass:7,s2:11,s3:15},hard:{time:18,pass:9,s2:13,s3:17},
+    stars:d=>d.score>=d.s3?3:d.score>=d.s2?2:1,s3:'分數達到三星線'},
+  bj:{n:'魔法 21 點',fail:'三局兩勝落敗',luck:true,cost:0,
+    easy:{stand:15},normal:{stand:17},hard:{stand:18},
+    stars:d=>d.stars||2,s3:'2:0 獲勝'},
+  creature:{n:'魔法生物',noFail:true,stars:d=>d.love?3:2},
+  choice:{n:'岔路',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
+};
+const dif=()=>(S.run&&S.run.diff)||S.dgDiff||'normal';
+const chCost=mod=>{const c=CH[mod];return !c||c.noFail||c.luck?0:(c.cost??DGCOST.fail)};
+const chParams=(mod,p)=>Object.assign({},p||{},(CH[mod]||{})[dif()]||{});
+const floorFree=f=>{const fd=curDef(f);if(fd.mod==='boss')return BOSSES[fd.boss].stages.every(s=>(CH[s.mod]||{}).luck||(CH[s.mod]||{}).noFail);return !!(CH[fd.mod]||{}).luck};
+function dgInit(){
+  if(S.dg)return;const t=S.tower||{};const e=()=>({best:0,clr:{},stars:{},rec:{}});
+  S.dg={easy:e(),normal:{best:t.best||0,clr:{},stars:Object.assign({},t.stars),rec:Object.assign({},t.rec)},hard:e()};
+  for(let f=1;f<=(t.best||0);f++)S.dg.normal.clr[f]=1;
+  S.dgDiff=S.dgDiff||'normal';
+}
+const dgRec=d=>{dgInit();return S.dg[d||dif()]};
+/* 挑戰失敗：扣冒險力（牌類不扣），可以原地再挑戰 */
+function roomFail(html){
+  const r=S.run;if(!r||r.enc)return;
+  const mod=r.boss?r.boss.mod:r.room,cost=chCost(mod);
+  r.chal=null;r.data=null;track('fail');
+  let paid=true;if(cost&&!DEV){aeTick();if(S.energy>=cost)aeSpend(cost);else{paid=false;r.owe=cost}}
+  save();refreshBar();
+  const retry=()=>{if(r.owe&&!DEV){if(!aeSpend(r.owe)){openAE(retry);return}r.owe=0}save();playFloor()};
+  openSheet(`<h2>挑戰失敗</h2><p class="bigstars"><span>★</span><span>★</span><span>★</span></p>${html||''}
+  <p class="sub">${cost?(paid?`冒險力 −${cost}（剩 ${DEV?'∞':S.energy}）。可以馬上原地再挑戰，再挑戰不另外扣。`:`冒險力用完了。補充 ${cost} 點後可以再挑戰，或先回家休息（不扣點，進度會保存）。`):'這是有運氣成分的對決，輸了不扣冒險力，可以免費再戰。'}</p>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="fhome">回家休息</button><button class="btn" id="fre">${paid?'再挑戰一次':'補充冒險力後再挑戰'}</button></div>`);
+  $('fhome').onclick=()=>{r.owe=0;leaveTower()};$('fre').onclick=retry;
+}
+/* 進行中的挑戰：底部放「放棄」，要按兩次；放棄 = 失敗 */
+function giveUpBtn(){const r=S.run;if(!r||r.enc||!r.chal)return '';return `<p class="giveup"><button class="btn ghost sm" id="giveup" onclick="window.__giveUp(this)">放棄挑戰</button></p>`}
+window.__giveUp=b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`確定放棄？${chCost(S.run.boss?S.run.boss.mod:S.run.room)?'算一次失敗（冒險力 −1）':'算一次落敗'}`;return}roomFail('<p>你放棄了這次挑戰。</p>')};
 /* 星星：一星就能過，三星是滿分 */
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-const starsOfFloor=f=>((S.tower||{}).stars||{})[f]||0;
+const starsOfFloor=(f,d)=>(dgRec(d).stars||{})[f]||0;
 function starsOf(mod,d){
-  if(!d)return 3;
-  if(mod==='match'){const np=d.cards.length/2;return d.flips<=np+2?3:d.flips<=np*2+1?2:1}
-  if(mod==='spot'||mod==='simon')return d.miss===0?3:d.miss<=2?2:1;
-  if(mod==='potion')return d.skipped?1:d.fail===0?3:d.fail===1?2:1;
-  if(mod==='river')return d.steps<=d.best?3:d.steps<=d.best+2?2:1;
-  if(mod==='rush')return d.score>=d.s3?3:d.score>=d.s2?2:1;
-  if(mod==='creature')return d.love?3:2;
-  if(mod==='bj')return d.stars||2;
-  return 3;
+  if(!d)return 3;const c=CH[mod];return c&&c.stars?c.stars(d):3;
 }
 function roomDone(html,reward){
   const r=S.run;
   if(r&&r.enc){encDone(html);return}
+  r.chal=null;
   if(r.boss&&!r.boss.final){r.boss.st.push(starsOf(r.boss.mod,r.data));r.boss.stage++;r.data=null;save();bossPlay();return}
   track('room');const f=r.floor,fd=curDef(f);fst('room',{floor:f,mod:fd.mod});
   const stars=r.boss?Math.min(...r.boss.st):starsOf(fd.mod,r.data);
   r.got=r.got||{};const dupRw=!!r.got[f];r.got[f]=1;
   if(dupRw){reward=null;html+='<p class="sub">這趟已經拿過這一關的獎勵了（星星紀錄還是會更新）。</p>'}
+  const dk=r.diff||'normal',D=dgRec(dk),firstD=!D.clr[f];
+  if(reward){reward=Object.assign({},reward);
+    if(firstD){if(reward.gold)reward.gold=Math.round(reward.gold*DIFF[dk].mult);if(dk==='hard')reward.gems=(reward.gems||0)+HARD_FIRST_GEM;html+=`<p class="sub">✦ ${DIFF[dk].n}・首次通關獎勵${DIFF[dk].mult>1?`（金幣 ×${DIFF[dk].mult}）`:''}</p>`}
+    else{reward.gold=Math.round((reward.gold||0)*REPEAT.gold*DIFF[dk].mult);reward.gems=REPEAT.gems||0;if(!reward.gold)delete reward.gold;if(!reward.gems)delete reward.gems;html+='<p class="sub">重複挑戰獎勵（首次通關的大獎只給一次）</p>'}}
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
   if(r.form&&FORMS[r.form]&&!dupRw){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(fd.clue)html+=`<p class="dreammem">寶箱底下壓著一張紙條：「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」</p>`;
   if(fd.mini==='guard')html=`<p>守門員摘下小頭盔，擦了擦汗：「你、你居然連倒過來的都記得！……好吧，這個存檔點借你用。」</p>`+html;
   S.tower=S.tower||{best:0};S.tower.stars=S.tower.stars||{};S.tower.rec=S.tower.rec||{};
-  const prev=S.tower.stars[f]||0;let bonus='';
-  if(stars>prev){S.tower.stars[f]=stars;if(stars===3){fst('star3',{floor:f});reward=Object.assign({},reward||{});reward.gems=(reward.gems||0)+1;bonus='<p class="sub">✦ 第一次三星，多送 1 顆魔晶石！</p>'}}
+  const prev=D.stars[f]||0;let bonus='';D.clr[f]=1;D.best=Math.max(D.best||0,f);
+  if(stars>(S.tower.stars[f]||0))S.tower.stars[f]=stars;
+  if(stars>prev){D.stars[f]=stars;if(stars===3){fst('star3',{floor:f});reward=Object.assign({},reward||{});reward.gems=(reward.gems||0)+1;bonus=`<p class="sub">✦ ${DIFF[dk].n}第一次三星，多送 1 顆魔晶石！</p>`}}
   // 固定格式的通關紀錄：之後做朋友分數挑戰、分享關卡可以直接用
-  const rec={floor:f,stars,mod:fd.mod,day:S.day,at:Date.now()};const old=S.tower.rec[f];if(!old||stars>=old.stars)S.tower.rec[f]=rec;
+  const rec={floor:f,stars,mod:fd.mod,diff:dk,day:S.day,at:Date.now()};const old=S.tower.rec[f];if(!old||stars>=old.stars)S.tower.rec[f]=rec;D.rec=D.rec||{};const od=D.rec[f];if(!od||stars>=od.stars)D.rec[f]=rec;
   giveReward(reward);
   const rk0=rankName();const firstClear=f>S.tower.best;if(firstClear)S.tower.best=f;
   if(rankName()!==rk0){S.energy=Math.max(S.energy,maxEnergy());bonus+=`<p class="sub">✦ 冒險者階級提升為「${rankName()}」！冒險力完全恢復。</p>`}
@@ -2251,7 +2336,7 @@ function roomDone(html,reward){
   const nextOpen=r.floor<=OPEN_FLOORS;
   const sk=r.form==='catform'?secAfter(f):r.form==='cloudform'&&f===CLOUDSEC2.seam.f?'seam':'';
   const secB=sk&&!(r.sec||{})[sk]?`<button class="btn secbtn ${r.form==='cloudform'?'cloud':''}" id="sec">${r.form==='cloudform'?'☁ '+CLOUDSEC2[sk].tease:'🐾 '+CATSEC[sk].tease}</button>`:'';
-  openSheet(`<h2>第 ${f} 關・過關！</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}${cp?`<p class="sub">✦ 到達存檔點！下次可以從第 ${f+1} 關出發。</p>`:''}
+  openSheet(`<h2>第 ${f} 關・過關！</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!floorFree(r.floor)?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>
   ${secB?`<div class="row" style="margin-top:12px">${secB}</div>`:''}<div class="row" style="margin-top:${secB?6:14}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再挑戰一次</button><button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
   $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
@@ -2265,7 +2350,7 @@ function bossPlay(){
   if(k>=b.stages.length){r.boss.final=true;bossClear();return}
   const line=k<0?b.hello:b.stages[k].say;
   openSheet(`<div class="dh">STAGE ${r.floor} · GUARDIAN</div><h2>${b.icon} ${b.n}</h2>${k>=0?`<p class="sub">第 ${k+1} / ${b.stages.length} 階段・${b.stages[k].n||''}</p>`:''}${USE_ART&&ART.elder?elderPic():''}<div class="bosstalk"><span>${b.icon}</span><p>${line}</p></div>${r.boss.st.length?`<p class="sub">目前表現：${r.boss.st.map(starTxt).join('　')}</p>`:''}<p style="margin-top:12px"><button class="btn" id="bgo">${k<0?'好，來吧':'開始'}</button></p>`);
-  $('bgo').onclick=()=>{if(k<0){r.boss.stage=0;save();bossPlay();return}const s=b.stages[k];r.boss.mod=s.mod;r.data=null;runMod(s.mod,s.p)};
+  $('bgo').onclick=()=>{if(k<0){r.boss.stage=0;save();bossPlay();return}const s=b.stages[k];r.boss.mod=s.mod;r.data=null;const c=CH[s.mod];r.chal=c&&!c.noFail&&!c.luck?s.mod:null;save();runMod(s.mod,s.p)};
 }
 function bossClear(){
   const r=S.run,f=r.floor,b=BOSSES[floorDef(f).boss];S.tower=S.tower||{best:0};
@@ -2285,7 +2370,7 @@ function bossClear(){
   if(first&&f===OPEN_FLOORS&&!S.towerClue){const _c=()=>{if($('sys').classList.contains('on'))return setTimeout(_c,400);towerClue()};setTimeout(_c,1400)}
 }
 /* ==========================================================
-   v1.0a 貓咪型態（凝凝）＋ 蘑菇長老魔法 21 點
+   v1.0a 貓咪型態（零零，灰色英國短毛貓）＋ 蘑菇長老魔法 21 點
    ========================================================== */
 /* 普通關隨機題庫：同類型的關卡隨機抽（同一趟不重複）。故事關、變身祕密、守護者固定。 */
 const POOLS={
@@ -2486,13 +2571,14 @@ const RAINKID='雨雲小孩縮成一團，抽抽噎噎地說：「我在找一�
 /* ---------- 魔法 21 點（蘑菇長老的專屬遊戲） ----------
    52 張牌，A=1 或 11，JQK=10。長老不到 17 一定抽。平手重打，三戰兩勝。不下注、不扣任何東西，輸了可以馬上重來。 */
 const BJ={dealer:17,need:2};
+const bjLimit=()=>bj&&bj.mode==='boss'?((CH.bj[dif()]||{}).stand||BJ.dealer):BJ.dealer;
 const SUITS=['♠','♥','♦','♣'],RANKS_=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 let bj=null;
 const bjVal=h=>{let s=0,a=0;h.forEach(c=>{const v=c.r===1?1:Math.min(10,c.r);s+=v;if(c.r===1)a++});return a&&s+10<=21?s+10:s};
 const bjDeck=()=>shuf(Array.from({length:52},(_,i)=>({r:i%13+1,s:SUITS[(i/13)|0]})));
 const cardHtml=(c,hide,i)=>hide?`<div class="pcard back" style="--d:${i*.12}s">${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`:`<div class="pcard ${c.s==='♥'||c.s==='♦'?'red':''}" style="--d:${i*.12}s"><b>${RANKS_[c.r-1]}</b><span>${c.s}</span><b class="br">${RANKS_[c.r-1]}</b></div>`;
 const elderPic=()=>`<div class="elderpic">${USE_ART&&ART.elder?`<img src="${ART.elder}" alt="蘑菇長老">`:'<span>🍄</span><i>🃏</i>'}</div>`;
-function bjStart(mode,onWin,onQuit){bj={mode,onWin,onQuit,pw:0,ew:0,streak:0,round:0,hist:[]};bjDeal('「規矩很簡單：誰比較接近 21 點，誰就贏。超過 21 點就輸了。老頭子我啊，<b>不到 17 點一定會再抽一張</b>。三局兩勝。」')}
+function bjStart(mode,onWin,onQuit){bj={mode,onWin,onQuit,pw:0,ew:0,streak:0,round:0,hist:[]};bjDeal('「規矩很簡單：誰比較接近 21 點，誰就贏。超過 21 點就輸了。老頭子我啊，<b>不到 '+bjLimit()+' 點一定會再抽一張</b>。三局兩勝。」')}
 function bjDeal(line){
   const d=bjDeck();bj.deck=d;bj.p=[d.pop(),d.pop()];bj.e=[d.pop(),d.pop()];bj.over=false;bj.line=line||'';bj.round++;
   if(bjVal(bj.p)===21){bj.line='「二十一！一開牌就是二十一……你這孩子，運氣跟你的貓一樣好。」';bjDraw();setTimeout(bjStand,900);return}
@@ -2513,7 +2599,7 @@ function bjHit(){if(bj.over)return;bj.p.push(bj.deck.pop());const v=bjVal(bj.p);
   if(v===21){bj.line='「二十一！……好了好了，換老頭子了。」';bjDraw();setTimeout(bjStand,800);return}
   bj.line=pick(['「再一張？膽子不小。」','「嗯哼。」','「慢慢來。」']);bjDraw()}
 function bjStand(){if(bj.over)return;
-  while(bjVal(bj.e)<BJ.dealer)bj.e.push(bj.deck.pop());
+  while(bjVal(bj.e)<bjLimit())bj.e.push(bj.deck.pop());
   const ev=bjVal(bj.e),pv=bjVal(bj.p);
   if(ev>21){bj.line=`「${bj.e.length>2?'抽到 '+ev+' 點……':''}哎呀，老頭子抽太多了。」`;bjEnd(1)}
   else if(pv>ev){bj.line=pv===21?'「二十一！你這孩子，運氣跟你的貓一樣好。」':`「你 ${pv}，我 ${ev}。嗯，這局是你的。」`;bjEnd(1)}
@@ -2611,7 +2697,7 @@ function openFormBook(){
   const fs=S.formSec||{};const ent=(id,c)=>fs[id]?`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>${c.n}</b><small>${c.found}</small></div></div>`:`<div class="item fsil"><span style="font-size:24px">？</span><div class="t"><b>？？？</b><small>${c.hint}</small></div></div>`;
   const nC=Object.keys(CATSEC).filter(k=>fs[k]).length;
   openSheet(`<h2>變身圖鑑</h2><p class="sub">喝下變身藥進低語森林，才找得到的祕密。</p>
-  <div class="fbhd">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<div><b>貓咪型態・凝凝</b><small>貓鼻子、貓耳朵、鑽得進小洞。找到 ${nC} / ${Object.keys(CATSEC).length}</small></div></div>
+  <div class="fbhd">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<div><b>貓咪型態・零零</b><small>貓鼻子、貓耳朵、鑽得進小洞。找到 ${nC} / ${Object.keys(CATSEC).length}</small></div></div>
   <div class="list">${Object.entries(CATSEC).map(([k,c])=>ent(k,c)).join('')}</div>
   <div class="fbhd"><span class="cloudme" style="font-size:40px">☁</span><div><b>浮雲型態</b><small>按住往上飄、放開往下。找到 ${Object.keys(CLOUDSEC2).filter(k=>fs[k]).length} / ${Object.keys(CLOUDSEC2).length}</small></div></div>
   <div class="list">${Object.entries(CLOUDSEC2).map(([k,c])=>ent(k,c)).join('')}</div>
@@ -2654,9 +2740,9 @@ function roomSpot(p){
   const r=S.run;
   if(!r.data){r.data={miss:0,q:makeSpot(p||{})}}
   const d=r.data,q=d.q;
-  openSheet(`<h2>${r.boss?'長老的孩子們':'觀察力挑戰'}</h2><p class="sub">${q.ask}沒有時間限制，慢慢看。${d.miss?`<br>（再看仔細一點${r.boss?'……長老在旁邊偷笑':''}）`:''}</p><div class="grid" style="grid-template-columns:repeat(${q.cols},minmax(0,1fr))">${q.items.map((o,i)=>`<button class="tile" data-m="${i}" style="min-height:58px;justify-content:center">${q.cat?catSVG(o):mushSVG(o)}</button>`).join('')}</div>`);
+  openSheet(`<h2>${r.boss?'長老的孩子們':'觀察力挑戰'}</h2><p class="sub">${q.ask}沒有時間限制，慢慢看。${p.maxMiss!=null?`<b>還可以錯 ${Math.max(0,p.maxMiss-d.miss)} 次</b>。`:''}${d.miss?`<br>（再看仔細一點${r.boss?'……長老在旁邊偷笑':''}）`:''}</p><div class="grid" style="grid-template-columns:repeat(${q.cols},minmax(0,1fr))">${q.items.map((o,i)=>`<button class="tile" data-m="${i}" style="min-height:58px;justify-content:center">${q.cat?catSVG(o):mushSVG(o)}</button>`).join('')}</div>`);
   $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
-    if(+b.dataset.m!==q.odd){d.miss++;b.classList.add('shake');save();setTimeout(()=>roomSpot(p),450);return}
+    if(+b.dataset.m!==q.odd){d.miss++;b.classList.add('shake');save();if(p.maxMiss!=null&&d.miss>p.maxMiss){setTimeout(()=>roomFail('<p>點錯太多次了，那個不一樣的傢伙趁機溜走了。</p>'),450);return}setTimeout(()=>roomSpot(p),450);return}
     b.classList.add('got');
     setTimeout(()=>roomDone(q.cat?'<p>假貓被你指出來，「喵」一聲變回一片葉子，飄走了。真正的白貓們一起看著你。</p>':'<p>你指出那株蘑菇，它害羞地縮了縮，讓出一條路。</p>',{gold:15+(d.miss?0:5),gems:d.miss?0:1}),450);
   });
@@ -2665,10 +2751,12 @@ function roomSpot(p){
 /* 蘑菇大暴走（反應力）：抓對的蘑菇，避開毒菇，金色蘑菇加分 */
 function roomRush(p){
   const r=S.run;
-  r.data={score:0,s2:p.s2,s3:p.s3,pass:p.pass,left:p.time,holes:Array(9).fill(null),hits:0,bad:0,ended:false};
+  // 中斷（切 App、關掉）會暫停並保留時間和分數，回來接著玩，不能重開躲掉失敗
+  if(!r.data||r.data.mod!=='rush'||r.data.ended)r.data={mod:'rush',t:0,score:0,s2:p.s2,s3:p.s3,pass:p.pass,left:p.time,holes:Array(9).fill(null),hits:0,bad:0,ended:false};
+  else{r.data.holes=Array(9).fill(null)}
   const d=r.data;
   const cl=r.form==='cloudform';
-  const draw=()=>`<h2>蘑菇大暴走</h2>${cl?'<p class="sub formperk">☁ 從天上往下看，每個洞都看得清清楚楚。金色蘑菇變多了！</p>':''}<p class="sub">點<b>頭上有角</b>的蘑菇（+1），金色的 +2，<b>沒角的毒菇</b>別碰（-1）。${p.runner?'有些蘑菇會換洞亂跑！':''}<br>過關要 ${p.pass} 分。</p>
+  const draw=()=>`<h2>蘑菇大暴走</h2>${cl?'<p class="sub formperk">☁ 從天上往下看，每個洞都看得清清楚楚。金色蘑菇變多了！</p>':''}<p class="sub">點<b>頭上有角</b>的蘑菇（+1），金色的 +2，<b>沒角的毒菇</b>別碰（-1）。${p.runner?'有些蘑菇會換洞亂跑！':''}<br>過關要 ${p.pass} 分（時間到分數不夠就失敗）。${d.t?'<b>（接著剛才的進度）</b>':''}</p>
   <div class="rushbar"><i id="rtime" style="width:100%"></i></div><p class="rushsc">分數 <b id="rsc">0</b></p>
   <div class="holes" id="rush">${d.holes.map((_,i)=>`<button class="hole" data-h="${i}"><span></span></button>`).join('')}</div>`;
   openSheet(draw());
@@ -2678,17 +2766,18 @@ function roomRush(p){
   holes.forEach((el,i)=>el.onclick=()=>{const m=d.holes[i];if(!m||d.ended)return;
     if(m.k==='bad'){scoreUp(-1);d.bad++;el.classList.add('shake')}else{scoreUp(m.k==='gold'?2:1);d.hits++;el.classList.add('hit')}
     d.holes[i]=null;setTimeout(()=>paint(i),120)});
-  const T0=p.time*1000;let t=0;
-  const loop=setInterval(()=>{
+  const T0=p.time*1000;let t=d.t||0;
+  clearInterval(roomRush.loop);
+  const loop=roomRush.loop=setInterval(()=>{
     if(!$('rush')||S.run!==r||r.data!==d){clearInterval(loop);return}
-    t+=100;const tb=$('rtime');if(tb)tb.style.width=Math.max(0,100-100*t/T0)+'%';
+    if(document.hidden||!$('sheet').classList.contains('on'))return;/* 暫停：切 App 或關掉視窗時不計時 */t+=100;d.t=t;if(t%1000===0)save();const tb=$('rtime');if(tb)tb.style.width=Math.max(0,100-100*t/T0)+'%';
     d.holes.forEach((m,i)=>{if(m&&t>=m.until){d.holes[i]=null;paint(i)}
       else if(m&&p.runner&&m.k!=='bad'&&!m.moved&&t>=m.at+450&&Math.random()<.25){const free=d.holes.map((x,j)=>x?-1:j).filter(j=>j>=0);if(free.length){const j=pick(free);d.holes[j]=Object.assign(m,{moved:1});d.holes[i]=null;paint(i);paint(j)}}});
     const gap=t<T0/2?600:400;
     if(t%gap===0){const free=d.holes.map((x,j)=>x?-1:j).filter(j=>j>=0);if(free.length){const j=pick(free);const x=Math.random();const gp=cl?.28:.12;d.holes[j]={k:x<gp?'gold':x<gp+.28?'bad':'good',at:t,until:t+(x<gp?700:1100)};paint(j)}}
-    if(t>=T0){clearInterval(loop);d.ended=true;
+    if(t>=T0){clearInterval(loop);d.ended=true;save();
       if(d.score>=d.pass)setTimeout(()=>{const rw={gold:10+d.score*2,gems:d.score>=d.s2?1:0};let ex='';if(cl){const dup=secHad('sky');secMark('sky');if(!dup){rw.inv={stardust:1};ex='<p class="sub formperk">☁ 高空的風把一顆星屑吹進你手裡。</p>'}}roomDone(`<p>你一共抓到 ${d.hits} 株蘑菇，得到 ${d.score} 分！${d.bad?`（不小心碰到 ${d.bad} 次毒菇）`:''}蘑菇們累得躺成一排。</p>${ex}`,rw)},300);
-      else openSheet(`<h2>差一點！</h2><p>得到 ${d.score} 分，過關要 ${d.pass} 分。蘑菇們還在笑你呢。</p><p class="sub">沒有懲罰，可以馬上再試。</p><div class="row"><button class="btn" id="rtry">再試一次</button><button class="btn ghost" id="rhome">回家休息</button></div>`),$('rtry')&&($('rtry').onclick=()=>roomRush(p)),$('rhome')&&($('rhome').onclick=leaveTower);
+      else setTimeout(()=>roomFail(`<p>得到 ${d.score} 分，過關要 ${d.pass} 分。蘑菇們還在笑你呢。</p>`),300);
     }
   },100);
 }
@@ -2836,7 +2925,7 @@ function catInit(){
   if(S.paw==null)S.paw=0;
   if(!S.catUnl&&(tvCount()||tvAct()||Object.keys(S.cards).length||(S.daily.done||[]).length))S.catUnl=1;
   // 舊存檔第一次進入新版：依照已經玩過的進度給白貓一個起點
-  firstsInit();
+  firstsInit();dgInit();
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
