@@ -525,8 +525,13 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .pvw.res{margin-top:10px}
 .upcard{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(#f3e2a855,var(--card))}.upcard div{flex:1}.upcard small{display:block;font-size:12px;color:var(--soft)}
 .uplock{display:block;width:100%;margin-top:10px;opacity:.8;text-align:center;border:1px dashed var(--line);border-radius:10px;background:none;padding:6px;color:inherit}.uplock u{color:var(--gold)}
-.skbar{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;width:100%;margin:2px 0 6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:left}
-.skbar b{font-size:13px}.skbar .rushbar{height:7px;margin:0}.skbar em{font:700 12px system-ui;font-style:normal;color:var(--gold)}.skbar small{grid-column:1/-1;font-size:11px;color:var(--soft)}
+.xpf{position:fixed;z-index:99;transform:translate(-50%,0);font:700 13px system-ui;color:#f3d38a;background:#3a281bd9;border-radius:99px;padding:2px 9px;white-space:nowrap;pointer-events:none;animation:xpf 1.5s ease-out forwards}@keyframes xpf{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px)}}
+.lvban{position:fixed;z-index:98;left:50%;top:64px;transform:translateX(-50%);width:min(340px,90vw);background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0005;animation:lvin .35s ease-out;transition:opacity .5s,transform .5s}.lvban.out{opacity:0;transform:translate(-50%,-14px)}.lvban b{display:block;color:#f3d38a;font-size:15px}.lvban small{font-size:12px;line-height:1.5}@keyframes lvin{from{opacity:0;transform:translate(-50%,-14px)}}
+.skbar.ready{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77855}.skbar .nx{color:inherit;font-size:12px}.skbar .nx b{color:var(--gold)}
+.grw{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gl{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;border:1px solid var(--line)}.gl>div{flex:1}.gl b{font-size:14px}.gl small{display:block;font-size:11.5px;color:var(--soft)}.gl em{font:600 11px system-ui;font-style:normal;color:var(--soft);white-space:nowrap}.gl .gn{font:700 12px system-ui;width:34px;color:var(--soft)}
+.gl.on{background:#d9b77822;border-color:#d9b778}.gl.on em,.gl.on .gn{color:var(--gold)}.gl.fut{opacity:.5;border-style:dashed}
+.skbar{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;width:100%;margin:2px 0 6px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:left}
+.skbar b{font-size:13px}.skbar .rushbar{grid-column:1/-1;height:7px;margin:0}.skbar em{font:700 12px system-ui;font-style:normal;color:var(--gold)}.skbar small{grid-column:1/-1;font-size:11px;color:var(--soft)}
 .fires.f4 .fire{font-size:12px}
 .skc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.skh{display:flex;justify-content:space-between;margin-bottom:4px}.skh span{color:var(--gold);font-weight:700}
 .skc>small{font-size:11px;color:var(--soft)}.skl{margin-top:6px;font-size:12px;line-height:1.6;color:var(--soft)}.skl .on{color:inherit}
@@ -803,7 +808,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.28.1'};
+const BUILD={devAllowed:true,ver:'v0.29.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1412,11 +1417,11 @@ function gardenTap(i,el){
   if(!p){
     if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去麵包店買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
-    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
+    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant+(nk&&S.skBF2?SKILL.bot.xp.newKind:0);const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
   if(p.age>=1){
     gBusy=true;el.classList.add('harvesting');const n=2+(p.w?1:0)+(fx('queen')?1:0);
-    flyTo(el.querySelector('.pl'),$('basket'),plantIcon(p.k,40),()=>{const hv=harvestPlot(i,p,n);gainExp(3);track('harvest');fst('harvest',{k:p.k,n:PL(p.k).n});save();gBusy=false;
+    flyTo(el.querySelector('.pl'),$('basket'),plantIcon(p.k,40),()=>{const fr=el.getBoundingClientRect(),hv=harvestPlot(i,p,n,{getBoundingClientRect:()=>fr});gainExp(3);track('harvest');fst('harvest',{k:p.k,n:PL(p.k).n});save();gBusy=false;
       gMsg=hv.msg;openGarden();const bk=$('basket');if(bk)bk.classList.add('got');hv.after&&hv.after()});return;
   }
   if(!p.w){
@@ -2756,11 +2761,14 @@ Object.assign(MATS,{
 });
 /* ===== 養成原型：植物學・魔藥學（數值都在 SKILL，可以直接調） ===== */
 const SKILL={
-  max:5,need:[0,40,120,260,480],          /* 累計經驗到達 need[i] → Lv i+1；之後要加 Lv6–10 只要往後加數字 */
-  bot:{n:'植物學',i:'🌱',xp:{harvest:5,mutate:15,cross:60},
-    unl:['','種子包上看得到兩種屬性','採收時有機會長出「變異植物」','可以擴建花圃：+2 格和 1 個育苗床','變異植物會掉下變異種子','相鄰的兩種變異植物，可能雜交出新品種']},
-  alc:{n:'魔藥學',i:'⚗️',xp:{brew:3,newProfile:20,newPotion:30,gift:12,myRec:25},
-    unl:['','自由研究：每種新組合都會寫進實驗筆記','放材料時，可以預覽鍋子裡的屬性','可以升級實驗桌：第 4 格和「雲霧蒸餾」','3★ 魔藥可以送給客人，對方會回送稀有種子','替筆記裡沒有名字的配方取名，變成你的招牌魔藥']},
+  max:5,need:[0,40,120,260,480,760,1100,1500,2000,2600],  /* 累計經驗到 need[i] → Lv i+1。max = 目前做好的最高等級；之後開放只要改 max */
+  bot:{n:'植物學',i:'🌱',xp:{plant:2,newKind:15,harvest:5,mutate:30,cross:50},how:'種植 +2・收成 +5・第一次種新品種 +15・發現變異 +30・培育新品種 +50',
+    t:['','植物學徒','幼苗照護者','花園管理者','植物研究員','魔法園藝師','自然術士','植物培育師','溫室主人','月光園藝師','傳奇植物學家'],
+    unl:['','種子包上看得到兩種屬性','收成時有機會長出「變異植物」','花園擴建：+2 格和 1 個育苗床','變異植物會掉下變異種子','相鄰的兩種變異植物可以雜交出新品種','製作魔法肥料','自動灌溉裝置','建造魔法玻璃溫室','開闢月光花園','培育傳說級植物']},
+  alc:{n:'魔藥學',i:'⚗️',xp:{brew:3,newProfile:20,newPotion:30,gift:12,myRec:25},how:'煉藥 +3・新組合 +20・新魔藥 +30・送禮 +12・取名招牌 +25',
+    t:['','見習調藥師','藥草記錄者','實驗桌主人','魔藥研究員','招牌調藥師','萃取術士','祕方守護者','鍊金工房主人','星月調藥師','傳奇魔藥師'],
+    unl:['','自由研究：每種新組合都寫進實驗筆記','放材料時可以預覽鍋子裡的屬性','實驗桌升級：第 4 格和「雲霧蒸餾」','3★ 魔藥可以送給客人，換稀有種子','替沒有名字的配方取名，變成你的招牌','新的萃取手法','保存魔藥不會變質的祕方櫃','鍊金工房','用星象決定煉藥時機','傳說中的魔藥']},
+  future:[['經營學','🏪','交易、委託','店面擴建與熟客'],['冒險學','🧭','探索、挑戰','新區域與探索能力'],['星象學','🔭','觀測、研究','天象預測'],['調香學','🌸','香氣創作','香水工坊'],['琉璃工藝','🔮','藝術製作','琉璃工坊']],
   up:{garden:{n:'花圃擴建',sk:'bot',lv:3,g:1500,d:'+2 格花圃，和 1 個育苗床（變異植物種在這裡，收成後會自己再長一次）'},
       lab:{n:'實驗桌升級',sk:'alc',lv:3,g:2000,d:'鍋子可以放第 4 份材料，多一種手法「雲霧蒸餾」（每種屬性 −1）'}},
   mutChance:[0,0,.12,.15,.18,.2],         /* 依植物學等級，每次採收 */
@@ -2790,20 +2798,26 @@ const extraIng=()=>Object.keys(S.inv).filter(k=>!PLANTS[k]&&!MATS[k]&&S.inv[k]>0
 function randMut(base){const b=base||pick(Object.keys(PLANTS)),B=PLANTS[b];return b+'~'+pick(AO.filter(a=>!B.at[a]))}
 
 /* ---- 技能 ---- */
-function skInit(){S.sk=S.sk||{bot:{xp:0},alc:{xp:0}};S.note=S.note||{};S.vars=S.vars||{};S.my=S.my||{};
+function skInit(){S.sk=S.sk||{bot:{xp:0},alc:{xp:0}};if(!S.skBF2){S.skBF2=1;S.plantSeen=S.plantSeen||{};Object.keys(PLANTS).forEach(k=>{if(S.acts&&S.acts.plant)S.plantSeen[k]=1})}S.note=S.note||{};S.vars=S.vars||{};S.my=S.my||{};
   if(!S.skBF){S.skBF=1;const cap=SKILL.backfill,h=(S.acts&&S.acts.harvest)||0;
     S.sk.bot.xp=Math.max(S.sk.bot.xp,Math.min(cap,h*SKILL.bot.xp.harvest));
     S.sk.alc.xp=Math.max(S.sk.alc.xp,Math.min(cap,Object.keys(S.found||{}).length*SKILL.alc.xp.newPotion+(S.brewed||0)*SKILL.alc.xp.brew));
     if(skLv('bot')>=SKILL.signLv||skLv('alc')>=SKILL.signLv)S.sign=1}}
 function skLv(s){if(!S.sk)skInit();const x=S.sk[s].xp;let l=0;SKILL.need.forEach(n=>{if(x>=n)l++});return Math.min(SKILL.max,l)}
-function skGain(s,n,quiet){if(!n)return;if(!S.sk)skInit();const b=skLv(s);S.sk[s].xp+=n;
+function skGain(s,n,quiet,el){if(!n)return;if(!S.sk)skInit();const b=skLv(s);S.sk[s].xp+=n;
   const g=glDay();g.xp=g.xp||{};g.xp[s]=(g.xp[s]||0)+n;
-  const a=skLv(s);save();
-  for(let l=b+1;l<=a;l++){const d=SKILL[s];
-    sys(`${d.i} ${d.n} Lv${l}！`,`<div class="lvup"><b>${d.i}</b><p>你的${d.n}升到了 <b>Lv${l}</b>。</p><p class="unl">✦ ${d.unl[l]}</p>${upFor(s,l)}</div>`);
-    if(l>=SKILL.signLv&&!S.sign){S.sign=1;save();sys('門口多了一塊招牌',`<div class="lvup"><b>🪧</b><p>早上開門的時候，發現門口掛了一塊小木牌，上面寫著：</p><p class="unl">「${signTxt()}」</p><p class="sub">不知道是誰掛的。白貓說：「不是我。」<br>（世界地圖上的小屋也看得到）</p></div>`)}}
-  if(a>b&&typeof render==='function')render()}
-function upFor(s,l){const u=Object.entries(SKILL.up).find(([k,x])=>x.sk===s&&x.lv===l);return u?`<p class="sub">去${s==='bot'?'花園':'實驗桌'}就能升級：${u[1].n}（${u[1].g.toLocaleString()} 金幣）</p>`:''}
+  const a=skLv(s);save();if(!quiet)xpFloat(`+${n} ${SKILL[s].n}`,el);
+  for(let l=b+1;l<=a;l++)lvBanner(s,l);
+  if(a>=SKILL.signLv&&!S.sign){S.sign=1;save();setTimeout(()=>sys('門口多了一塊招牌',`<div class="lvup"><b>🪧</b><p>早上開門的時候，發現門口掛了一塊小木牌，上面寫著：</p><p class="unl">「${signTxt()}」</p><p class="sub">不知道是誰掛的。白貓說：「不是我。」<br>（世界地圖上的小屋也看得到）</p></div>`),1500)}
+  if(a>b&&typeof render==='function')render();
+  document.querySelectorAll('[data-skn="'+s+'"]').forEach(x=>x.outerHTML=skBar(s));skBind(window.__skBack)}
+function xpFloat(t,el){const f=document.createElement('div');f.className='xpf';f.textContent=t;let x=innerWidth/2,y=innerHeight*.42;
+  if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect();if(r.width){x=r.left+r.width/2;y=r.top+10}}
+  const k=document.querySelectorAll('.xpf').length;f.style.left=x+'px';f.style.top=(y-k*22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1600)}
+function lvBanner(s,l){const d=SKILL[s];const e=document.createElement('div');e.className='lvban';
+  e.innerHTML=`<b>${d.i} ${d.n} Lv${l}「${d.t[l]}」</b><small>✦ ${d.unl[l]}${upFor(s,l)}</small>`;document.body.appendChild(e);
+  e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),4200);setTimeout(()=>e.remove(),4800)}
+function upFor(s,l){const u=Object.entries(SKILL.up).find(([k,x])=>x.sk===s&&x.lv===l);return u&&!hasUp(u[0])?`<br>去${s==='bot'?'花園':'實驗桌'}就能${u[1].n}（${u[1].g.toLocaleString()} G）`:''}
 function specialty(){const b=S.sk.bot.xp,a=S.sk.alc.xp,t=b+a;if(t<30)return {t:'還在摸索中的新手',b:50,a:50};
   const pb=Math.round(b/t*100);return {t:pb>=60?'植物系的研究者':pb<=40?'魔藥系的研究者':'什麼都想試的研究者',b:pb,a:100-pb}}
 function signTxt(){const sp=specialty();return `${S.name||'無名者'}的${sp.b>=60?'植物':sp.b<=40?'魔藥':'魔法'}小屋`}
@@ -2811,13 +2825,30 @@ function signTxt(){const sp=specialty();return `${S.name||'無名者'}的${sp.b>
 /* ---- 升級 ---- */
 const hasUp=k=>k==='garden'?!!S.gExt:!!S.labUp;
 function upHTML(k,id){const u=SKILL.up[k];if(hasUp(k))return '';const l=skLv(u.sk);
-  if(l<u.lv)return `<button class="sub uplock">🔒 ${SKILL[u.sk].n} Lv${u.lv} 可以${u.n}（${u.g.toLocaleString()} 金幣）・還差 ${Math.max(0,SKILL.need[u.lv-1]-S.sk[u.sk].xp)} 經驗　<u>怎麼練？</u></button>`;
+  if(l<u.lv)return `<button class="sub uplock" data-us="${u.sk}">🔒 ${SKILL[u.sk].n} Lv${u.lv} 可以${u.n}（${u.g.toLocaleString()} 金幣）・還差 ${Math.max(0,SKILL.need[u.lv-1]-S.sk[u.sk].xp)} 經驗　<u>怎麼練？</u></button>`;
   return `<div class="upcard"><div><b>${u.n}</b><small>${u.d}</small></div><button class="btn" id="${id}" ${S.gold<u.g?'disabled':''}>${u.g.toLocaleString()} 金幣</button></div>`}
 const gardenUpHTML=()=>upHTML('garden','gardup'),labUpHTML=()=>upHTML('lab','labup');
-const SKHOW={bot:'採收 +5・變異 +15・雜交新品種 +60',alc:'煉藥 +3・新組合 +20・新魔藥 +30・送禮 +12'};
-function skBar(s){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp,lo=SKILL.need[l-1]||0,hi=SKILL.need[l];
-  return `<button class="skbar" data-skn="${s}"><b>${d.i} ${d.n} Lv${l}</b><span class="rushbar"><i style="width:${hi?Math.min(100,(x-lo)/(hi-lo)*100):100}%"></i></span><em>${hi?`${x}/${hi}`:'MAX'}</em><small>${SKHOW[s]}</small></button>`}
-function skBind(back){$('panel').querySelectorAll('[data-skn],.uplock').forEach(b=>b.onclick=()=>openNote(back))}
+const SKHOW={bot:SKILL.bot.how,alc:SKILL.alc.how};
+const UPSHORT={garden:()=>`${S.plots.length} 格 → ${S.plots.length+3} 格（含育苗床）`,lab:()=>'3 格 → 4 格＋雲霧蒸餾'};
+function skNext(s){const l=skLv(s),d=SKILL[s];
+  const up=Object.entries(SKILL.up).find(([k,u])=>u.sk===s&&!hasUp(k));
+  if(up&&l>=up[1].lv)return {t:`可以${up[1].n}了：${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,ready:1};
+  if(l>=SKILL.max)return {t:`Lv${l+1}「${d.t[l+1]||''}」之後開放`};
+  const need=SKILL.need[l]-S.sk[s].xp;
+  if(up&&up[1].lv===l+1)return {t:`下一階段：${up[1].n}・${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,need};
+  return {t:`下一階段：${d.unl[l+1]}`,need}}
+function skBar(s){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp,lo=SKILL.need[l-1]||0,hi=l<SKILL.max?SKILL.need[l]:0,nx=skNext(s);
+  return `<button class="skbar${nx.ready?' ready':''}" data-skn="${s}"><b>${d.i} ${d.n}・Lv${l} ${d.t[l]}</b><em>${hi?`${x-lo} / ${hi-lo}`:'MAX'}</em><span class="rushbar"><i style="width:${hi?Math.min(100,(x-lo)/(hi-lo)*100):100}%"></i></span>
+  <small class="nx">${nx.t}${nx.need?`<br>距離 Lv${l+1} 還差 <b>${nx.need}</b> EXP`:''}</small><small>${SKHOW[s]}　<u>成長手札 ›</u></small></button>`}
+function skBind(back){window.__skBack=back;$('panel').querySelectorAll('[data-skn]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.skn,back));$('panel').querySelectorAll('.uplock').forEach(b=>b.onclick=()=>openGrowth(b.dataset.us,back))}
+function openGrowth(s,back){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp;
+  openSheet(`<div class="labhd"><h2>${d.i} ${d.n}・成長手札</h2><button class="btn ghost sm" id="gback">返回</button></div>
+  <p class="sub">現在：<b style="color:var(--gold)">Lv${l}「${d.t[l]}」</b>・經驗 ${x}<br>怎麼練：${d.how}</p>
+  <div class="grw">${d.t.slice(1).map((t,i)=>{const lv=i+1,st=lv<=l?'on':lv<=SKILL.max?'next':'fut';
+    return `<div class="gl ${st}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${d.unl[lv]}${Object.entries(SKILL.up).filter(([k,u])=>u.sk===s&&u.lv===lv).map(([k,u])=>`（${u.g.toLocaleString()} G${hasUp(k)?'・已完成':''}）`).join('')}</small></div><em>${lv<=l?'✦':st==='next'?`${SKILL.need[i]} EXP`:'之後開放'}</em></div>`}).join('')}</div>
+  <h2 style="margin-top:14px;font-size:18px">其他專業</h2><div class="grw">${[s==='bot'?'alc':'bot'].map(o=>`<button class="gl on" data-go="${o}" style="width:100%;text-align:left;color:inherit;background:none"><span class="gn">${SKILL[o].i}</span><div><b>${SKILL[o].n} Lv${skLv(o)}</b><small>${SKILL[o].t[skLv(o)]}</small></div><em>›</em></button>`).join('')}
+  ${SKILL.future.map(f=>`<div class="gl fut"><span class="gn">${f[1]}</span><div><b>${f[0]}</b><small>${f[2]} → ${f[3]}</small></div><em>之後開放</em></div>`).join('')}</div>`);
+  $('gback').onclick=()=>back?back():closeSheet();$('panel').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.go,back))}
 function buyUp(k,back){const u=SKILL.up[k];if(hasUp(k)||skLv(u.sk)<u.lv||S.gold<u.g)return;
   S.gold-=u.g;glOut('upgrade',u.g);
   if(k==='garden'){S.gExt=1;S.plots.push(null,null,null);S.nurse=S.plots.length-1}else S.labUp=1;
@@ -2830,9 +2861,9 @@ function noteAdd(pk,v,id,st,nm){S.note=S.note||{};let e=S.note[pk],isNew=!e;
 const myByPk=pk=>Object.keys(S.my||{}).find(k=>S.my[k].pk===pk);
 function openNote(back){skInit();const sp=specialty(),es=Object.entries(S.note).sort((a,b)=>(b[1].last||0)-(a[1].last||0)||b[1].n-a[1].n);
   const card=s=>{const d=SKILL[s],l=skLv(s),x=S.sk[s].xp,lo=SKILL.need[l-1]||0,hi=SKILL.need[l];
-    return `<div class="skc"><div class="skh"><b>${d.i} ${d.n}</b><span>Lv${l}${l>=SKILL.max?'（目前最高）':''}</span></div>
+    return `<div class="skc"><div class="skh"><b>${d.i} ${d.n}・${d.t[l]}</b><span>Lv${l}</span></div>
     <div class="rushbar"><i style="width:${hi?Math.min(100,(x-lo)/(hi-lo)*100):100}%"></i></div><small>${hi?`經驗 ${x} / ${hi}`:`經驗 ${x}`}　怎麼練：${SKHOW[s]}</small>
-    <div class="skl">${d.unl.slice(1).map((t,i)=>`<div class="${i+1<=l?'on':''}">${i+1<=l?'✦':'○'} Lv${i+1}　${t}</div>`).join('')}</div></div>`};
+    <button class="btn ghost sm" data-gw="${s}" style="margin-top:6px">成長手札 Lv1–10 ›</button></div>`};
   const canName=skLv('alc')>=5&&Object.keys(S.my).length<SKILL.myMax;
   openSheet(`<div class="labhd"><h2>實驗筆記</h2><button class="btn ghost sm" id="nback">${back?'返回':'關閉'}</button></div>
   <p class="sub">你的專長：<b style="color:var(--gold)">${sp.t}</b>（植物學 ${sp.b}%・魔藥學 ${sp.a}%）${S.sign?`<br>門口的招牌：「${signTxt()}」`:''}</p>
@@ -2843,7 +2874,7 @@ function openNote(back){skInit();const sp=specialty(),es=Object.entries(S.note).
     return `<div class="item nte" style="display:block"><div class="ntt"><b>${nm}</b><small>做過 ${e.n} 次${e.st?'・最好 '+'★'.repeat(e.st):''}</small></div>
     <small class="ntr">${(e.use||[]).map(k=>ING(k)?ING(k).n:k).join(' + ')} ${METHODS[e.m]?METHODS[e.m].i:''}</small>${vecBars(e.v)}
     ${canName&&!my&&(!e.id||e.id==='fail')?`<button class="btn ghost sm" data-nm="${pk}">取名成我的招牌</button>`:''}</div>`}).join(''):'<p class="sub">還沒有紀錄。去實驗桌隨便丟幾樣材料試試看。</p>'}</div>`);
-  $('nback').onclick=()=>back?back():closeSheet();
+  $('nback').onclick=()=>back?back():closeSheet();$('panel').querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.gw,()=>openNote(back)));
   $('panel').querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>nameRecipe(b.dataset.nm,back));
 }
 function nameRecipe(pk,back){const e=S.note[pk];
@@ -2867,14 +2898,14 @@ function giftPot(c,key){if(!(S.pots[key]>0))return;S.pots[key]--;S.cust.shift();
   say(c.n,`「送、送我的？……${pick(['那這個給你，是我在路邊撿到的，一直捨不得種。','謝謝。這是我們家院子裡長出來的怪種子，給你。','我沒有錢買這麼好的藥……那，這個請收下。'])}」<br>得到 <b class="gold">${PL(m).n}種子 ×${n}</b>`)}
 
 /* ---- 花園：採收、變異、育苗床、雜交 ---- */
-function harvestPlot(i,p,n){const k=p.k,P=PL(k),bl=skLv('bot'),got={},parts=[];let after=null;
+function harvestPlot(i,p,n,el){const k=p.k,P=PL(k),bl=skLv('bot'),got={},parts=[];let after=null;
   got[k]=n;let seed=P.mut?(bl>=4?k:P.base):k,mutK=null;
   if(PLANTS[k]&&bl>=2&&Math.random()<SKILL.mutChance[bl]){mutK=randMut(k);got[k]--;got[mutK]=1;if(bl>=4)seed=mutK;
     S.mutSeen=S.mutSeen||{};const first=!S.mutSeen[mutK];S.mutSeen[mutK]=1;skGain('bot',SKILL.bot.xp.mutate);fst('mutate',{k:mutK,n:PL(mutK).n});
     after=()=>sys('✦ 變異！',`<div class="lvup">${plantIcon(mutK,64)}<p>其中一株長得不太一樣……</p><p class="unl">${PL(mutK).n}</p><p class="sub">${PL(mutK).d}${first?'<br>第一次發現！':''}${i===S.nurse?'<br>它在育苗床上，會再長一次。':bl<4?'<br>（植物學 Lv4 以後，變異植物會掉下變異種子）':''}</p></div>`)}
   for(const [x,c] of Object.entries(got))if(c>0){S.inv[x]=(S.inv[x]||0)+c;parts.push(`${c} 份${PL(x).n}`)}
   S.seeds[seed]=(S.seeds[seed]||0)+1;
-  skGain('bot',SKILL.bot.xp.harvest);
+  skGain('bot',SKILL.bot.xp.harvest,0,el);
   const keep=i===S.nurse&&(P.mut||mutK);
   S.plots[i]=keep?{k:mutK||k,age:0,w:S.rain}:null;
   if(P.mut&&bl>=5&&Math.random()<SKILL.crossChance){const j=adjPlots(i).find(j=>{const q=S.plots[j];return q&&PL(q.k)&&PL(q.k).mut&&q.k!==k});
