@@ -567,6 +567,12 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .prb{display:flex;gap:6px;align-items:center;margin-top:3px}.prb .rushbar{flex:1;height:6px;margin:0}.prb em{font:600 11px system-ui;font-style:normal;color:var(--gold);white-space:nowrap}.prh{font-size:11px;color:var(--soft)}.fst{font-style:normal;color:var(--gold);font-size:10px;margin-left:2px}
 .pvw.rad{display:block}.pvw.rad .radr{flex-direction:row;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.pvw.rad .radr b{font-size:13px}
 @media (max-height:900px){.labscene{height:150px}.labscene .kettle{width:170px;height:136px}}
+.ctabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 8px;padding-bottom:2px}.ctabs button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;color:inherit}.ctabs .on{background:#5a3f2c;color:#f3d38a;border-color:#5a3f2c}
+.hearts{color:#e07a8a;font-size:16px;margin:2px 0}.hearts small{color:var(--soft);font-size:12px;margin-left:4px}
+.cgl{display:flex;flex-direction:column;gap:6px}.cgr{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;color:inherit}.cgh{display:flex;justify-content:space-between}.cgh b{font-size:14px}.cgh span{font-size:12px;color:var(--gold)}.cgr .rushbar{display:block;height:6px;margin:4px 0}.cgr small{display:block;font-size:12px;color:var(--soft)}.cgr .cgw{font-size:11px}
+.item .fx{display:block;color:var(--gold);font-size:12px}
+.catbub{position:fixed;z-index:97;left:50%;bottom:90px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:min(340px,90vw);background:#fbf6ec;border:1px solid #d9b778;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 6px 18px #0004;color:#3f2e22;font-size:14px;animation:lvin .35s ease-out;transition:opacity .5s}.catbub.out{opacity:0}.catbub img{width:44px;height:44px;object-fit:contain}
+.cathint{background:#fff6dd;border-radius:10px;padding:4px 8px;margin:4px 0}
 .xpf{position:fixed;z-index:99;transform:translate(-50%,0);font:700 13px system-ui;color:#f3d38a;background:#3a281bd9;border-radius:99px;padding:2px 9px;white-space:nowrap;pointer-events:none;animation:xpf 1.5s ease-out forwards}@keyframes xpf{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px)}}
 .lvban{position:fixed;z-index:98;left:50%;top:64px;transform:translateX(-50%);width:min(340px,90vw);background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0005;animation:lvin .35s ease-out;transition:opacity .5s,transform .5s}.lvban.out{opacity:0;transform:translate(-50%,-14px)}.lvban b{display:block;color:#f3d38a;font-size:15px}.lvban small{font-size:12px;line-height:1.5}@keyframes lvin{from{opacity:0;transform:translate(-50%,-14px)}}
 .skbar.ready{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77855}.skbar .nx{color:inherit;font-size:12px}.skbar .nx b{color:var(--gold)}
@@ -851,7 +857,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.32.2'};
+const BUILD={devAllowed:true,ver:'v0.33.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1255,7 +1261,7 @@ function flyTo(fromEl,toEl,html,cb){
   an.onfinish=fin;setTimeout(fin,900);
 }
 const stirTxt=n=>`攪拌<span class="stirpips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
-function openLab(){sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab()}
+function openLab(){sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>catAuto('lab'),700)}
 function drawLab(){
   const cnt=k=>sel.filter(x=>x===k).length,full=sel.length>=maxSlots();
   const ready=sel.length>0;
@@ -1271,6 +1277,7 @@ function drawLab(){
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${m.i}</span>${m.n}</button>`).join('')}</div>
   <p class="sub" style="text-align:center;margin:4px 0 6px">${METHODS[meth].n}：${fxTxt(METHODS[meth].fx)}</p>
   <div class="pvw rad">${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>
+  ${catLabHint()}
   <div class="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0)].map(([k,p])=>{const left=(S.inv[k]||0)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${PLANTS[k]||MATS[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${plantIcon(k,40)}<b>${p.n}</b><small>${ingAttr(k,aL>=2)}</small></button>`}).join('')}</div>
   ${labUpHTML()}
   <div class="row" style="margin-top:10px"><button class="btn ghost" id="clr" ${ready?'':'disabled'}>倒掉重來</button></div>`);
@@ -1438,7 +1445,7 @@ function moundHTML(p,i){
   return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" aria-label="${lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
 }
 function openGarden(){
-  S.newBtn.garden=false;
+  S.newBtn.garden=false;setTimeout(()=>catAuto('garden'),600);
   const seeds=Object.entries(S.seeds).filter(([,n])=>n>0);
   if(gSeed&&!(S.seeds[gSeed]>0))gSeed=null;
   if(!gSeed&&seeds.length===1)gSeed=seeds[0][0];
@@ -1605,7 +1612,7 @@ function openOut(){
   </div>
   ${cat?`<button class="tvbar" id="tvbar">${USE_ART?`<img src="${ART.cat[tvAway()?'walk':'sit']||ART.cat.sit}" alt="">`:'<span>🐈</span>'}<div><small>${catNm()}的旅行</small><b>${tvPrepLine().replace(/^🐾\s*/,'')}</b></div><i>›</i></button>`:''}`);
   save();
-  $('ws_home').onclick=()=>{const h=$('fxhome');if(h&&!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('on');setTimeout(()=>window.__close(),650)}else window.__close()};
+  $('ws_home').onclick=()=>{if(cstLv('bond')>=3)setTimeout(()=>catAuto('home'),900);const h=$('fxhome');if(h&&!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('on');setTimeout(()=>window.__close(),650)}else window.__close()};
   if(fade)requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('wmap');if(m)m.classList.toggle('night',night)}));
   mapTint();clearInterval(WMAP.timer);WMAP.timer=setInterval(()=>{if(!$('wmap')||S.run){clearInterval(WMAP.timer);return}mapTint();if((S.phase>=2)!==WMAP.isNight)openOut('fade')},4000);
   {const tb=$('tvbar');if(tb)tb.onclick=()=>openTravel();}
@@ -1738,7 +1745,7 @@ function wake(early,bonus){
   const season=['SPRING','SUMMER','AUTUMN','WINTER'][((S.day-1)/28|0)%4],dd=String((S.day-1)%28+1).padStart(2,'0');
   const rare=S.journal.rare?RARE[S.journal.rare]:null;
   const lines=[
-    S.rain?'早安。窗外下著小雨，雨聲很好聽。':'早安，新的一天。',
+    S.rain?`早安。窗外下著小雨，雨聲很好聽。${S.catUnl?catNm()+'窩在窗邊，又睡著了。':''}`:'早安，新的一天。',
     ...Object.entries(cnt).map(([n,c])=>`花園裡有 ${c} 株${n}成熟了。`),
     catGift?`白貓昨晚帶回了一顆神祕種子。（${PLANTS[catGift].n}）`:'',
     S.parcel?'門口放著一個包裹，不知道是誰寄來的。':'',
@@ -4044,7 +4051,7 @@ function catInit(){
   if(S.paw==null)S.paw=0;
   if(!S.catUnl&&(tvCount()||tvAct()||Object.keys(S.cards).length||(S.daily.done||[]).length))S.catUnl=1;
   // 舊存檔第一次進入新版：依照已經玩過的進度給白貓一個起點
-  firstsInit();dgInit();skInit();
+  firstsInit();dgInit();skInit();catAway();
   if(DEV&&!S.devInit){S.devInit=1;S.gold=Math.max(S.gold||0,DEVCFG.gold);S.encTix=(S.encTix||0)+DEVCFG.tix;S.devInf=true}
   if(DEV&&!S.devInit2){S.devInit2=1;S.encTix=Math.max(S.encTix||0,DEVCFG.tix)}
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
@@ -4673,9 +4680,10 @@ function depart(k){
   for(const [p,n] of Object.entries(q.inv||{}))S.inv[p]-=n;
   S.travel.enc=Math.max(0,(S.travel.enc||0)-q.enc);
   const id='t'+now().toString(36)+rnd(1e4);
-  const card=pickCard(k,S.rain);const rw=t.rw();
+  const card=pickCard(k,S.rain||tvSnack()==='moonbento');const rw=t.rw();
   if(S.cat.care.full>=CATCFG.fullBonus){const a=randPlant();rw.inv=Object.assign({},rw.inv);rw.inv[a]=(rw.inv[a]||0)+1}
-  fst('travel',{k});S.travel.active={id,k,start:now(),end:now()+q.min*60000,card,souv:POSTCARDS[card].souv,trip:tvCount()+1,tale:pick(TALES[k]),rw,date:today(),day:S.day};
+  const sn=tvSnack();if(sn)S.catFood[sn]--;
+  fst('travel',{k});S.travel.active={sn,id,k,start:now(),end:now()+q.min*60000,card,souv:POSTCARDS[card].souv,trip:tvCount()+1,tale:pick(TALES[k]),rw,date:today(),day:S.day};
   S.cat.care.full=Math.max(CATCFG.fullMin,S.cat.care.full-20);
   save();render();
   openSheet(`<h2>白貓出發了！</h2><div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.happy}" alt="">`:''}</div><p>「我走了。不用送。」<br>白貓頭也不回地走出門，尾巴翹得高高的。</p><p class="sub">${durTxt(q.min)}後回來。這段時間你可以照常做自己的事。</p><button class="btn" onclick="window.__close()">好</button>`);
@@ -4692,6 +4700,8 @@ function openReturn(){
   S.travel.history.push({id:a.id,k:a.k,card:a.card,date:a.date,souv:a.souv});if(S.travel.history.length>200)S.travel.history.shift();
   S.travel.count=tvCount()+1;S.travel.visits[a.k]=tvVisited(a.k)+1;S.travel.active=null;
   catGrow('bond',CATCFG.travelBond);catGrow('curio',3);catGrow(t.stat,2);gainExp(10);
+  if(a.sn==='starpie')catGrow('magic',3);if(a.sn==='rainbow')catGrow('social',3);
+  if(cstLv('curio')>=3&&Math.random()<.35){const s2=pick(t.souv||[a.souv]);S.souv[s2]=(S.souv[s2]||0)+1;setTimeout(()=>toast(`🎁 牠還多帶回一個紀念品：${s2}`),1200)}
   if(S.travel.plan==='home'&&tvCount()===1)S.travel.plan='town';
   save();render();
   openSheet(`<div class="tvhead"><div class="dh">${t.en.toUpperCase()}</div><h2>我回來了！</h2></div>
@@ -4738,29 +4748,82 @@ function openAlbum(){
 /* ---- 白貓照顧 ---- */
 const fullTxt=f=>f>=80?'吃得飽飽的':f>=50?'剛剛好':'肚子有點空';
 const statWord=v=>v>=40?'非常高':v>=20?'很不錯':v>=8?'慢慢長大中':'剛開始';
-function openCat(){
-  const c=S.cat,st=c.stats,care=c.care;
-  openSheet(`<div class="catcard">${USE_ART?`<img src="${ART.cat[care.full>=50?'happy':'sit']}" alt="">`:''}<div><h2>${catNm()} <button class="btn ghost sm" id="cnre" style="vertical-align:middle">✎ 改名</button></h2><p class="sub">親密度 Lv.${catLv()}・貓咪幣 🐾 ${S.paw}<br>飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div></div></div>
-  <h3 style="margin:12px 0 4px">餵食</h3>
-  <div class="list">${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div><button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px" ${(S.catFood[f]||0)>0?'':'disabled'}>餵牠</button></div>`).join('')}</div>
-  <h3 style="margin:12px 0 4px">貓咪廚房</h3><p class="sub">用花園的植物做旅行補給和零食。</p>
-  <div class="list">${['bento','forest','treat'].map(f=>{const F=CATFOOD[f],can=Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n);return `<div class="item"><span style="font-size:26px">${F.i}</span><div class="t"><b>${F.n}（有 ${S.catFood[f]||0}）</b><small>${F.d}</small></div><button class="btn" data-cook="${f}" style="min-height:40px;padding:6px 12px" ${can?'':'disabled'}>做一份</button></div>`}).join('')}</div>
-  <h3 style="margin:12px 0 4px">成長</h3>
-  <div class="stats">${Object.keys(STATN).map(k=>`<div><b>${STATN[k]}</b><span>${statWord(st[k]||0)}</span><small>${STATD[k]}</small></div>`).join('')}</div>
-  <h3 style="margin:12px 0 4px">衣櫥</h3><p class="sub">項圈、蝴蝶結和旅行裝備，之後用貓咪幣在貓咪商店買。（即將開放）</p>
-  ${DEV?'<p><button class="btn ghost" id="devres">［開發］加白貓資源</button></p>':''}
-  <div class="row" style="margin-top:8px"><button class="btn" id="tv">旅行</button><button class="btn ghost" id="alb">紀念冊</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
-  $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
-  $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{const f=b.dataset.cook,F=CATFOOD[f];if(!Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n))return;for(const [p,n] of Object.entries(F.need))S.inv[p]-=n;S.catFood[f]=(S.catFood[f]||0)+1;catGrow('magic',1);save();toast(`做好了一份${F.n}`);openCat()});
-  $('tv').onclick=()=>openTravel();$('alb').onclick=()=>openAlbum();$('cnre').onclick=()=>openCatName(!!S.catNamed);
-  const dr=$('devres');if(dr)dr.onclick=()=>{devCatRes();toast('白貓資源已加入');openCat()};
-}
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
   save();catFace('eat',2200);
   toast(tr?'白貓吃得眼睛都瞇起來了（親密度 +4）':'白貓吃得很專心（親密度 +2）');openCat();
 }
+/* ===== 白貓養成（使用者 17:24）：六項能力 Lv1–10、分頁介面、自主行為、旅行料理 ===== */
+const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] → Lv i+1（可直接調） */
+  path:{
+    bond:{how:'餵食、撫摸、一起旅行',t:['','有點距離','願意靠近','黏人的貓','家人','形影不離','心有靈犀','最好的夥伴','一起長大','約定之貓','永遠的家人'],
+      u:['','會讓你摸一下下','點牠時會主動撒嬌',['回家時，會跑到門口迎接你',1],'會跟著你在小屋裡走來走去',['好幾天沒見面，回來時會送你一份小禮物',1],'晚上會窩在你旁邊一起睡','會把旅行中最喜歡的東西留給你','會想起和你有關的小事','願意說出一點點牠的祕密','傳說中的羈絆']},
+    curio:{how:'旅行、探索新地點',t:['','附近散步','探索小鎮角落','好奇的小旅人','收集家','冒險貓','地圖畫家','遠方的客人','傳奇的腳印','世界的旅人','傳奇旅行家'],
+      u:['','在小屋附近散步',['可以去晨霧小鎮旅行',1],['旅行時有機會多帶回一個紀念品',1],'帶回神祕紀念品','解鎖祕密旅行地點','發現未標記的小徑','收到遠方朋友的邀請','可以去更遠的國度','把旅行寫成故事','傳奇旅行家']},
+    agile:{how:'撈魚、屋頂散步、追蝴蝶',t:['','笨手笨腳','靈巧的爪子','屋頂常客','跳躍高手','風一樣的貓','月下的影子','雲端漫步者','星屑獵手','無聲的腳步','傳說的身手'],
+      u:['','會陪你玩跳躍和反應遊戲','撈魚時更穩一點','屋頂上走得更遠','解鎖特殊探索路線','能抓到稀有的蝴蝶','夜晚的屋頂有新路線','可以跳到雲上','能抓到流星的碎片','任何地方都去得了','傳說的身手']},
+    wisdom:{how:'記憶、解謎類奇遇',t:['','愛打瞌睡','會看圖的貓','小小學者','解謎能手','書本的朋友','古文字讀者','智慧之貓','賢者的弟子','謎題之王','傳說的賢者'],
+      u:['','會陪你玩記憶遊戲','謎題時偶爾給一點提示','能讀懂簡單的古老文字','會提醒你地下城的機關','能讀懂魔法書的空白頁','破解古老文字','提供深層謎題的線索','找出被遺忘的字','解開塔的謎題','傳說的賢者']},
+    magic:{how:'做料理、煉藥、魔法植物',t:['','聞到一點魔法','魔法的鼻子','實驗桌的助手','感應者','魔力之眼','月光的貓','星辰的貓','魔法的化身','古老的魔力','傳說的魔法貓'],
+      u:['','會好奇地看你煉藥','能聞出材料的魔力',['煉藥時，會小聲提醒你哪個手法比較好',1],'感應稀有材料','發現魔法事件','喚醒一段記憶','看得見魔力的流動','能和魔法植物說話','喚醒古老的魔力','傳說的魔法貓']},
+    social:{how:'旅行、認識新朋友',t:['','怕生','會打招呼','小鎮的熟面孔','朋友不少','受歡迎的貓','動物們的朋友','遠方有朋友','派對的主角','大家的貓','傳說的交際家'],
+      u:['','在小鎮會跟人打招呼','麵包店的人記得牠','結交第一個動物朋友','朋友會寄信來','朋友會來小屋拜訪','開啟朋友的特別故事','帶新朋友回小屋','可以辦一場貓咪聚會','大家都認識牠','傳說的交際家']}
+  }};
+const cstLv=k=>{const v=(S.cat.stats||{})[k]||0;let l=0;CATLV.need.forEach(n=>{if(v>=n)l++});return Math.min(10,l)};
+const cuT=(k,l)=>{const u=CATLV.path[k].u[l];return Array.isArray(u)?u[0]:u},cuBuilt=(k,l)=>l<=1||Array.isArray(CATLV.path[k].u[l]);
+function catMood(){const c=S.cat.care,h=S.phase>=2;return S.rain?'窗外在下雨，牠窩在窗邊，看起來很放鬆。':c.full<40?'肚子有點空，一直偷看你的口袋。':h?'晚上了，牠在看星星，好像在想什麼。':c.full>=80?'今天心情很好，似乎想出去走走。':'懶洋洋的，尾巴慢慢地晃。'}
+let catTab='care';
+function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond'),hearts=Math.ceil(bl/2);
+  const T={care:'陪伴',grow:'成長',kitchen:'廚房',travel:'旅行',wear:'衣櫥',album:'紀念冊'};
+  let body='';
+  if(catTab==='care')body=`<div class="list">
+    <div class="item"><span style="font-size:26px">🤲</span><div class="t"><b>撫摸</b><small>${care.petDay===S.day?'今天已經摸過了（牠假裝不在意）':'每天一次，親密度 +1'}</small></div><button class="btn" id="cpet" style="min-height:40px;padding:6px 12px">摸摸</button></div>
+    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div><button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px" ${(S.catFood[f]||0)>0?'':'disabled'}>餵牠</button></div>`).join('')}</div>
+    <p class="sub" style="margin-top:8px">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div>`;
+  if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,lo=CATLV.need[l-1]||0,hi=CATLV.need[l];
+    return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
+    <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
+  if(catTab==='kitchen')body=`<p class="sub">用花園的植物做點心和旅行料理。旅行時會自動帶上一份特別料理。</p><div class="list">${CATKIT.map(f=>{const F=CATFOOD[f],can=Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n);return `<div class="item"><span style="font-size:26px">${F.i}</span><div class="t"><b>${F.n}（有 ${S.catFood[f]||0}）</b><small>${Object.entries(F.need).map(([p,n])=>`${ING(p).n} ×${n}`).join('＋')}</small><small class="fx">✦ ${F.fx||F.d}</small></div><button class="btn" data-cook="${f}" style="min-height:40px;padding:6px 12px" ${can?'':'disabled'}>做一份</button></div>`}).join('')}</div>`;
+  if(catTab==='travel')body=`<p class="sub">${tvAct()?`牠出門旅行了，${tvBack()?'已經回來了！':'還在路上。'}`:'想讓牠去哪裡走走？'}</p><p class="sub">會自動帶上的特別料理：${tvSnack()?CATFOOD[tvSnack()].n:'沒有（廚房可以做）'}</p><div class="row"><button class="btn" id="tv">打開旅行計畫</button></div>`;
+  if(catTab==='wear')body=`<p class="sub">項圈、蝴蝶結和旅行裝備，之後用貓咪幣在貓咪商店買。（之後開放）</p>`;
+  if(catTab==='album')body=`<p class="sub">牠旅行帶回來的明信片和紀念品，都收在這裡。</p><div class="row"><button class="btn" id="alb">打開紀念冊</button></div>`;
+  openSheet(`<div class="catcard">${USE_ART?`<img src="${ART.cat[care.full>=50?'happy':'sit']}" alt="">`:''}<div><h2>${catNm()} <button class="btn ghost sm" id="cnre" style="vertical-align:middle">✎</button></h2>
+    <p class="sub">${catMood()}</p><p class="hearts">${'♥'.repeat(hearts)}${'♡'.repeat(5-hearts)} <small>親密度 Lv${bl}・🐾 ${S.paw}</small></p></div></div>
+  <div class="ctabs">${Object.entries(T).map(([k,n])=>`<button class="${catTab===k?'on':''}" data-ct="${k}">${n}</button>`).join('')}</div>${body}
+  ${DEV?'<p><button class="btn ghost" id="devres">［開發］加白貓資源</button></p>':''}
+  <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
+  $('panel').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>openCat(b.dataset.ct));
+  $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
+  $('panel').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>openCatPath(b.dataset.cg));
+  $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{const f=b.dataset.cook,F=CATFOOD[f];if(!Object.entries(F.need).every(([p,n])=>(S.inv[p]||0)>=n))return;for(const [p,n] of Object.entries(F.need))S.inv[p]-=n;S.catFood[f]=(S.catFood[f]||0)+1;catGrow('magic',1);save();toast(`做好了一份${F.n}`);openCat()});
+  const pt=$('cpet');if(pt)pt.onclick=()=>{const c=S.cat.care;if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond);track('cat');save();toast(`${catNm()}：「……就一下下喔。」（親密度 +1）`)}else toast(`${catNm()}把頭別過去，但沒有走開。`);catFace('happy',1800);openCat()};
+  const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const al=$('alb');if(al)al.onclick=()=>openAlbum();$('cnre').onclick=()=>openCatName(!!S.catNamed);
+  const dr=$('devres');if(dr)dr.onclick=()=>{devCatRes();toast('白貓資源已加入');openCat()};
+}
+function openCatPath(k){const P=CATLV.path[k],l=cstLv(k);
+  openSheet(`<div class="labhd"><h2>${STATN[k]}・成長路線</h2><button class="btn ghost sm" id="cpb">返回</button></div><p class="sub">現在：<b style="color:var(--gold)">Lv${l}「${P.t[l]}」</b>・能力值 ${S.cat.stats[k]||0}<br>怎麼長大：${P.how}</p>
+  <div class="grw">${P.t.slice(1).map((t,i)=>{const lv=i+1,b=cuBuilt(k,lv);return `<div class="gl ${lv<=l?'on':b?'next':'fut'}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${cuT(k,lv)}</small></div><em>${lv<=l?'✦':b?CATLV.need[i]:'之後開放'}</em></div>`}).join('')}</div>`);
+  $('cpb').onclick=()=>openCat('grow')}
+/* 旅行料理 */
+Object.assign(CATFOOD,{
+  moonbento:{n:'月光便當',i:'🌙',need:{moon:2,cloud:1},fx:'旅行時比較容易遇到夜晚和下雨的特別回憶',d:'月蘿蔔做的便當，晚上會微微發光。'},
+  starpie:{n:'星星魚派',i:'🥧',need:{star:2,kaku:1},fx:'回來時魔法感知長得比較多（+3）',d:'星星番茄和角角菇烤成的派。'},
+  rainbow:{n:'彩虹旅行便當',i:'🌈',need:{star:1,bell:1,cloud:1},fx:'回來時社交力長得比較多（+3），之後有機會交到新朋友',d:'三種顏色的便當，看起來很熱鬧。'}});
+CATFOOD.treat.fx='親密度成長（餵牠 +4）';CATFOOD.forest.fx='森林旅行要帶的補給';CATFOOD.bento.fx='小鎮旅行的補給';
+const CATKIT=['bento','forest','treat','moonbento','starpie','rainbow'];
+const tvSnack=()=>['moonbento','starpie','rainbow'].find(f=>(S.catFood[f]||0)>0);
+/* 自主行為：只是小小的一句話，不打斷玩家 */
+function catAuto(ctx){if(!S.catUnl||tvAct()&&!tvBack())return;S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
+  const cn=catNm(),L={garden:`${cn}跑去聞花，然後在花圃旁邊躺下來了。`,lab:`${cn}跳上桌子，好奇地盯著鍋子。`,rain:`${cn}窩在窗邊，聽著雨聲睡著了。`,home:`${cn}聽到腳步聲，跑到門口迎接你。`}[ctx];
+  if(!L||Math.random()>(ctx==='home'?1:.5))return;S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L)}
+function catBubble(t){const e=document.createElement('div');e.className='catbub';e.innerHTML=`${USE_ART?`<img src="${ART.cat.sit}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3600);setTimeout(()=>e.remove(),4200)}
+function catLabHint(){if(cstLv('magic')<3||!sel.length)return '';const sc=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl)).map(m=>{const v=brewVec(sel,m),o=ordV(v);if(!o.length)return [m,0];const t=v[o[0]],s=o[1]?v[o[1]]:0,tot=o.reduce((a,x)=>a+v[x],0);return [m,(t>=5?1:0)+((t+s)/tot>=.75?1:0)+t/100]}).sort((a,b)=>b[1]-a[1]);
+  return sc[0]&&sc[0][0]!==meth?`<p class="sub cathint">🐱 ${catNm()}小聲說：「這些材料……用${METHODS[sc[0][0]].n}好像會比較純。」</p>`:''}
+function catAway(){const t=today();if(S.lastSeen&&S.lastSeen!==t&&S.catUnl&&cstLv('bond')>=5){const d=(new Date(t)-new Date(S.lastSeen))/864e5;
+    if(d>=2){const k=randPlant();S.inv[k]=(S.inv[k]||0)+2;S.paw=(S.paw||0)+3;setTimeout(()=>catBubble(`好久不見。${catNm()}把一份小禮物推到你腳邊：${PLANTS[k].n} ×2、🐾 3。`),1500)}}
+  S.lastSeen=t}
+
 /* 點白貓：先換表情＋說一句話，再出現小小的互動選單 */
 function catTap(){
   track('cat');
