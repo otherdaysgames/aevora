@@ -508,6 +508,9 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .gscene .rainl{position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 14px,#dfefff55 14px 15px);animation:fallr .5s linear infinite}
 @keyframes fallr{to{background-position:0 30px}}
 .beds{position:absolute;left:10px;right:58px;bottom:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.mscol{display:flex;flex-direction:column;align-items:center;gap:3px}.mslot.lk{border-color:var(--gold)!important;box-shadow:0 0 0 2px #d9b77866}.mslot .mlk{position:absolute;top:-6px;right:-6px;font-size:12px;font-style:normal}.mslot{position:relative}
+.mlock{font-size:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:1px 6px;color:var(--soft)}.mlock.on{border-color:var(--gold);color:var(--gold);font-weight:700}.mlock[disabled]{opacity:.35}
+.mtier{background:#d9b77822;border-radius:10px;padding:4px 8px}
 .beds.n6,.beds.n9{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gscene.g9{height:330px}.beds.n6 .mound small,.beds.n9 .mound small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10px}.beds.n9 .mound{height:68px}
 .mound.nurse .soil{background:radial-gradient(ellipse at 50% 30%,#9a7a52,#6b5236);box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #d9b778aa}
@@ -798,7 +801,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.27.0'};
+const BUILD={devAllowed:true,ver:'v0.28.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -836,7 +839,8 @@ const METHODS={
   moon:{n:'月光冷萃',up:['dream','calm'],fx:{calm:2,dream:1},i:'🌙'},
   fire:{n:'龍焰加熱',up:['vigor','lure'],fx:{vigor:2,heal:-1},i:'🔥'},
   star:{n:'星辰結晶',up:['myst','heal'],fx:{myst:2,lure:1},i:'✨'},
-  mist:{n:'雲霧蒸餾',up:[],fx:{all:-1},i:'🌫',lab:1}
+  mist:{n:'雲霧蒸餾',up:[],fx:{all:-1},i:'🌫',lab:1},
+  rev:{n:'逆流萃取',up:[],fx:{rev:1},i:'🌀',lab:2}
 };
 /* 8 種圖鑑魔藥，key = 最強與第二強屬性 */
 const POTIONS={
@@ -1212,7 +1216,7 @@ function drawLab(){
     <div class="stirhint ${ready?'go':''} ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):'👆 點鍋子，用湯勺攪拌'):''}</div>
     <button class="kettle ${justAdded?'splash':''}" id="pot" aria-label="攪拌鍋子" ${ready?'':'disabled'}>${cauldronSVG(mixCol(sel),sel)}</button>
   </div>
-  <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||S.labUp).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${m.i}</span>${m.n}</button>`).join('')}</div>
+  <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${m.i}</span>${m.n}</button>`).join('')}</div>
   <p class="sub" style="text-align:center;margin:4px 0 6px">${METHODS[meth].n}：${fxTxt(METHODS[meth].fx)}</p>
   ${pv?(aL>=2?`<div class="pvw"><small>鍋子裡現在是</small>${vecBars(pv)}</div>`:`<p class="sub" style="text-align:center;margin:0 0 6px;opacity:.7">魔藥學 Lv2 可以預覽鍋子裡的屬性</p>`):''}
   <div class="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0)].map(([k,p])=>{const left=(S.inv[k]||0)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${PLANTS[k]||MATS[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${plantIcon(k,40)}<b>${p.n}</b><small>${ingAttr(k,aL>=2)}</small></button>`}).join('')}</div>
@@ -1979,7 +1983,7 @@ function openProfile(){
   <div class="list" style="margin-top:8px">${t.e.map((e,i)=>`<div style="opacity:${i<rk?1:.45}">${i<rk?'✦':'○'} 第 ${i+1} 階${i===0?'':`（Lv.${i===1?4:7}）`}：${e}</div>`).join('')}</div>
   ${rk<3?`<p class="sub" style="margin:8px 0 0">下次覺醒：Lv.${rk===1?4:7}</p>`:''}</div>`:''}
   <p class="sub" style="margin-top:14px">名字</p><div class="row"><input id="rn" maxlength="10" value="${esc(S.name)}" style="flex:1"><button class="btn ghost" id="rnb">改名</button></div>
-  <div class="item" style="display:block;margin-top:10px"><b>🌱 植物學 Lv${skLv('bot')}　⚗️ 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}</small> <button class="btn ghost sm" id="tonote2">📓 實驗筆記</button></div>
+  <div class="item" style="display:block;margin-top:10px"><b>🌱 植物學 Lv${skLv('bot')}　⚗️ 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}${(S.mindTier||0)>=5?'・稱號：魔藥大師':''}</small> <button class="btn ghost sm" id="tonote2">📓 實驗筆記</button></div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="tobd">記憶琉璃珠</button><button class="btn ghost" id="toset">⚙ 設定與存檔</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   $('toset').onclick=openSettings;$('tobd').onclick=()=>openBeads(openProfile);$('tonote2').onclick=()=>openNote(openProfile);
   $('rnb').onclick=()=>{const v=$('rn').value.trim();if(!v)return;S.name=v;save();render();toast('名字改好了');openProfile()};
@@ -2770,11 +2774,11 @@ function PL(k){if(PLANTS[k])return PLANTS[k];if(!k)return null;
 function ingV(k){if(MATS[k]){const a=MATS[k].a;return {[a[0]]:3,[a[1]]:2}}const p=PL(k);return p?Object.assign({},p.at):{}}
 const ordV=v=>AO.filter(a=>v[a]>0).sort((a,b)=>v[b]-v[a]||AO.indexOf(a)-AO.indexOf(b));
 function brewVec(list,m){const v={};list.forEach(k=>{const a=ingV(k);for(const x in a)v[x]=(v[x]||0)+a[x]});
-  const f=(METHODS[m]||{}).fx||{};for(const x in f){if(x==='all')AO.forEach(y=>{if(v[y])v[y]+=f.all});else v[x]=(v[x]||0)+f[x]}
+  const f=(METHODS[m]||{}).fx||{};for(const x in f){if(x==='all')AO.forEach(y=>{if(v[y])v[y]+=f.all});else if(x==='rev'){const o=ordV(v);if(o[1]){v[o[0]]--;v[o[1]]++}}else v[x]=(v[x]||0)+f[x]}
   for(const x in v)if(!(v[x]>0))delete v[x];return v}
 const profKey=v=>AO.filter(a=>v[a]>0).map(a=>a+v[a]).join('.')||'none';
 const profTxt=pk=>pk&&pk!=='none'?pk.split('.').map(s=>ATTR[s.replace(/\d+/,'')]+s.replace(/\D+/,'')).join('・'):'什麼都沒有';
-const fxTxt=f=>f.all?'每種屬性 −1（最少到 0）':Object.entries(f).map(([a,n])=>`${ATTR[a]} ${n>0?'+':'−'}${Math.abs(n)}`).join('、');
+const fxTxt=f=>f.rev?'最強的屬性 −1、第二強 +1':f.all?'每種屬性 −1（最少到 0）':Object.entries(f).map(([a,n])=>`${ATTR[a]} ${n>0?'+':'−'}${Math.abs(n)}`).join('、');
 const ACOL={myst:'#a98ad8',dream:'#8aa4e8',calm:'#7cc4cf',vigor:'#f08a6c',lure:'#e8b85c',heal:'#8cc98f'};
 function vecBars(v){const mx=Math.max(6,...AO.map(a=>v[a]||0));
   return `<div class="vbars">${AO.map(a=>`<div class="vb ${v[a]?'':'z'}"><span>${ATTR[a]}</span><i><b style="width:${(v[a]||0)/mx*100}%;background:${ACOL[a]}"></b></i><em>${v[a]||0}</em></div>`).join('')}</div>`}
@@ -3232,47 +3236,67 @@ const mindFb=(g,s)=>{let b=0,w=0;g.forEach((x,i)=>{if(s[i]===x)b++;else if(s.inc
 const mindAll=()=>{const K=MIND.keys,o=[];const rec=(a)=>{if(a.length===MIND.slots){o.push(a.slice());return}K.forEach(k=>{if(!a.includes(k)){a.push(k);rec(a);a.pop()}})};rec([]);return o};
 const mindIcon=(k,sz)=>k?plantIcon(k,sz||30):`<span class="mq">?</span>`;
 function roomMind(){
-  const c=chParams('mind');mind={stage:'set',mine:[],sec:shuf(MIND.keys.slice()).slice(0,MIND.slots),pg:[],eg:[],cur:[],sel:-1,mark:{},cand:mindAll(),smart:c.ai,round:0,think:false,prevLead:0,
+  const c=chParams('mind');mind={stage:'set',mine:[],sec:shuf(MIND.keys.slice()).slice(0,MIND.slots),pg:[],eg:[],cur:[],sel:-1,mark:{},lock:[],cand:mindAll(),smart:c.ai,round:0,think:false,prevLead:0,
     line:'「我們來比一比：你藏一個配方，我也藏一個。誰先猜出對方的，誰就贏。」'};mindDraw();
 }
 // 使用者 15:48：資訊清楚、操作流暢、推理方便、對手有個性（不加新規則）
 const MMARK=['','q','y','n'],MMARKT={'':'未確認',q:'？懷疑',y:'✓ 確定有',n:'× 排除'};
-const mindFbHtml=(fb)=>{const x=MIND.slots-fb[0]-fb[1];return `<span class="mfb2"><b class="fb1">● ${fb[0]}</b><b class="fb2">○ ${fb[1]}</b><b class="fb3">× ${x}</b></span>`};
+const mindFbHtml=(fb)=>`<span class="mfb2"><b class="fb1">● ${fb[0]}</b><b class="fb2">○ ${fb[1]}</b></span>`;
+/* 9F 魔藥師的挑戰階段（使用者 2026-12-12 16:06）：每次贏只升一階，條件看難度和次數 */
+const MTIER=[
+  {n:'初次勝利',c:'贏一次',ok:()=>true,rw:'魔藥學經驗、長老的線索'},
+  {n:'進階勝利',c:'冒險家以上難度贏',ok:(d)=>d!=='easy',rw:'一張隱藏配方的線索'},
+  {n:'精通挑戰',c:'4 次內猜中',ok:(d,t)=>t<=4,rw:'稀有的變異種子'},
+  {n:'大師挑戰',c:'探秘者難度贏',ok:(d)=>d==='hard',rw:'特殊萃取技法「逆流萃取」'},
+  {n:'傳奇挑戰',c:'探秘者難度、4 次內猜中',ok:(d,t)=>d==='hard'&&t<=4,rw:'「魔藥大師」稱號、魔藥師的金色試紙'}];
+const mindNext=()=>MTIER[S.mindTier||0];
+function mindTierUp(tries){const t=S.mindTier||0,T=MTIER[t],d=S.dgDiff||'normal';if(!T||!T.ok(d,tries))return '';
+  S.mindTier=t+1;let x='';
+  if(t===0){skGain('alc',40);x='魔藥學 +40。魔藥師小聲說：「長老年輕的時候，也輸給過一隻白貓。」'}
+  if(t===1){const k=Object.keys(HIDDEN).find(k=>!S.found[k]&&!S.hints[k]);if(k){S.hints[k]=1;x=`魔藥師給你一張紙條：「${HINTS[k]}」（記在魔法書）`}else{skGain('alc',40);x='你的隱藏配方都找齊了，魔藥學 +40。'}}
+  if(t===2){const a=randMut(),b=randMut();S.seeds[a]=(S.seeds[a]||0)+1;S.seeds[b]=(S.seeds[b]||0)+1;x=`得到 ${PL(a).n}種子、${PL(b).n}種子。`}
+  if(t===3){S.revUnl=1;x='學會「🌀 逆流萃取」：最強的屬性 −1、第二強 +1。實驗桌可以用了。'}
+  if(t===4){S.collect=S.collect||{};S.collect.mindPaper=1;x='得到稱號「魔藥大師」和魔藥師的金色試紙。'}
+  save();return `<p class="sub" style="margin-top:8px">🏅 <b style="color:var(--gold)">魔藥師的挑戰：${T.n}</b><br>${x}</p>`}
 function mindDraw(){const M=mind;
-  const slots=(arr,sel)=>`<div class="mrow cur">${Array.from({length:MIND.slots},(_,i)=>`<button class="mslot big${sel===i?' sel':''}" data-ms="${i}">${mindIcon(arr[i],30)}</button>`).join('')}</div>`;
+  const slots=(arr,sel,lk)=>`<div class="mrow cur">${Array.from({length:MIND.slots},(_,i)=>`<div class="mscol"><button class="mslot big${sel===i?' sel':''}${lk&&M.lock[i]?' lk':''}" data-ms="${i}">${mindIcon(arr[i],30)}${lk&&M.lock[i]?'<i class="mlk">🔒</i>':''}</button>${lk?`<button class="mlock${M.lock[i]?' on':''}" data-lk="${i}" ${arr[i]?'':'disabled'}>${M.lock[i]?'🔒 已鎖定':'待確認'}</button>`:''}</div>`).join('')}</div>`;
+  const help=!(S.mindPlays>0);
   const pal=(arr,marks)=>`<div class="mpal">${MIND.keys.map(k=>{const m=M.mark[k]||'';return `<div class="mkw m${m}"><button class="mk" data-mk="${k}">${plantIcon(k,30)}<small>${PLANTS[k].n}</small>${arr.includes(k)?'<i class="min">用中</i>':''}</button>${marks?`<button class="mmk" data-mm="${k}">${MMARKT[m]}</button>`:''}</div>`}).join('')}</div>`;
   const avatar=`<div class="mwiz${M.think?' think':''}"><span>🧙</span>${M.think?'<i>…</i>':''}</div>`;
   if(M.stage==='set'){
+    const nx=mindNext();
     openSheet(`<h2>🧪 魔藥推理</h2><div class="mtop">${avatar}<div class="mbub">${M.line}</div></div>
+    ${S.mindTier?`<p class="sub mtier">🏅 魔藥師的挑戰 ${S.mindTier}/${MTIER.length}${nx?`・下一階「${nx.n}」：${nx.c} → ${nx.rw}`:'・全部完成'}</p>`:''}
     <p class="sub">先藏好<b>你的祕密配方</b>：6 種植物選 4 種、不重複，順序有關。</p>${slots(M.mine,M.sel)}${pal(M.mine,false)}
     <div class="row"><button class="btn" id="mok" ${M.mine.filter(Boolean).length<MIND.slots?'disabled':''}>藏好了</button><button class="btn ghost" id="mrnd">隨便選</button></div>`);
     mindBind(M.mine);$('mrnd').onclick=()=>{M.mine=shuf(MIND.keys.slice()).slice(0,MIND.slots);M.sel=-1;mindDraw()};
     $('mok').onclick=()=>{M.stage='play';M.sel=-1;M.line='「好，我也藏好了。你先猜吧。」';mindDraw()};return}
   const eb=M.eg.length?Math.max(...M.eg.map(x=>x.fb[0])):0;const over=M.stage==='over';
-  const pips=`<span class="mpip">${Array.from({length:MIND.slots},(_,i)=>`<i class="${i<eb?'on':''}"></i>`).join('')}</span>`;
   const lastE=M.eg[M.eg.length-1];
   openSheet(`<h2>🧪 魔藥推理 <small class="mrnd">第 ${over?M.round:Math.min(M.round+1,MIND.rounds)} / ${MIND.rounds} 回合</small></h2>
   <div class="mtop">${avatar}<div class="mbub">${M.think?'魔藥師盯著你的配方，在紙上寫寫畫畫……':M.line}</div></div>
-  <div class="mopp">魔藥師破解你的配方 ${pips}${lastE?`<span class="mlast">牠剛猜 ${lastE.g.map(k=>plantIcon(k,16)).join('')} ${mindFbHtml(lastE.fb)}</span>`:''}</div>
-  <div class="mleg"><span><b class="fb1">●</b> 材料和位置都對</span><span><b class="fb2">○</b> 材料對、位置錯</span><span><b class="fb3">×</b> 不在配方裡</span></div>
+  <div class="mopp">魔藥師最佳猜測：<b>${eb} / ${MIND.slots}</b> 個位置對${lastE?`<span class="mlast">牠剛猜 ${lastE.g.map(k=>plantIcon(k,16)).join('')} ${mindFbHtml(lastE.fb)}</span>`:''}</div>
+  <div class="mleg"><span><b class="fb1">●</b> 材料和位置都對</span><span><b class="fb2">○</b> 材料對、位置錯</span></div>
   <div class="mhist">${M.pg.map((x,i)=>`<div class="mrow h"><small>#${i+1}</small>${x.g.map(k=>`<span class="mslot">${mindIcon(k,24)}</span>`).join('')}${mindFbHtml(x.fb)}</div>`).join('')||'<p class="sub" style="margin:4px 0">還沒有實驗紀錄。</p>'}</div>
-  ${over?'':`<p class="sub" style="margin:6px 0 2px">${M.pg.length?'已經幫你帶入上一次的配方：<b>點兩格交換</b>位置，或<b>點一格再點植物</b>換掉它。':'點植物放進格子。'}</p>${slots(M.cur,M.sel)}${pal(M.cur,true)}
+  ${over?'':`${help?`<p class="sub" style="margin:6px 0 2px">${M.pg.length?'已經幫你帶入上一次的配方：<b>點兩格交換</b>位置，或<b>點一格再點植物</b>換掉它。格子下面可以<b>鎖定</b>你確定的位置。':'點植物放進格子。'}</p>`:''}${slots(M.cur,M.sel,true)}${pal(M.cur,true)}
   <div class="row"><button class="btn" id="mgo" ${M.cur.filter(Boolean).length<MIND.slots||M.think?'disabled':''}>試試這個配方</button><button class="btn ghost" id="mclr">清空</button></div>
-  <p class="sub" style="font-size:11px;margin:2px 0">植物下面的小標籤可以點，記下你的推理（只是筆記，不影響結果）。</p>`}
+  ${help?'<p class="sub" style="font-size:11px;margin:2px 0">植物下面的小標籤、格子下面的鎖，都只是你的筆記，不影響結果。</p>':''}`}
   <div class="row" id="mend"></div>`);
-  if(!over){mindBind(M.cur);$('mgo').onclick=mindGuess;$('mclr').onclick=()=>{M.cur=[];M.sel=-1;mindDraw()};
+  if(!over){mindBind(M.cur);$('mgo').onclick=mindGuess;$('mclr').onclick=()=>{M.cur=M.cur.map((k,i)=>M.lock[i]?k:undefined);M.sel=-1;mindDraw()};
+    $('panel').querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lk;M.lock[i]=!M.lock[i];if(M.sel===i)M.sel=-1;mindDraw()});
     $('panel').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{const k=b.dataset.mm;M.mark[k]=MMARK[(MMARK.indexOf(M.mark[k]||'')+1)%MMARK.length];mindDraw()})}
 }
 function mindBind(arr){const M=mind;
-  $('panel').querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{if(M.think)return;const i=+b.dataset.ms;
+  const LK=i=>M.stage==='play'&&M.lock[i];
+  $('panel').querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{if(M.think)return;const i=+b.dataset.ms;if(LK(i)){toast('這格鎖定了，先點下面的鎖解開');return}
     if(M.sel<0){M.sel=i}else if(M.sel===i){if(arr[i]){arr[i]=undefined}M.sel=-1}else{const t=arr[i];arr[i]=arr[M.sel];arr[M.sel]=t;M.sel=-1}mindDraw()});
   $('panel').querySelectorAll('[data-mk]').forEach(b=>{let lp=null;const k=b.dataset.mk;
     b.onpointerdown=()=>{if(M.stage!=='play')return;lp=setTimeout(()=>{lp='done';M.mark[k]=MMARK[(MMARK.indexOf(M.mark[k]||'')+1)%MMARK.length];mindDraw()},500)};
     b.onpointerup=b.onpointerleave=()=>{if(lp&&lp!=='done')clearTimeout(lp)};
     b.onclick=()=>{if(lp==='done'){lp=null;return}if(M.think)return;const at=arr.indexOf(k);
-      if(M.sel>=0){if(at>=0&&at!==M.sel){arr[at]=arr[M.sel]}arr[M.sel]=k;M.sel=-1}
-      else if(at>=0){arr[at]=undefined}
-      else{const i=[0,1,2,3].find(i=>!arr[i]);if(i==null){M.sel=-1;mindDraw();toast('先點一格，選要換掉哪個位置');return}arr[i]=k}
+      if(M.sel>=0){if(at>=0&&at!==M.sel){if(LK(at)){toast('這個植物在鎖定的格子裡');M.sel=-1;mindDraw();return}arr[at]=arr[M.sel]}arr[M.sel]=k;M.sel=-1}
+      else if(at>=0){if(LK(at)){toast('這格鎖定了');return}arr[at]=undefined}
+      else{const i=[0,1,2,3].find(i=>!arr[i]&&!LK(i));if(i==null){M.sel=-1;mindDraw();toast('先點一格，選要換掉哪個位置');return}arr[i]=k}
       mindDraw()}})}
 function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).length<MIND.slots||M.think)return;
   const pf=mindFb(g,M.sec);M.pg.push({g,fb:pf});M.cur=g.slice();M.sel=-1;M.round++;
@@ -3289,10 +3313,10 @@ function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).len
     const last2=M.pg.slice(-2);
     M.line=M.prevLead<0&&lead>0?'「等等……你是怎麼發現的？」':lead>=2?'「看來是我小看你了。」':lead<=-2&&ef[0]>=2?'「我想，我已經知道答案了。」':(M.round>=3&&last2.every(x=>x.fb[0]===0))?'「有時候，材料的順序比材料本身更重要。」':ef[0]>=3?'「嗯……我好像快猜到了。」':pick(['「換你了。」','「嗯哼。」','「這個實驗有點意思。」']);
     M.prevLead=lead;mindDraw()},1100)}
-function mindEnd(res){const M=mind;mindDraw();const e=$('mend');
+function mindEnd(res){const M=mind;S.mindPlays=(S.mindPlays||0)+1;mindDraw();const e=$('mend');
   if(res==='tie'){e.innerHTML='<button class="btn" id="mre">再來一次（不扣冒險力）</button>';$('mre').onclick=roomMind;return}
   if(res==='lose'){e.innerHTML='<button class="btn" id="mfl">知道了</button>';$('mfl').onclick=()=>roomFail('<p>魔藥師先猜出了你的配方。</p>');return}
-  S.run.data={tries:M.round};e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>`,{gold:fx('star')?50:25,gems:1});autoGo('mwin',2000);
+  S.run.data={tries:M.round};const tu=mindTierUp(M.round);e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>${tu}`,{gold:fx('star')?50:25,gems:1});autoGo('mwin',2000);
 }
 /* ===== 4F 青蛙的水晶之戰（試玩原型 v3，2026-12-12，使用者的 B＋C 規格） =====
    棋盤：5 欄 × 7 排河面，上下是岸。左右對稱開局。河上有 5 顆水晶 💎。
