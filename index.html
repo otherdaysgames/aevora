@@ -623,6 +623,8 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .toftarget{text-align:center;font-size:12px;color:#ffe9a8;opacity:.85;margin:-2px 0 2px}.tofst small{font-size:11px;letter-spacing:0;opacity:.8}
 .tofb small{display:block;font-size:10px;opacity:.75;font-weight:400;margin-top:1px}
 .tofsteps{display:flex;justify-content:center;gap:3px;font-size:10.5px;color:#cbb79a;margin-bottom:4px}.tofsteps span{padding:1px 5px;border-radius:8px}.tofsteps span.on{background:#D9B778;color:#3f2e22;font-weight:700}
+.rulesq{float:right;margin:-4px 0 4px 8px;padding:2px 10px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c;font-family:inherit}
+.rulesov{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.rulesbox{background:#f3e9d6;color:#3f2e22;border-radius:16px;padding:14px;max-width:380px;width:100%;max-height:85vh;overflow:auto}
 .tofpot small{font-weight:400;font-size:11px;opacity:.8}
 .mdline{display:flex;align-items:center;gap:6px;justify-content:center;margin:3px 0}.mdline small{color:#ffe9a8;font-size:11px;min-width:24px}
 .mdbar{display:inline-flex;gap:1px}.mdbar i{font-style:normal;font-size:10px;opacity:.22;filter:grayscale(1)}.mdbar i.on{opacity:1;filter:none}
@@ -739,7 +741,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.22.0'};
+const BUILD={devAllowed:true,ver:'v0.23.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -926,8 +928,8 @@ function gainExp(n){
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
 }
-function openSheet(html){const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=fb+html+(typeof giveUpBtn==='function'?giveUpBtn():'');$('sheet').classList.add('on')}
-function closeSheet(){$('sheet').classList.remove('on');render()}
+function openSheet(html){const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
+function closeSheet(){RULESNOW=null;$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 /* ---------- 場景 ---------- */
@@ -2070,7 +2072,7 @@ function beginRun(formKey,start){
 }
 const nextDoors=floorIntro;
 function drawRun(){if(!S.run)return;if(S.run.enc){S.run.data=null;const e=ENC[S.run.enc];if(e.game)runCatGame(S.run.enc);else runMod(e.mod,e.p);return}if(S.run.room)playFloor();else floorIntro()}
-function leaveTower(){
+function leaveTower(){RULESNOW=null;
   const r=S.run;if(!r)return;S.run=null;save();
   if(r.enc){closeSheet();render();return}
   openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p><button class="btn" onclick="window.__close()">好</button>`);
@@ -2269,7 +2271,7 @@ const BOSSES={
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
 function floorIntro(){
-  const r=S.run;r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
+  RULESNOW=null;const r=S.run;r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
   if(f>towerBest()&&f!==r.start&&!r.paid[f]&&!floorFree(f)){
@@ -2280,7 +2282,8 @@ function floorIntro(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
-function runMod(mod,p){
+function runMod(mod,p){rulesGate(mod,()=>runMod0(mod,p))}
+function runMod0(mod,p){
   p=p||{};const r=S.run;
   if(r&&!r.enc){p=chParams(mod,p);const d=r.data;if(d){d.busy=false;if(d.up&&d.up.length>=2)d.up=[]}}
   if(mod==='match')roomMatch(p.pairs,p.title,p);
@@ -2364,7 +2367,7 @@ const dgRec=d=>{dgInit();return S.dg[d||dif()]};
 function roomFail(html){
   const r=S.run;if(!r||r.enc)return;
   const mod=r.boss?r.boss.mod:r.room,cost=chCost(mod);
-  r.chal=null;r.data=null;track('fail');
+  RULESNOW=null;r.chal=null;r.data=null;track('fail');
   let paid=true;if(cost&&!aeInf()){aeTick();if(S.energy>=cost)aeSpend(cost);else{paid=false;r.owe=cost}}
   save();refreshBar();
   const retry=()=>{if(r.owe&&!aeInf()){if(!aeSpend(r.owe)){openAE(retry);return}r.owe=0}save();playFloor()};
@@ -2382,7 +2385,7 @@ const starsOfFloor=(f,d)=>(dgRec(d).stars||{})[f]||0;
 function starsOf(mod,d){
   if(!d)return 3;const c=CH[mod];return c&&c.stars?c.stars(d):3;
 }
-function roomDone(html,reward){
+function roomDone(html,reward){RULESNOW=null;
   const r=S.run;
   if(r&&r.enc){encDone(html);return}
   r.chal=null;
@@ -3632,7 +3635,7 @@ function cgEl(cls,html,x,y){const d=document.createElement('div');d.className=cl
 /* 隱藏事件：記錄在 S.catEv，之後可以發展成收藏 */
 function cgEvent(id){S.catEv=S.catEv||{};S.catEv[id]=(S.catEv[id]||0)+1;if(!cg.ev.includes(id))cg.ev.push(id)}
 /* 結束：tier 0~2，rw 是遊戲自己的收穫，got 是撿到的東西清單 */
-function cgFinish(tier,rw,got,line){
+function cgFinish(tier,rw,got,line){RULESNOW=null;
   if(cg&&cg.onDone){const f=cg.onDone;cgStop();f(tier);return}
   fst('catgame',{k:cg.k,n:ENC[cg.k].n,tier});
   const k=cg.k,e=ENC[k],evs=cg.ev.slice();cgStop();
@@ -3660,6 +3663,45 @@ const CGEV={
   pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
 function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k);else if(g==='yarn')cgYarn(k);else if(g==='roof')cgRoof(k)}
+/* ===== 每個小遊戲第一次玩之前的規則頁（使用者 2026-12-12 15:04：「遊戲一開始就要明確的先寫出規則」） =====
+   rulesGate(id,start)：沒看過這個遊戲的規則（S.rulesSeen[id]）就先顯示規則頁，按「知道了」才開始。
+   遊戲進行中，畫面右上角有「？規則」可以再打開（蓋在遊戲上面，不會重開遊戲）。
+   命運之桌 A/B 版有自己的規則頁（tofRules / mdRules），不在這裡。 */
+const DGLOSE='輸了會扣 1 點冒險力，可以馬上再挑戰。';
+const RULES={
+  match:{t:'翻牌配對',goal:'把所有成對的印記找出來。',how:['點兩張牌翻開；一樣的就會留著，不一樣會蓋回去。','記住翻過的位置，越少次配完越好。'],win:'全部配完就過關。翻牌次數越少，星星越多。',lose:'翻牌次數用完還沒配完。'+DGLOSE},
+  spot:{t:'找不同',goal:'找出混在裡面、不一樣的那一個。',how:['沒有時間限制，慢慢看。','點你覺得不一樣的那一個。'],win:'找到就過關。一次都沒點錯就是三星。',lose:'點錯超過可以錯的次數。'+DGLOSE},
+  simon:{t:'符文記憶',goal:'記住石頭發光的順序，照著點回去。',how:['先看石頭一個一個發光。','輪到你時照同樣的順序點。有一輪要倒過來點，畫面會提醒你。','一共 3 輪，一輪比一輪長。'],win:'3 輪都點對就過關。一次都沒記錯就是三星。',lose:'記錯超過可以錯的次數。'+DGLOSE},
+  river:{t:'蘑菇渡河',goal:'帶白貓從左上角跳到右下角的對岸。',how:['白貓站的蘑菇上寫著數字，就是下一步要走<b>剛好幾步</b>。','每步往上下左右走一格，中間可以轉彎。','亮著的蘑菇是現在走得到的。'],win:'跳到對岸就過關。次數越少，星星越多。',lose:'跳的次數用完還沒到對岸。'+DGLOSE},
+  potion:{t:'魔法封印',goal:'調出封印要的魔藥。',how:['封印會說要哪兩種屬性。','選植物放進鍋裡，讓魔藥「最強的兩種屬性」剛好是封印要的那兩種。'],win:'調對就打開封印。第一次就調對是三星。',lose:'試的機會用完。'+DGLOSE},
+  rush:{t:'蘑菇大暴走',goal:'在時間內點到夠多的分數。',how:['點<b>頭上有角</b>的蘑菇 +1，金色的 +2。','<b>沒有角的毒菇</b>不要碰，會 −1。'],win:'時間到時分數夠就過關。分數越高，星星越多。',lose:'時間到分數不夠。'+DGLOSE},
+  mind:{t:'魔藥推理',goal:'比魔藥師先猜出對方的祕密配方。',how:['先藏好你的配方：6 種植物選 4 種、不重複、順序有關。','每回合你猜一次，魔藥師也猜一次。','● = 材料和位置都對，○ = 材料對但位置錯。','右邊看得到魔藥師離猜中你還差多少。'],win:'先猜中的人贏。8 回合都沒人猜中，就比最後一次的 ● 數。',lose:'魔藥師先猜中。'+DGLOSE+'同時猜中算平手，免費重來。'},
+  spore:{t:'菇菇棋局',goal:'各走 10 步後，地盤（顏色格子）比守門員多。',how:['點一朵你的蘑菇，再點發亮的格子。','直線或斜線走 1～2 格，不能穿過其他蘑菇。','走過和停下的格子都變成你的顏色，可以蓋掉對方的。','守門員先走，你最後走。'],win:'地盤比較多就贏。贏越多格，星星越多。',lose:'地盤比較少。'+DGLOSE+'一樣多就免費重來。'},
+  frog:{t:'青蛙的水晶之戰',goal:'先拿到 3 顆水晶 💎，再跳到對岸。',how:['每回合只能做一件事：<b>跳</b>（旁邊 1 格）、<b>大跳</b>（直線 2 格，2 次）、<b>水波</b>（推動一片沒人的荷葉，3 次）、<b>生長</b>（水面長出荷葉，1 次）、<b>下沉</b>（弄沉一片荷葉，1 次）。','荷葉被踩過、離開後會沉下去，石頭不會。','河上只有 5 顆水晶，搶走青蛙要的那顆，牠就拿不到 3 顆。'],win:'先帶著 3 顆水晶到對岸就贏。',lose:'青蛙先帶著 3 顆水晶過河。'+DGLOSE+'24 回合都沒人過河，就比水晶數。'},
+  sniff:{t:'嗅覺尋寶',goal:'用白貓的鼻子找出藏著東西的那一格。',how:['點一個地方聞聞看，白貓會說味道「近」還是「遠」。','越接近，味道越濃。'],win:'聞到正確的地方就找到了。',lose:'聞的次數用完，味道就散了，可以再聞一次。'},
+  paw:{t:'肉球石板',goal:'把每一塊石板都踩過一次。',how:['從任一塊開始，只能往上下左右旁邊那一塊走。','踩過的不能再踩，要一筆走完全部。'],win:'全部踩完寶箱就會打開。',lose:'沒有失敗，走錯可以重來。'},
+  pad:{t:'河邊的魚影',goal:'眼睛跟好魚影，猜牠躲在哪片荷葉下面。',how:['魚影會躲進荷葉，荷葉會換來換去。','停下來後，點你覺得魚影在的那片荷葉。'],win:'猜中越多輪，拿到的越多。',lose:'沒有失敗，只是拿到的比較少。'},
+  sneak:{t:'樹洞潛行',goal:'不被菇菇守衛發現，走到樹洞裡。',how:['<b>按住「悄悄前進」</b>往前走。','守衛的眼睛睜開時（會先出現 ❗），要放手不要動。'],win:'走到樹洞就成功。',lose:'被看到只會退回入口，可以一直再試。'},
+  float:{t:'浮雲飄飄',goal:'變成浮雲獸飄過去，順便收集露水。',how:['<b>按住</b>往上飄，<b>放開</b>往下降。','風會把你往上吹，碰到荊棘會被彈開。'],win:'飄到另一邊就完成，收集越多越好。',lose:'不會失敗，只是收集得比較少。'},
+  hide:{t:'蘑菇捉迷藏',goal:'找出躲起來的白貓。',how:['仔細看：耳朵、尾巴會偷偷露出來，草叢也可能會動。','點你覺得白貓躲著的地方。'],win:'找得越快，收穫越好。',lose:'不會失敗，找不到白貓也會自己跑出來。'},
+  yarn:{t:'毛線球大冒險',goal:'拿著毛線球陪白貓玩。',how:['拖著毛線球跑，白貓就會追。','動得快牠會撲；放在牠旁邊不動，牠可能會抱住。'],win:'時間到時，玩得越開心收穫越好。',lose:'不會失敗。'},
+  roof:{t:'屋頂散步',goal:'幫白貓在屋頂上跳過空隙。',how:['白貓會自己往前走。','點一下＝跳，按久一點＝跳更高。'],win:'走得越遠，收穫越好。',lose:'掉下去也沒關係，會再爬上來。'},
+  fly:{t:'蝴蝶追逐戰',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
+  fish:{t:'午後的小魚池',goal:'陪白貓撈魚。',how:['點水面，白貓就會伸爪去撈。','影子越大，可能越有料。'],win:'撈到越多越好。',lose:'不會失敗。'}
+};
+let RULESNOW=null,rulesShowing=false;
+function rulesHtml(id){const R=RULES[id];return `<div class="tofrule"><b>目標</b>${R.goal}</div><div class="tofrule"><b>怎麼玩</b>${R.how.map(x=>'・'+x).join('<br>')}</div><div class="tofrule"><b>怎麼贏</b>${R.win}</div><div class="tofrule"><b>${/不會失敗|沒有失敗|沒關係|只會退回/.test(R.lose)?'會失敗嗎':'怎麼算輸'}</b>${R.lose}</div>`}
+function rulesGate(id,start){if(!RULES[id]){RULESNOW=null;start();return}
+  S.rulesSeen=S.rulesSeen||{};if(S.rulesSeen[id]){RULESNOW=id;start();return}
+  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2>📜 ${RULES[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
+  $('rulok').onclick=()=>{S.rulesSeen[id]=1;save();RULESNOW=id;start()}}
+function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
+  const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
+window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
+  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px">📜 ${RULES[id].t}・規則</h3>${rulesHtml(id)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
+const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
+runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
+sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);
 
 /* ---------- 02 蘑菇捉迷藏 ----------
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
