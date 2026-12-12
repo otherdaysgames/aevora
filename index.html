@@ -620,6 +620,10 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .tofeye{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;background:#D9B778;color:#3f2e22;border-radius:6px;padding:0 4px}
 .tofst{text-align:center;color:#ffe9a8;letter-spacing:2px;font-size:14px;min-height:18px}.toftell{color:#8a6a4c;font-style:italic}
 .tofpot{text-align:center;font-weight:700;color:#ffe9a8;margin:2px 0;letter-spacing:.05em}.tofchips{font-size:24px!important}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mh{font-size:13px;margin-bottom:4px}.mh b{color:#B07A32}.mh b.hot{color:#c0392b}
+.mrow{display:flex;align-items:center;gap:3px;margin:3px 0}.mslot{width:30px;height:30px;border-radius:8px;background:#efe3cb;border:1px solid #d6c3a0;display:inline-flex;align-items:center;justify-content:center;padding:0}.mrow.cur{justify-content:center;gap:8px;margin:8px 0}.mrow.cur .mslot{width:48px;height:48px}
+.mfb{font-size:12px;letter-spacing:1px;margin-left:4px;color:#3f2e22}.mq{color:#a08a6a;font-weight:700}.mmine{font-size:12px;margin-top:6px;opacity:.8}
+.mpal{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.mk{display:flex;flex-direction:column;align-items:center;background:#fbf6ec;border:1px solid #e0cfa8;border-radius:10px;padding:4px 0}.mk small{font-size:10px}.mk:disabled{opacity:.3}
 .bjtop{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .elderpic{position:relative;width:86px;height:86px;border-radius:50%;margin:4px auto;background:radial-gradient(circle at 50% 40%,#f4ead2,#c9b48a);border:2px solid #D9B778;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
 .elderpic span{font-size:50px}.elderpic i{position:absolute;right:8px;bottom:8px;font-style:normal;font-size:20px}
@@ -711,7 +715,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.17.1'};
+const BUILD={devAllowed:true,ver:'v0.18.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -785,7 +789,7 @@ const FATE=[
   {n:'月之祭司',d:'圖鑑會悄悄告訴你一個隱藏配方的線索。',k:'priest'},
   {n:'花之女王',d:'今天花園每格多收成 1 份。',k:'queen'},
   {n:'命運之輪',d:'今天會有一位神祕客人來訪。',k:'wheel'},
-  {n:'星之引路人',d:'今天地下城寶箱房間的金幣加倍。',k:'star'},
+  {n:'星之引路人',d:'今天地下城第 9 關的金幣加倍。',k:'star'},
   {n:'雨之歌',d:'今天會下雨，花園自動澆水。',k:'rain'},
   {n:'隱者',d:'今天客人比較少，但出價更高。',k:'hermit'},
   {n:'太陽',d:'今天得到的經驗值加倍。',k:'sun'}
@@ -2223,7 +2227,7 @@ const FLOORS={
   6:{mod:'creature',t:'魔法生物奇遇',sub:'草叢裡有東西在動……'},
   7:{mod:'choice',t:'策略選擇',sub:'路在這裡分成兩條。'},
   8:{pool:'reaction',mod:'rush',p:{time:20,pass:5,s2:9,s3:13},t:'反應力挑戰',sub:'地面在震動……好多蘑菇從洞裡冒出來了！'},
-  9:{mod:'chest',clue:true,t:'隱藏寶箱與守護者線索',sub:'牆邊放著一個舊寶箱。'},
+  9:{mod:'mind',clue:true,t:'魔藥推理',sub:'一位戴著尖帽子的魔藥師坐在大鍋旁邊：「來比賽吧，看誰先猜出對方的祕密配方。」'},
   10:{mod:'boss',boss:'elder',t:'森林守護者',sub:'空氣變得很安靜。有一位很老很老的存在，正在等你。'}
 };
 /* 樓主：每位連續三種不同小遊戲，中間有對話 */
@@ -2264,6 +2268,7 @@ function runMod(mod,p){
   else if(mod==='chest')roomChest();
   else if(mod==='bj')roomBJ();
   else if(mod==='tof')roomTOF();
+  else if(mod==='mind')roomMind();
   else if(mod==='secret')roomSecret();
 }
 function playFloor(){
@@ -2309,6 +2314,7 @@ const CH={
   bj:{n:'魔法 21 點',fail:'三局兩勝落敗',luck:true,cost:0,
     easy:{stand:15},normal:{stand:17},hard:{stand:18},
     stars:d=>d.stars||2,s3:'2:0 獲勝'},
+  mind:{n:'魔藥推理',fail:'魔藥師先猜中',easy:{ai:.35},normal:{ai:.6},hard:{ai:.9},stars:d=>!d||!d.tries?1:d.tries<=4?3:d.tries<=6?2:1,s3:'4 次內猜中'},
   tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏光長老的命運石，或最後有 16 顆以上'},
   creature:{n:'魔法生物',noFail:true,stars:d=>d.love?3:2},
   choice:{n:'岔路',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
@@ -2456,7 +2462,7 @@ const CATSEC={
   fish:{f:4,n:'河邊的魚影',tease:'河邊有銀色的魚影！',hint:'第 4 關：河邊有銀色的影子在游。',found:'跟住荷葉下的魚影，拿到會映出彩虹的銀鱗。'},
   talk:{f:6,n:'聽懂角角菇獸',tease:'',hint:'第 6 關：牠好像一直想跟你說什麼。',found:'變成貓以後，聽得懂角角菇獸在說什麼。'},
   tree:{f:7,n:'牆角的樹洞',tease:'',hint:'第 7 關：牆角有個很小、很小的洞。',found:'溜過睡著的菇菇守衛，鑽進樹洞後面的小房間。'},
-  chest:{f:9,n:'第四個寶箱',tease:'這裡還有第四個寶箱的味道……',hint:'第 9 關：寶箱好像不只三個。',found:'踩過肉球機關，打開只有貓找得到的第四個寶箱。'}
+  chest:{f:9,n:'第四個寶箱',tease:'魔藥師的大鍋後面，有一排小小的貓腳印……',hint:'第 9 關：魔藥師的大鍋後面藏著東西。',found:'踩過肉球機關，打開只有貓找得到的第四個寶箱。'}
 };
 const CLOUDSEC={bridge:{f:7,n:'斷掉的橋',hint:'第 7 關：橋斷了，只有會飄的東西過得去。',found:'飄過斷橋，找到橋另一邊的房間。'}};
 const secAfter=f=>Object.keys(CATSEC).find(k=>CATSEC[k].f===f&&CATSEC[k].tease);
@@ -2858,6 +2864,62 @@ function tofAfter(){const T=tof,a=$('tfact');const end=T.ec<=0||T.pc<=0||T.hand>
     const m=T.mode,w=T.onWin,q=T.onQuit;$('tfre').onclick=()=>tofStart(m,w,q);$('tfq').onclick=q;return}
   a.innerHTML=`<button class="btn" id="tfn">下一手（${T.hand+1}/${TOF.maxHands}）</button>${T.mode==='tea'?'<button class="btn ghost" id="tfq">不玩了</button>':''}`;$('tfn').onclick=()=>tofHand(false);const q=$('tfq');if(q)q.onclick=T.onQuit}
 function roomTOF(){tofStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
+/* ===== 9F 魔藥推理（試玩原型）：你和魔藥師互猜對方的祕密配方 =====
+   配方＝4 格，從 6 種植物裡選，不重複，順序有關。每回合你先猜、魔藥師再猜。
+   回饋：● 材料和位置都對；○ 材料對但位置錯。先猜中的人贏；同一回合都猜中＝平手重來。
+   最多 8 回合；都沒猜中就比最後一次的 ● 數。 */
+const MIND={slots:4,rounds:8,keys:['kaku','moon','cloud','star','bell','cat']};
+let mind=null;
+const mindFb=(g,s)=>{let b=0,w=0;g.forEach((x,i)=>{if(s[i]===x)b++;else if(s.includes(x))w++});return [b,w]};
+const mindAll=()=>{const K=MIND.keys,o=[];const rec=(a)=>{if(a.length===MIND.slots){o.push(a.slice());return}K.forEach(k=>{if(!a.includes(k)){a.push(k);rec(a);a.pop()}})};rec([]);return o};
+const mindIcon=(k,sz)=>k?plantIcon(k,sz||30):`<span class="mq">?</span>`;
+function roomMind(){
+  const c=chParams('mind');mind={stage:'set',mine:[],sec:shuf(MIND.keys.slice()).slice(0,MIND.slots),pg:[],eg:[],cur:[],cand:mindAll(),smart:c.ai,round:0};mindDraw();
+}
+function mindDraw(msg){const M=mind;
+  const row=(g,fb)=>`<div class="mrow">${g.map(k=>`<span class="mslot">${mindIcon(k,26)}</span>`).join('')}<span class="mfb">${'●'.repeat(fb[0])}${'○'.repeat(fb[1])}${'·'.repeat(MIND.slots-fb[0]-fb[1])}</span></div>`;
+  const pick4=(arr)=>`<div class="mrow cur">${Array.from({length:MIND.slots},(_,i)=>`<button class="mslot" data-ms="${i}">${mindIcon(arr[i],26)}</button>`).join('')}</div>
+    <div class="mpal">${MIND.keys.map(k=>`<button class="mk" data-mk="${k}" ${arr.includes(k)?'disabled':''}>${plantIcon(k,30)}<small>${PLANTS[k].n}</small></button>`).join('')}</div>`;
+  if(M.stage==='set'){
+    openSheet(`<h2>🧪 魔藥推理</h2><div class="bosstalk"><span>🧙</span><p>「我們來比一比：你藏一個配方，我也藏一個。誰先猜出對方的，誰就贏。」</p></div>
+    <p class="sub">先決定<b>你的祕密配方</b>：4 格，6 種植物選 4 種，不重複，順序有關。點格子可以清掉。</p>${pick4(M.mine)}
+    <div class="row"><button class="btn" id="mok" ${M.mine.length<MIND.slots||M.mine.includes(undefined)?'disabled':''}>藏好了</button><button class="btn ghost" id="mrnd">隨便選</button></div>`);
+    mindBind(M.mine);$('mrnd').onclick=()=>{M.mine=shuf(MIND.keys.slice()).slice(0,MIND.slots);mindDraw()};
+    $('mok').onclick=()=>{M.stage='play';mindDraw()};return}
+  const eb=M.eg.length?Math.max(...M.eg.map(x=>x.fb[0])):0,pb=M.pg.length?Math.max(...M.pg.map(x=>x.fb[0])):0;
+  const over=M.stage==='over';
+  openSheet(`<h2>🧪 魔藥推理</h2><p class="sub">第 ${Math.min(M.round+1,MIND.rounds)} / ${MIND.rounds} 回合・● 材料和位置都對　○ 材料對、位置錯</p>
+  <div class="mgrid"><div><div class="mh">你的推理 <b>${pb}/4</b></div>${M.pg.map(x=>row(x.g,x.fb)).join('')||'<p class="sub">還沒猜</p>'}</div>
+  <div><div class="mh">魔藥師的破解進度 <b class="${eb>=3?'hot':''}">${eb}/4</b></div>${M.eg.map(x=>row(x.g,x.fb)).join('')||'<p class="sub">還沒猜</p>'}
+  <div class="mmine">你的祕密：${M.mine.map(k=>plantIcon(k,18)).join('')}</div></div></div>
+  ${msg?`<div class="bosstalk"><span>🧙</span><p>${msg}</p></div>`:''}
+  ${over?'':`<p class="sub">輪到你猜魔藥師的配方：</p>${pick4(M.cur)}<div class="row"><button class="btn" id="mgo" ${M.cur.filter(Boolean).length<MIND.slots?'disabled':''}>試試這個配方</button></div>`}
+  <div class="row" id="mend"></div>`);
+  if(!over){mindBind(M.cur);$('mgo').onclick=mindGuess}
+}
+function mindBind(arr){
+  $('panel').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const i=[0,1,2,3].find(i=>!arr[i]);if(i==null)return;arr[i]=b.dataset.mk;mindDraw()});
+  $('panel').querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{arr[+b.dataset.ms]=undefined;mindDraw()});
+}
+function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).length<MIND.slots)return;
+  const pf=mindFb(g,M.sec);M.pg.push({g,fb:pf});M.cur=[];
+  // 魔藥師猜：從「跟目前所有回饋都吻合」的配方裡挑（聰明程度看難度）
+  M.cand=M.cand.filter(c=>M.eg.every(x=>{const f=mindFb(x.g,c);return f[0]===x.fb[0]&&f[1]===x.fb[1]}));
+  const eg=Math.random()<M.smart&&M.cand.length?pick(M.cand):shuf(MIND.keys.slice()).slice(0,MIND.slots);
+  const ef=mindFb(eg,M.mine);M.eg.push({g:eg,fb:ef});M.round++;
+  const pw=pf[0]===MIND.slots,ew=ef[0]===MIND.slots;
+  let res=null,msg='';
+  if(pw&&ew){res='tie';msg='「……我們同時猜中了？平手。再來一次吧。」'}
+  else if(pw){res='win';msg='「被你猜中了！這可是我最得意的配方。」'}
+  else if(ew){res='lose';msg='「找到了。你的配方是……這個，對吧？」'}
+  else if(M.round>=MIND.rounds){const pb=pf[0],eb=ef[0];res=pb>eb?'win':pb<eb?'lose':'tie';msg=res==='win'?'「時間到。你比我接近一點……算你贏。」':res==='lose'?'「時間到。我比較接近，這次是我贏。」':'「時間到，一樣接近。平手，再來。」'}
+  else msg=ef[0]>=3?'「嗯……我好像快猜到了。」':pf[0]>=3?'「你……靠得很近了。」':pick(['「換你了。」','「嗯哼。」','「有意思。」']);
+  if(!res){mindDraw(msg);return}
+  M.stage='over';mindDraw(msg);const e=$('mend');
+  if(res==='tie'){e.innerHTML='<button class="btn" id="mre">再來一次（不扣冒險力）</button>';$('mre').onclick=roomMind;return}
+  if(res==='lose'){e.innerHTML='<button class="btn" id="mfl">知道了</button>';$('mfl').onclick=()=>roomFail('<p>魔藥師先猜出了你的配方。</p>');return}
+  S.run.data={tries:M.round};e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>`,{gold:fx('star')?50:25,gems:1});
+}
 /* 守護者戰第一階段 */
 function roomBJ(){bjStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
 /* 守護者戰第三階段：長老的祕密 */
