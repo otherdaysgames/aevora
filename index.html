@@ -635,6 +635,26 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .fsil{opacity:.75}.fsil b{letter-spacing:2px}
 .formpic img[src*="form_cat"]{max-height:150px}
 @media(prefers-reduced-motion:reduce){.secbtn,.glowbtn,.gspot.glow,.pcard,.snme.walk img{animation:none}}
+/* ---- v1.0b 浮雲 ---- */
+.secbtn.cloud{background:linear-gradient(180deg,#8fb4d8,#6a8fb8)!important}
+.float{position:relative;height:220px;border-radius:16px;overflow:hidden;margin:8px 0;background:linear-gradient(180deg,#9cc8e8 0%,#cfe6f2 60%,#eaf4f0 100%);touch-action:none;user-select:none}
+.fltsky{position:absolute;inset:0;background:radial-gradient(ellipse 60px 18px at 20% 30%,#fff9 60%,#fff0),radial-gradient(ellipse 80px 20px at 75% 18%,#fff8 60%,#fff0),radial-gradient(ellipse 70px 16px at 55% 70%,#fff7 60%,#fff0);background-size:360px 220px;animation:fltsky 14s linear infinite}
+@keyframes fltsky{from{background-position:0 0}to{background-position:-360px 0}}
+.fltme{position:absolute;transform:translate(-50%,-50%);z-index:3;transition:filter .2s}
+.fltme.ouch{filter:drop-shadow(0 0 6px #e08a8a) brightness(.95);animation:shk .4s}
+.fit{position:absolute;transform:translate(-50%,-50%);z-index:2;font-size:24px;line-height:1}
+.fit img{width:34px;height:34px;object-fit:contain}
+.fit.dew{filter:drop-shadow(0 0 6px #fff)}
+.fwind{position:absolute;transform:translate(-50%,-50%);width:80px;height:70px;border-radius:40px;background:repeating-linear-gradient(0deg,#7ab8e055 0 3px,#0000 3px 12px);animation:fwind .8s linear infinite;z-index:1}
+@keyframes fwind{from{background-position:0 0}to{background-position:0 -24px}}
+.flthud{position:absolute;left:8px;right:8px;top:6px;display:flex;gap:8px;align-items:center;z-index:4;font-size:14px;color:#3f4a5a}
+.flthud span{background:#fffc;border-radius:10px;padding:1px 8px}
+.fltbar{flex:1;height:6px;border-radius:3px;background:#fff8}.fltbar b{display:block;height:100%;width:0;border-radius:3px;background:#D9B778}
+.fltxt{position:absolute;transform:translate(-50%,-50%);font-size:15px;color:#5a3f2c;z-index:5;animation:fltxt .8s ease-out forwards}
+@keyframes fltxt{to{transform:translate(-50%,-180%);opacity:0}}
+#flthold.on{filter:brightness(1.15);transform:scale(.98)}
+.poticon{object-fit:contain}
+@media(prefers-reduced-motion:reduce){.fltsky,.fwind{animation:none}}
 </style>
 </head>
 <body>
@@ -664,7 +684,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.11.1'};
+const BUILD={devAllowed:true,ver:'v0.12.0'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -693,10 +713,11 @@ const POTIONS={
   dream:{n:'預知夢藥水',k:['dream','myst'],p:45,d:'今晚的夢，也許是明天的事。'},
   smile:{n:'微笑香露',k:['lure','heal'],p:40,d:'聞到的人會忍不住對你笑。'},
   dew:{n:'晨露魔藥',k:['myst','lure'],p:40,ae:1,d:'清晨森林的味道。冒險力 +1。',need:['kaku','bell']},
-  stardew:{n:'星露魔藥',k:['vigor','dream'],p:90,ae:2,d:'瓶子裡有一小片星空。冒險力 +2。',need:['star','moon']},
+  stardew:{n:'星露魔藥',k:['vigor','dream'],p:90,ae:2,d:'瓶子裡有一小片星空。冒險力 +2。',need:['star','moon'],alt:(m,u)=>u.stardust&&u.moon},
   catform:{n:'貓咪變身藥',k:['heal','myst'],p:0,d:'變成貓咪，鑽進小小的洞。',form:1,need:['cat','kaku']},
   cloudform:{n:'浮雲變身藥',k:['calm','lure'],p:0,d:'變成一朵雲，飄過斷掉的橋。',form:1,need:['cloud','bell']},
   catsense:{n:'貓的第六感',k:['myst','heal'],p:70,d:'喝下去，會突然知道東西藏在哪裡。占卜師很想要。',need:['catnip','kaku'],hint:'線索：需要只有貓找得到的材料……'},
+  dreamcloud:{n:'夢遊雲朵藥',k:['dream','calm'],p:80,d:'喝下去，夢裡會變成一朵雲，到處飄著玩。睡不著的人最想要。',need:['clouddew','moon'],hint:'線索：需要只有雲收集得到的露水……'},
   silver:{n:'銀鱗香露',k:['calm','lure'],p:70,d:'一點點銀色的香氣，聞到的人會安靜下來聽你說話。',need:['scale','bell'],hint:'線索：需要河裡閃著銀光的東西……'}
 };
 const HIDDEN={
@@ -1081,7 +1102,8 @@ function brew(){
   let res=null,id=null;
   for(const [k,h] of Object.entries(HIDDEN)){if(h.test(meth,use)){id=k;res={n:h.n,d:h.d,hidden:1};break}}
   if(!res){
-    for(const [k,p] of Object.entries(POTIONS)){
+    for(const [k,p] of Object.entries(POTIONS).sort((a,b)=>(b[1].need?1:0)-(a[1].need?1:0))){
+      if(p.alt&&p.alt(meth,use)){id=k;res=p;break}
       const okKey=p.k.length===1?(top===p.k[0]&&(!sec||ord[0][1]>=ord[1][1]*2)):((top===p.k[0]&&sec===p.k[1])||(top===p.k[1]&&sec===p.k[0]));
       if(okKey){
         if(p.need&&!p.need.every(n=>use[n])) continue;
@@ -1803,7 +1825,7 @@ function openSettings(){
 
 /* ---------- 圖示 ---------- */
 function plantIcon(k,s){
-  if(MATS[k])return USE_ART?`<img class="maticon" src="${MATS[k].img}" width="${s}" height="${s}" alt="">`:`<span style="font-size:${s*.7}px">${MATS[k].i}</span>`;
+  if(MATS[k])return USE_ART&&MATS[k].img?`<img class="maticon" src="${MATS[k].img}" width="${s}" height="${s}" alt="">`:`<span style="font-size:${s*.7}px">${MATS[k].i}</span>`;
   const c=PLANTS[k].c;
   const body={
     kaku:`<path d="M10 26 q0 -14 14 -14 q14 0 14 14z" fill="${c}"/><path d="M16 14 l-2 -6 M32 14 l2 -6" stroke="${c}" stroke-width="3" stroke-linecap="round"/><rect x="20" y="26" width="8" height="12" rx="3" fill="#f7f1e8"/>`,
@@ -1815,7 +1837,9 @@ function plantIcon(k,s){
   }[k];
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
 }
+const POT_IMG={dreamcloud:'assets/pot_dreamcloud.webp'};
 function potIcon(id,s){
+  if(USE_ART&&POT_IMG[id])return `<img class="poticon" src="${POT_IMG[id]}" width="${s}" height="${s}" alt="">`;
   const col={dew:'#bfe3c8',stardew:'#8fa8e8',sleep:'#8aa4e8',energy:'#f0b35c',salve:'#9fd4a8',brave:'#f08a6c',dream:'#b9aed9',smile:'#f3a6c8',catform:'#f7f1e8',cloudform:'#cfe9ee',catsense:'#b48ae0',silver:'#bcd3e8',jam:'#ffd36b',tear:'#d8e4f0',memory:'#ADDDE5',fail:'#7a8a5a',none:'#4a4266'}[id]||'#ADDDE5';
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="6" width="8" height="8" rx="2" fill="#c49a6c"/><path d="M19 14 h10 v6 q9 5 9 14 q0 10 -14 10 q-14 0 -14 -10 q0 -9 9 -14z" fill="${col}" stroke="#f7f1e8" stroke-opacity=".5"/><ellipse cx="18" cy="30" rx="3" ry="6" fill="#fff" opacity=".35"/></svg>`;
 }
@@ -1934,7 +1958,7 @@ const FORMS={
     perk:'貓鼻子、貓耳朵：第 1、4、9 關過關後可以聞聞看有沒有祕密；第 6 關聽得懂角角菇獸說話；第 7 關可以溜進牆角的樹洞。（每關也會多聞到一株植物）',
     room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
   cloudform:{n:'一朵小雲',badge:'☁ 浮雲形態',pic:()=>'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
-    perk:'高空的風：每過一關，風會把亮晶晶的東西吹到你身邊（+6 金幣）。第 7 關可以飄過斷掉的橋。',
+    perk:'會飄：第 3 關封印上方有雲縫；第 4 關可以直接飄過河；第 7 關穿過斷橋；第 8 關從天上看蘑菇洞。下雨天也許會遇到誰。（每關也會撿到 6 金幣）',
     room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
 };
 function enterForest(start){
@@ -1982,17 +2006,20 @@ function roomCreature(){
 /* 策略選擇 */
 function roomChoice(){
   const r=S.run;const sec=r.form&&!r.secretDone;
-  const secTxt=r.form==='catform'?'牆角的樹洞（只有貓咪鑽得進去，但門口有守衛）':'斷掉的橋（只有雲飄得過去）';
+  const secTxt=r.form==='catform'?'牆角的樹洞（只有貓咪鑽得進去，但門口有守衛）':'斷掉的橋（只有雲飄得過去，但橋下的風很亂）';
   openSheet(`<h2>岔路</h2><p class="sub">左邊的小路很安靜；右邊的岔路一閃一閃的，好像放著命運牌寶箱。</p>
   <div class="list"><button class="item" id="safe" style="text-align:left;color:inherit"><span style="font-size:28px">🌿</span><div class="t"><b>安靜的小路</b><small>穩穩地撿到一些植物和金幣</small></div></button>
   <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">✨</span><div class="t"><b>發光的岔路</b><small>三張命運牌選一張，獎勵有大有小</small></div></button>
+  ${r.form==='cloudform'&&S.rain&&!(S.formSec||{}).rainkid?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span style="font-size:28px">🌧</span><div class="t"><b>岔路邊有一朵小小的雨雲在哭</b><small>只有雲聽得懂它說話</small></div></button>`:''}
   ${sec?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`:''}</div>`);
   $('safe').onclick=()=>{const a=randPlant();roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>',{gold:15,inv:{[a]:2}})};
   $('glow').onclick=roomChest;
+  const rk=$('rainkid');if(rk)rk.onclick=()=>{secMark('rainkid');S.mems.push('（雨雲小孩）'+RAINKID.replace(/<br>/g,' '));save();sys('雨雲小孩',`<span class="mem">${RAINKID}</span><br><br>它在你身邊下了一場很小的雨，然後開心地飄走了。<br>得到記憶碎片（魔法書可以重看）`);roomChoice()};
   const s=$('secret');if(s)s.onclick=()=>{if(r.form==='catform'&&!r.sneakOK){sneakGame({quit:roomChoice,win:()=>{r.sneakOK=true;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
+    if(r.form==='cloudform'&&r.floatGot==null){floatGame({title:'斷掉的橋',intro:'斷橋下面的風很亂，還卡著好多荊棘。穿過去，橋的另一邊在發光。',lv:'hard',quit:roomChoice,win:got=>{r.floatGot=got;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     let catBonus=null;if(r.form==='catform'){const dup=secHad('tree');secMark('tree');if(!dup)catBonus=1}
-    const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,{catnip:1});h+='<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>'}rd(h,rw)};
-    if(r.form==='cloudform')secMark('bridge');
+    const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,catBonus===1?{catnip:1}:catBonus);h+=catBonus===1?'<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>':'<p class="sub formperk">☁ 斷橋下的亂流裡，閃著好多星屑。</p>'}rd(h,rw)};
+    if(r.form==='cloudform'){const dup=secHad('bridge');secMark('bridge');if(!dup&&r.floatGot!=null)catBonus={stardust:floatAmt(r.floatGot,FLOAT.hard)}}
     r.secretDone=true;if(S.secret){roomDone_(r.form==='catform'?'<p>你又鑽進了那個小洞。小房間裡多了一個沒見過的小鈴鐺，和一小袋發亮的石頭。白貓聞了聞：「……有人來過。」</p>':'<p>你又飄過了斷橋。橋的另一邊，雲裡藏著一個小小的星星罐子。</p>',{gold:20,gems:1});return}S.secret=true;roomDone_(`<p>${r.form==='catform'?'你鑽過小洞，':'你飄過斷橋，'}來到一間很小的房間。牆上掛著一幅畫：這間小屋、一隻白貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">✦ 找到隱藏房間！</p>`,{gold:80,gems:5,seeds:{kaku:2}})};
 }
 /* 翻牌配對 */
@@ -2067,7 +2094,10 @@ function roomRiver(){
   <div class="river"><div class="rgrid">${d.g.map((n,i)=>{const goal=i===15;return `<button class="rm ${mv.includes(i)?'can':'no'} ${d.path.includes(i)?'been':''} ${goal?'goal':''}" data-i="${i}" ${mv.includes(i)?'':'tabindex="-1"'}>${goal?'<span>對岸</span>':`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M6 28 q0 -18 18 -18 q18 0 18 18z" fill="${mv.includes(i)?'#e7d9ff':'#c9b8ec'}"/><rect x="18" y="28" width="12" height="12" rx="4" fill="#f7f1e8"/></svg><em>${n}</em>`}</button>`}).join('')}</div>
   <div class="token" style="left:${(d.pos%4)*25}%;top:${((d.pos/4)|0)*25}%"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path d="M8 40 q0 -22 16 -22 q16 0 16 22z" fill="#f7f1e8"/><path d="M12 22 l3 -10 l7 8z M26 20 l7 -8 l3 10z" fill="#f7f1e8"/><circle cx="19" cy="29" r="2" fill="#302A48"/><circle cx="29" cy="29" r="2" fill="#302A48"/></svg>${d.pos?`<b class="tknum">${cur}</b>`:''}</div></div>
   <p class="sub" id="rinfo">${d.pos===0?`白貓站在起點的蘑菇「<b>${cur}</b>」上，可以走剛好 ${cur} 步。`:`白貓站在蘑菇「<b>${cur}</b>」上，下一步要走剛好 <b>${cur}</b> 步。`}跳了 ${d.steps} 次。${mv.length?(nx<0?'<br>這條路已經走不到對岸了，回到起點換一條路吧。':''):'<br>這顆蘑菇哪裡都走不到了！回到起點重新走吧。'}</p>
-  <div class="row"><button class="btn ghost" id="rback">回到起點</button>${nx>=0&&mv.length?'<button class="btn ghost" id="rhint">🐾 白貓提示</button>':''}</div>`);
+  <div class="row">${r.form==='cloudform'?'<button class="btn secbtn cloud" id="rfly">☁ 直接從河上飄過去</button>':''}<button class="btn ghost" id="rback">回到起點</button>${nx>=0&&mv.length?'<button class="btn ghost" id="rhint">🐾 白貓提示</button>':''}</div>`);
+  const fl=$('rfly');if(fl)fl.onclick=()=>floatGame({title:'從河上飄過去',intro:'河面上的風很涼。順著風飄過去，順便收集水面上的雲之露。',lv:'river',quit:roomRiver,
+    win:(got,c)=>{const dup=secHad('over');secMark('over');d.steps=d.best;const rw={gold:20,gems:1,inv:{kaku:1}};if(!dup)rw.inv.clouddew=floatAmt(got,c);
+      roomDone(`<p>你輕飄飄地越過整條河，蘑菇們抬頭看著你，一臉不服氣。白貓在後面一顆一顆跳過來：「……作弊。」</p>${dup?'':'<p class="sub formperk">☁ 河風裡的雲之露凝在你身上。</p>'}`,rw)}});
   const hb=$('rhint');if(hb)hb.onclick=()=>{const b=$('panel').querySelector(`.rm[data-i="${nx}"]`);if(b)b.classList.add('hint');hb.disabled=true;$('rinfo').insertAdjacentHTML('beforeend','<br>白貓用尾巴指了指閃著星星的那顆。')};
   $('panel').querySelectorAll('.rm.can').forEach(b=>b.onclick=()=>{
     d.pos=+b.dataset.i;d.steps++;if(!d.path.includes(d.pos))d.path.push(d.pos);
@@ -2213,10 +2243,11 @@ function roomDone(html,reward){
   const cp=f%5===0&&f<OPEN_FLOORS;
   r.floor++;save();refreshBar();
   const nextOpen=r.floor<=OPEN_FLOORS;
-  const sk=r.form==='catform'&&secAfter(f),secB=sk&&!(r.sec||{})[sk]?`<button class="btn secbtn" id="sec">🐾 ${CATSEC[sk].tease}</button>`:'';
+  const sk=r.form==='catform'?secAfter(f):r.form==='cloudform'&&f===CLOUDSEC2.seam.f?'seam':'';
+  const secB=sk&&!(r.sec||{})[sk]?`<button class="btn secbtn ${r.form==='cloudform'?'cloud':''}" id="sec">${r.form==='cloudform'?'☁ '+CLOUDSEC2[sk].tease:'🐾 '+CATSEC[sk].tease}</button>`:'';
   openSheet(`<h2>第 ${f} 關・過關！</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}${cp?`<p class="sub">✦ 到達存檔點！下次可以從第 ${f+1} 關出發。</p>`:''}
   ${secB?`<div class="row" style="margin-top:12px">${secB}</div>`:''}<div class="row" style="margin-top:${secB?6:14}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再挑戰一次</button><button class="btn ghost" id="home">回家休息</button></div>`);
-  const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>playSecret(sk);
+  const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
   $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
   $('home').onclick=leaveTower;
 }
@@ -2364,6 +2395,74 @@ function sneakGame(o){
   setTimeout(tick,40);
 }
 const formCatImg=()=>USE_ART?'<img src="assets/form_cat.webp" alt="變成貓的你">':'🐱';
+/* ---------- v1.0b 浮雲型態 ----------
+   專屬動作「飄」：按住往上、放開往下，順著氣流收集東西。碰到荊棘只會被彈開、掉一點東西，不會失敗。 */
+const CLOUDSEC2={
+  seam:{f:3,n:'封印上方的雲縫',tease:'封印上方有一道雲縫……飄上去看看',hint:'第 3 關：封印上方好像有風吹進來。',found:'飄進封印上方的雲縫，收集雲之露。'},
+  over:{f:4,n:'從河上飄過去',tease:'',hint:'第 4 關：會飄的話，好像不用跳蘑菇。',found:'不用跳蘑菇，順著河風直接飄到對岸。'},
+  bridge:{f:7,n:'斷掉的橋',tease:'',hint:'第 7 關：橋斷了，只有會飄的東西過得去。',found:'穿過斷橋下的亂流，找到橋另一邊的房間和星屑。'},
+  sky:{f:8,n:'從天上看蘑菇洞',tease:'',hint:'第 8 關：從高處往下看，也許看得到更多。',found:'從天上看得到所有洞，金色蘑菇變多了。'},
+  rainkid:{f:7,n:'雨雲小孩',tease:'',hint:'第 7 關：下雨天，岔路上好像有誰在哭。',found:'下雨天遇到迷路的雨雲小孩，聽它說了一個故事。',rain:1}
+};
+Object.assign(MATS,{
+  clouddew:{n:'雲之露',a:['calm','dream'],c:'#d6ecf5',d:'雲縫裡凝結的露水，喝起來像午睡。',img:null,i:'💧'},
+  stardust:{n:'星屑',a:['vigor','myst'],c:'#f3e2a8',d:'高空的風帶下來的星星碎片。可以代替星星番茄做星露魔藥。',img:'assets/mat_stardust.webp',i:'✨'}
+});
+const FLOAT={easy:{len:16,spd:70,thorn:.16,item:'clouddew',need:5},river:{len:14,spd:75,thorn:.2,item:'clouddew',need:4},hard:{len:20,spd:88,thorn:.32,item:'stardust',need:6}};
+const cloudPic=(s)=>`<svg viewBox="0 0 64 44" width="${s}" height="${s*44/64}" aria-hidden="true"><ellipse cx="32" cy="40" rx="20" ry="3" fill="#0001"/><circle cx="20" cy="26" r="12" fill="#f7fbfd"/><circle cx="44" cy="26" r="13" fill="#f7fbfd"/><circle cx="32" cy="18" r="14" fill="#fff"/><rect x="12" y="24" width="42" height="14" rx="7" fill="#f7fbfd"/><circle cx="27" cy="25" r="1.8" fill="#4a4266"/><circle cx="38" cy="25" r="1.8" fill="#4a4266"/><path d="M30 29 q2.5 2 5 0" stroke="#4a4266" stroke-width="1.3" fill="none"/><circle cx="23" cy="29" r="2.2" fill="#f3b4c4" opacity=".6"/><circle cx="42" cy="29" r="2.2" fill="#f3b4c4" opacity=".6"/></svg>`;
+function floatGame(o){
+  const c=FLOAT[o.lv||'easy'],W=360,H=220,X=70;
+  const g={y:110,vy:0,hold:false,t:0,got:0,hit:0,items:[],winds:[],done:false,next:600,nextW:1500,inv:0};
+  openSheet(`<h2>☁ ${o.title}</h2><p class="sub">${o.intro}<br><b>按住</b>往上飄，<b>放開</b>慢慢往下。收集${MATS[c.item].n}，躲開荊棘（碰到只會被彈開、掉一點）。藍色的氣流會把你往上推。</p>
+  <div class="float" id="flt"><div class="fltsky"></div><div class="fltme" id="fltme">${cloudPic(56)}</div><div class="flthud"><span id="fltgot">${MATS[c.item].i} 0</span><i class="fltbar"><b id="fltbar"></b></i></div></div>
+  <div class="row"><button class="btn" id="flthold" style="flex:1;touch-action:none">按住：往上飄</button><button class="btn ghost" id="fltq">不飄了</button></div>`);
+  const st=$('flt'),me=$('fltme'),btn=$('flthold');
+  const pos=(el,x,y)=>{el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%'};
+  const down=e=>{e.preventDefault();g.hold=true;btn.classList.add('on')},up=()=>{g.hold=false;btn.classList.remove('on')};
+  [btn,st].forEach(el=>{el.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,up))});
+  $('fltq').onclick=()=>{g.done=true;o.quit()};
+  const spawn=()=>{const thorn=Math.random()<c.thorn;const y=20+Math.random()*(H-40);
+    const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn?'<svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 2 l4 12 l12 -4 l-8 10 l10 8 l-13 -1 l-1 13 l-5 -12 l-9 9 l3 -13 l-12 -3 l12 -5z" fill="#7a5a6a"/><circle cx="20" cy="20" r="6" fill="#5a3f4f"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':'<svg viewBox="0 0 24 30" width="22" height="28"><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="#bfe3f5" stroke="#fff" stroke-width="1.5"/><ellipse cx="9" cy="19" rx="2" ry="3.5" fill="#fff" opacity=".8"/></svg>';
+    st.appendChild(el);g.items.push({el,x:W+20,y,thorn});pos(el,W+20,y)};
+  const spawnW=()=>{const el=document.createElement('div');el.className='fwind';st.appendChild(el);const y=60+Math.random()*120;g.winds.push({el,x:W+40,y});pos(el,W+40,y)};
+  let last=performance.now();
+  const tick=()=>{
+    if(g.done||!document.body.contains(st))return;
+    const now=performance.now(),dt=Math.min(60,now-last)/1000;last=now;g.t+=dt;
+    let lift=0;g.winds.forEach(w=>{w.x-=c.spd*dt*.8;pos(w.el,w.x,w.y);if(Math.abs(w.x-X)<40&&Math.abs(w.y-g.y)<45)lift=-160});
+    g.vy+=(g.hold?-420:260)*dt+lift*dt;g.vy=Math.max(-170,Math.min(150,g.vy));g.y+=g.vy*dt;
+    if(g.y<16){g.y=16;g.vy=0}if(g.y>H-18){g.y=H-18;g.vy=0}
+    pos(me,X,g.y);me.style.transform=`translate(-50%,-50%) rotate(${g.vy/14}deg)`;g.inv=Math.max(0,g.inv-dt);me.classList.toggle('ouch',g.inv>0);
+    if(g.t*1000>g.next&&g.t<c.len-1.5){spawn();g.next=g.t*1000+520+Math.random()*520}
+    if(g.t*1000>g.nextW&&g.t<c.len-2){spawnW();g.nextW=g.t*1000+2600+Math.random()*1600}
+    for(let i=g.items.length-1;i>=0;i--){const it=g.items[i];it.x-=c.spd*dt;pos(it.el,it.x,it.y);
+      if(Math.abs(it.x-X)<26&&Math.abs(it.y-g.y)<24){
+        if(it.thorn){if(g.inv<=0){g.hit++;g.inv=1;g.vy=it.y>g.y?-150:150;if(g.got>0){g.got--;}cgFloatTxt(st,X,g.y,'-1')}}
+        else{g.got++;cgFloatTxt(st,X,g.y-20,'+1');it.el.remove();g.items.splice(i,1);continue}}
+      if(it.x<-30){it.el.remove();g.items.splice(i,1)}}
+    g.winds=g.winds.filter(w=>{if(w.x<-60){w.el.remove();return false}return true});
+    $('fltgot').textContent=`${MATS[c.item].i} ${g.got}`;$('fltbar').style.width=Math.min(100,g.t/c.len*100)+'%';
+    if(g.t>=c.len){g.done=true;st.classList.add('win');setTimeout(()=>o.win(g.got,c),600);return}
+    setTimeout(tick,30);
+  };
+  setTimeout(tick,30);
+}
+function cgFloatTxt(st,x,y,t){const e=document.createElement('b');e.className='fltxt';e.textContent=t;e.style.left=(x/360*100)+'%';e.style.top=(y/220*100)+'%';st.appendChild(e);setTimeout(()=>e.remove(),800)}
+/* 收集量 → 材料數：至少 1 份，不會空手 */
+const floatAmt=(got,c)=>got>=c.need?3:got>=Math.ceil(c.need/2)?2:1;
+function cloudSecDone(id,html,rw){
+  const r=S.run;if(!r)return;const dup=secHad(id);const first=secMark(id);
+  if(dup)rw=null;else giveReward(rw);save();refreshBar();
+  openSheet(`<div class="dh">CLOUD SECRET</div><h2>☁ ${CLOUDSEC2[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}
+  <div class="row" style="margin-top:12px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="home">回家休息</button></div>`);
+  const g=$('go');if(g)g.onclick=floorIntro;$('home').onclick=leaveTower;
+}
+function playCloudSecret(id){
+  const back=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
+  if(id==='seam')floatGame({title:'封印上方的雲縫',intro:'封印上方有一道細細的雲縫，裡面飄著亮晶晶的露水。',lv:'easy',quit:back,
+    win:(got,c)=>cloudSecDone('seam',`<p>你在雲縫裡收集到 ${got} 顆露水，它們在你身體裡凝成一小瓶。白貓抬頭看你：「……你下來的時候，記得不要下雨在我頭上。」</p>`,{inv:{clouddew:floatAmt(got,c)}})});
+}
+const RAINKID='雨雲小孩縮成一團，抽抽噎噎地說：「我在找一個會唱歌的人。她以前每次下雨，都會打開小屋的窗戶，對著我唱歌……後來窗戶再也沒有打開過。」<br>它看見你身邊的白貓，忽然不哭了：「那隻貓！那隻貓以前都趴在窗台上，跟著歌搖尾巴！」';
 /* ---------- 魔法 21 點（蘑菇長老的專屬遊戲） ----------
    52 張牌，A=1 或 11，JQK=10。長老不到 17 一定抽。平手重打，三戰兩勝。不下注、不扣任何東西，輸了可以馬上重來。 */
 const BJ={dealer:17,need:2};
@@ -2494,8 +2593,8 @@ function openFormBook(){
   openSheet(`<h2>變身圖鑑</h2><p class="sub">喝下變身藥進低語森林，才找得到的祕密。</p>
   <div class="fbhd">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<div><b>貓咪型態・凝凝</b><small>貓鼻子、貓耳朵、鑽得進小洞。找到 ${nC} / ${Object.keys(CATSEC).length}</small></div></div>
   <div class="list">${Object.entries(CATSEC).map(([k,c])=>ent(k,c)).join('')}</div>
-  <div class="fbhd"><span class="cloudme" style="font-size:40px">☁</span><div><b>浮雲型態</b><small>飄得過斷掉的橋。更多祕密下一個版本開放。</small></div></div>
-  <div class="list">${ent('bridge',CLOUDSEC.bridge)}</div>
+  <div class="fbhd"><span class="cloudme" style="font-size:40px">☁</span><div><b>浮雲型態</b><small>按住往上飄、放開往下。找到 ${Object.keys(CLOUDSEC2).filter(k=>fs[k]).length} / ${Object.keys(CLOUDSEC2).length}</small></div></div>
+  <div class="list">${Object.entries(CLOUDSEC2).map(([k,c])=>ent(k,c)).join('')}</div>
   <h2 style="margin-top:14px;font-size:18px">變身材料</h2><div class="list">${Object.entries(MATS).map(([k,m])=>`<div class="item">${plantIcon(k,36)}<div class="t"><b>${m.n}</b><small>${ingAttr(k)}・${m.d}</small></div><span class="n">×${S.inv[k]||0}</span></div>`).join('')}</div>
   <p style="margin-top:12px"><button class="btn ghost" id="fbb">回到魔法書</button></p>`);
   $('fbb').onclick=openBook;
@@ -2548,7 +2647,8 @@ function roomRush(p){
   const r=S.run;
   r.data={score:0,s2:p.s2,s3:p.s3,pass:p.pass,left:p.time,holes:Array(9).fill(null),hits:0,bad:0,ended:false};
   const d=r.data;
-  const draw=()=>`<h2>蘑菇大暴走</h2><p class="sub">點<b>頭上有角</b>的蘑菇（+1），金色的 +2，<b>沒角的毒菇</b>別碰（-1）。${p.runner?'有些蘑菇會換洞亂跑！':''}<br>過關要 ${p.pass} 分。</p>
+  const cl=r.form==='cloudform';
+  const draw=()=>`<h2>蘑菇大暴走</h2>${cl?'<p class="sub formperk">☁ 從天上往下看，每個洞都看得清清楚楚。金色蘑菇變多了！</p>':''}<p class="sub">點<b>頭上有角</b>的蘑菇（+1），金色的 +2，<b>沒角的毒菇</b>別碰（-1）。${p.runner?'有些蘑菇會換洞亂跑！':''}<br>過關要 ${p.pass} 分。</p>
   <div class="rushbar"><i id="rtime" style="width:100%"></i></div><p class="rushsc">分數 <b id="rsc">0</b></p>
   <div class="holes" id="rush">${d.holes.map((_,i)=>`<button class="hole" data-h="${i}"><span></span></button>`).join('')}</div>`;
   openSheet(draw());
@@ -2565,9 +2665,9 @@ function roomRush(p){
     d.holes.forEach((m,i)=>{if(m&&t>=m.until){d.holes[i]=null;paint(i)}
       else if(m&&p.runner&&m.k!=='bad'&&!m.moved&&t>=m.at+450&&Math.random()<.25){const free=d.holes.map((x,j)=>x?-1:j).filter(j=>j>=0);if(free.length){const j=pick(free);d.holes[j]=Object.assign(m,{moved:1});d.holes[i]=null;paint(i);paint(j)}}});
     const gap=t<T0/2?600:400;
-    if(t%gap===0){const free=d.holes.map((x,j)=>x?-1:j).filter(j=>j>=0);if(free.length){const j=pick(free);const x=Math.random();d.holes[j]={k:x<.12?'gold':x<.4?'bad':'good',at:t,until:t+(x<.12?700:1100)};paint(j)}}
+    if(t%gap===0){const free=d.holes.map((x,j)=>x?-1:j).filter(j=>j>=0);if(free.length){const j=pick(free);const x=Math.random();const gp=cl?.28:.12;d.holes[j]={k:x<gp?'gold':x<gp+.28?'bad':'good',at:t,until:t+(x<gp?700:1100)};paint(j)}}
     if(t>=T0){clearInterval(loop);d.ended=true;
-      if(d.score>=d.pass)setTimeout(()=>roomDone(`<p>你一共抓到 ${d.hits} 株蘑菇，得到 ${d.score} 分！${d.bad?`（不小心碰到 ${d.bad} 次毒菇）`:''}蘑菇們累得躺成一排。</p>`,{gold:10+d.score*2,gems:d.score>=d.s2?1:0}),300);
+      if(d.score>=d.pass)setTimeout(()=>{const rw={gold:10+d.score*2,gems:d.score>=d.s2?1:0};let ex='';if(cl){const dup=secHad('sky');secMark('sky');if(!dup){rw.inv={stardust:1};ex='<p class="sub formperk">☁ 高空的風把一顆星屑吹進你手裡。</p>'}}roomDone(`<p>你一共抓到 ${d.hits} 株蘑菇，得到 ${d.score} 分！${d.bad?`（不小心碰到 ${d.bad} 次毒菇）`:''}蘑菇們累得躺成一排。</p>${ex}`,rw)},300);
       else openSheet(`<h2>差一點！</h2><p>得到 ${d.score} 分，過關要 ${d.pass} 分。蘑菇們還在笑你呢。</p><p class="sub">沒有懲罰，可以馬上再試。</p><div class="row"><button class="btn" id="rtry">再試一次</button><button class="btn ghost" id="rhome">回家休息</button></div>`),$('rtry')&&($('rtry').onclick=()=>roomRush(p)),$('rhome')&&($('rhome').onclick=leaveTower);
     }
   },100);
