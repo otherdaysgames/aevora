@@ -512,7 +512,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.1'};
+const BUILD={devAllowed:true,ver:'v0.10.2'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -684,11 +684,11 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={bg:{day:'assets/cottage_bg_day.webp',night:'assets/cottage_bg_night.webp',rain:'assets/cottage_bg_rain.webp'},
   cat:{sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp'},
-  obj:{cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
+  obj:{bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',story:'assets/cottage_exterior_story.webp'};
 const USE_ART=true;
-if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
+if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,...ART.obj.bottle,'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
 function sceneSVG(){
   const night=S.phase>=2, f=S.fixed;
   const sky=night?['#141029','#2b2150']:S.rain?['#4c5a73','#7b88a3']:['#9fc6dc','#f3dfd2'];
@@ -724,7 +724,7 @@ function sceneSVG(){
   <image href="${bg}" x="0" y="0" width="360" height="280" preserveAspectRatio="none"/>
   ${S.rain&&!night?`<defs><clipPath id="winclip"><circle cx="90" cy="100" r="44"/></clipPath></defs><g class="rain" clip-path="url(#winclip)">${rain.replace(/x1="(\d+(\.\d+)?)" y1="(\d+)"/g,(m,x,_,y)=>`x1="${+x+10}" y1="${+y+36}"`).replace(/y2="(\d+)"/g,(m,y)=>`y2="${+y+36}"`)}</g>`:''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="247" y="52" width="82" height="150" rx="6" fill="#fff"/></g>
-  <g class="hot" data-h="bottle"><g transform="translate(0 -12)">${bottle}</g>${spark(316,98,canFix[3])}<rect class="hl" x="284" y="96" width="36" height="42" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="bottle">${f[3]?`<circle cx="302" cy="118" r="20" fill="#ffe9a8" opacity=".1"/><image href="${ART.obj.bottle[1]}" x="284" y="96" width="36" height="40"/>`:`<image href="${ART.obj.bottle[0]}" x="282" y="102" width="40" height="34"/>`}${spark(316,98,canFix[3])}<rect class="hl" x="284" y="96" width="36" height="42" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="collar"><g transform="translate(-104 34)"><path d="M332 40 v20" stroke="#6a4c39" stroke-width="2"/>${collar}</g>${spark(246,92,canFix[4])}<rect class="hl" x="210" y="72" width="40" height="40" rx="6" fill="#fff"/></g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
