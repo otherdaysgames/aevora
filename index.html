@@ -65,6 +65,7 @@
 .wname{position:absolute;transform:translate(-50%,-100%);z-index:3;pointer-events:none;font-size:12.5px;letter-spacing:1px;color:#4a3423;background:linear-gradient(#fbf4e2,#efe2c4);border:1px solid #a8865c;padding:1px 9px;border-radius:3px;white-space:nowrap;box-shadow:0 2px 4px #0003;margin-top:-1px}
 .wname.lock,.wname.fog{color:#6d5c4c;background:linear-gradient(#f1ebe0,#e2d8c8)}
 .wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
+.wmap.night .wname{color:#f3e9d6;background:linear-gradient(#3a3358,#2b2645);border-color:#b9a06a}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#4a3423}
 .wpill{position:absolute;transform:translate(-50%,0);z-index:3;pointer-events:none;font-size:10.5px;line-height:1.5;color:#5a4330;background:#fbf6ecdd;padding:0 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #0002}
 .wpill em{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;border-radius:9px;background:#c0503a;color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
 .wpill.lock,.wpill.fog{color:#7d6b5c;background:#efe9e0cc}
@@ -528,7 +529,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.10.8'};
+const BUILD={devAllowed:true,ver:'v0.10.9'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -1100,7 +1101,7 @@ function openFate(){
 /* ---------- 世界地圖（v0.9.6） ----------
    出門 → 打開地圖，點地標直接進入原本的功能。沒有走路、沒有移動時間。
    座標系 360×480（美術畫布 1440×1920，4 倍）。正式水彩地圖來了以後，換掉 WMAP.bg 和各地標的 img 就好。 */
-const WMAP={W:360,H:480,bg:'assets/map_life.webp',bgNight:'assets/map_life_night.webp',dayText:false,nightText:true,title:'遺忘之境 <i>Aevora</i>',titleAt:[80,22],
+const WMAP={W:360,H:480,bg:'assets/map_life.webp',bgNight:'assets/map_life_night.webp',dayText:false,nightText:false,title:'遺忘之境 <i>Aevora</i>',titleAt:[80,22],
   // painted map: hit box (x,y = centre, w,h) and status pill under the painted label (lx,ly)
   art:{far:{x:66,y:68,w:90,h:70,lx:78,ly:102},tower:{x:244,y:52,w:80,h:80,lx:247,ly:89},forest:{x:250,y:165,w:140,h:70,lx:298,ly:165},
        town:{x:70,y:155,w:120,h:80,lx:98,ly:197},home:{x:162,y:265,w:100,h:80,lx:169,ly:307},walk:{x:300,y:268,w:110,h:70,lx:308,ly:303}},
