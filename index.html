@@ -634,7 +634,9 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .frc{aspect-ratio:1;border:0;border-radius:8px;padding:0;font-size:20px;background:transparent;position:relative}
 .frc.tb{background:#8fb46a}.frc.ts{background:#a9a59a}.frc.tp{background:#5f9e6e;border-radius:50%}.frc.tw{background:rgba(255,255,255,.08)}
 .frc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.frc.last::after{content:'';position:absolute;inset:2px;border-radius:inherit;border:2px dashed rgba(255,255,255,.55)}
-.frc b{font-weight:400}.spsc .ofr{background:#9fd1a8;padding:2px 10px;border-radius:10px}
+.frc b{font-weight:400}.frc.sk{box-shadow:inset 0 0 0 3px #ffb3a0;animation:frsk 1s infinite alternate}@keyframes frsk{to{box-shadow:inset 0 0 0 3px #ffb3a0,0 0 8px #ff8a70}}
+.frsunk{font-style:normal;font-size:14px;opacity:.75;position:relative}.frsunk small{position:absolute;right:-8px;bottom:-4px;font-size:10px;color:#fff}.frabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.frabs .btn{padding:5px 1px;font-size:13px;margin:0}.frabs .btn small{font-size:9px}.frabs .btn[disabled]{opacity:.35}
+.frcr{position:absolute;right:1px;top:-1px;font-style:normal;font-size:13px;filter:drop-shadow(0 0 3px #bff)}.frc.gr{box-shadow:inset 0 0 0 3px #b9f5c0}.frc.sel{box-shadow:inset 0 0 0 3px #3f2e22}.spsc .ofr{background:#9fd1a8;padding:2px 10px;border-radius:10px}
 .spb{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:300px;margin:6px auto;background:#5a7a4a;padding:6px;border-radius:12px}
 .spc{aspect-ratio:1;border:0;border-radius:8px;background:#e9e0c9;padding:0;font-size:24px;position:relative;transition:background .3s}
 .spc.op{background:#D9B778}.spc.oe{background:#B9AED9}.spc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.spc.sel{box-shadow:inset 0 0 0 3px #3f2e22}
@@ -737,7 +739,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.21.0'};
+const BUILD={devAllowed:true,ver:'v0.22.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1952,7 +1954,7 @@ function openEnding(){
 /* ---------- 低語森林地下城 ---------- */
 const ROOMS={
   door:{n:'魔法石門',i:'🚪',f:'門上刻著發光的印記。'},
-  frog:{n:'青蛙渡河',i:'🐸',f:'一隻青蛙在河邊等著跟你比賽。'},
+  frog:{n:'青蛙的水晶之戰',i:'🐸',f:'河上漂著水晶，一隻青蛙在河邊等著跟你搶。'},
   spore:{n:'菇菇棋局',i:'🍄',f:'一塊 5×5 的苔蘚棋盤，兩邊各站著三朵蘑菇。'},
   simon:{n:'符文記憶',i:'🪨',f:'四塊石頭在黑暗裡輪流發光。'},
   river:{n:'蘑菇渡河',i:'🍄',f:'河上長滿了寫著數字的蘑菇。'},
@@ -2246,7 +2248,7 @@ const FLOORS={
   1:{pool:'memory',mod:'match',p:{pairs:3,title:'入口的石門'},t:'新區域探索',sub:'新的區域。先熟悉一下這裡的魔法吧。'},
   2:{pool:'observe',mod:'spot',p:{theme:'cat'},t:'觀察力挑戰',sub:'一排白貓坐得整整齊齊……咦，好像混進了一隻假貓？'},
   3:{pool:'puzzle',mod:'potion',t:'魔法組合',sub:'一道魔法封印擋住去路。'},
-  4:{mod:'frog',t:'青蛙渡河',sub:'前面是一條河，河上有石頭和荷葉。一隻青蛙正在岸邊伸懶腰。'},  // 2026-12-12 改成和青蛙比賽的試玩版
+  4:{mod:'frog',t:'青蛙的水晶之戰',sub:'河上漂著幾顆發光的水晶。一隻青蛙正在岸邊伸懶腰。'},  // 2026-12-12 改成和青蛙比賽的試玩版
   5:{mod:'spore',mini:'guard',t:'菇菇棋局',sub:'一隻戴著小頭盔的蘑菇擋在門口：「站住！我是菇菇守門員！」'},  // 原本是倒序符文記憶；2026-12-12 改成菇菇棋局試玩
   6:{mod:'creature',t:'魔法生物奇遇',sub:'草叢裡有東西在動……'},
   7:{mod:'choice',t:'策略選擇',sub:'路在這裡分成兩條。'},
@@ -2340,7 +2342,7 @@ const CH={
   bj:{n:'魔法 21 點',fail:'三局兩勝落敗',luck:true,cost:0,
     easy:{stand:15},normal:{stand:17},hard:{stand:18},
     stars:d=>d.stars||2,s3:'2:0 獲勝'},
-  frog:{n:'青蛙渡河',fail:'青蛙先到對岸',cost:1,easy:{ai:.5,block:0,head:0},normal:{ai:.85,block:1,head:0},hard:{ai:.7,block:1,head:1},stars:d=>!d?1:d.left>=3?3:d.left>=2?2:1,s3:'到對岸時青蛙還差 3 跳以上'},
+  frog:{n:'青蛙的水晶之戰',fail:'青蛙先帶著水晶過河',cost:1,easy:{ai:.55,save:1,look:0},normal:{ai:.85,save:1,look:1},hard:{ai:.95,save:.6,look:1},stars:d=>!d?1:d.turns<=12?3:d.turns<=17?2:1,s3:'12 回合內過河'},
   spore:{n:'菇菇棋局',fail:'地盤比守門員少',cost:1,easy:{ai:.45,look:0},normal:{ai:.8,look:0},hard:{ai:.95,look:1},stars:d=>!d?1:d.margin>=5?3:d.margin>=2?2:1,s3:'地盤贏 5 格以上'},
   mind:{n:'魔藥推理',fail:'魔藥師先猜中',easy:{ai:.35},normal:{ai:.6},hard:{ai:.9},stars:d=>!d||!d.tries?1:d.tries<=4?3:d.tries<=6?2:1,s3:'4 次內猜中'},
   tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏的時候護盾還有 8 點以上'},
@@ -3041,55 +3043,125 @@ function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).len
   if(res==='lose'){e.innerHTML='<button class="btn" id="mfl">知道了</button>';$('mfl').onclick=()=>roomFail('<p>魔藥師先猜出了你的配方。</p>');return}
   S.run.data={tries:M.round};e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>`,{gold:fx('star')?50:25,gems:1});
 }
-/* ===== 4F 青蛙渡河（試玩原型，2026-12-12）：和青蛙搶同一條河 =====
-   河是 5 欄 × 6 排，上下是岸。🪨 石頭一直都在；🍃 荷葉被踩過、離開後就會沉下去。
-   你先跳，青蛙再跳（普通、困難時青蛙的路近 1 跳，要搶荷葉擋牠）：每次往 8 個方向跳 1 格，只能跳到石頭、荷葉或岸上，不能跳到對方站的格子。
-   誰先到對岸誰贏。荷葉會沉，所以可以搶走青蛙要走的荷葉、擋住牠的路。 */
-const FROG={cols:5,rows:6,stone:.14,pad:.42,maxTurns:24};
+/* ===== 4F 青蛙的水晶之戰（試玩原型 v3，2026-12-12，使用者的 B＋C 規格） =====
+   棋盤：5 欄 × 7 排河面，上下是岸。左右對稱開局。河上有 5 顆水晶 💎。
+   勝利：拿到 3 顆水晶，再跳到對岸。（5 顆只夠一個人拿到 3 顆，所以一定要搶。）
+   每回合只能做一件事：
+     跳　　：往 8 個方向跳 1 格（荷葉、石頭、岸邊）
+     大跳　：直線跳 2 格，可以跨過水面或對方（每場 2 次）
+     水波　：把一片沒人的荷葉往上下左右推 1 格（上面的水晶會跟著走）（每場 3 次）
+     生長　：在任一格水面長出一片荷葉（每場 1 次）
+     下沉　：讓一片沒人的荷葉沉下去（每場 1 次）
+   荷葉被踩過、離開後就會沉（石頭不會）。
+   卡住保護：輪到你時如果完全不能動、也沒有能力可用，身邊會自動冒出一片荷葉（不算回合優勢，只是避免死局）。
+   24 回合還沒分出勝負：比水晶數，再比離對岸的距離；一樣就平手重來。 */
+const FROG={cols:5,rows:7,maxTurns:24,need:3,crystals:5,ab:{big:2,wave:3,grow:1,sink:1},
+  tile:{side:{stone:.1,pad:.42},mid:{stone:.12,pad:.6}}};
+const FRAB={jump:{n:'跳',d:'相鄰 1 格'},big:{n:'大跳',d:'直線跳 2 格'},wave:{n:'水波',d:'推動一片荷葉'},grow:{n:'生長',d:'水面長出荷葉'},sink:{n:'下沉',d:'弄沉一片荷葉'}};
 let frog=null;
-const FRDIR=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-function frOk(B,r,c){return r>=0&&c>=0&&r<=FROG.rows+1&&c<FROG.cols&&B.g[r][c]!=='w'}
-function frDist(B,from,block){const R=FROG.rows+2,seen=new Set([from.join()]);let q=[from],d=0;
-  while(q.length){const nq=[];for(const [r,c] of q){if(r===0)return d;for(const [dr,dc] of FRDIR){const rr=r+dr,cc=c+dc,k=rr+','+cc;if(!frOk(B,rr,cc)||seen.has(k)||(block&&block.join()===k))continue;seen.add(k);nq.push([rr,cc])}}q=nq;d++}
-  return 99}
-function frMoves(B,who){const me=who==='p'?B.p:B.e,ot=who==='p'?B.e:B.p;
-  return FRDIR.map(([dr,dc])=>[me[0]+dr,me[1]+dc]).filter(([r,c])=>frOk(B,r,c)&&!(r===ot[0]&&c===ot[1]))}
-function frGen(head){head=head||0;for(let t=0;t<400;t++){const R=FROG.rows+2,g=[];for(let r=0;r<R;r++){g.push([]);for(let c=0;c<FROG.cols;c++){if(r===0||r===R-1){g[r].push('b');continue}const x=Math.random();g[r].push(x<FROG.stone?'s':x<FROG.stone+FROG.pad?'p':'w')}}
-    const B={g,p:[R-1,1],e:[R-1,3]};const dp=frDist(B,B.p),de=frDist(B,B.e);
-    if(dp<99&&de<99&&de===dp-head&&dp<=FROG.rows+2){return B}}
-  const R=FROG.rows+2,g=Array.from({length:R},(_,r)=>Array.from({length:FROG.cols},()=>r===0||r===R-1?'b':'p'));return {g,p:[R-1,1],e:[R-1,3]}}
-function frStep(B,who,to){const me=who==='p'?B.p:B.e;const [r,c]=me;if(B.g[r][c]==='p')B.g[r][c]='w';if(who==='p')B.p=to.slice();else B.e=to.slice();B.last=[[r,c],to]}
-function frAI(){const B=frog,ms=frMoves(B,'e');if(!ms.length)return null;
-  if(Math.random()>B.c.ai)return pick(ms);
-  let best=1e9,bm=[];ms.forEach(m=>{const T={g:B.g.map(x=>x.slice()),p:B.p.slice(),e:B.e.slice()};frStep(T,'e',m);
-    let v=frDist(T,T.e,T.p)*10;if(B.c.block)v-=Math.min(frDist(T,T.p,T.e),20)*4;v+=Math.random();if(v<best){best=v;bm=[m]}});return bm[0]}
-function roomFrog(){const c=chParams('frog');const B=frGen(c.head);frog=Object.assign(B,{c,turn:0,busy:false,over:false,last:null,line:'一隻戴著葉子帽的青蛙跳到你旁邊：「呱！比賽誰先過河！先說好，荷葉踩過就會沉喔。」'});frDraw()}
-function frDraw(){const B=frog,R=FROG.rows+2;const tg=B.over||B.busy?[]:frMoves(B,'p');const ts=new Set(tg.map(x=>x.join()));
-  const dp=frDist(B,B.p,B.e),de=frDist(B,B.e,B.p);
-  let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];
-    const lst=B.last&&B.last.some(x=>x.join()===k);
-    cells+=`<button class="frc t${t}${ts.has(k)?' tg':''}${lst?' last':''}" data-fr="${k}">${B.p.join()===k?'<b class="frp">🧒</b>':B.e.join()===k?'<b>🐸</b>':t==='s'?'🪨':t==='p'?'🍃':''}</button>`}
-  openSheet(`<h2>🐸 青蛙渡河</h2><div class="bosstalk"><span>🐸</span><p>${B.line}</p></div>
-  <div class="spsc"><span class="op">你還要 ${dp<99?dp:'？'} 跳</span><small>第 ${B.turn+1} 回合</small><span class="ofr">青蛙還要 ${de<99?de:'？'} 跳</span></div>
-  <div class="frb"><div class="frbank">對岸（終點）</div>${cells}<div class="frbank">出發的岸邊</div></div>
-  <p class="sub">${B.over?'':B.busy?'青蛙在想……':'點發亮的格子跳過去（8 個方向都可以，一次 1 格）。🪨 石頭不會沉，🍃 荷葉離開後就沉了。'}</p>
+const FRDIR=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],FR4=[[-1,0],[1,0],[0,-1],[0,1]];
+const frR=()=>FROG.rows+2;
+const frIn=(r,c)=>r>=0&&c>=0&&r<frR()&&c<FROG.cols;
+const frRiver=(r,c)=>r>0&&r<frR()-1&&c>=0&&c<FROG.cols;
+function frWalk(B,r,c){return frIn(r,c)&&B.g[r][c]!=='w'}
+function frOcc(B,r,c){return (B.p[0]===r&&B.p[1]===c)||(B.e[0]===r&&B.e[1]===c)}
+function frBFS(B,from,avoid){const R=frR(),C=FROG.cols,d=Array.from({length:R},()=>Array(C).fill(99));d[from[0]][from[1]]=0;let q=[from];
+  while(q.length){const nq=[];for(const [r,c] of q)for(const [dr,dc] of FRDIR){const rr=r+dr,cc=c+dc;if(!frWalk(B,rr,cc)||d[rr][cc]<99||(avoid&&avoid[0]===rr&&avoid[1]===cc))continue;d[rr][cc]=d[r][c]+1;nq.push([rr,cc])}q=nq}return d}
+// 計畫成本：還要幾跳才能「拿夠水晶＋到對岸」（貪心：先拿最近的水晶）
+function frPlan(B,who){const me=who==='p'?B.p:B.e,ot=who==='p'?B.e:B.p;let need=FROG.need-(who==='p'?B.pc:B.ec),cur=me,tot=0;const left=new Set(B.cr);
+  while(need>0){const d=frBFS(B,cur,ot);let best=null,bd=99;left.forEach(k=>{const [r,c]=k.split(',').map(Number);if(d[r][c]<bd){bd=d[r][c];best=k}});
+    if(!best){tot+=40*need;break}tot+=bd;left.delete(best);cur=best.split(',').map(Number);need--}
+  const d=frBFS(B,cur,ot);let g=99;for(let c=0;c<FROG.cols;c++)g=Math.min(g,d[0][c]);return tot+(g<99?g:30)}
+function frDistGoal(B,who){const me=who==='p'?B.p:B.e,ot=who==='p'?B.e:B.p;const d=frBFS(B,me,ot);let g=99;for(let c=0;c<FROG.cols;c++)g=Math.min(g,d[0][c]);return g}
+function frGen(){const R=frR(),C=FROG.cols,mc=2;
+  for(let t=0;t<800;t++){const g=Array.from({length:R},()=>Array(C).fill('w'));
+    for(let r=0;r<R;r++)for(let c=0;c<=mc;c++){let v;if(r===0||r===R-1)v='b';else{const P=c===mc?FROG.tile.mid:FROG.tile.side,x=Math.random();v=x<P.stone?'s':x<P.stone+P.pad?'p':'w'}g[r][c]=v;g[r][C-1-c]=v}
+    // 水晶：中間 1 顆（河中央）＋ 左右對稱 2 對
+    const rA=1+Math.floor(Math.random()*2),rB=5+Math.floor(Math.random()*2),cA=Math.random()<.5?0:1,cB=cA===0?1:0;
+    const cr=[[4,mc],[rA,cA],[rA,C-1-cA],[rB,cB],[rB,C-1-cB]];cr.forEach(([r,c])=>{if(g[r][c]==='w')g[r][c]='p'});
+    const B={g,cr:new Set(cr.map(x=>x.join())),p:[R-1,1],e:[R-1,C-2],pc:0,ec:0};
+    const d=frBFS(B,B.p);if(!cr.every(([r,c])=>d[r][c]<99)||Math.min(...d[0])>=99)continue;
+    const leaves=g.flat().filter(x=>x==='p').length;if(leaves<12||leaves>20)continue;
+    return B}
+  return null}
+function frTargets(B,who,mode){const me=who==='p'?B.p:B.e;const out=[];
+  if(mode==='jump')FRDIR.forEach(([dr,dc])=>{const r=me[0]+dr,c=me[1]+dc;if(frWalk(B,r,c)&&!frOcc(B,r,c))out.push([r,c])});
+  if(mode==='big')FRDIR.forEach(([dr,dc])=>{const r=me[0]+2*dr,c=me[1]+2*dc;if(frWalk(B,r,c)&&!frOcc(B,r,c))out.push([r,c])});
+  if(mode==='wave'||mode==='sink')for(let r=1;r<frR()-1;r++)for(let c=0;c<FROG.cols;c++){if(B.g[r][c]!=='p'||frOcc(B,r,c))continue;if(mode==='sink'||FR4.some(([dr,dc])=>frRiver(r+dr,c+dc)&&B.g[r+dr][c+dc]==='w'))out.push([r,c])}
+  if(mode==='grow')for(let r=1;r<frR()-1;r++)for(let c=0;c<FROG.cols;c++)if(B.g[r][c]==='w')out.push([r,c]);
+  return out}
+function frWaveTo(B,[r,c]){const hc=B.cr.has(r+','+c);return FR4.map(([dr,dc])=>[r+dr,c+dc]).filter(([rr,cc])=>frRiver(rr,cc)&&B.g[rr][cc]==='w'&&!(hc&&B.cr.has(rr+','+cc)))}
+function frLeave(B,r,c){if(B.g[r][c]==='p')B.g[r][c]='w'}
+function frGet(B,who){const me=who==='p'?B.p:B.e,k=me.join();if(B.cr.has(k)){B.cr.delete(k);if(who==='p')B.pc++;else B.ec++;return true}return false}
+// 執行一個動作。a={t:'jump'|'big'|'wave'|'grow'|'sink', to:[r,c], to2:[r,c]}
+function frDo(B,who,a){const me=who==='p'?B.p:B.e,ab=who==='p'?B.pab:B.eab;let got=false;
+  if(a.t==='jump'||a.t==='big'){frLeave(B,me[0],me[1]);if(who==='p')B.p=a.to.slice();else B.e=a.to.slice();if(a.t==='big')ab.big--;got=frGet(B,who)}
+  else if(a.t==='wave'){const [r,c]=a.to,[r2,c2]=a.to2;B.g[r][c]='w';B.g[r2][c2]='p';const k=r+','+c;if(B.cr.has(k)){B.cr.delete(k);B.cr.add(r2+','+c2)}ab.wave--}
+  else if(a.t==='grow'){B.g[a.to[0]][a.to[1]]='p';ab.grow--}
+  else if(a.t==='sink'){const k=a.to.join();B.g[a.to[0]][a.to[1]]='w';if(B.cr.has(k)){/* 水晶不會沉：留在水面，要等有荷葉推過來或長出來才拿得到 */}ab.sink--}
+  B.last=[a.to].concat(a.to2?[a.to2]:[]);return got}
+function frWon(B,who){const me=who==='p'?B.p:B.e;return me[0]===0&&(who==='p'?B.pc:B.ec)>=FROG.need}
+function frClone(B){return {g:B.g.map(x=>x.slice()),cr:new Set(B.cr),p:B.p.slice(),e:B.e.slice(),pc:B.pc,ec:B.ec,pab:Object.assign({},B.pab),eab:Object.assign({},B.eab)}}
+function frAllActs(B,who){const ab=who==='p'?B.pab:B.eab;const acts=[];
+  frTargets(B,who,'jump').forEach(to=>acts.push({t:'jump',to}));
+  if(ab.big>0)frTargets(B,who,'big').forEach(to=>acts.push({t:'big',to}));
+  if(ab.wave>0)frTargets(B,who,'wave').forEach(to=>frWaveTo(B,to).forEach(to2=>acts.push({t:'wave',to,to2})));
+  if(ab.grow>0)frTargets(B,who,'grow').forEach(to=>acts.push({t:'grow',to}));
+  if(ab.sink>0)frTargets(B,who,'sink').forEach(to=>acts.push({t:'sink',to}));
+  return acts}
+const FRCOST={jump:0,big:3,wave:2.5,grow:3.5,sink:3.5};
+function frEval(B,who){const op=who==='p'?'e':'p';if(frWon(B,who))return 1e4;
+  const mc=who==='p'?B.pc:B.ec,oc=who==='p'?B.ec:B.pc;return (frPlan(B,op)-frPlan(B,who))*10+(mc-oc)*12}
+function frBest(B,who,c){const acts=frAllActs(B,who);if(!acts.length)return null;
+  if(Math.random()>c.ai){const j=acts.filter(a=>a.t==='jump');return j.length?pick(j):pick(acts)}
+  let best=-1e9,ba=null;acts.forEach(a=>{const T=frClone(B);frDo(T,who,a);let v=frEval(T,who)-FRCOST[a.t]*c.save+Math.random()*1.5;
+    // 防守：如果對手下一步就能贏，盡量阻止
+    if(c.look&&v<1e4){const op=who==='p'?'e':'p';if(frAllActs(T,op).some(x=>{if(x.t!=='jump'&&x.t!=='big')return false;const U=frClone(T);frDo(U,op,x);return frWon(U,op)}))v-=5000}
+    if(v>best){best=v;ba=a}});return ba}
+function frRescue(B,who){const me=who==='p'?B.p:B.e;const opts=FRDIR.map(([dr,dc])=>[me[0]+dr,me[1]+dc]).filter(([r,c])=>frRiver(r,c)&&B.g[r][c]==='w');if(!opts.length)return false;
+  opts.sort((a,b)=>a[0]-b[0]);B.g[opts[0][0]][opts[0][1]]='p';return true}
+function roomFrog(){const c=chParams('frog');const B=frGen()||frGen();
+  frog=Object.assign(B,{c,turn:0,busy:false,over:false,last:null,mode:'jump',sel:null,pab:Object.assign({},FROG.ab),eab:Object.assign({},FROG.ab),
+    line:'青蛙把一顆亮晶晶的水晶拋起來又接住：「呱！河上有 5 顆水晶。<b>先拿到 3 顆、再跳到對岸</b>的人贏。中間那顆……是我的喔。」'});frDraw()}
+function frDraw(){const B=frog,R=frR(),mode=B.mode;
+  let tg=[];if(!B.over&&!B.busy){if(mode==='wave'&&B.sel)tg=frWaveTo(B,B.sel);else tg=frTargets(B,'p',mode)}const ts=new Set(tg.map(x=>x.join()));
+  const cls=mode==='jump'||mode==='big'?'tg':mode==='grow'?'gr':'sk';
+  let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];const lst=B.last&&B.last.some(x=>x.join()===k);
+    const cr=B.cr.has(k)?'<i class="frcr">💎</i>':'';
+    const sel=B.sel&&B.sel.join()===k;
+    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?'<b class="frp">🧒</b>':B.e.join()===k?'<b>🐸</b>':t==='s'?'🪨':t==='p'?'🍃':''}${cr}</button>`}
+  const gem=n=>'◆'.repeat(Math.min(n,FROG.need))+'◇'.repeat(Math.max(0,FROG.need-n));
+  const abBtn=k=>{const n=k==='jump'?null:B.pab[k];const off=n===0;return `<button class="btn tofb ${mode===k?'':'ghost'}" data-fm="${k}" ${off?'disabled':''}>${FRAB[k].n}${n!=null?` ×${n}`:''}<small>${FRAB[k].d}</small></button>`};
+  const hint=B.over?'':B.busy?'青蛙在想……':mode==='jump'?'點發亮的格子跳過去。荷葉離開後會沉，石頭不會。':mode==='big'?'直線跳 2 格，可以跨過水或青蛙。':mode==='wave'?(B.sel?'選要把荷葉推到哪一格（上面的水晶會跟著走）。':'先點一片沒人的荷葉。'):mode==='grow'?'點一格水面，長出一片新荷葉。':'點一片沒人的荷葉讓它沉下去（水晶會留在水面）。';
+  openSheet(`<h2>🐸 青蛙的水晶之戰</h2><div class="bosstalk"><span>🐸</span><p>${B.line}</p></div>
+  <div class="spsc"><span class="op">你 ${gem(B.pc)}</span><small>${B.turn+1}/${FROG.maxTurns} 回合</small><span class="ofr">青蛙 ${gem(B.ec)}</span></div>
+  <div class="frb"><div class="frbank">對岸（拿到 3 顆水晶再跳上來）</div>${cells}<div class="frbank">出發的岸邊</div></div>
+  ${B.over||B.busy?'':`<div class="frabs">${['jump','big','wave','grow','sink'].map(abBtn).join('')}</div>`}
+  <p class="sub">${hint}${B.over?'':`<br><small>青蛙剩下：大跳 ${B.eab.big}・水波 ${B.eab.wave}・生長 ${B.eab.grow}・下沉 ${B.eab.sink}</small>`}</p>
   <div class="row" id="frend"></div>`);
   if(B.over||B.busy)return;
-  if(!tg.length){B.line='你被困住了，這回合只能等。';B.busy=true;setTimeout(frFrog,700);return}
-  $('panel').querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{const k=b.dataset.fr;if(!ts.has(k))return;frStep(B,'p',k.split(',').map(Number));
-    if(B.p[0]===0){frEnd('p');return}B.busy=true;B.line=pick(['「呱？」','「換我！」','「呱呱。」']);frDraw();setTimeout(frFrog,650)})}
-function frFrog(){const B=frog;if(!$('frend'))return;const m=frAI();
-  if(m){frStep(B,'e',m);if(B.e[0]===0){B.busy=false;frEnd('e');return}
-    const T=B.last[0];B.line=B.g[T[0]][T[1]]==='w'&&Math.random()<.5?'「呱，那片荷葉沉下去了。」':pick(['「換你了，呱。」','「呱！」','「嘿嘿。」'])}
-  else B.line='「呱……我跳不過去了。」';
+  $('panel').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{B.mode=b.dataset.fm;B.sel=null;frDraw()});
+  if(!frAllActs(B,'p').length){if(frRescue(B,'p')){B.line='你身邊的水面冒出一片小荷葉。（卡住保護）';frDraw();return}B.line='你動不了，這回合只能等。';B.busy=true;setTimeout(frFrog,700);return}
+  $('panel').querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{const to=b.dataset.fr.split(',').map(Number);
+    if(mode==='wave'&&!B.sel){if(ts.has(b.dataset.fr)){B.sel=to;frDraw()}return}
+    if(!ts.has(b.dataset.fr)){if(mode==='wave'&&B.sel){B.sel=null;frDraw()}return}
+    const a=mode==='wave'?{t:'wave',to:B.sel,to2:to}:{t:mode,to};const got=frDo(B,'p',a);B.mode='jump';B.sel=null;
+    if(frWon(B,'p')){frEnd('p');return}
+    B.busy=true;B.line=got?pick(['「呱！那顆是我要的！」','「呱……被你搶走了。」']):a.t==='wave'?'「呱？荷葉跑掉了！」':a.t==='sink'?'「呱！你把荷葉弄沉了？」':a.t==='grow'?'「哇，長出新荷葉了。」':pick(['「呱？」','「換我！」','「呱呱。」']);frDraw();setTimeout(frFrog,650)})}
+function frFrog(){const B=frog;if(!$('frend'))return;
+  if(!frAllActs(B,'e').length)frRescue(B,'e');
+  const a=frBest(B,'e',B.c);
+  if(a){const got=frDo(B,'e',a);if(frWon(B,'e')){B.busy=false;frEnd('e');return}
+    B.line=got?pick(['「呱呱！水晶到手。」','「這顆是我的了，呱。」']):a.t==='wave'?'青蛙用後腳一踢，水波把荷葉推走了：「呱嘿！」':a.t==='sink'?'青蛙跳上跳下，一片荷葉沉了下去：「呱！」':a.t==='grow'?'青蛙吹了一口氣，水面長出一片荷葉。':a.t==='big'?'青蛙用力一蹬，跳得好遠：「呱——！」':pick(['「換你了，呱。」','「呱！」','「嘿嘿。」'])}
+  else B.line='「呱……我動不了。」';
   B.turn++;B.busy=false;
-  if(B.turn>=FROG.maxTurns||(!frMoves(B,'p').length&&!frMoves(B,'e').length)){const dp=frDist(B,B.p,B.e),de=frDist(B,B.e,B.p);frEnd(dp<de?'p':dp>de?'e':'t');return}
+  if(B.turn>=FROG.maxTurns){const s=(B.pc-B.ec)||(frDistGoal(B,'e')-frDistGoal(B,'p'));frEnd(s>0?'p':s<0?'e':'t');return}
   frDraw()}
-function frEnd(w){const B=frog;B.over=true;const de=frDist(B,B.e,B.p);
-  B.line=w==='p'?'「呱！你居然先到了！」':w==='e'?'「呱呱！我先到啦！」':'「呱……我們都過不去。這次不算，再比一次！」';frDraw();const e=$('frend');
+function frEnd(w){const B=frog;B.over=true;
+  B.line=w==='p'?'「呱！你帶著三顆水晶過河了……下次我不會輸的。」':w==='e'?'「呱呱！三顆水晶，加上對岸，我贏啦！」':'「呱……天黑了，誰都沒贏。再比一次！」';frDraw();const e=$('frend');
   if(w==='t'){e.innerHTML='<button class="btn" id="frre">再來一次（不扣冒險力）</button>';$('frre').onclick=roomFrog;return}
-  if(w==='e'){e.innerHTML='<button class="btn" id="frfl">知道了</button>';$('frfl').onclick=()=>roomFail('<p>青蛙先跳到了對岸。</p>');return}
-  S.run.data={left:de>=99?5:de};e.innerHTML='<button class="btn" id="frwin">繼續</button>';$('frwin').onclick=()=>roomDone(`<p>你比青蛙先到了對岸。</p>`,{gold:fx('star')?50:25,gems:1})}
+  if(w==='e'){e.innerHTML='<button class="btn" id="frfl">知道了</button>';$('frfl').onclick=()=>roomFail('<p>青蛙先帶著水晶過河了。</p>');return}
+  S.run.data={turns:B.turn+1};e.innerHTML='<button class="btn" id="frwin">繼續</button>';$('frwin').onclick=()=>roomDone(`<p>你拿到 ${B.pc} 顆水晶，先過了河。</p>`,{gold:fx('star')?50:25,gems:1})}
 /* ===== 5F 菇菇棋局（試玩原型，2026-12-12）：5×5 孢子地盤 =====
    你和菇菇守門員各有 3 朵蘑菇。輪流走一朵：直線或斜線走 1～2 格，不能穿過其他蘑菇。
    走過和停下的格子都會染成自己的顏色（可以蓋掉對方的）。各走 10 步後（守門員先走，你最後走），地盤多的人贏。沒有特殊地形。 */
