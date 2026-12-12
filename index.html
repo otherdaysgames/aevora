@@ -624,6 +624,10 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .tofb small{display:block;font-size:10px;opacity:.75;font-weight:400;margin-top:1px}
 .tofsteps{display:flex;justify-content:center;gap:3px;font-size:10.5px;color:#cbb79a;margin-bottom:4px}.tofsteps span{padding:1px 5px;border-radius:8px}.tofsteps span.on{background:#D9B778;color:#3f2e22;font-weight:700}
 .rulesq{float:right;margin:-4px 0 4px 8px;padding:2px 10px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c;font-family:inherit}
+.rgoal{font-size:19px;font-weight:700;text-align:center;margin:6px 0 10px;color:#3f2e22}
+.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}.rchip{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.3}.rchip span{display:block;font-size:24px;margin-bottom:2px}
+.rwl{display:flex;gap:6px;margin:10px 0}.rwl span{flex:1;background:#fbf6ec;border-radius:10px;padding:6px;text-align:center;font-size:13px}
+.rmore{font-size:12.5px;line-height:1.6;margin:4px 0 10px;color:#5a3f2c}.rmore summary{cursor:pointer;color:#8a6a4c}
 .rulesov{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.rulesbox{background:#f3e9d6;color:#3f2e22;border-radius:16px;padding:14px;max-width:380px;width:100%;max-height:85vh;overflow:auto}
 .tofpot small{font-weight:400;font-size:11px;opacity:.8}
 .mdline{display:flex;align-items:center;gap:6px;justify-content:center;margin:3px 0}.mdline small{color:#ffe9a8;font-size:11px;min-width:24px}
@@ -631,7 +635,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .mdsp{display:flex;gap:4px;width:100%;margin-top:4px}.mdsp .btn{flex:1;padding:5px 2px;font-size:12.5px}.mdsp .btn[disabled]{opacity:.4}
 .mdpeek{text-align:center;color:#ffe9a8;font-size:12px;margin:2px 0}.mdpeek b{background:#fbf6ec;color:#3f2e22;border-radius:4px;padding:0 6px}
 .tofpot{text-align:center;font-weight:700;color:#ffe9a8;margin:2px 0;letter-spacing:.05em}.tofchips{font-size:24px!important}
-.frb{max-width:290px;margin:6px auto;background:#5b8fb0;border-radius:12px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.frb{max-width:250px;margin:6px auto;background:#5b8fb0;border-radius:12px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 .frbank{grid-column:1/-1;text-align:center;font-size:11px;color:#fff;opacity:.85}
 .frc{aspect-ratio:1;border:0;border-radius:8px;padding:0;font-size:20px;background:transparent;position:relative}
 .frc.tb{background:#8fb46a}.frc.ts{background:#a9a59a}.frc.tp{background:#5f9e6e;border-radius:50%}.frc.tw{background:rgba(255,255,255,.08)}
@@ -741,7 +745,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.23.0'};
+const BUILD={devAllowed:true,ver:'v0.23.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3125,7 +3129,7 @@ function frRescue(B,who){const me=who==='p'?B.p:B.e;const opts=FRDIR.map(([dr,dc
   opts.sort((a,b)=>a[0]-b[0]);B.g[opts[0][0]][opts[0][1]]='p';return true}
 function roomFrog(){const c=chParams('frog');const B=frGen()||frGen();
   frog=Object.assign(B,{c,turn:0,busy:false,over:false,last:null,mode:'jump',sel:null,pab:Object.assign({},FROG.ab),eab:Object.assign({},FROG.ab),
-    line:'青蛙把一顆亮晶晶的水晶拋起來又接住：「呱！河上有 5 顆水晶。<b>先拿到 3 顆、再跳到對岸</b>的人贏。中間那顆……是我的喔。」'});frDraw()}
+    line:'「呱！拿 3 顆 💎 再過河。中間那顆是我的！」'});frDraw()}
 function frDraw(){const B=frog,R=frR(),mode=B.mode;
   let tg=[];if(!B.over&&!B.busy){if(mode==='wave'&&B.sel)tg=frWaveTo(B,B.sel);else tg=frTargets(B,'p',mode)}const ts=new Set(tg.map(x=>x.join()));
   const cls=mode==='jump'||mode==='big'?'tg':mode==='grow'?'gr':'sk';
@@ -3138,7 +3142,7 @@ function frDraw(){const B=frog,R=frR(),mode=B.mode;
   const hint=B.over?'':B.busy?'青蛙在想……':mode==='jump'?'點發亮的格子跳過去。荷葉離開後會沉，石頭不會。':mode==='big'?'直線跳 2 格，可以跨過水或青蛙。':mode==='wave'?(B.sel?'選要把荷葉推到哪一格（上面的水晶會跟著走）。':'先點一片沒人的荷葉。'):mode==='grow'?'點一格水面，長出一片新荷葉。':'點一片沒人的荷葉讓它沉下去（水晶會留在水面）。';
   openSheet(`<h2>🐸 青蛙的水晶之戰</h2><div class="bosstalk"><span>🐸</span><p>${B.line}</p></div>
   <div class="spsc"><span class="op">你 ${gem(B.pc)}</span><small>${B.turn+1}/${FROG.maxTurns} 回合</small><span class="ofr">青蛙 ${gem(B.ec)}</span></div>
-  <div class="frb"><div class="frbank">對岸（拿到 3 顆水晶再跳上來）</div>${cells}<div class="frbank">出發的岸邊</div></div>
+  <div class="frb"><div class="frbank">對岸（帶 3 顆 💎 上岸）</div>${cells}<div class="frbank">出發的岸邊</div></div>
   ${B.over||B.busy?'':`<div class="frabs">${['jump','big','wave','grow','sink'].map(abBtn).join('')}</div>`}
   <p class="sub">${hint}${B.over?'':`<br><small>青蛙剩下：大跳 ${B.eab.big}・水波 ${B.eab.wave}・生長 ${B.eab.grow}・下沉 ${B.eab.sink}</small>`}</p>
   <div class="row" id="frend"></div>`);
@@ -3664,11 +3668,11 @@ const CGEV={
 };
 function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k);else if(g==='yarn')cgYarn(k);else if(g==='roof')cgRoof(k)}
 /* ===== 每個小遊戲第一次玩之前的規則頁（使用者 2026-12-12 15:04：「遊戲一開始就要明確的先寫出規則」） =====
-   rulesGate(id,start)：沒看過這個遊戲的規則（S.rulesSeen[id]）就先顯示規則頁，按「知道了」才開始。
+   rulesGate(id,start)：沒看過這個遊戲的規則（S.rulesSeen2[id]）就先顯示規則頁，按「知道了」才開始。
    遊戲進行中，畫面右上角有「？規則」可以再打開（蓋在遊戲上面，不會重開遊戲）。
    命運之桌 A/B 版有自己的規則頁（tofRules / mdRules），不在這裡。 */
 const DGLOSE='輸了會扣 1 點冒險力，可以馬上再挑戰。';
-const RULES={
+const RULES_MORE={
   match:{t:'翻牌配對',goal:'把所有成對的印記找出來。',how:['點兩張牌翻開；一樣的就會留著，不一樣會蓋回去。','記住翻過的位置，越少次配完越好。'],win:'全部配完就過關。翻牌次數越少，星星越多。',lose:'翻牌次數用完還沒配完。'+DGLOSE},
   spot:{t:'找不同',goal:'找出混在裡面、不一樣的那一個。',how:['沒有時間限制，慢慢看。','點你覺得不一樣的那一個。'],win:'找到就過關。一次都沒點錯就是三星。',lose:'點錯超過可以錯的次數。'+DGLOSE},
   simon:{t:'符文記憶',goal:'記住石頭發光的順序，照著點回去。',how:['先看石頭一個一個發光。','輪到你時照同樣的順序點。有一輪要倒過來點，畫面會提醒你。','一共 3 輪，一輪比一輪長。'],win:'3 輪都點對就過關。一次都沒記錯就是三星。',lose:'記錯超過可以錯的次數。'+DGLOSE},
@@ -3689,16 +3693,40 @@ const RULES={
   fly:{t:'蝴蝶追逐戰',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
   fish:{t:'午後的小魚池',goal:'陪白貓撈魚。',how:['點水面，白貓就會伸爪去撈。','影子越大，可能越有料。'],win:'撈到越多越好。',lose:'不會失敗。'}
 };
+const RULES={
+  match:{g:"找出成對的印記",k:[["👆", "翻兩張"], ["✅", "一樣就留下"], ["🧠", "記住位置"]],w:"全部配完",l:"翻牌次數用完"},
+  spot:{g:"找出不一樣的那一個",k:[["👀", "慢慢看"], ["👆", "點不一樣的"]],w:"找到它",l:"點錯太多次"},
+  simon:{g:"記住發光順序",k:[["✨", "看石頭發光"], ["👆", "照順序點"], ["🔄", "有一輪要倒著點"]],w:"3 輪都點對",l:"記錯太多次"},
+  river:{g:"跳到右下角的對岸",k:[["🔢", "數字＝走幾步"], ["➡️", "上下左右可轉彎"], ["💡", "亮的走得到"]],w:"到對岸",l:"跳的次數用完"},
+  potion:{g:"調出封印要的魔藥",k:[["📜", "看封印要哪兩種"], ["🌿", "選植物下鍋"]],w:"最強的兩種剛好對",l:"機會用完"},
+  rush:{g:"時間內拿夠分數",k:[["🍄", "有角 +1"], ["✨", "金色 +2"], ["☠️", "沒角 −1"]],w:"分數夠",l:"時間到分數不夠"},
+  mind:{g:"先猜出魔藥師的配方",k:[["🤫", "藏好你的配方"], ["🔁", "輪流猜"], ["●", "位置也對"], ["○", "材料對位置錯"]],w:"先猜中",l:"魔藥師先猜中"},
+  spore:{g:"地盤比守門員大",k:[["🍄", "選一朵蘑菇"], ["↗️", "直線或斜線 1～2 格"], ["🎨", "走過就是你的"]],w:"10 步後格子多",l:"格子比較少"},
+  frog:{g:"拿 3 顆 💎 再到對岸",k:[["🐸", "跳 1 格"], ["⤴️", "大跳 2 格 ×2"], ["🌊", "推荷葉 ×3"], ["🌱", "長荷葉 ×1"], ["🫧", "沉荷葉 ×1"], ["🍃", "荷葉踩過會沉"]],w:"帶 3 顆過河",l:"青蛙先過河"},
+  sniff:{g:"聞出藏東西的地方",k:[["👃", "點一處聞聞"], ["🔥", "味道越濃越近"]],w:"找到了",l:""},
+  paw:{g:"每塊石板踩一次",k:[["🐾", "只能走旁邊"], ["🚫", "不能重複踩"]],w:"全部踩完",l:""},
+  pad:{g:"跟好魚影",k:[["👀", "盯著荷葉"], ["👆", "點牠躲的那片"]],w:"猜中越多越好",l:""},
+  sneak:{g:"偷偷走進樹洞",k:[["✋", "按住前進"], ["❗", "守衛醒了就放手"]],w:"走到樹洞",l:""},
+  float:{g:"飄到另一邊",k:[["✋", "按住往上"], ["👇", "放開往下"], ["🌵", "小心荊棘"]],w:"收集露水",l:""},
+  hide:{g:"找出躲起來的白貓",k:[["👂", "看耳朵尾巴"], ["👆", "點牠躲的地方"]],w:"越快越好",l:""},
+  yarn:{g:"陪白貓玩毛線球",k:[["🧶", "拖著毛線球跑"], ["🐱", "白貓會追"]],w:"玩得越開心越好",l:""},
+  roof:{g:"幫白貓跳過屋頂",k:[["👆", "點一下跳"], ["✋", "按久跳更高"]],w:"走得越遠越好",l:""},
+  fly:{g:"跟蝴蝶打招呼",k:[["🦋", "點蝴蝶"], ["🐾", "碰到就算"]],w:"碰到越多越好",l:""},
+  fish:{g:"陪白貓撈魚",k:[["👆", "點水面"], ["🐟", "影子大有料"]],w:"撈越多越好",l:""}
+};
 let RULESNOW=null,rulesShowing=false;
-function rulesHtml(id){const R=RULES[id];return `<div class="tofrule"><b>目標</b>${R.goal}</div><div class="tofrule"><b>怎麼玩</b>${R.how.map(x=>'・'+x).join('<br>')}</div><div class="tofrule"><b>怎麼贏</b>${R.win}</div><div class="tofrule"><b>${/不會失敗|沒有失敗|沒關係|只會退回/.test(R.lose)?'會失敗嗎':'怎麼算輸'}</b>${R.lose}</div>`}
+function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]&&!CH[id].noFail&&!CH[id].luck;
+  return `<div class="rgoal">🎯 ${R.g}</div><div class="rchips">${R.k.map(([i,t])=>`<div class="rchip"><span>${i}</span>${t}</div>`).join('')}</div>
+  <div class="rwl"><span>🏆 ${R.w}</span>${R.l?`<span>💔 ${R.l}${cost?'（−1 冒險力）':''}</span>`:'<span>🌼 不會失敗</span>'}</div>
+  ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
 function rulesGate(id,start){if(!RULES[id]){RULESNOW=null;start();return}
-  S.rulesSeen=S.rulesSeen||{};if(S.rulesSeen[id]){RULESNOW=id;start();return}
-  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2>📜 ${RULES[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
-  $('rulok').onclick=()=>{S.rulesSeen[id]=1;save();RULESNOW=id;start()}}
+  S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]){RULESNOW=id;start();return}
+  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2>📜 ${RULES_MORE[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
+  $('rulok').onclick=()=>{S.rulesSeen2[id]=1;save();RULESNOW=id;start()}}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
   const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
 window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
-  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px">📜 ${RULES[id].t}・規則</h3>${rulesHtml(id)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
+  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px">📜 ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);
