@@ -629,6 +629,13 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .mdsp{display:flex;gap:4px;width:100%;margin-top:4px}.mdsp .btn{flex:1;padding:5px 2px;font-size:12.5px}.mdsp .btn[disabled]{opacity:.4}
 .mdpeek{text-align:center;color:#ffe9a8;font-size:12px;margin:2px 0}.mdpeek b{background:#fbf6ec;color:#3f2e22;border-radius:4px;padding:0 6px}
 .tofpot{text-align:center;font-weight:700;color:#ffe9a8;margin:2px 0;letter-spacing:.05em}.tofchips{font-size:24px!important}
+.spb{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:300px;margin:6px auto;background:#5a7a4a;padding:6px;border-radius:12px}
+.spc{aspect-ratio:1;border:0;border-radius:8px;background:#e9e0c9;padding:0;font-size:24px;position:relative;transition:background .3s}
+.spc.op{background:#D9B778}.spc.oe{background:#B9AED9}.spc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.spc.sel{box-shadow:inset 0 0 0 3px #3f2e22}
+.spc.last::after{content:'';position:absolute;inset:3px;border-radius:6px;border:2px dashed rgba(63,46,34,.35)}
+@keyframes sptg{to{box-shadow:inset 0 0 0 3px #fff8d6,0 0 8px #fff3b0}}
+.spe{filter:hue-rotate(220deg) saturate(.8);display:inline-block}.spp,.spe{font-weight:400}
+.spsc{display:flex;justify-content:space-between;align-items:center;max-width:300px;margin:4px auto;font-weight:700}.spsc .op{background:#D9B778;padding:2px 10px;border-radius:10px}.spsc .oe{background:#B9AED9;padding:2px 10px;border-radius:10px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mh{font-size:13px;margin-bottom:4px}.mh b{color:#B07A32}.mh b.hot{color:#c0392b}
 .mrow{display:flex;align-items:center;gap:3px;margin:3px 0}.mslot{width:30px;height:30px;border-radius:8px;background:#efe3cb;border:1px solid #d6c3a0;display:inline-flex;align-items:center;justify-content:center;padding:0}.mrow.cur{justify-content:center;gap:8px;margin:8px 0}.mrow.cur .mslot{width:48px;height:48px}
 .mfb{font-size:12px;letter-spacing:1px;margin-left:4px;color:#3f2e22}.mq{color:#a08a6a;font-weight:700}.mmine{font-size:12px;margin-top:6px;opacity:.8}
@@ -724,7 +731,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.19.1'};
+const BUILD={devAllowed:true,ver:'v0.20.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1939,6 +1946,7 @@ function openEnding(){
 /* ---------- 低語森林地下城 ---------- */
 const ROOMS={
   door:{n:'魔法石門',i:'🚪',f:'門上刻著發光的印記。'},
+  spore:{n:'菇菇棋局',i:'🍄',f:'一塊 5×5 的苔蘚棋盤，兩邊各站著三朵蘑菇。'},
   simon:{n:'符文記憶',i:'🪨',f:'四塊石頭在黑暗裡輪流發光。'},
   river:{n:'蘑菇渡河',i:'🍄',f:'河上長滿了寫著數字的蘑菇。'},
   potion:{n:'封印的房間',i:'⚗️',f:'一道魔法封印擋住去路。'},
@@ -2232,7 +2240,7 @@ const FLOORS={
   2:{pool:'observe',mod:'spot',p:{theme:'cat'},t:'觀察力挑戰',sub:'一排白貓坐得整整齊齊……咦，好像混進了一隻假貓？'},
   3:{pool:'puzzle',mod:'potion',t:'魔法組合',sub:'一道魔法封印擋住去路。'},
   4:{pool:'puzzle',mod:'river',t:'趣味益智',sub:'前面是一條河，河上長滿蘑菇。'},
-  5:{mod:'simon',p:{reverse:true},mini:'guard',t:'小守護者試煉',sub:'一隻戴著小頭盔的蘑菇擋在門口：「站住！我是菇菇守門員！」'},
+  5:{mod:'spore',mini:'guard',t:'菇菇棋局',sub:'一隻戴著小頭盔的蘑菇擋在門口：「站住！我是菇菇守門員！」'},  // 原本是倒序符文記憶；2026-12-12 改成菇菇棋局試玩
   6:{mod:'creature',t:'魔法生物奇遇',sub:'草叢裡有東西在動……'},
   7:{mod:'choice',t:'策略選擇',sub:'路在這裡分成兩條。'},
   8:{pool:'reaction',mod:'rush',p:{time:20,pass:5,s2:9,s3:13},t:'反應力挑戰',sub:'地面在震動……好多蘑菇從洞裡冒出來了！'},
@@ -2240,7 +2248,7 @@ const FLOORS={
   10:{mod:'boss',boss:'elder',t:'森林守護者',sub:'空氣變得很安靜。有一位很老很老的存在，正在等你。'}
 };
 /* 樓主：每位連續三種不同小遊戲，中間有對話 */
-const TOFL_SAY='「第一個考驗：命運之桌。一人 10 顆命運石，最多 8 手。最後命運石比老頭子多，就算過關。」';
+const TOFL_SAY='「第一個考驗：命運之桌。今天不押石頭，我們用魔力比一比。打掉老頭子的護盾，就算過關。」';
 const BOSSES={
   elder:{n:'蘑菇長老',icon:'🍄',
     hello:'「呵呵……好久沒有客人走到這裡了。我是這片森林最老的蘑菇。想通過這裡？那就坐下來，陪老頭子打幾局牌吧。」',
@@ -2278,6 +2286,7 @@ function runMod(mod,p){
   else if(mod==='bj')roomBJ();
   else if(mod==='tof')roomTOF();
   else if(mod==='mind')roomMind();
+  else if(mod==='spore')roomSpore();
   else if(mod==='secret')roomSecret();
 }
 function playFloor(){
@@ -2323,8 +2332,9 @@ const CH={
   bj:{n:'魔法 21 點',fail:'三局兩勝落敗',luck:true,cost:0,
     easy:{stand:15},normal:{stand:17},hard:{stand:18},
     stars:d=>d.stars||2,s3:'2:0 獲勝'},
+  spore:{n:'菇菇棋局',fail:'地盤比守門員少',cost:1,easy:{ai:.45,look:0},normal:{ai:.8,look:0},hard:{ai:.95,look:1},stars:d=>!d?1:d.margin>=5?3:d.margin>=2?2:1,s3:'地盤贏 5 格以上'},
   mind:{n:'魔藥推理',fail:'魔藥師先猜中',easy:{ai:.35},normal:{ai:.6},hard:{ai:.9},stars:d=>!d||!d.tries?1:d.tries<=4?3:d.tries<=6?2:1,s3:'4 次內猜中'},
-  tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏光長老的命運石，或最後有 16 顆以上'},
+  tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏的時候護盾還有 8 點以上'},
   creature:{n:'魔法生物',noFail:true,stars:d=>d.love?3:2},
   choice:{n:'岔路',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
 };
@@ -2377,7 +2387,7 @@ function roomDone(html,reward){
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
   if(r.form&&FORMS[r.form]&&!dupRw){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(fd.clue)html+=`<p class="dreammem">寶箱底下壓著一張紙條：「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」</p>`;
-  if(fd.mini==='guard')html=`<p>守門員摘下小頭盔，擦了擦汗：「你、你居然連倒過來的都記得！……好吧，這個存檔點借你用。」</p>`+html;
+  if(fd.mini==='guard')html=`<p>守門員摘下小頭盔，擦了擦汗：「你、你的孢子居然比我多！……好吧，這個存檔點借你用。」</p>`+html;
   S.tower=S.tower||{best:0};S.tower.stars=S.tower.stars||{};S.tower.rec=S.tower.rec||{};
   const prev=D.stars[f]||0;let bonus='';D.clr[f]=1;D.best=Math.max(D.best||0,f);const noRec=ECON.hintNoRecord&&r.hint;  // 進度照算，紀錄不算
   if(noRec)html+='<p class="sub">這趟用了提示道具：可以過關，但不算三星和最佳紀錄。</p>';
@@ -2884,9 +2894,9 @@ function tofAfter(){const T=tof,a=$('tfact');const end=T.ec<=0||T.pc<=0||T.hand>
    每回合：各發 2 張（第一張是暗牌）→ 你抽牌/停牌（可花魔力用魔法）→ 長老抽牌 → 開牌。
    比較接近 21 的人贏這回合，打掉對方護盾（剛好 21 多 1）。打光對方護盾、或 5 回合後護盾多的人贏。
    魔力整場只有一份，用完就沒了。長老的表情只看他真正的牌。 */
-const MD={rounds:5,peekPerRound:1,   // 預知每回合限 1 次（使用者 13:52：預知要有次數限制）
+const MD={rounds:5,   // 每種魔法整場只能用 1 次，長老也一樣（使用者 13:58）
   shield:10,mana:10,dmg:2,dmg21:3,
-  spells:{peek:{n:'預知',c:1,d:'每回合 1 次'},back:{n:'退回',c:2,d:'把最後抽的牌放回去'},mind:{n:'窺心',c:3,d:'翻開長老的暗牌'}},
+  spells:{peek:{n:'預知',c:1,d:'偷看下一張牌'},back:{n:'退回',c:2,d:'把最後抽的牌放回去'},mind:{n:'窺心',c:3,d:'翻開長老的暗牌'}},
   elder:{easy:{stand:16,shield:8,mana:4},normal:{stand:17,shield:10,mana:6},hard:{stand:18,shield:10,mana:8}},
   stars:(ps)=>ps>=8?3:ps>=5?2:1};
 let md=null;
@@ -2895,28 +2905,28 @@ const MDL={hello:'「今天不用石頭。我們用魔力比一比。」',
 function mdRules(next){openSheet(`<div class="dh">TABLE OF FATE · 魔力對決</div><h3 style="margin:4px 0 8px">魔力對決的規則</h3>
   <div class="tofrule"><b>① 目標：21 點</b>和命運石版一樣：牌加起來越接近 21 越好，<b>超過 21 就爆了</b>。每人第一張是暗牌。</div>
   <div class="tofrule"><b>② 護盾 🛡</b>一人 ${MD.shield} 點。每回合開牌，<b>贏的人打掉對方 ${MD.dmg} 點護盾</b>（剛好 21 點打 ${MD.dmg21}）。平手不扣。</div>
-  <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌，每回合只能用 1 次<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>窺心</b>（3）翻開長老的暗牌</div>
+  <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>窺心</b>（3）翻開長老的暗牌<br><b>每種魔法整場只能用 1 次。</b>長老的退回也只有 1 次。</div>
   <div class="tofrule"><b>④ 怎麼贏</b>打光長老的護盾，或 ${MD.rounds} 回合後護盾比長老多。沒有押注，也不用石頭。長老也會用魔法喔。</div>
   <button class="btn" id="tfok" style="width:100%">知道了，開始</button>`);$('tfok').onclick=()=>{S.mdSeen=1;save();next()}}
 function mdStart(mode,onWin,onQuit){if(!S.mdSeen){mdRules(()=>mdStart(mode,onWin,onQuit));return}
   const c=MD.elder[mode==='boss'?dif():'normal']||MD.elder.normal;
   if(typeof tof!=='undefined'&&tof)tof.live=0;
-  md={mode,onWin,onQuit,c,ps:MD.shield,es:c.shield,pm:MD.mana,em:c.mana,round:0,mood:'calm',line:MDL.hello};tof={live:1,mood:'calm'};mdRound()}
+  md={mode,onWin,onQuit,c,ps:MD.shield,es:c.shield,pm:MD.mana,em:c.mana,round:0,used:{},eUsed:false,mood:'calm',line:MDL.hello};tof={live:1,mood:'calm'};mdRound()}
 function mdRound(){const T=md;T.round++;const d=[];TOF.vals.forEach(v=>{for(let i=0;i<TOF.copies;i++)d.push(v)});T.deck=shuf(d);
-  T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.phase='draw';T.peek=false;T.peekN=0;T.mind=false;T.res=null;T.pAnim=0;T.eAnim=0;T.eBack=false;
+  T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.phase='draw';T.peek=false;T.mind=false;T.res=null;T.pAnim=0;T.eAnim=0;T.eBack=false;
   if(T.round>1)T.line=pick(['「新的一回合。」','「再來。」','「洗好了。」']);mdTell();mdDraw()}
 function mdTell(){const T=md,et=tofSum(T.e);let k=et>TOF.target?'sweat':(T.phase==='draw'?et>=10:et>=19)?'relax':(T.phase==='draw'?et>=6:et>=16)?'tap':'hat';
   if(Math.random()>TOF.honest)k=pick(Object.keys(TOF_TELL).filter(x=>x!==k));T.tell=TOF_TELL[k][0];T.mood=tof.mood=TOF_TELL[k][1]}
 function mdSpell(k){const T=md,sp=MD.spells[k];if(T.phase!=='draw'||T.busy||T.pm<sp.c)return;
-  if(k==='peek'){if(T.peek||T.peekN>=MD.peekPerRound)return;T.peek=true;T.peekN++;T.line='牌堆最上面那張牌，在你眼裡亮了一下。'}
-  if(k==='back'){if(T.p.length<3)return;T.deck.push(T.p.pop());T.peek=true;T.line='你輕輕一揮手，最後那張牌飛回牌堆最上面。'}
-  if(k==='mind'){if(T.mind)return;T.mind=true;T.line='長老的暗牌在你眼裡變得透明。長老皺了一下眉頭。';T.mood=tof.mood='tense'}
-  T.pm-=sp.c;mdDraw()}
+  if(T.used[k])return;if(k==='peek'){T.peek=true;T.line='牌堆最上面那張牌，在你眼裡亮了一下。'}
+  if(k==='back'){if(T.p.length<3)return;T.deck.push(T.p.pop());T.line='你輕輕一揮手，最後那張牌飛回牌堆最上面。'}
+  if(k==='mind'){T.mind=true;T.line='長老的暗牌在你眼裡變得透明。長老皺了一下眉頭。';T.mood=tof.mood='tense'}
+  T.used[k]=1;T.pm-=sp.c;mdDraw()}
 function mdHit(){const T=md;if(T.phase!=='draw'||T.busy)return;T.p.push(T.deck.pop());T.peek=false;const v=tofSum(T.p);
   T.line=v>TOF.target?(T.pm>=2?'爆了……但你還有魔力，可以用「退回」把這張放回去。':'爆了。長老看著你的表情，眯起眼睛。'):pick(['「嗯哼。」','「再一張？」','「慢慢想。」']);mdDraw()}
 function mdStand(){const T=md;if(T.phase!=='draw'||T.busy)return;T.phase='edraw';T.busy=true;T.line='「換老頭子了。」';mdDraw();
   const c=T.c;const step=()=>{if(!$('mdact'))return;const et=tofSum(T.e);
-    if(et>TOF.target&&!T.eBack&&T.em>=2){T.eBack=true;T.em-=2;T.deck.unshift(T.e.pop());T.line=MDL.back;T.mood=tof.mood='smug';mdDraw();setTimeout(step,1000);return}
+    if(et>TOF.target&&!T.eUsed&&T.em>=2){T.eUsed=true;T.em-=2;T.deck.unshift(T.e.pop());T.line=MDL.back;T.mood=tof.mood='smug';mdDraw();setTimeout(step,1000);return}
     if(et<c.stand){T.e.push(T.deck.pop());T.line=pick(TOFL.draw);T.tell='';T.mood=tof.mood='think';mdDraw();setTimeout(step,900);return}
     T.line=pick(TOFL.stand);T.busy=false;mdShow()};setTimeout(step,800)}
 function mdShow(){const T=md;const pv=tofSum(T.p),ev=tofSum(T.e),pOk=pv<=TOF.target,eOk=ev<=TOF.target;
@@ -2930,7 +2940,7 @@ function mdDraw(){const T=md;const reveal=T.phase==='over';const pv=tofSum(T.p);
   let act='';
   if(T.phase==='draw'&&!T.busy){const S2=MD.spells;
     act=`<button class="btn tofb" id="mdh">抽牌<small>再拿一張</small></button><button class="btn tofb" id="mds">停牌<small>不拿了</small></button>
-    <div class="mdsp">${Object.keys(S2).map(k=>{const ok=T.pm>=S2[k].c&&!(k==='peek'&&(T.peek||T.peekN>=MD.peekPerRound))&&!(k==='back'&&T.p.length<3)&&!(k==='mind'&&T.mind);return `<button class="btn ghost tofb" data-sp="${k}" ${ok?'':'disabled'}>${S2[k].n} ✦${S2[k].c}<small>${S2[k].d}</small></button>`}).join('')}</div>`}
+    <div class="mdsp">${Object.keys(S2).map(k=>{const ok=!T.used[k]&&T.pm>=S2[k].c&&!(k==='back'&&T.p.length<3);return `<button class="btn ghost tofb" data-sp="${k}" ${ok?'':'disabled'}>${S2[k].n} ✦${S2[k].c}<small>${T.used[k]?'這場用過了':S2[k].d}</small></button>`}).join('')}</div>`}
   const res=T.res?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?`打掉長老 ${T.res.dmg} 點護盾`:T.res.w==='e'?`你的護盾少了 ${T.res.dmg} 點`:'平手，沒有人受傷'}</div>`:'';
   const eh=T.e.map((v,i)=>tofCard(v,i===0&&!reveal&&!T.mind,false,i,i>=T.eAnim)).join('');
   openSheet(`<div class="dh">TABLE OF FATE · 魔力對決（試玩）</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>第 ${T.round} / ${MD.rounds} 回合・<span style="font-weight:700;color:#8a4a2c">目標 21 點</span>　<a id="mdrl" style="text-decoration:underline;cursor:pointer">規則</a></small><b class="tofchips">🛡 ${T.ps} : ${T.es}</b><small>你的護盾 : 長老的護盾</small></div></div>
@@ -2965,7 +2975,7 @@ function tableStart(mode,onWin,onQuit){const v=S.tofVer||'a';
   <button class="btn tofb${v==='b'?'':' ghost'}" id="tvb" style="width:100%;margin:6px 0">B・魔力對決版<small>不押任何東西，用魔力施法、打掉對方護盾</small></button>
   <button class="btn ghost" id="tvq" style="width:100%">返回</button>`);
   $('tva').onclick=()=>{S.tofVer='a';save();tofStart(mode,onWin,onQuit)};$('tvb').onclick=()=>{S.tofVer='b';save();mdStart(mode,onWin,onQuit)};$('tvq').onclick=onQuit}
-function roomTOF(){tableStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
+function roomTOF(){mdStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
 /* ===== 9F 魔藥推理（試玩原型）：你和魔藥師互猜對方的祕密配方 =====
    配方＝4 格，從 6 種植物裡選，不重複，順序有關。每回合你先猜、魔藥師再猜。
    回饋：● 材料和位置都對；○ 材料對但位置錯。先猜中的人贏；同一回合都猜中＝平手重來。
@@ -3022,6 +3032,50 @@ function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).len
   if(res==='lose'){e.innerHTML='<button class="btn" id="mfl">知道了</button>';$('mfl').onclick=()=>roomFail('<p>魔藥師先猜出了你的配方。</p>');return}
   S.run.data={tries:M.round};e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>`,{gold:fx('star')?50:25,gems:1});
 }
+/* ===== 5F 菇菇棋局（試玩原型，2026-12-12）：5×5 孢子地盤 =====
+   你和菇菇守門員各有 3 朵蘑菇。輪流走一朵：直線或斜線走 1～2 格，不能穿過其他蘑菇。
+   走過和停下的格子都會染成自己的顏色（可以蓋掉對方的）。各走 10 步後（守門員先走，你最後走），地盤多的人贏。沒有特殊地形。 */
+const SPORE={n:5,turns:10,maxStep:2};
+let spore=null;
+const SPDIR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function spMoves(B,who){const out=[];const occ=new Set([...B.p,...B.e].map(x=>x.join()));
+  (who==='p'?B.p:B.e).forEach((pc,i)=>SPDIR.forEach(([dr,dc])=>{const path=[];for(let s=1;s<=SPORE.maxStep;s++){const r=pc[0]+dr*s,c=pc[1]+dc*s;if(r<0||c<0||r>=SPORE.n||c>=SPORE.n||occ.has(r+','+c))break;path.push([r,c]);out.push({i,to:[r,c],path:path.slice()})}}));return out}
+function spApply(B,who,m){const pcs=who==='p'?B.p:B.e;pcs[m.i]=m.to.slice();m.path.forEach(([r,c])=>B.g[r][c]=who)}
+function spCount(B,who){return B.g.flat().filter(x=>x===who).length}
+function spClone(B){return {g:B.g.map(r=>r.slice()),p:B.p.map(x=>x.slice()),e:B.e.map(x=>x.slice())}}
+function spGain(B,who,m){let v=0;m.path.forEach(([r,c])=>{const x=B.g[r][c];v+=x===who?0:x?2:1});return v}
+function spAI(){const B=spore,c=B.c;const ms=spMoves(B,'e');if(!ms.length)return null;
+  if(Math.random()>c.ai)return pick(ms);
+  let best=-1e9,bm=[];ms.forEach(m=>{let v=spGain(B,'e',m);
+    if(c.look){const B2=spClone(B);spApply(B2,'e',m);const pm=spMoves(B2,'p');v-=pm.length?Math.max(...pm.map(x=>spGain(B2,'p',x)))*.8:0;v+=spMoves(B2,'e').length*.03}
+    v+=Math.random()*.1;if(v>best+1e-9){best=v;bm=[m]}else if(Math.abs(v-best)<1e-9)bm.push(m)});return pick(bm)}
+function roomSpore(){const c=chParams('spore');const n=SPORE.n;const g=Array.from({length:n},()=>Array(n).fill(0));
+  const p=[[4,0],[4,2],[4,4]],e=[[0,0],[0,2],[0,4]];p.forEach(([r,cc])=>g[r][cc]='p');e.forEach(([r,cc])=>g[r][cc]='e');
+  spore={g,p,e,c,turn:0,sel:-1,busy:false,last:null,line:'「站住！想過去的話，就跟我比誰的孢子地盤大！守門員先走！」',over:false};spGuard()}
+function spDraw(){const B=spore,n=SPORE.n;const pc=spCount(B,'p'),ec=spCount(B,'e');
+  const tg=B.sel>=0?spMoves(B,'p').filter(m=>m.i===B.sel):[];const tset=new Map(tg.map(m=>[m.to.join(),m]));
+  const lastSet=new Set((B.last||[]).map(x=>x.join()));
+  let cells='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const k=r+','+c,own=B.g[r][c],pi=B.p.findIndex(x=>x.join()===k),ei=B.e.findIndex(x=>x.join()===k);
+    cells+=`<button class="spc ${own?'o'+own:''}${tset.has(k)?' tg':''}${pi>=0&&pi===B.sel?' sel':''}${lastSet.has(k)?' last':''}" data-sp="${k}">${pi>=0?'<b class="spp">🍄</b>':ei>=0?'<b class="spe">🍄</b>':''}</button>`}
+  openSheet(`<h2>🍄 菇菇棋局</h2><div class="bosstalk"><span>🍄</span><p>${B.line}</p></div>
+  <div class="spsc"><span class="op">你 ${pc}</span><small>第 ${Math.min(B.turn+1,SPORE.turns)} / ${SPORE.turns} 步</small><span class="oe">${ec} 守門員</span></div>
+  <div class="spb">${cells}</div>
+  <p class="sub">${B.over?'':B.busy?'守門員在想……':B.sel<0?'點一朵<b>你的蘑菇</b>（金色地盤那邊），再點發亮的格子。直線或斜線走 1～2 格，走過的格子都變成你的地盤，也可以蓋掉守門員的。':'點發亮的格子移動。點別的蘑菇可以換一朵。'}</p>
+  <div class="row" id="spend"></div>`);
+  if(B.over||B.busy)return;
+  $('panel').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp,pi=B.p.findIndex(x=>x.join()===k);
+    if(pi>=0){B.sel=pi===B.sel?-1:pi;spDraw();return}
+    const m=tset.get(k);if(!m)return;spApply(B,'p',m);B.last=m.path;B.sel=-1;B.turn++;
+    if(B.turn>=SPORE.turns){spEnd();return}spGuard()});
+}
+function spGuard(){const B=spore;B.busy=true;B.line=pick(['「哼，換我了！」','「我、我也會！」','「嗯……」']);spDraw();
+  setTimeout(()=>{if(!$('spend'))return;const em=spAI();if(em){spApply(B,'e',em);B.last=em.path}B.busy=false;
+    const d=spCount(B,'e')-spCount(B,'p');B.line=em?(d>=3?'「嘿嘿，我的地盤比較大！」':d<=-3?'「怎、怎麼會……」':pick(['「換你了。」','「這格是我的！」','「看招！」'])):'「我……走不動了。」';spDraw()},650)}
+function spEnd(){const B=spore;B.over=true;const pc=spCount(B,'p'),ec=spCount(B,'e');
+  B.line=pc>ec?'「我、我輸了……你的孢子好厲害。」':pc<ec?'「我贏了！守門員可不是叫假的！」':'「一樣多？……再比一次！」';spDraw();const e=$('spend');
+  if(pc===ec){e.innerHTML='<button class="btn" id="spre">再來一次（不扣冒險力）</button>';$('spre').onclick=roomSpore;return}
+  if(pc<ec){e.innerHTML='<button class="btn" id="spfl">知道了</button>';$('spfl').onclick=()=>roomFail(`<p>地盤 ${pc} : ${ec}，守門員的孢子比較多。</p>`);return}
+  S.run.data={margin:pc-ec};e.innerHTML='<button class="btn" id="spwin">繼續</button>';$('spwin').onclick=()=>roomDone(`<p>地盤 ${pc} : ${ec}，你贏了菇菇守門員。</p>`,{gold:fx('star')?50:25,gems:1})}
 /* 守護者戰第一階段 */
 function roomBJ(){bjStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
 /* 守護者戰第三階段：長老的祕密 */
