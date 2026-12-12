@@ -618,6 +618,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .bjres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 18px;border-radius:999px;font-size:20px;font-weight:700;background:#fbf3df;color:#5a3f2c;box-shadow:0 4px 14px #0006;animation:respop .4s ease-out both;white-space:nowrap}@keyframes respop{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}.bjres.r1{background:#ffe9a8}.bjres.r-1{background:#e9d9f3}
 .tofc b{font-size:15px}.tofc span{font-size:18px;opacity:.75}.tofc.magic{background:linear-gradient(160deg,#f3ecff,#e2d6f7);color:#5d4a7e}.tofc.own{outline:2px dashed #D9B778;outline-offset:-4px}
 .tofeye{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;background:#D9B778;color:#3f2e22;border-radius:6px;padding:0 4px}
+.tofst{text-align:center;color:#ffe9a8;letter-spacing:2px;font-size:14px;min-height:18px}.toftell{color:#8a6a4c;font-style:italic}
 .tofpot{text-align:center;font-weight:700;color:#ffe9a8;margin:2px 0;letter-spacing:.05em}.tofchips{font-size:24px!important}
 .bjtop{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .elderpic{position:relative;width:86px;height:86px;border-radius:50%;margin:4px auto;background:radial-gradient(circle at 50% 40%,#f4ead2,#c9b48a);border:2px solid #D9B778;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
@@ -710,7 +711,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.17.0'};
+const BUILD={devAllowed:true,ver:'v0.17.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2226,7 +2227,7 @@ const FLOORS={
   10:{mod:'boss',boss:'elder',t:'森林守護者',sub:'空氣變得很安靜。有一位很老很老的存在，正在等你。'}
 };
 /* 樓主：每位連續三種不同小遊戲，中間有對話 */
-const TOFL_SAY='「第一個考驗：命運之桌。籌碼只是森林裡的小石子，跟錢一點關係都沒有。把老頭子的石子全部贏走，就算過關。」';
+const TOFL_SAY='「第一個考驗：命運之桌。一人 10 顆命運石，最多 8 手。最後命運石比老頭子多，就算過關。」';
 const BOSSES={
   elder:{n:'蘑菇長老',icon:'🍄',
     hello:'「呵呵……好久沒有客人走到這裡了。我是這片森林最老的蘑菇。想通過這裡？那就坐下來，陪老頭子打幾局牌吧。」',
@@ -2308,7 +2309,7 @@ const CH={
   bj:{n:'魔法 21 點',fail:'三局兩勝落敗',luck:true,cost:0,
     easy:{stand:15},normal:{stand:17},hard:{stand:18},
     stars:d=>d.stars||2,s3:'2:0 獲勝'},
-  tof:{n:'命運之桌',fail:'籌碼輸光',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'8 局內贏光長老的籌碼'},
+  tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏光長老的命運石，或最後有 16 顆以上'},
   creature:{n:'魔法生物',noFail:true,stars:d=>d.love?3:2},
   choice:{n:'岔路',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
 };
@@ -2746,10 +2747,10 @@ function bjEnd(res){
    爆牌自救：剛好超過 1 點（22）時，可以冒險再抽一張（抽到 −1 就回到 21）。
    爆牌不會自動公開：暗牌在你手上，你可以虛張聲勢，也可以棄牌保住籌碼。
    籌碼只在牌桌上用，跟金幣、道具完全無關。輸了可以免費再挑戰，不扣冒險力。 */
-const TOF={chips:100,ante:5,anteUp:5,anteStep:5,raise:10,maxRaise:2,target:21,
+const TOF={chips:10,ante:1,raise:1,maxRaise:2,maxHands:8,honest:.85,target:21,   // 命運石：雙方各 10 顆、最多 8 手（2026-12-12 使用者決定）
   vals:[-1,1,2,3,4,5,6,7],copies:4,
-  elder:{easy:{stand:16,bluff:.08,chips:80},normal:{stand:17,bluff:.15,chips:100},hard:{stand:18,bluff:.22,chips:100}},
-  stars:h=>h<=8?3:h<=14?2:1};
+  elder:{easy:{stand:16,bluff:.08,chips:10},normal:{stand:17,bluff:.15,chips:10},hard:{stand:18,bluff:.22,chips:10}},
+  stars:(pc,ec)=>ec<=0||pc>=16?3:pc>=13?2:1};
 let tof=null;
 const tofSum=h=>h.reduce((a,b)=>a+b,0);
 const tofCfg=()=>TOF.elder[tof&&tof.mode==='boss'?dif():'normal']||TOF.elder.normal;
@@ -2757,21 +2758,24 @@ const tofCard=(v,hide,own,i,anim)=>{const cls=anim?'':' still',st=anim?`style="-
   if(hide)return `<div class="bjc back${cls}" ${st}>${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`;
   return `<div class="bjc tofc ${v<2?'magic':''}${own?' own':''}${cls}" ${st}><b>${v>0&&v<2?'+1':v}</b><span>${v<2?'✦':'🍄'}</span><b class="br">${v>0&&v<2?'+1':v}</b>${own?'<em class="tofeye">暗</em>':''}</div>`};
 const TOFL={
-  hello:'「勇氣並不是知道何時前進，而是知道何時停下。」<br>長老把一疊舊紙牌和兩堆小石子籌碼推到石桌中間：「這叫<b>命運之桌</b>。籌碼只是石頭，不是錢。把老頭子的石頭全部贏走，就算你過關。」',
+  hello:'「勇氣並不是知道何時前進，而是知道何時停下。」<br>長老把一疊舊紙牌和兩堆發光的小石頭推到石桌中間：「這叫<b>命運之桌</b>。這是<b>命運石</b>，一人 10 顆，只在這張桌子上有用，帶不走也買不到。最多打 8 手，最後誰的命運石多，誰就贏。」',
   check:['「老頭子先看看。」','「嗯，過。」'],call:['「我跟。」','「呵呵，跟了。」'],raise:['「再加一點吧。」','「加注。你怕了嗎？」','「這一手……老頭子加注。」'],
   fold:['「……這局送你了。」','「嗯，老頭子先收手。」'],pFold:['「聰明。知道何時停下，就是勇氣。」','「棄牌了？呵呵。」'],
   draw:['「再一張。」','「嗯……再來。」'],stand:['「老頭子停。」','「夠了。」'],save:'「剛好多一點……老頭子賭一把，再抽！」'
 };
 function tofStart(mode,onWin,onQuit){const c=TOF.elder[mode==='boss'?dif():'normal']||TOF.elder.normal;
   tof={live:1,mode,onWin,onQuit,pc:TOF.chips,ec:c.chips,hand:0,mood:'calm',line:TOFL.hello,log:[]};tofHand(true)}
-const tofRaise=()=>Math.max(TOF.raise,tofAnte()*2);   // 加注＝底注的兩倍（至少 10）
-function tofAnte(){return TOF.ante+Math.floor((tof.hand-1)/TOF.anteUp)*TOF.anteStep}
+const tofRaise=()=>TOF.raise;
+function tofAnte(){return TOF.ante}
+/* 長老的小動作：跟他真正的牌有關（大約 85% 是真的），玩家可以慢慢讀懂他 */
+const TOF_TELL={sweat:['長老的菌褶冒出一滴汗。','sad'],relax:['長老慢慢摸著鬍子，看起來很放鬆。','calm'],tap:['長老盯著牌，手指在石桌上輕輕敲。','think'],hat:['長老的帽子輕輕抖了一下。','tense']};
+function tofTell(bluff){const T=tof,et=tofSum(T.e),early=T.phase==='bet1';let k=et>TOF.target?'sweat':(early?et>=10:et>=19)?'relax':(early?et>=6:et>=16)?'tap':'hat';if(bluff)k='hat';if(Math.random()>TOF.honest)k=pick(Object.keys(TOF_TELL).filter(x=>x!==k));T.tell=TOF_TELL[k][0];T.mood=TOF_TELL[k][1]}
 function tofHand(first){
   const T=tof;T.hand++;const d=[];TOF.vals.forEach(v=>{for(let i=0;i<TOF.copies;i++)d.push(v)});T.deck=shuf(d);
   T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.pot=0;T.phase='bet1';T.res=null;T.pSaved=false;T.pAnim=0;T.eAnim=0;
   const a=tofAnte(),pa=Math.min(a,T.pc),ea=Math.min(a,T.ec);T.pc-=pa;T.ec-=ea;T.pot+=pa+ea;
-  if(!first)T.line=pick(['「洗好了。底注 '+a+' 顆。」','「新的一局。」','「再來。」']);
-  if(a>TOF.ante&&(T.hand-1)%TOF.anteUp===0)T.line='「天色晚了，底注加到 '+a+' 顆。」';
+  if(!first)T.line=pick(['「洗好了。」','「新的一手。」','「再來。」']);
+  tofTell(false);
   tofBetStart();
 }
 function tofBetStart(){const T=tof;T.pb=0;T.eb=0;T.raises=0;T.pActed=false;T.eActed=false;if(!T.pc||!T.ec){tofBetEnd();return}tofDraw()}
@@ -2792,8 +2796,8 @@ function tofElderBet(){const T=tof;T.busy=true;tofDraw();setTimeout(()=>{T.busy=
   if(owe>0){if(str<.25&&!bluff&&Math.random()<.8)act='fold';else if(canR&&(str>=.85||bluff&&Math.random()<.5))act='raise';else act='call'}
   else{if(canR&&(str>=.7||bluff))act='raise';else act='check'}
   if(act==='fold'){T.line=pick(TOFL.fold);T.mood='sad';tofSettle('p','fold');return}
-  if(act==='raise'){tofPut('e',owe+tofRaise());T.raises++;T.pActed=false;T.line=pick(TOFL.raise);T.mood=bluff&&str<.5?'calm':'smug'}
-  else{if(owe)tofPut('e',owe);T.line=pick(owe?TOFL.call:TOFL.check);T.mood='think'}
+  if(act==='raise'){tofPut('e',owe+tofRaise());T.raises++;T.pActed=false;T.line=pick(TOFL.raise);tofTell(bluff&&str<.5)}
+  else{if(owe)tofPut('e',owe);T.line=pick(owe?TOFL.call:TOFL.check);tofTell(false)}
   T.eActed=true;
   if(T.pc===0||T.ec===0){tofAllIn();tofBetEnd();return}
   if(T.pActed&&tofOwe('p')===0)tofBetEnd();else tofDraw()},900)}
@@ -2811,8 +2815,8 @@ function tofPStand(){const T=tof;if(T.phase==='save')return;T.phase='edraw';T.bu
   const c=tofCfg();let saved=false;
   const step=()=>{let et=tofSum(T.e);
     if(et===TOF.target+1&&!saved){saved=true;T.line=TOFL.save;T.mood='tense';T.e.push(T.deck.pop());tofDraw();setTimeout(step,900);return}
-    if(et<c.stand){T.e.push(T.deck.pop());T.line=pick(TOFL.draw);T.mood='tense';tofDraw();setTimeout(step,900);return}
-    T.line=pick(TOFL.stand);T.mood='calm';T.busy=false;T.phase='bet2';tofBetStart()};
+    if(et<c.stand){T.e.push(T.deck.pop());T.line=pick(TOFL.draw);T.tell='';T.mood='think';tofDraw();setTimeout(step,900);return}
+    T.line=pick(TOFL.stand);T.busy=false;T.phase='bet2';tofTell(false);tofBetStart()};
   setTimeout(step,800)}
 function tofShow(){const T=tof;const pv=tofSum(T.p),ev=tofSum(T.e),pOk=pv<=TOF.target,eOk=ev<=TOF.target;
   let w;if(pOk&&eOk)w=pv>ev?'p':ev>pv?'e':'t';else if(pOk)w='p';else if(eOk)w='e';else w='t';
@@ -2829,12 +2833,12 @@ function tofDraw(){const T=tof;const reveal=T.phase==='over'&&T.res&&T.res.how==
     else if(T.phase==='draw')act=`<button class="btn" id="tfh">抽牌</button><button class="btn" id="tfs">停牌</button>`;
     else if(T.phase==='save')act=`<button class="btn" id="tfsv">冒險再抽一張</button><button class="btn ghost" id="tfno">不抽了</button>`;
   }
-  const res=T.res&&T.phase==='over'?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?'贏得 '+T.res.pot+' 顆':T.res.w==='e'?'長老拿走 '+T.res.pot+' 顆':'平分底池'}</div>`:'';
-  openSheet(`<div class="dh">TABLE OF FATE · ${T.mode==='boss'?'GUARDIAN':'TEA TIME'}</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>命運之桌・第 ${T.hand} 局・底注 ${tofAnte()}</small><b class="tofchips">${T.pc} : ${T.ec}</b><small>你的籌碼 : 長老的籌碼</small></div></div>
-  <div class="bosstalk"><span>🍄</span><p>${T.line||'「慢慢想。」'}</p></div>
-  <div class="bjtable ${T.phase==='edraw'?'tense':''}"><div class="bjrow"><small>長老 <b>${reveal?ev+' 點':(x=>x<0?'？ − '+(-x):'？ + '+x)(tofSum(T.e.slice(1)))}</b>${T.eb?`　下注 ${T.eb}`:''}</small><div class="pcards">${T.e.map((v,i)=>tofCard(v,i===0&&!reveal,false,i,i>=T.eAnim)).join('')}</div></div>
-  <div class="tofpot">底池 ◈ ${T.pot}</div>
-  <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} 點</b>${pv>TOF.target?'（爆了，長老還不知道）':''}${T.pb?`　下注 ${T.pb}`:''}</small><div class="pcards">${T.p.map((v,i)=>tofCard(v,false,i===0,i,i>=T.pAnim)).join('')}</div></div>${res}</div>
+  const res=T.res&&T.phase==='over'?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?'贏得 '+T.res.pot+' 顆命運石':T.res.w==='e'?'長老拿走 '+T.res.pot+' 顆':'平分'}</div>`:'';
+  openSheet(`<div class="dh">TABLE OF FATE · ${T.mode==='boss'?'GUARDIAN':'TEA TIME'}</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>命運之桌・第 ${T.hand} / ${TOF.maxHands} 手</small><b class="tofchips">${T.pc} : ${T.ec}</b><small>你的命運石 : 長老的命運石</small></div></div>
+  <div class="bosstalk"><span>🍄</span><p>${T.line||'「慢慢想。」'}${T.tell&&T.phase!=='over'?`<br><small class="toftell">${T.tell}</small>`:''}</p></div>
+  <div class="bjtable ${T.phase==='edraw'?'tense':''}"><div class="tofst">${'◆'.repeat(T.ec)}</div><div class="bjrow"><small>長老 <b>${reveal?ev+' 點':(x=>x<0?'？ − '+(-x):'？ + '+x)(tofSum(T.e.slice(1)))}</b>${T.eb?`　下注 ${T.eb}`:''}</small><div class="pcards">${T.e.map((v,i)=>tofCard(v,i===0&&!reveal,false,i,i>=T.eAnim)).join('')}</div></div>
+  <div class="tofpot">中央命運石 ${'◆'.repeat(T.pot)||'—'}</div>
+  <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} 點</b>${pv>TOF.target?'（爆了，長老還不知道）':''}${T.pb?`　下注 ${T.pb}`:''}</small><div class="pcards">${T.p.map((v,i)=>tofCard(v,false,i===0,i,i>=T.pAnim)).join('')}</div></div><div class="tofst">${'◆'.repeat(T.pc)}</div>${res}</div>
   <div class="row" id="tfact">${act}</div>
   <p class="sub">${T.phase==='bet1'?'第一輪下注：先看手上的牌決定。':T.phase==='bet2'?'第二輪下注：長老看不到你的暗牌，你也看不到他的。':T.phase==='draw'?'目標 21。牌有 −1、+1、2～7。':''}</p>`);
   T.pAnim=T.p.length;T.eAnim=T.e.length;
@@ -2843,15 +2847,16 @@ function tofDraw(){const T=tof;const reveal=T.phase==='over'&&T.res&&T.res.how==
   const sv=$('tfsv');if(sv){sv.onclick=()=>tofSave(true);$('tfno').onclick=()=>tofSave(false)}
   if(T.phase==='over')tofAfter();
 }
-function tofAfter(){const T=tof,a=$('tfact');
-  if(T.ec<=0){const st=TOF.stars(T.hand);fst('elderwin',{score:'tof',hands:T.hand});S.elderRec=S.elderRec||{w:0,l:0};S.elderRec.w++;save();
-    a.innerHTML=`<button class="btn" id="tfwin">${T.mode==='boss'?'繼續':'收下'}</button>`;a.insertAdjacentHTML('beforebegin',`<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<st?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p><p class="sub" style="text-align:center">長老的籌碼全部歸你了！（${T.hand} 局）</p>`);
+function tofAfter(){const T=tof,a=$('tfact');const end=T.ec<=0||T.pc<=0||T.hand>=TOF.maxHands;
+  if(end&&T.pc===T.ec){a.innerHTML=`<button class="btn" id="tfre">再來一場</button><button class="btn ghost" id="tfq">${T.mode==='boss'?'先回家':'不玩了'}</button>`;a.insertAdjacentHTML('beforebegin','<p class="sub" style="text-align:center">「十比十，平手。再來一場吧。」</p>');const m=T.mode,w=T.onWin,q=T.onQuit;$('tfre').onclick=()=>tofStart(m,w,q);$('tfq').onclick=q;return}
+  if(end&&T.pc>T.ec){const st=TOF.stars(T.pc,T.ec);fst('elderwin',{score:'tof',hands:T.hand});S.elderRec=S.elderRec||{w:0,l:0};S.elderRec.w++;save();
+    a.innerHTML=`<button class="btn" id="tfwin">${T.mode==='boss'?'繼續':'收下'}</button>`;a.insertAdjacentHTML('beforebegin',`<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<st?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p><p class="sub" style="text-align:center">你贏了！命運石 ${T.pc} : ${T.ec}</p>`);
     $('tfwin').onclick=()=>T.onWin(st);return}
-  if(T.pc<=0){S.elderRec=S.elderRec||{w:0,l:0};S.elderRec.l++;save();
+  if(end){S.elderRec=S.elderRec||{w:0,l:0};S.elderRec.l++;save();
     a.innerHTML=`<button class="btn" id="tfre">再挑戰一次</button><button class="btn ghost" id="tfq">${T.mode==='boss'?'先回家':'不玩了'}</button>`;
-    a.insertAdjacentHTML('beforebegin','<p class="sub" style="text-align:center">「石頭都回到老頭子這邊了。不急，牌又不會跑掉。」（不扣任何東西，可以馬上再挑戰）</p>');
+    a.insertAdjacentHTML('beforebegin','<p class="sub" style="text-align:center">「這次命運石站在老頭子這邊。不急，牌又不會跑掉。」（不扣任何東西，可以馬上再挑戰）</p>');
     const m=T.mode,w=T.onWin,q=T.onQuit;$('tfre').onclick=()=>tofStart(m,w,q);$('tfq').onclick=q;return}
-  a.innerHTML=`<button class="btn" id="tfn">下一局</button>${T.mode==='tea'?'<button class="btn ghost" id="tfq">不玩了</button>':''}`;$('tfn').onclick=()=>tofHand(false);const q=$('tfq');if(q)q.onclick=T.onQuit}
+  a.innerHTML=`<button class="btn" id="tfn">下一手（${T.hand+1}/${TOF.maxHands}）</button>${T.mode==='tea'?'<button class="btn ghost" id="tfq">不玩了</button>':''}`;$('tfn').onclick=()=>tofHand(false);const q=$('tfq');if(q)q.onclick=T.onQuit}
 function roomTOF(){tofStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
 /* 守護者戰第一階段 */
 function roomBJ(){bjStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
@@ -3851,7 +3856,7 @@ const SHOPDATA={   // 2026-12-12 使用者定價基準（只有資料，還沒�
   packs:[{id:'g1000',gold:1000,ntd:30},{id:'g3500',gold:3500,ntd:90},{id:'g6500',gold:6500,ntd:150},{id:'g14000',gold:14000,ntd:300},{id:'g30000',gold:30000,ntd:600}],
   items:{encTix1:{n:'白貓奇遇券 ×1',g:600},encTix5:{n:'白貓奇遇券 ×5',g:2800},encTix11:{n:'白貓奇遇券 ×11',g:6000},
     ae1:{n:'恢復 1 點冒險力',g:200},ae3:{n:'恢復 3 點冒險力',g:500},aeAll:{n:'恢復全部冒險力',g:650},
-    grow:{n:'植物生長加速器',g:500},harvest:{n:'豐收魔藥',g:600},hint:{n:'智慧卷軸',g:200},probe:{n:'魔法探測器',g:600},formSp:{n:'特殊變身魔藥',g:800}},
+    grow:{n:'植物生長加速器',g:500},harvest:{n:'豐收魔藥',g:600},hint:{n:'智慧卷軸',g:200},probe:{n:'魔法探測器',g:600}},  // 特殊變身魔藥 800G 待決定（跟 neverSell 衝突）
   bands:{small:[5,10],extraPlay:[15,20],magic:[20,50],outfit:[60,150],furnSet:[150,390],worldPack:[290,690]}
 };
 /* 收入變少時的說法：用故事包裝，不要出現「上限」「減半」這種字 */
