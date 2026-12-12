@@ -697,7 +697,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.15.0'};
+const BUILD={devAllowed:true,ver:'v0.15.1'};
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
 const KEY=DEV?'aevora-dev-v1':'aevora-save-v1';
 /* ===== Other Days 開發者模式 =====
@@ -1235,12 +1235,12 @@ function give(c,key){
   if(c.want==='midnight')pay=150;
   if(fx('whitecat'))pay=Math.round(pay*1.3);
   if(fx('hermit'))pay=Math.round(pay*1.5);
-  const fullPay=pay;pay=econCust(pay);const late=pay<fullPay;
+  const fullPay=pay,capped=(econDay().earn||0)>=ECON.softCap;pay=econCust(pay);const late=pay<fullPay?(capped?2:1):0;
   S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   gainExp(12);save();closeSheet();
-  say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?'<br><small>（今天的訂單已經很多了，之後的謝禮會少一點。明天就恢復。）</small>':''}`);
+  say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
   if(S.fixed[1]&&!S.fixed[2]&&S.sold>=3)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
 }
 
@@ -3640,6 +3640,11 @@ const ECON={
 const SHOPDATA={
   packs:[{id:'g1000',gold:1000,ntd:30},{id:'g3300',gold:3300,ntd:90},{id:'g5800',gold:5800,ntd:150},{id:'g12000',gold:12000,ntd:300},{id:'g25000',gold:25000,ntd:600},{id:'g65000',gold:65000,ntd:1500}],
   items:{encTix:{n:'白貓奇遇券',g:400},ae1:{n:'冒險力藥水（小）',g:200},ae2:{n:'冒險力藥水（中）',g:550},ae3:{n:'冒險力藥水（大）',g:800},ex1:{n:'擴充（一）',g:3000},ex2:{n:'擴充（二）',g:5000},ex3:{n:'擴充（三）',g:8000}}
+};
+/* 收入變少時的說法：用故事包裝，不要出現「上限」「減半」這種字 */
+const ECON_TXT={
+  late:['今天小店已經很熱鬧了。後來的客人多半是順路來看看，謝禮也小小的。','小屋前的腳步聲漸漸少了。今天的生意，差不多就到這裡吧。','白貓數著今天的客人：「今天好忙喔。明天一早，又會有新的客人來。」'],
+  cap:['小店快打烊了。白貓趴在櫃檯上打呵欠：「今天已經夠多了啦，明天再忙吧。」','窗外的燈一盞盞熄了。這位客人只是來道聲晚安，留下一點點心意。','今天的客人比較少了。白貓已經把門口的小牌子翻成「準備休息」。']
 };
 function econDay(){const t=today();if(!S.econ||S.econ.d!==t)S.econ={d:t,cust:0,jd:0,aePot:0};return S.econ}
 function econCap(g){const e=econDay();e.earn=e.earn||0;const o=e.earn>=ECON.softCap?Math.round(g*ECON.capMult):g;e.earn+=o;return o}
