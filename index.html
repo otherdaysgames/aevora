@@ -724,7 +724,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.19.0'};
+const BUILD={devAllowed:true,ver:'v0.19.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2884,8 +2884,9 @@ function tofAfter(){const T=tof,a=$('tfact');const end=T.ec<=0||T.pc<=0||T.hand>
    每回合：各發 2 張（第一張是暗牌）→ 你抽牌/停牌（可花魔力用魔法）→ 長老抽牌 → 開牌。
    比較接近 21 的人贏這回合，打掉對方護盾（剛好 21 多 1）。打光對方護盾、或 5 回合後護盾多的人贏。
    魔力整場只有一份，用完就沒了。長老的表情只看他真正的牌。 */
-const MD={rounds:5,shield:10,mana:10,dmg:2,dmg21:3,
-  spells:{peek:{n:'預知',c:1,d:'偷看下一張牌'},back:{n:'退回',c:2,d:'把最後抽的牌放回去'},mind:{n:'窺心',c:3,d:'翻開長老的暗牌'}},
+const MD={rounds:5,peekPerRound:1,   // 預知每回合限 1 次（使用者 13:52：預知要有次數限制）
+  shield:10,mana:10,dmg:2,dmg21:3,
+  spells:{peek:{n:'預知',c:1,d:'每回合 1 次'},back:{n:'退回',c:2,d:'把最後抽的牌放回去'},mind:{n:'窺心',c:3,d:'翻開長老的暗牌'}},
   elder:{easy:{stand:16,shield:8,mana:4},normal:{stand:17,shield:10,mana:6},hard:{stand:18,shield:10,mana:8}},
   stars:(ps)=>ps>=8?3:ps>=5?2:1};
 let md=null;
@@ -2894,7 +2895,7 @@ const MDL={hello:'「今天不用石頭。我們用魔力比一比。」',
 function mdRules(next){openSheet(`<div class="dh">TABLE OF FATE · 魔力對決</div><h3 style="margin:4px 0 8px">魔力對決的規則</h3>
   <div class="tofrule"><b>① 目標：21 點</b>和命運石版一樣：牌加起來越接近 21 越好，<b>超過 21 就爆了</b>。每人第一張是暗牌。</div>
   <div class="tofrule"><b>② 護盾 🛡</b>一人 ${MD.shield} 點。每回合開牌，<b>贏的人打掉對方 ${MD.dmg} 點護盾</b>（剛好 21 點打 ${MD.dmg21}）。平手不扣。</div>
-  <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>窺心</b>（3）翻開長老的暗牌</div>
+  <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌，每回合只能用 1 次<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>窺心</b>（3）翻開長老的暗牌</div>
   <div class="tofrule"><b>④ 怎麼贏</b>打光長老的護盾，或 ${MD.rounds} 回合後護盾比長老多。沒有押注，也不用石頭。長老也會用魔法喔。</div>
   <button class="btn" id="tfok" style="width:100%">知道了，開始</button>`);$('tfok').onclick=()=>{S.mdSeen=1;save();next()}}
 function mdStart(mode,onWin,onQuit){if(!S.mdSeen){mdRules(()=>mdStart(mode,onWin,onQuit));return}
@@ -2902,12 +2903,12 @@ function mdStart(mode,onWin,onQuit){if(!S.mdSeen){mdRules(()=>mdStart(mode,onWin
   if(typeof tof!=='undefined'&&tof)tof.live=0;
   md={mode,onWin,onQuit,c,ps:MD.shield,es:c.shield,pm:MD.mana,em:c.mana,round:0,mood:'calm',line:MDL.hello};tof={live:1,mood:'calm'};mdRound()}
 function mdRound(){const T=md;T.round++;const d=[];TOF.vals.forEach(v=>{for(let i=0;i<TOF.copies;i++)d.push(v)});T.deck=shuf(d);
-  T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.phase='draw';T.peek=false;T.mind=false;T.res=null;T.pAnim=0;T.eAnim=0;T.eBack=false;
+  T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.phase='draw';T.peek=false;T.peekN=0;T.mind=false;T.res=null;T.pAnim=0;T.eAnim=0;T.eBack=false;
   if(T.round>1)T.line=pick(['「新的一回合。」','「再來。」','「洗好了。」']);mdTell();mdDraw()}
 function mdTell(){const T=md,et=tofSum(T.e);let k=et>TOF.target?'sweat':(T.phase==='draw'?et>=10:et>=19)?'relax':(T.phase==='draw'?et>=6:et>=16)?'tap':'hat';
   if(Math.random()>TOF.honest)k=pick(Object.keys(TOF_TELL).filter(x=>x!==k));T.tell=TOF_TELL[k][0];T.mood=tof.mood=TOF_TELL[k][1]}
 function mdSpell(k){const T=md,sp=MD.spells[k];if(T.phase!=='draw'||T.busy||T.pm<sp.c)return;
-  if(k==='peek'){if(T.peek)return;T.peek=true;T.line='牌堆最上面那張牌，在你眼裡亮了一下。'}
+  if(k==='peek'){if(T.peek||T.peekN>=MD.peekPerRound)return;T.peek=true;T.peekN++;T.line='牌堆最上面那張牌，在你眼裡亮了一下。'}
   if(k==='back'){if(T.p.length<3)return;T.deck.push(T.p.pop());T.peek=true;T.line='你輕輕一揮手，最後那張牌飛回牌堆最上面。'}
   if(k==='mind'){if(T.mind)return;T.mind=true;T.line='長老的暗牌在你眼裡變得透明。長老皺了一下眉頭。';T.mood=tof.mood='tense'}
   T.pm-=sp.c;mdDraw()}
@@ -2929,7 +2930,7 @@ function mdDraw(){const T=md;const reveal=T.phase==='over';const pv=tofSum(T.p);
   let act='';
   if(T.phase==='draw'&&!T.busy){const S2=MD.spells;
     act=`<button class="btn tofb" id="mdh">抽牌<small>再拿一張</small></button><button class="btn tofb" id="mds">停牌<small>不拿了</small></button>
-    <div class="mdsp">${Object.keys(S2).map(k=>{const ok=T.pm>=S2[k].c&&!(k==='peek'&&T.peek)&&!(k==='back'&&T.p.length<3)&&!(k==='mind'&&T.mind);return `<button class="btn ghost tofb" data-sp="${k}" ${ok?'':'disabled'}>${S2[k].n} ✦${S2[k].c}<small>${S2[k].d}</small></button>`}).join('')}</div>`}
+    <div class="mdsp">${Object.keys(S2).map(k=>{const ok=T.pm>=S2[k].c&&!(k==='peek'&&(T.peek||T.peekN>=MD.peekPerRound))&&!(k==='back'&&T.p.length<3)&&!(k==='mind'&&T.mind);return `<button class="btn ghost tofb" data-sp="${k}" ${ok?'':'disabled'}>${S2[k].n} ✦${S2[k].c}<small>${S2[k].d}</small></button>`}).join('')}</div>`}
   const res=T.res?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?`打掉長老 ${T.res.dmg} 點護盾`:T.res.w==='e'?`你的護盾少了 ${T.res.dmg} 點`:'平手，沒有人受傷'}</div>`:'';
   const eh=T.e.map((v,i)=>tofCard(v,i===0&&!reveal&&!T.mind,false,i,i>=T.eAnim)).join('');
   openSheet(`<div class="dh">TABLE OF FATE · 魔力對決（試玩）</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>第 ${T.round} / ${MD.rounds} 回合・<span style="font-weight:700;color:#8a4a2c">目標 21 點</span>　<a id="mdrl" style="text-decoration:underline;cursor:pointer">規則</a></small><b class="tofchips">🛡 ${T.ps} : ${T.es}</b><small>你的護盾 : 長老的護盾</small></div></div>
