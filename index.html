@@ -200,6 +200,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @media (max-height:720px){.labc .labscene{height:112px}.labc .labscene .kettle{width:130px;height:104px}.labc .skbar{margin-bottom:4px}}
 .puse{min-height:36px;padding:4px 10px;font-size:13px;white-space:nowrap}.puset{margin:-2px 0 6px 8px;font-size:12px}.pbline{color:var(--gold);margin-top:8px}
 .fric{border-radius:50%;object-fit:cover;vertical-align:middle;box-shadow:0 0 0 2px #fbf6ec,0 1px 4px #0003}.frpic{display:block;width:100%;max-width:300px;margin:0 auto 6px;border-radius:12px}.cbic .fric{width:34px;height:34px}
+.toyrow{display:flex;flex-wrap:wrap;gap:6px}.toyrow .btn{min-height:40px;padding:6px 10px;font-size:14px;display:flex;flex-direction:column;line-height:1.2}.toyrow small{font-size:10px;color:var(--soft)}.jar.trj{border-color:#e8b8d8;background:linear-gradient(#f6d8ea66,#fbf6ec 45%)}.tricon{display:inline-block;line-height:1}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -900,7 +901,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.36.0'};
+const BUILD={devAllowed:true,ver:'v0.37.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -960,6 +961,8 @@ const POTIONS={
 const HIDDEN={
   jam:{n:'星光果醬',p:60,d:'三顆星星番茄在龍焰裡變成會發光的果醬。',test:(m,u)=>u.star===3&&m==='fire'},
   tear:{n:'月之淚',p:70,d:'月光冷萃的月蘿蔔，滴下來是銀色的。',test:(m,u)=>u.moon===3&&m==='moon'},
+  rainbow:{n:'彩虹之瓶',p:120,d:'瓶子裡的顏色一直在換。拿到的人，會想起自己最喜歡的那一天。',test:(m,u)=>u.tr_rain&&Object.keys(u).length>=3},
+  pearl:{n:'月光珍珠露',p:90,d:'月色水珠在月光裡慢慢長大，變成一顆會發光的珍珠。',test:(m,u)=>u.tr_moon&&u.moon&&m==='moon'},
   memory:{n:'記憶之露',p:90,d:'喝下去，會想起不屬於自己的回憶。',test:(m,u)=>u.kaku&&u.moon&&u.cat&&m==='star'}
 };
 const FAILS=['會唱歌的泥漿','有點想家的湯','冒泡泡的紫色疑問','聞起來像星期一的水','害羞的果凍','一直轉圈的霧'];
@@ -1148,7 +1151,7 @@ function sceneSVG(){
   <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2])}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant">${f[1]?`${glow?'<circle cx="67" cy="214" r="36" fill="#ffe9a8" opacity=".14"/>':''}<image href="${ART.obj.plant[1]}" x="44" y="188" width="46" height="68"/>`:`<image href="${ART.obj.plant[0]}" x="44" y="186" width="46" height="70"/>`}<g transform="translate(0 14)" style="display:none"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}</g>${spark(90,184,canFix[1])}<rect class="hl" x="40" y="172" width="56" height="84" rx="6" fill="#fff"/></g>
   ${night?'<circle cx="194" cy="66" r="46" fill="#ffe9a8" opacity=".12"/>':''}
-  ${furnSVG(night)}${catT}${parcel}
+  ${furnSVG(night)}${decoSVG()}${catT}${parcel}
   </svg>`;
   }
   return `<svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMax meet" role="img" aria-label="小屋內部">
@@ -1168,7 +1171,7 @@ function sceneSVG(){
   <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2])}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}${spark(90,170,canFix[1])}<rect class="hl" x="40" y="160" width="56" height="82" rx="6" fill="#fff"/></g>
   <circle cx="190" cy="40" r="10" fill="#D9B778" opacity="${night?1:.5}"/><path d="M190 0 V30" stroke="#2f2540" stroke-width="2"/>${night?'<circle cx="190" cy="40" r="40" fill="#ffe9a8" opacity=".1"/>':''}
-  ${furnSVG(night)}${cat}${parcel}
+  ${furnSVG(night)}${decoSVG()}${cat}${parcel}
   </svg>`;
 }
 function furnSVG(night){
@@ -1321,7 +1324,7 @@ function drawLab(){
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
   <div class="pvw rad">${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>
   ${catLabHint()}
-  <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0)].map(([k,p])=>{const left=(S.inv[k]||0)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${PLANTS[k]||MATS[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${plantIcon(k,40)}<b>${p.n}</b><small>${ingAttr(k,aL>=2)}</small></button>`}).join('')}</div>
+  <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${plantIcon(k,40)}<b>${p.n}</b><small>${ingAttr(k,aL>=2)}</small></button>`}).join('')}</div>
   ${labUpHTML()}</div>`);
   justAdded=false;{const j=$('jars');if(j&&drawLab.sx)j.scrollLeft=drawLab.sx;if(j)j.onscroll=()=>drawLab.sx=j.scrollLeft}
   $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(labBusy||sel.length>=maxSlots())return;labBusy=true;const k=b.dataset.p;
@@ -1342,7 +1345,7 @@ function brew(){
   const top=ord[0]?ord[0][0]:null,sec=ord[1]?ord[1][0]:null;
   const total=ord.reduce((s,x)=>s+x[1],0);
   // consume
-  sel.forEach((k,i)=>{if(i===0&&fx('magician'))return;S.inv[k]--});
+  sel.forEach((k,i)=>{if(i===0&&fx('magician')&&!TRMAT[k])return;invDec(k)});
   let res=null,id=null;
   for(const [k,h] of Object.entries(HIDDEN)){if(h.test(meth,use)){id=k;res={n:h.n,d:h.d,hidden:1};break}}
   if(!res&&top){
@@ -1375,7 +1378,7 @@ function brew(){
   if(id!=='fail'&&!res.fam)S.found[id]=true;if(res.fam){S.famFound=S.famFound||{};var famNew=!S.famFound[id];S.famFound[id]=1}
   gainExp(isNew?20:4);if(isNew)track('newrec');
   const nt=noteAdd(pk,vec,id,stars,res.fail?null:res.n);if(!res.fail)prAdd(id,stars,meth,pk);
-  const ax=SKILL.alc.xp,axp=ax.brew+(nt.isNew?ax.newProfile:0)+(isNew?ax.newPotion:0);
+  const ax=SKILL.alc.xp;let axp=ax.brew+(nt.isNew?ax.newProfile:0)+(isNew?ax.newPotion:0);if(decoOn('glass')&&S.glassDay!==S.day){S.glassDay=S.day;axp*=2}
   save();
   const cols=sel.map(k=>(ING(k).c));
   if(0)openSheet(`<div class="cauldron"><div class="pot"><i style="background:${cols[0]}"></i><i style="background:${cols[1]||cols[0]}"></i><i style="background:${cols[2]||cols[0]}"></i><i style="background:${cols[0]}"></i><div class="liq" style="background:linear-gradient(90deg,${cols.join(',')}${cols.length<2?','+cols[0]:''})"></div></div><p class="sub">咕嘟……咕嘟……</p></div>`);
@@ -1806,6 +1809,8 @@ function wake(early,bonus){
   S.rain=Math.random()<.3;
   S.plots.forEach(p=>{if(p&&p.age<1&&S.rain)p.w=true});
   S.catSill=Math.random()<.6;
+  if(decoOn('chime')&&S.rain&&S.cat&&S.cat.stats)catGrow('bond',1);
+  if(decoOn('bread')&&Math.random()<.3){const k=randPlant();S.seeds[k]=(S.seeds[k]||0)+1}
   if(S.cat&&S.cat.care)S.cat.care.full=Math.max(CATCFG.fullMin,S.cat.care.full-CATCFG.fullDrop);
   S.parcel=Math.random()<.3?pick([{t:'gold',v:15+rnd(20)},{t:'seed',v:pick(Object.keys(PLANTS))},{t:'plant',v:pick(Object.keys(PLANTS))}]):null;
   let catGift=null;if(Math.random()<.3){catGift=randPlant();S.seeds[catGift]=(S.seeds[catGift]||0)+1}
@@ -2148,6 +2153,7 @@ function openSettings(){
 
 /* ---------- 圖示 ---------- */
 function plantIcon(k,s){
+  if(TRMAT[k])return `<span class="tricon" style="font-size:${s*.7}px">${TRMAT[k].i}</span>`;
   if(!PLANTS[k]&&!MATS[k]){const q=PL(k);if(!q)return '';return `<span class="mutic ${q.vari?'vari':''}" style="width:${s}px;height:${s}px">${plantIcon(q.base,s)}<i>${q.vari?'🌟':'✦'}</i></span>`}
   if(MATS[k])return USE_ART&&MATS[k].img?`<img class="maticon" src="${MATS[k].img}" width="${s}" height="${s}" alt="">`:`<span style="font-size:${s*.7}px">${MATS[k].i}</span>`;
   const c=PLANTS[k].c;
@@ -3017,7 +3023,7 @@ const SKILL={
 const AO=Object.keys(ATTR);
 const MUTX={myst:'星紋',dream:'月暈',calm:'雲紋',vigor:'火紋',lure:'鈴紋',heal:'暖絨'};
 const _mutC={};
-function PL(k){if(PLANTS[k])return PLANTS[k];if(!k)return null;
+function PL(k){if(PLANTS[k])return PLANTS[k];if(!k)return null;if(TRMAT[k])return TRMAT[k];
   if(k.includes('~')){if(_mutC[k])return _mutC[k];const [b,x]=k.split('~'),B=PLANTS[b];if(!B)return null;
     const at=Object.assign({},B.at);at[x]=(at[x]||0)+1;return _mutC[k]={n:MUTX[x]+B.n,a:B.a,at,c:B.c,d:`${B.n}的變異，多了一點「${ATTR[x]}」。`,base:b,x,mut:1}}
   return (S&&S.vars&&S.vars[k])||null}
@@ -3205,6 +3211,7 @@ function harvestPlot(i,p,n,el){const k=p.k,P=PL(k),bl=skLv('bot'),got={},parts=[
   if(PLANTS[k]&&bl>=2&&Math.random()<SKILL.mutChance[bl]){mutK=randMut(k);got[k]--;got[mutK]=1;if(bl>=4)seed=mutK;
     S.mutSeen=S.mutSeen||{};const first=!S.mutSeen[mutK];S.mutSeen[mutK]=1;skGain('bot',SKILL.bot.xp.mutate);fst('mutate',{k:mutK,n:PL(mutK).n});
     after=()=>sys('✦ 變異！',`<div class="lvup">${plantIcon(mutK,64)}<p>其中一株長得不太一樣……</p><p class="unl">${PL(mutK).n}</p><p class="sub">${PL(mutK).d}${first?'<br>第一次發現！':''}${i===S.nurse?'<br>它在育苗床上，會再長一次。':bl<4?'<br>（植物學 Lv4 以後，變異植物會掉下變異種子）':''}</p></div>`)}
+  if(decoOn('planter')&&Math.random()<.15)got[k]=(got[k]||0)+1;
   for(const [x,c] of Object.entries(got))if(c>0){S.inv[x]=(S.inv[x]||0)+c;parts.push(`${c} 份${PL(x).n}`)}
   S.seeds[seed]=(S.seeds[seed]||0)+1;
   skGain('bot',SKILL.bot.xp.harvest,0,el);
@@ -4968,7 +4975,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   let body='';
   if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div>
     <h3 style="margin:8px 0 4px">🍽️ 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
-    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去麵包店買':'去廚房做'}</button>`}</div>`).join('')}</div>`;
+    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去麵包店買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
     return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
     <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
@@ -4997,6 +5004,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   $('panel').classList.add('catp');
   $('panel').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{openCat(b.dataset.ct);$('panel').scrollTop=0});
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
+  $('panel').querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>playToy(b.dataset.toy));
   $('panel').querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>b.dataset.get==='fish'?openBakery():openCat('kitchen'));
   $('panel').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>openCatPath(b.dataset.cg));
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{if(cookFood(b.dataset.cook))openCat()});
@@ -5022,6 +5030,65 @@ function catAway(){const t=today();if(S.lastSeen&&S.lastSeen!==t&&S.catUnl&&cstL
   S.lastSeen=t;if(S.catUnl)setTimeout(frTick,2600)}
 /* ===== 旅行寶物集（使用者 18:02）：紀念品有自己的收藏空間。用途先標出來，除了收藏都還沒開放 ===== */
 const TRUSE={col:'收藏',furn:'做成小屋擺設',pot:'魔藥研究',toy:'做成貓咪玩具',story:'觸發故事'};
+/* ===== v0.37 旅行寶物的用途：手作（擺設／玩具）、魔藥研究、故事 ===== */
+const TRMAT={
+  tr_dew:{n:'蘑菇露珠',i:'💧',c:'#c9d8e8',at:{myst:2,heal:1},d:'蘑菇傘下接到的露水。'},
+  tr_wist:{n:'紫藤花瓣',i:'🪻',c:'#c7b2e6',at:{lure:2,dream:1},d:'聞起來甜甜的花瓣。'},
+  tr_bfly:{n:'蝶光粉末',i:'✨',c:'#f2e3a6',at:{lure:3,dream:2},d:'蝴蝶翅膀上掉下來的光。'},
+  tr_rain:{n:'彩虹露珠',i:'🌈',c:'#e8c8e0',at:{myst:1,dream:1,calm:1,vigor:1,lure:1,heal:1},d:'六種屬性都有一點點。聽說和另外兩種不同的材料一起煮，會出現彩虹。'},
+  tr_star:{n:'微光星屑',i:'⭐',c:'#f3e2a8',at:{vigor:2,myst:2},d:'摸起來暖暖的星星碎片。'},
+  tr_moon:{n:'月色水珠',i:'🌙',c:'#d8e4f0',at:{dream:3,calm:2},d:'聽說和月蘿蔔一起放在月光下，會長成珍珠。'},
+  tr_spore:{n:'發光的蘑菇孢子',i:'🍄',c:'#c9b8ec',at:{myst:3,dream:2},d:'一閃一閃的孢子。'}};
+const TRMK=Object.fromEntries(Object.entries(TRMAT).map(([k,t])=>[t.n,k]));
+const invN=k=>TRMAT[k]?(S.souv[TRMAT[k].n]||0):(S.inv[k]||0);
+const invDec=k=>{if(TRMAT[k])S.souv[TRMAT[k].n]=Math.max(0,(S.souv[TRMAT[k].n]||0)-1);else S.inv[k]--};
+const FEATHERS=['風吹來的羽毛','海鷗羽毛','一根漂亮的羽毛'];
+/* 手作：need = [[可用的寶物名稱...], 數量]；擺設會出現在小屋，玩具在白貓的「陪伴」分頁 */
+const TRCRAFT={
+  chime:{n:'貝殼風鈴',i:'🎐',kind:'deco',need:[[['小貝殼','罕見的粉色貝殼'],2],[['市集的緞帶'],1]],fx:'下雨天，白貓聽著風鈴聲睡得很安心：雨天親密度 +1',at:[150,58]},
+  bread:{n:'小麵包吊飾',i:'🥐',kind:'deco',need:[[['迷你奶油麵包吊飾'],1],[['屋頂上的小瓦片','古董鈕扣'],1]],fx:'瑪莉奶奶看到會很開心：早上 30% 會在門口撿到一包種子',at:[238,62]},
+  glass:{n:'琉璃窗飾',i:'💠',kind:'deco',need:[[['琉璃碎光片'],1],[['海玻璃'],1]],fx:'陽光穿過琉璃灑在桌上：每天第一瓶魔藥，魔藥學經驗 ×2',at:[128,96]},
+  planter:{n:'鵝卵石小花台',i:'🪴',kind:'deco',need:[[['圓潤鵝卵石','被曬暖的圓石'],2],[['小貝殼','罕見的粉色貝殼'],1]],fx:'花園收成時，15% 會多一份',at:[345,234]},
+  feather:{n:'羽毛逗貓棒',i:'🪶',kind:'toy',need:[[FEATHERS,2]],fx:'陪牠玩：親密度 +1、敏捷 +1（每天一次）',st:'agile',pose:'playful',say:['撲過去，又撲過去，最後抱著羽毛滾了一圈。','假裝不在意，尾巴卻一直跟著羽毛晃。']},
+  bellball:{n:'銅鐘小球',i:'🔔',kind:'toy',need:[[['小小銅鐘片'],1],[['蘑菇小帽','松鼠的橡果'],1]],fx:'陪牠玩：親密度 +1、好奇心 +1（每天一次）',st:'curio',pose:'leap',say:['叮鈴叮鈴，球滾到桌子底下，牠也跟著鑽進去。','用前爪輕輕撥一下，聽聲音，再撥一下。']},
+  boat:{n:'葉子小船',i:'⛵',kind:'toy',need:[[['葉子做的小船'],1],[['風吹來的羽毛','海鷗羽毛','一根漂亮的羽毛','市集的緞帶'],1]],fx:'放在水盆裡：親密度 +1、智慧 +1（每天一次）',st:'wisdom',pose:'look',say:['盯著水盆裡的小船看了好久，好像在想遠方的事。','用鼻子把小船推到對面，再繞過去推回來。']}};
+const decoOn=k=>!!(S.craft&&S.craft[k]&&TRCRAFT[k].kind==='deco');
+const craftHave=([names,n])=>names.reduce((a,x)=>a+(S.souv[x]||0),0)>=n;
+const craftOk=k=>TRCRAFT[k].need.every(craftHave);
+const craftTxt=k=>TRCRAFT[k].need.map(([names,n])=>`${names.length>1?names.slice(0,2).join('或')+(names.length>2?'…':''):names[0]} ×${n}`).join('＋');
+function craftUse(k){TRCRAFT[k].need.forEach(([names,n])=>{for(const x of names){while(n>0&&(S.souv[x]||0)>0){S.souv[x]--;n--}}})}
+function decoSVG(){if(!USE_ART||!S.craft)return '';return Object.keys(S.craft).filter(decoOn).map(k=>{const D=TRCRAFT[k],[x,y]=D.at;
+  return `<g class="deco" style="pointer-events:none"><text x="${x}" y="${y}" font-size="15" text-anchor="middle" style="filter:drop-shadow(0 1px 1px #0005)">${D.i}</text></g>`}).join('')}
+function openCraft(back){S.craft=S.craft||{};
+  openSheet(`<div class="labhd"><h2>🛠 手作工坊</h2><button class="btn ghost sm" id="crb">返回</button></div>
+  <p class="sub">用白貓旅行帶回來的寶物，做成小屋的擺設或貓咪的玩具。每種只要做一次。</p>
+  ${['deco','toy'].map(kd=>`<h3 style="margin:10px 0 4px">${kd==='deco'?'🏠 小屋擺設（會出現在小屋裡）':'🧸 貓咪玩具（在白貓的「陪伴」分頁玩）'}</h3><div class="list">${Object.entries(TRCRAFT).filter(([,d])=>d.kind===kd).map(([k,d])=>{const own=S.craft[k],ok=craftOk(k);
+    return `<div class="item"><span style="font-size:28px">${d.i}</span><div class="t"><b>${d.n}</b><small>${craftTxt(k)}</small><small class="fx">✦ ${d.fx}</small></div>${own?'<span class="tag">已完成</span>':`<button class="btn" data-cr="${k}" style="min-height:40px;padding:6px 12px" ${ok?'':'disabled'}>做做看</button>`}</div>`}).join('')}</div>`).join('')}
+  <p class="sub" style="font-size:12px">擺設的圖案是暫時的，之後會換成正式美術。</p>`);
+  $('crb').onclick=back||(()=>openTreasure());
+  $('panel').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const k=b.dataset.cr,d=TRCRAFT[k];if(!craftOk(k)||S.craft[k])return;craftUse(k);S.craft[k]=1;track('craft');fst('craft',{k,n:d.n});save();render();
+    sys(`${d.i} ${d.n} 做好了！`,`<div class="lvup"><b style="font-size:44px">${d.i}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
+function toyHTML(){const t=Object.keys(S.craft||{}).filter(k=>TRCRAFT[k]&&TRCRAFT[k].kind==='toy');if(!t.length)return '';S.toyDay=S.toyDay||{};
+  return `<h3 style="margin:10px 0 4px">🧸 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${TRCRAFT[k].i} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
+function playToy(k){const d=TRCRAFT[k];S.toyDay=S.toyDay||{};let x='';if(S.toyDay[k]!==S.day){S.toyDay[k]=S.day;catGrow('bond',1);catGrow(d.st,1);x=`（親密度 +1、${STATN[d.st]} +1）`}track('cat');save();
+  const im=$('cpimg'),b=$('cpbub');if(im)im.src=catImg(d.pose);if(b)b.textContent=`${catNm()}${pick(d.say)}${x}`;const st=$('cpst');if(st){st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');st.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+/* 故事寶物：交給對的人，或打開看看 */
+const TRSTORY={
+  '遺失的小鈴鐺':{btn:'交給栗栗',ok:()=>S.fr&&S.fr.squirrel,no:'這個鈴鐺好像是森林裡某個小傢伙的……白貓還沒在森林交到朋友。',
+    run:()=>{S.fr.squirrel.p+=2;return `栗栗一看到鈴鐺，尾巴整個炸開：「這是媽媽給我的！我找了好久好久！」<br>牠把鈴鐺掛回脖子上，叮鈴叮鈴地在樹枝上跳來跳去。<p class="sub">🐿️ 栗栗的友好度 +2</p>`}},
+  '不知道是誰的鈕扣':{btn:'拿去問瑪莉奶奶',ok:()=>true,run:()=>{S.gold+=30;glIn('story',30);return `瑪莉奶奶戴上眼鏡看了很久：「哎呀，這是我那件藍外套的鈕扣！掉了好幾年了。」<br>她硬塞給你一個剛出爐的麵包，和幾枚金幣。<p class="sub">得到 30 金幣</p>`}},
+  '生鏽的小鑰匙':{btn:'試試看能打開什麼',ok:()=>true,run:()=>{S.gems=(S.gems||0)+1;glIn('story',1,1);return `你在小屋裡到處試。最後，桌子底下有一個從沒注意過的小抽屜，「喀」一聲打開了。<br>裡面只有一顆魔晶石，和一張畫著星星的小紙條。<p class="sub">得到 ◆ 1 魔晶石</p>`}},
+  '褪色的地圖碎片':{btn:'和白貓一起看',ok:()=>S.catUnl,run:()=>{catGrow('curio',3);return `${catNm()}用鼻子把地圖碎片推來推去，對著窗外比了比。<br>「這條線……好像是花園後面那條舊路。下次去看看。」<p class="sub">好奇心 +3</p>`}},
+  '神祕漂流瓶':{btn:'打開瓶子',ok:()=>true,run:()=>{S.gems=(S.gems||0)+1;glIn('story',1,1);return `瓶子裡的紙條上，畫著一片很藍的海，海邊的沙子閃閃發亮，像碎掉的玻璃。<br>背面寫著一行字：「如果你撿到這個，海的那一邊，有人在等回信。」<br>瓶底還躺著一顆小小的魔晶石。<p class="sub">得到 ◆ 1 魔晶石</p>`}},
+  '會唱歌的橡實':{btn:'種進花園',ok:()=>S.fixed[1],no:'要先修好花園才能種。',run:()=>{const a=randMut(),b=randMut();S.seeds[a]=(S.seeds[a]||0)+1;S.seeds[b]=(S.seeds[b]||0)+1;return `橡實一碰到土就安靜了。第二天早上，那裡冒出兩顆形狀很奇怪的種子。<p class="sub">得到變異種子：${PL(a).n}、${PL(b).n}</p>`}}};
+function trPop(n,back){const T=TREASURE[n],h=S.souv[n]||0;let use='';
+  if(T.u==='pot'){const k=TRMK[n],M=TRMAT[k];use=M?`<p class="sub">⚗️ 可以丟進實驗桌：${ingAttr(k,1)}<br>${M.d}</p>`:''}
+  else if(T.u==='furn'||T.u==='toy'){const cs=Object.entries(TRCRAFT).filter(([,d])=>d.need.some(([ns])=>ns.includes(n)));use=`<p class="sub">🛠 可以做成：${cs.map(([k,d])=>`${d.i} ${d.n}${S.craft&&S.craft[k]?'（已完成）':''}`).join('、')||'（之後開放）'}</p>`}
+  else if(T.u==='story'&&TRSTORY[n]){const St=TRSTORY[n];use=St.ok()?`<button class="btn" id="trst" style="margin-top:6px">${St.btn}</button>`:`<p class="sub">${St.no||''}</p>`}
+  else use=`<p class="sub">用途：${TRUSE[T.u]}</p>`;
+  sys(`${T.i} ${n}`,`<p>${TRSAY[n]||TRDESC[T.u]}</p><p class="sub">${TRRARE[T.r]}・有 ${h} 個</p>${use}`);
+  const b=$('trst');if(b)b.onclick=()=>{if(!(S.souv[n]>0))return;S.souv[n]--;const html=TRSTORY[n].run();track('trstory');fst('trstory',{n});save();$('sys').classList.remove('on');sysQ.shift();setTimeout(()=>{sys(`${T.i} ${n}`,`<p>${html}</p>`);if(back)back()},200)}}
+
 const TRRARE={c:'普通',r:'稀有',s:'特殊',f:'朋友贈禮',q:'故事道具'};
 const TREASURE=Object.fromEntries(`花瓣書籤|🌸|c|col;野花書籤|🌼|c|col;一片小雛菊|🌼|c|col;蕨葉標本|🌿|c|col;古董鈕扣|🔘|c|col;麵包店的小紙袋|🛍️|c|col;被曬暖的圓石|🪨|c|col;
 圓潤鵝卵石|🪨|c|furn;迷你奶油麵包吊飾|🥐|c|furn;屋頂上的小瓦片|🧱|c|furn;小貝殼|🐚|c|furn;市集的緞帶|🎀|c|furn;
@@ -5035,9 +5102,10 @@ const TRSAY={'遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰
 function openTreasure(back){const all=Object.keys(TREASURE).sort((x,y)=>(S.souv[y]?1:0)-(S.souv[x]?1:0)),got=all.filter(n=>S.souv[n]);
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · TREASURES</div><h2>${catNm()}的旅行寶物集</h2><p class="sub">找到的寶物 <b>${got.length} / ${all.length}</b></p></div>
   <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${T.i}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
-  <p class="sub" style="margin-top:8px;font-size:12px">寶物之後可以：做成小屋擺設、做成貓咪玩具、拿來研究魔藥、觸發故事。（之後開放）</p>
-  <div class="row"><button class="btn ghost" id="trb">返回</button></div>`);
-  $('panel').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const n=b.dataset.tr,T=TREASURE[n];sys(`${T.i} ${n}`,`<p>${TRSAY[n]||TRDESC[T.u]}</p><p class="sub">${TRRARE[T.r]}・有 ${S.souv[n]} 個<br>用途：${TRUSE[T.u]}${T.u==='col'?'':'（之後開放）'}</p>`)});
+  <p class="sub" style="margin-top:8px;font-size:12px">點寶物看它能做什麼：做成小屋擺設、做成貓咪玩具、丟進實驗桌研究魔藥、或是觸發故事。</p>
+  <div class="row"><button class="btn" id="trcraft">🛠 手作工坊</button><button class="btn ghost" id="trb">返回</button></div>`);
+  $('trcraft').onclick=()=>openCraft(()=>openTreasure(back));
+  $('panel').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const n=b.dataset.tr,T=TREASURE[n];trPop(n,()=>openTreasure(back))});
   $('trb').onclick=back||(()=>openCat('album'))}
 /* 旅行回來：牠在跟你說今天的事 */
 function tvClue(a){const k=a.k;
