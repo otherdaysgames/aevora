@@ -211,6 +211,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .varline{color:#b48ae0;font-weight:700}
 .qdev{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px}.qdev label{display:flex;justify-content:space-between;align-items:center;gap:6px}.qdev input{width:64px;padding:2px 4px;font:13px system-ui}
 .labc .radr>b{display:none}.labc .potin{margin-top:4px}.labc .fires{margin-top:4px}
+.advt{font-style:normal;font-size:10px;color:#fff;background:#b48ae0;border-radius:6px;padding:0 4px;margin-left:3px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -911,7 +912,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.38.1'};
+const BUILD={devAllowed:true,ver:'v0.38.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1364,6 +1365,9 @@ const QUAL={
   variant:{score:80,spec:6}               /* 特殊異變：三星，而且特殊性 ≥6 */
 };
 const QTYPE={salve:'strong',sleep:'mix',energy:'mix',brave:'strong',dream:'bal',smile:'mix',dew:'bal',stardew:'mix',catform:'bal',cloudform:'mix',catsense:'mix',dreamcloud:'bal',silver:'bal',jam:'strong',tear:'mix',memory:'tri',rainbow:'tri',pearl:'mix'};
+/* 進階配方：基本植物做不到三星，要變異植物、稀有材料或旅行寶物（使用者 2026-12-13 決定保留） */
+const QADV={f_dream_vigor:'偏好多一點活力、少一點平靜。帶活力的變異植物或星屑會有幫助。',f_heal_myst:'偏好神祕感強的療癒。夜光貓薄荷、或多了神祕的變異植物最合適。',
+  f_dream_heal:'月蘿蔔和貓尾香草都帶平靜，很容易搶走第二名。多了療癒的變異月蘿蔔、或旅行寶物會比較好調。',f_calm_lure:'銀鱗最適合；或用多了吸引的變異雲高麗。',f_heal_dream:'需要很少平靜的夢境來源。月色水珠、或多了夢境的變異貓尾香草會比較好。'};
 const clamp01=x=>Math.max(0,Math.min(1,x));
 /* v=屬性總和, m=技法, id=結果, use=材料 */
 function qScore(v,m,id,list,ctx){const Q=QUAL,o=ordV(v);if(!o.length)return null;const tot=o.reduce((s,a)=>s+v[a],0);
@@ -1411,7 +1415,7 @@ function brewResult(list,m){const use={};list.forEach(k=>use[k]=(use[k]||0)+1);
 const qCtx=()=>({rain:!!S.rain,night:S.phase>=2});
 const knownPot=id=>id&&id!=='fail'&&(S.found[id]||(S.famFound||{})[id]||(S.my&&S.my[id]));
 function qPreview(){if(!sel.length)return '';const b=brewResult(sel,meth);if(b.res.fail)return `<div class="qpv">品質預估：<b>不穩定</b><small>（鍋裡的屬性還湊不成一瓶魔藥）</small></div>`;
-  const q=qScore(b.vec,meth,b.id,sel,qCtx());return `<div class="qpv">品質預估：<b>${q.score} 分</b> <span class="stars">${'★'.repeat(q.stars)}${'☆'.repeat(3-q.stars)}</span><small>${knownPot(b.id)?b.res.n+'・':''}${q.T.n} ${q.T.r.join(':')}</small></div>`}
+  const q=qScore(b.vec,meth,b.id,sel,qCtx());return `<div class="qpv">品質預估：<b>${q.score} 分</b> <span class="stars">${'★'.repeat(q.stars)}${'☆'.repeat(3-q.stars)}</span><small>${knownPot(b.id)?b.res.n+'・':''}${QADV[b.id]&&knownPot(b.id)?'進階配方・':''}${q.T.n} ${q.T.r.join(':')}</small></div>`}
 const QN={str:'強度',har:'協調度',pur:'純度',tech:'技法'};
 function qualHTML(q,b,list,m){const W=QUAL.w,tips=[],r=q.raw,T=q.T;
   const row=(k,v,max,ok)=>`<div class="qrow"><span>${k}</span><i><b style="width:${Math.round(v/max*100)}%"></b></i><em>${Math.round(v)} / ${max}</em></div>`;
@@ -1420,6 +1424,7 @@ function qualHTML(q,b,list,m){const W=QUAL.w,tips=[],r=q.raw,T=q.T;
   if(r.pur<.75){const extra=ordV(b.vec).slice(T.r.length);tips.push(`雜質偏多${extra.length?`（${extra.map(a=>aTag(a)).join('、')}）`:''}。少放會帶出這些屬性的材料${S.labUp?'，或用雲霧蒸餾把它們壓下去':''}。`)}
   if(r.tech<.9){const alt=Object.keys(METHODS).filter(x=>x!==m&&(!METHODS[x].lab||(METHODS[x].lab===1?S.labUp:S.revUnl))).map(x=>{const bb=brewResult(list,x);return bb.id===b.id?[x,qScore(bb.vec,x,bb.id,list,qCtx()).score]:null}).filter(Boolean).sort((a,c)=>c[1]-a[1])[0];
     if(alt&&alt[1]>q.score)tips.push(`這個配方換成「${METHODS[alt[0]].n}」可能更合適（約 ${alt[1]} 分）。`)}
+  if(QADV[b.id]&&q.stars<3)tips.unshift(`<b>這是進階配方</b>，只用基本植物很難做到三星，不是你配得不好。${QADV[b.id]}`);
   if(!q.sp)tips.push('（不一定要）稀有材料、旅行寶物、雨天或夜晚會加特殊分，三星時還可能出現特殊異變。');
   return `<div class="qbox"><div class="qhd"><b>品質 ${q.score} 分</b><small>${T.n}・理想比例 ${T.r.join(':')}</small></div>
     ${row('強度',q.parts.str,W.str)}${row('協調度',q.parts.har,W.har)}${row('純度',q.parts.pur,W.pur)}${row('技法',q.parts.tech,W.tech)}
@@ -1474,8 +1479,8 @@ function openBook(){
   openSheet(`<h2>魔法書・配方圖鑑</h2><p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
   <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span></b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span></b><small>隱藏配方・${h.d}</small>${prBar(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
-  <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
-  <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}</span>`).join('')}</div>`).join('')}</div>
+  <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
+  <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
   ${S.mems.length||Object.keys(S.hints).length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px">📜</span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
   <p style="margin-top:12px"><button class="btn ghost" id="tnote">📓 實驗筆記</button> <button class="btn ghost" id="fbook">🐾 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
