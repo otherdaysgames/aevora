@@ -1130,7 +1130,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.62.4'};
+const BUILD={devAllowed:true,ver:'v0.62.5'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1446,8 +1446,8 @@ function sceneSVG(){
   if(USE_ART){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
-      ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="51.5" y="74.3" width="75" height="83.4"/>':`<image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/>`}<rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
-      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="28" ry="3.5" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="254.5" y="183.3" width="75" height="83.4"/>':`<image id="catpic" href="${ART.cat.curl}" x="264" y="218" width="57" height="50"/>`}<rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g></g>`;
+      ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="63" y="99.9" width="52" height="57.8"/>':`<image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/>`}<rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
+      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="28" ry="3.5" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="266" y="208.9" width="52" height="57.8"/>':`<image id="catpic" href="${ART.cat.curl}" x="264" y="218" width="57" height="50"/>`}<rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g></g>`;
     const catT=tvAway()?`<g class="hot" data-h="travelnote"><ellipse cx="90" cy="157" rx="17" ry="2" fill="#0002"/><image href="assets/cat_letter.webp" x="70" y="131" width="40" height="26" transform="rotate(-5 90 146)"/><rect class="hl" x="64" y="128" width="42" height="34" rx="6" fill="#fff"/></g>`
       :tvBack()?`<g class="hot catimg" data-h="travelback"><ellipse cx="300" cy="266" rx="30" ry="4" fill="#0002"/><circle cx="262" cy="248" r="16" fill="#ffe9a8" opacity=".35" class="spark"/><rect x="250" y="240" width="24" height="16" rx="2" fill="#fbf6ec" stroke="#c9934a"/><path d="M250 240 l12 9 l12 -9" stroke="#c9934a" fill="none"/><image href="${ART.cat.happy}" x="272" y="212" width="58" height="58"/><rect class="hl" x="246" y="208" width="88" height="64" rx="10" fill="#fff"/></g>`:catA;
     const books='';
