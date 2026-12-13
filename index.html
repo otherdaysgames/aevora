@@ -478,10 +478,23 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .bub.pop{animation:bpop .6s forwards}
 @keyframes bpop{to{transform:scale(1.6);opacity:0}}
 .dreammem{padding:10px 12px;border-radius:12px;background:#addde51a;border:1px solid #addde555;color:var(--glass)}
-.diary{position:relative;background:#fffaf0;color:#3f2e22;border-radius:6px 14px 14px 6px;padding:16px 18px 16px 26px;background-image:repeating-linear-gradient(transparent 0 29px,#d6bf9a88 29px 30px);line-height:30px;box-shadow:0 10px 26px #0007;border-left:6px double #c9b8ec}
-.diary .dh{font:700 12px/30px system-ui;letter-spacing:.22em;color:#a07a55}
-.diary h3{margin:0;font-size:22px;line-height:30px}
-.diary>p{margin:0;opacity:0;animation:ink .6s forwards}
+.diary{position:relative;overflow:hidden;color:#4a3626;border-radius:10px;padding:18px 18px 14px;line-height:1.75;
+background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-gradient(circle at 80% 70%,#f6ecd8 0,transparent 45%),radial-gradient(#e9dcc31f 1px,transparent 1.4px) 0 0/7px 7px,#fdf8ee;box-shadow:0 6px 18px #0003}
+.diary .dcorner{position:absolute;right:-4px;top:-4px;width:78px;height:78px;opacity:.55;pointer-events:none}
+.diary .dh{font:600 11px/1.4 system-ui;letter-spacing:.24em;color:#b0906c}
+.diary h3{margin:2px 0 10px;font-size:21px;line-height:1.4}
+.diary .dsec{padding:9px 0 8px;border-top:1px solid #e8dcc4;opacity:0;animation:ink .6s forwards}
+.diary .dsec:first-of-type{border-top:0;padding-top:2px}
+.diary .dst{display:flex;align-items:center;gap:6px;font:600 12.5px/1.5 system-ui;color:#8a6a4a;margin-bottom:3px}
+.diary .dsi{width:20px;height:20px;border-radius:50%;background:#efe3cc;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.diary .dsec p{margin:0;font-size:15px}
+.diary .dsec p.dq{color:#7b5f86;font-size:14px;margin-top:2px}
+.diary .dcrop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 6px}
+.diary .dcrop>div{display:flex;flex-direction:column;align-items:center;padding:6px 2px 5px;background:#f6eedd;border-radius:10px;line-height:1.3}
+.diary .dcrop b{font-size:12.5px;font-weight:600;margin-top:2px}.diary .dcrop i{font-style:normal;font-size:12px;color:#8a6a4a}
+.diary .dgift{display:flex;align-items:center;gap:8px;margin:3px 0 4px;padding:4px 10px 4px 4px;background:#f6eedd;border-radius:20px;width:max-content;max-width:100%;font-size:13px}
+.diary .dclose{text-align:center;color:#a07a55;font-size:14px;margin-top:6px;padding-top:8px;border-top:1px solid #e8dcc4;opacity:0;animation:ink .6s forwards}
+.dbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}.dbtns .btn{width:100%}.dbtns .btn.ghost{font-size:14px;padding:9px}
 @keyframes ink{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 .jt{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px dashed #d6bf9a}
 .jt i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #a07a55;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#f7f1e8}
@@ -1019,7 +1032,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.52.5'};
+const BUILD={devAllowed:true,ver:'v0.52.6'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2252,7 +2265,8 @@ function sleep(early){
   });
 }
 function wake(early,bonus){
-  const grown=S.plots.filter(p=>p&&p.age<1).map(p=>PL(p.k).n);
+  const grown=S.plots.filter(p=>p&&p.age<1).map(p=>p.k);
+  if(typeof townIsOpen==='function'&&townIsOpen()){const v=$('townv');if(v){v.className='';v.innerHTML=''}}
   S.day++;glDay().days++;S.phase=0;S.t=0;S.warned=false;if(bonus)S.energy+=bonus;S.firstBrew=true;S.reroll=false;S.starFound=0;
   S.plots.forEach(p=>{if(p){p.age++;}});
   S.rain=Math.random()<.3;
@@ -2267,24 +2281,72 @@ function wake(early,bonus){
   const life=checkLife();
   save();render();
   const cs=S.fixed[0]?todaysCustomers():[];
-  const cnt={};grown.forEach(n=>cnt[n]=(cnt[n]||0)+1);
-  const season=['SPRING','SUMMER','AUTUMN','WINTER'][((S.day-1)/28|0)%4],dd=String((S.day-1)%28+1).padStart(2,'0');
-  const rare=S.journal.rare?RARE[S.journal.rare]:null;
-  const lines=[
-    S.rain?`早安。窗外下著小雨，雨聲很好聽。${S.catUnl?catNm()+'窩在窗邊，又睡著了。':''}`:'早安，新的一天。',
-    ...Object.entries(cnt).map(([n,c])=>`花園裡有 ${c} 株${n}成熟了。`),
-    catGift?`白貓昨晚帶回了一顆神祕種子。（${PLANTS[catGift].n}）`:'',
-    S.parcel?'門口放著一個包裹，不知道是誰寄來的。':'',
-    rare?rare.diary:'',
-    ...life,
-    cs.length?`今天有 ${cs.length} 位客人會上門。`:'',
-    bonus?'睡得特別好，覺得全身都是力氣。':'',
-    pick(['今天也是適合探索魔法的一天。','今天也慢慢來就好。','今天想做什麼都可以。'])
-  ].filter(Boolean);
-  openSheet(`<div class="diary"><div class="dh">${season} · DAY ${dd}</div><h3>${esc(S.name||'')}的生活日記</h3>${lines.map((t,i)=>`<p style="animation-delay:${.15+i*.18}s">${t}</p>`).join('')}</div>
-  <div class="row" style="margin-top:14px"><button class="btn" id="tojr">翻開今日魔法手札</button><button class="btn ghost" onclick="window.__close()">開始新的一天</button></div>`);
+  openDiary(diaryData(grown,catGift,cs,life,bonus));
+  say(S.catUnl?catNm():'白貓',pick([`「早安，${call()}。」`,'「你睡覺會說夢話。」','「早餐呢？……算了。」']));
+}
+
+/* ---------- 晨間生活手札 ---------- */
+const DIARY={
+  open:{
+    rain:['早安。窗外下著小雨，雨聲很好聽。','雨滴敲著窗，屋子裡很安靜。','下雨的早晨，空氣裡有泥土的味道。'],
+    0:['早安。春天的風從窗縫溜進來，帶著一點花香。','早安。院子裡的新芽又長高了一點。','早安。今天的陽光很柔軟。'],
+    1:['早安。夏天的陽光早早就爬上了窗台。','早安。蟬還沒開始叫，現在是最涼快的時候。','早安。院子裡的葉子綠得發亮。'],
+    2:['早安。秋天的空氣有點涼，很適合泡一杯熱茶。','早安。窗外的樹葉換上了暖暖的顏色。','早安。今天的天空特別高。'],
+    3:['早安。窗上結了一層薄薄的霜。','早安。冬天的早晨，被窩特別難離開。','早安。呼出的氣變成了白白的小雲。']
+  },
+  close:{
+    rain:['✧ 雨天就慢慢來吧。✧','✧ 聽著雨聲，做點喜歡的事。✧'],
+    any:['✧ 今天也慢慢來就好。✧','✧ 今天想做什麼都可以。✧','✧ 今天也是適合探索魔法的一天。✧','✧ 願今天也有小小的好事。✧']
+  },
+  cat:['「才不是特地帶給你的，只是剛好叼回來。」','「……不要一直看我。種就對了。」','「路上撿到的。你要就拿去。」','「我只是順便。別想太多。」','「我一點都不在乎你喜不喜歡。……喜歡嗎？」'],
+  catRain:['窩在窗邊，又睡著了。','把自己捲成一顆白色的毛球，聽著雨聲。'],
+  catIdle:['在窗台上曬太陽，假裝沒看到你起床。','坐在門口等你，看到你又把頭轉開。','已經吃完早餐了，正在認真地洗臉。']
+};
+function diaryData(grown,catGift,cs,life,bonus){
+  const sn=((S.day-1)/28|0)%4;
+  const d={day:S.day,season:['SPRING','SUMMER','AUTUMN','WINTER'][sn],sn,dd:String((S.day-1)%28+1).padStart(2,'0'),rain:S.rain,sec:[]};
+  const cn=S.catUnl?catNm():'白貓';
+  const intro=[pick(S.rain?DIARY.open.rain:DIARY.open[sn])];
+  if(S.catUnl)intro.push(cn+pick(S.rain?DIARY.catRain:DIARY.catIdle));
+  if(bonus)intro.push('睡得特別好，覺得全身都是力氣。');
+  d.sec.push({k:'intro',ic:'☀️',t:'晨間絮語',p:intro});
+  const cnt={};grown.forEach(k=>cnt[k]=(cnt[k]||0)+1);
+  if(grown.length)d.sec.push({k:'garden',ic:'🌱',t:'花園裡的好消息',crops:Object.entries(cnt),p:[`共有 ${grown.length} 株植物等待收成。`]});
+  const lg=life.map(t=>t.replace('白貓拖來',cn+'拖來'));
+  if(catGift||lg.length)d.sec.push({k:'cat',ic:'🐾',t:`${cn}的小日常`,gift:catGift,pre:catGift?`${cn}昨晚帶回了一顆神祕種子。`:'',p:[...lg,pick(DIARY.cat)]});
+  if(cs.length)d.sec.push({k:'guest',ic:'🔔',t:'今日的訪客',p:[`今天有 ${cs.length} 位客人會上門。`]});
+  const nw=(typeof TOWN==='object'&&S.townSeen)?Object.keys(TOWN).filter(k=>k!=='plaza'&&townOpen(k)&&!S.townSeen[k]):[];
+  if(nw.length)d.sec.push({k:'town',ic:'🏘️',t:'小鎮新消息',p:[nw.length==1?`聽說小鎮的${TOWN[nw[0]].n}開張了，有空去看看吧。`:`小鎮有新的店開張了：${nw.map(k=>TOWN[k].n).join('、')}。有空去逛逛吧。`]});
+  const mail=[];
+  if(S.parcel)mail.push('門口放著一個包裹，不知道是誰寄來的。');
+  Object.entries(S.fr||{}).forEach(([k,r])=>{if((r.mail||[]).some(m=>!m.read&&S.day>=m.day)&&FRIENDS[k])mail.push(`信箱裡有一封${FRIENDS[k].n}寄來的信。`)});
+  if(mail.length)d.sec.push({k:'mail',ic:'✉️',t:'遠方的來信',p:mail});
+  const rare=S.journal&&S.journal.rare?RARE[S.journal.rare]:null;
+  if(rare&&rare.diary)d.sec.push({k:'rare',ic:'✨',t:'魔法世界的異象',p:[rare.diary]});
+  d.close=pick(S.rain?DIARY.close.rain.concat(DIARY.close.any):DIARY.close.any);
+  S.diaryLog=S.diaryLog||[];S.diaryLog.push({day:d.day,rain:d.rain?1:0,sec:d.sec.map(x=>({k:x.k,p:x.pre?[x.pre,...x.p]:x.p,crops:x.crops,gift:x.gift})),close:d.close});
+  if(S.diaryLog.length>120)S.diaryLog.splice(0,S.diaryLog.length-120);
+  save();
+  return d;
+}
+function diaryCorner(sn){
+  const c=[['#9cbf8a','#f2b8c6'],['#7fae6e','#f5d36b'],['#b9894f','#d98b4f'],['#8fa9a3','#ffffff']][sn];
+  return `<svg class="dcorner" viewBox="0 0 80 80" aria-hidden="true"><path d="M78 2 C60 10 44 26 34 46 C28 58 26 68 24 78" stroke="${c[0]}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M60 12 c-8 -2 -14 2 -16 8 c8 2 14 -2 16 -8z M46 28 c-9 0 -14 5 -14 11 c8 0 14 -5 14 -11z M36 48 c-8 1 -12 6 -12 12 c8 -1 12 -6 12 -12z" fill="${c[0]}" opacity=".75"/>
+  <circle cx="66" cy="20" r="4" fill="${c[1]}"/><circle cx="52" cy="38" r="3.4" fill="${c[1]}" opacity=".9"/><circle cx="40" cy="56" r="3" fill="${c[1]}" opacity=".85"/></svg>`;
+}
+function openDiary(d){
+  let i=0;const dl=()=>`style="animation-delay:${(.15+(i++)*.14).toFixed(2)}s"`;
+  const sec=d.sec.map(x=>{
+    let h=`<div class="dsec" ${dl()}><div class="dst"><span class="dsi">${x.ic}</span>${x.t}</div>`;
+    if(x.crops)h+=`<div class="dcrop">${x.crops.map(([k,c])=>`<div>${plantIcon(k,34)}<b>${PL(k)?PL(k).n:k}</b><i>×${c}</i></div>`).join('')}</div>`;
+    if(x.pre)h+=`<p>${x.pre}</p>`;
+    if(x.gift)h+=`<div class="dgift">${plantIcon(x.gift,30)}<span>獲得：${PLANTS[x.gift]?PLANTS[x.gift].n:x.gift}種子 ×1</span></div>`;
+    h+=x.p.map((t,j)=>`<p class="${x.k==='cat'&&j===x.p.length-1?'dq':''}">${t}</p>`).join('')+'</div>';
+    return h}).join('');
+  openSheet(`<div class="diary">${diaryCorner(d.sn)}<div class="dh">${d.season} · DAY ${d.dd}</div><h3>${esc(S.name||'')}的生活日記</h3>${sec}<div class="dclose" ${dl()}>${d.close}</div></div>
+  <div class="dbtns"><button class="btn" onclick="window.__close()">開始新的一天</button><button class="btn ghost" id="tojr">翻開今日魔法手札</button></div>`);
   $('tojr').onclick=openJournal;
-  say('白貓',pick([`「早安，${call()}。」`,'「你睡覺會說夢話。」','「早餐呢？……算了。」']));
 }
 
 /* ---------- 累積生活天數獎勵（不會因為中斷而歸零） ---------- */
