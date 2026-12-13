@@ -740,7 +740,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
 .encart{position:relative;height:120px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--line)}
-.encart.big{height:170px}
+.encart.big{height:170px}.encart.tvscn img{filter:drop-shadow(0 4px 6px #0004)}
 .encart span{position:absolute;left:12px;top:10px;font-size:22px;letter-spacing:6px;opacity:.85}
 .encart img{height:88%;max-width:60%;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}
 .enter .encart{width:100%}
@@ -1015,7 +1015,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.51.0'};
+const BUILD={devAllowed:true,ver:'v0.51.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5249,6 +5249,7 @@ function tvPrepLine(){
   const k=S.travel.plan,cs=tvChecks(k),ok=cs.filter(c=>c.have>=c.need).length;
   return `🐾 下一站：${TRAVEL[k].n}（準備 ${ok}/${cs.length}${tvReady(k)?'，可以出發了！':''}）`;
 }
+function tvHeroBg(k,t){if(!USE_ART)return `background:${t.bg}`;if(t.scene)return `background:url(${t.scene}) center/cover`;const T=TVSCENE[k]||TVSCENE.home;return `background:url(${S.phase>=2&&T[0].includes('map_life')?'assets/map_life_night.webp':T[0]}) ${T[1]}/${T[2]}`}
 function openTravel(){
   if(!catOpen()){say('白貓','「旅行？……還早呢。你連小屋的日子都還沒過熟，先照我說的做吧。」');return}
   if(tvBack()){openReturn();return}
@@ -5256,7 +5257,7 @@ function openTravel(){
   if(a){
     const t=TRAVEL[a.k],pct=Math.min(100,100*(now()-a.start)/(a.end-a.start));
     openSheet(`<div class="tvhead"><div class="dh">THE LITTLE TRAVELLER</div><h2>白貓正在${t.n}</h2></div>
-    <div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.playful}" alt="">`:''}</div>
+    <div class="encart big tvscn" style="${tvHeroBg(a?a.k:k,t)}">${USE_ART?`<img src="${ART.cat.playful}" alt="">`:''}</div>
     <div class="rushbar" style="margin-top:12px"><i style="width:${pct}%"></i></div><p class="sub">還要 ${leftTxt(a.end-now())} 回來。關掉遊戲也會繼續旅行，你可以照常做自己的事。</p>
     ${DEV?'<p><button class="btn ghost" id="devback">［開發］馬上回來</button></p>':''}
     <div class="row"><button class="btn ghost" id="alb">旅行紀念冊</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
@@ -5266,7 +5267,7 @@ function openTravel(){
   }
   const k=S.travel.plan,t=TRAVEL[k],q=tvReqFor(k),cs=tvChecks(k),ready=tvReady(k);
   openSheet(`<div class="tvhead"><div class="dh">THE LITTLE TRAVELLER</div><h2>下一站，${t.n}</h2></div>
-  <div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.sit}" alt="">`:''}</div>
+  <div class="encart big tvscn" style="${tvHeroBg(a?a.k:k,t)}">${USE_ART?`<img src="${ART.cat.sit}" alt="">`:''}</div>
   <p class="tvsay">${t.say}</p>
   <div class="tvreq">${cs.map(c=>`<div class="tvr ${c.have>=c.need?'ok':''}"><div class="tvrt"><span>${c.have>=c.need?'✓':'○'} ${c.n}</span><b>${c.have}/${c.need}</b></div><div class="rushbar"><i style="width:${100*c.have/c.need}%"></i></div>${c.food&&c.have<c.need?`<small>${CATFOOD[c.food].d}${(()=>{const F=CATFOOD[c.food],miss=Object.entries(F.need).filter(([p,n])=>(S.inv[p]||0)<n);return miss.length?`<br>還缺：${miss.map(([p,n])=>PLANTS[p].n+' '+((S.inv[p]||0))+'/'+n).join('、')}。花園種得到。<br><button class="btn ghost tvgard" style="margin-top:6px;padding:6px 14px">去花園</button>`:`<br><button class="btn tvcook" data-food="${c.food}" style="margin-top:6px;padding:6px 14px">🍱 現在做一份</button>`})()}</small>`:''}${c.enc&&c.have<c.need?`<small>白貓奇遇是陪白貓玩的小遊戲，在「出門」裡面，每天 3 次。每玩完一次，旅行準備就 +1。${encLeft()?'<button class="btn ghost tvencgo" style="margin-top:6px;padding:6px 14px">現在去玩（今天還剩 '+encLeft()+' 次）</button>':'今天的 3 次玩完了，午夜 00:00 會換新的地點。'}</small>`:''}</div>`).join('')}</div>
   <p class="sub">預計旅行時間 <b>${durTxt(q.min)}</b>${q.tut?'（第一次旅行，很快就回來）':''}。旅行準備不會過期，慢慢來就好。</p>
@@ -5319,7 +5320,7 @@ function depart(k){
   fst('travel',{k});S.travel.active={pm:pmTxt({rain:S.rain,night:S.phase>=2}),sn,id,k,start:now(),end:now()+q.min*60000,card,souv:POSTCARDS[card].souv,trip:tvCount()+1,tale:pick(TALES[k]),rw,date:today(),day:S.day};
   S.cat.care.full=Math.max(CATCFG.fullMin,S.cat.care.full-20);
   save();render();
-  openSheet(`<h2>白貓出發了！</h2><div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.happy}" alt="">`:''}</div><p>「我走了。不用送。」<br>白貓頭也不回地走出門，尾巴翹得高高的。</p><p class="sub">${durTxt(q.min)}後回來。這段時間你可以照常做自己的事。</p><button class="btn" onclick="window.__close()">好</button>`);
+  openSheet(`<h2>白貓出發了！</h2><div class="encart big tvscn" style="${tvHeroBg(k,t)}">${USE_ART?`<img src="${ART.cat.pack||ART.cat.happy}" alt="">`:''}</div><p>「我走了。不用送。」<br>白貓頭也不回地走出門，尾巴翹得高高的。</p><p class="sub">${durTxt(q.min)}後回來。這段時間你可以照常做自己的事。</p><button class="btn" onclick="window.__close()">好</button>`);
 }
 /* 旅行歸來的背景：正式的地點水彩圖還沒畫好前，先用小屋外觀和世界地圖的局部 */
 const TVSCENE={home:['assets/cottage_exterior.webp','center 58%','cover'],town:['assets/map_life.webp','14% 31%','330%'],forest:['assets/map_life.webp','64% 36%','330%'],coast:['assets/map_life.webp','16% 14%','330%'],lane:['assets/map_life.webp','82% 57%','330%']};
