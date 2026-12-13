@@ -295,6 +295,16 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .jar.mat{background:linear-gradient(#e3d8f4aa,#fbf6ec 45%)}
 .labc .jar{flex:0 0 92px;padding:6px 6px 7px;justify-content:flex-start}.labc .jars{align-items:flex-start}.labc .jar svg,.labc .jar .plimg{width:56px;height:56px}.labc .jar>b{font-size:14.5px;margin-top:1px}.jrows{display:flex;flex-direction:column;gap:1px;width:100%;margin-top:3px}.jrow{display:grid;grid-template-columns:18px 1fr 16px;align-items:center;gap:2px;font-size:11.5px;color:var(--soft);line-height:1.25}.jrow>span{text-align:center}.jrow em{font:700 13px system-ui;font-style:normal;color:var(--ink);text-align:right}.jrow img,.jrow svg{width:18px!important;height:18px!important}
 .techic{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto}.labc .fire span{height:30px}.jai{display:inline-flex;align-items:center;gap:1px;font:700 10.5px system-ui;color:var(--soft)}.jat{gap:2px 4px!important}
+
+.dhint{background:#efe4cf;border-radius:14px;padding:10px 12px;margin:10px 0}.dhint>small{color:var(--soft);font-size:12px}.dhint p{margin:6px 0 0;font-size:14px}
+.reqc{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.reqc span{display:flex;align-items:center;gap:5px;background:#fbf6ec;border:1px solid #e2d3b6;border-radius:999px;padding:4px 10px 4px 6px}.reqc b{font-size:14px}.reqc small{font-size:11px;color:var(--soft)}
+.dh{margin:12px 0 6px;font-size:16px}.dh small{font-weight:400;color:var(--soft);font-size:12px;margin-left:6px}
+.item.dpot{text-align:left;color:inherit}.item.dpot.on{border-color:#b8873f;box-shadow:0 0 0 2px #d9b77866;background:#fff8e8}
+.dmore{display:block;width:100%;margin:10px 0 4px;background:none;border:1px dashed #cbb48f;border-radius:12px;padding:9px;color:var(--soft);font:inherit;font-size:14px}.dmore i{font-style:normal;display:inline-block;transition:transform .2s}.dmore.up i{transform:rotate(180deg)}
+.dother[hidden]{display:none!important}
+.dnone{background:#efe4cf;border-radius:14px;padding:12px;text-align:center;margin:10px 0}.dnone p{margin:6px 0 10px}.dnone .btn{width:100%}.dnone small{display:block;color:var(--soft);margin-top:6px}
+.dact{position:sticky;bottom:-16px;background:linear-gradient(#f5ecdc00,#f5ecdc 18%);padding:14px 0 8px;margin-top:8px}.dact>.btn{width:100%;margin-bottom:6px}.dact .btn:disabled{opacity:.5}
+.labreq{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#efe4cf;border-radius:12px;padding:8px 10px;margin:6px 0}.labreq small{font-size:12px;color:var(--soft)}.labreq .reqc{margin-top:3px}.labreq p{margin:2px 0 0;font-size:13px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -1082,7 +1092,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.59.1'};
+const BUILD={devAllowed:true,ver:'v0.60.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1265,10 +1275,11 @@ const address=()=>Math.random()<.5?call():S.gender===0?'小伙子':S.gender===1?
 
 /* ---------- 小工具 ---------- */
 let toastT;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+const catTx=x=>typeof x==='string'&&typeof S!=='undefined'&&S&&S.catNamed&&S.cat&&S.cat.name?x.replace(/白貓(?!奇遇|散步區|專屬|資源)/g,S.cat.name):x;
+function toast(t){t=catTx(t);const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 let sysQ=[];
 function sys(title,html){sysQ.push([title,html]);if(sysQ.length===1)showSys()}
-function showSys(){const [t,h]=sysQ[0];const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
+function showSys(){let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
 /* Donut 出門時留下的信：傲嬌語氣，每趟旅行固定一句 */
 const CAT_LETTER={
   a:['我出去走走。<br>才不是因為想帶禮物給你。<br>……記得等我回來。','不用太想我。<br>真的很想的話，也不是不可以。','我不在的時候，記得吃飯。<br>別以為沒有人管你。<br>……我才沒有在擔心。','今天的天氣很適合旅行。<br>所以我決定暫時不陪你了。<br>不准偷偷養別的貓。','聽說遠方有很漂亮的花。<br>如果剛好撿到，就分你一朵吧。','我帶了便當。<br>如果回來時還有剩下的話……<br>算了，應該不會有。','出去一下。<br>窗邊的位置幫我留著。<br>還有，不准坐我的墊子。'],
@@ -1343,7 +1354,7 @@ function say(who,text,hint){
     else if(st==='back'){window.__sayCat='back';who=cn+'回來了';text=`牠坐在門邊，尾巴輕輕晃著，好像有好多事想說。<br><button class="btn sm clread" onclick="openReturn()">聽聽旅行的故事</button>`}
   }
   if(isCat&&catState()==='home')window.__sayCat=null;
-  if(who==='白貓')who=catNm();
+  if(who==='白貓')who=catNm();text=catTx(text);
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text}
 function gainExp(n){
   if(fx('sun'))n*=2;
@@ -1356,7 +1367,7 @@ function gainExp(n){
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
 }
-function openSheet(html){$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
+function openSheet(html){html=catTx(html);$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
 function closeSheet(){RULESNOW=null;if(window.MUSIC)MUSIC.hint=null;$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
@@ -1669,7 +1680,7 @@ function drawLab(){
   const ready=sel.length>0;
   const aL=skLv('alc'),pv=sel.length?brewVec(sel,meth):null;
   openSheet(`<div class="labc"><div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" id="tonote">📓 筆記</button><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
-  ${skBar('alc')}
+  ${skBar('alc')}${labReqHTML()}
   ${S.brewed<2?`<p class="sub labtip">${ready?`選好火候，<b>點鍋子攪拌 3 下</b>就會煉成。`:`沒有標準答案，任何組合都會煉出東西。`}</p>`:''}
   <div class="labscene m-${meth} ${USE_ART?'art':''}" id="lsc"><i class="shelfl"></i><i class="shelfr"></i>
     <div class="stirhint go ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):'👆 點鍋子攪拌 3 下'):`👇 點下面的材料丟進鍋子（最多 ${maxSlots()} 份）`}</div>
@@ -1690,7 +1701,7 @@ function drawLab(){
   {const ac=$('askcat');if(ac)ac.onclick=catAsk}
   $('panel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(labBusy)return;sel.splice(+b.dataset.rm,1);stir=0;drawLab()});
   {const c=$('clr');if(c)c.onclick=e=>{e.stopPropagation();if(labBusy)return;sel=[];stir=0;drawLab()}}
-  $('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);
+  $('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
   const lu=$('labup');if(lu)lu.onclick=()=>buyUp('lab',drawLab);
   potDrag($('pot'));
   $('pot').onclick=()=>{if(labBusy||!sel.length||potDrag.moved){potDrag.moved=false;return}stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');
@@ -1833,8 +1844,8 @@ function brew(){
   <details class="rdet"><summary>配方詳情與研究紀錄</summary><p class="sub">配方：${sel.map(k=>ING(k).n).join('＋')}・${METHODS[meth].n}</p>${res.fail?'':prLine(id)+prKnow(id)}${U?`<p class="sub">${U.i} 用途：${U.n}（在背包裡使用，或交給客人）</p>`:''}<p class="sub">📓 這個配方做過 ${nt.n||1} 次。</p></details>
   ${got.length?`<p class="rgot">✓ ${got.join('、')}已收藏</p>`:''}
   <p class="sub rcat">${catNm()}：「${cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
-  <div class="resgap"></div><div class="row resbtns"><button class="btn" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
-  $('again').onclick=()=>{sel=[];stir=0;drawLab()};bindRbb($('panel'));if(cer)setTimeout(()=>CS.sfx('glass'),350);
+  <div class="resgap"></div>${S.labFor&&labReqHTML()?`<button class="btn" id="toCust2" style="width:100%;margin-bottom:8px">🚪 回到${S.labFor}</button>`:''}<div class="row resbtns"><button class="btn${S.labFor?' ghost':''}" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
+  $('again').onclick=()=>{sel=[];stir=0;drawLab()};{const b=$('toCust2');if(b)b.onclick=openDoor}bindRbb($('panel'));if(cer)setTimeout(()=>CS.sfx('glass'),350);
   skGain('alc',axp);
   if(!S.fixed[1]&&S.brewed===1)say('白貓','「做出來了。窗邊那盆植物，好像很渴。」');  },0);
 }
@@ -1952,26 +1963,46 @@ function todaysCustomers(){
   }
   return S.cust;
 }
+/* ---------- v0.60 接待客人：推薦魔藥優先、其他收合、選好再交付 ---------- */
+function doorList(){const list=todaysCustomers();if(rareOn('midnight')&&S.phase===2&&!list.includes('午夜的客人'))list.unshift('午夜的客人');return list}
+function custFit(c,key){const [id]=key.split(':');const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
+  const right=cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
+  const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&(cNear||(wk&&fd&&fd.top===wk[0]));return right?'right':near?'near':''}
+function custReq(c){if(c.want==='combo')return [c.main,c.sub];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
+function reqChips(c){const r=custReq(c);return r?`<div class="reqc"><span>${asym(r[0],18)}<b>${ATTR[r[0]]}</b><small>主屬性</small></span>${r[1]?`<span>${asym(r[1],18)}<b>${ATTR[r[1]]}</b><small>副屬性</small></span>`:''}</div>`:''}
+function custHint(c){const wp=POTIONS[c.want];return c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
 function openDoor(){
   if(!S.fixed[0]){say('白貓','「先別急著開店，你連一瓶魔藥都還沒有。」');return}
-  const list=todaysCustomers();
-  if(rareOn('midnight')&&S.phase===2&&!list.includes('午夜的客人'))list.unshift('午夜的客人');
+  const list=doorList();
   if(!list.length){openSheet(`<h2>門口</h2><p>今天的客人都來過了。明天再說吧。</p><button class="btn ghost" onclick="window.__close()">關門</button>`);return}
-  const who=list[0];
-  const c=custOf(who);
-  const wp=POTIONS[c.want];
-  const hint=c.want==='combo'?`要${comboTxt(c)}。主副屬性對了就可以，配方你自己決定。`:c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。筆記裡有它的屬性：${profTxt(potDef(c.want).pk)}`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……也許需要「${wp.k.map(a=>ATTR[a]).join('」和「')}」？`;
+  const who=list[0],c=custOf(who),cn=catNm();
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
-  const pots=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).form);
-  openSheet(`${repBar()}<h2>${c.n}</h2><p>${line}</p><p class="sub">白貓小聲說：「${hint}」</p><p class="sub">要給什麼魔藥？給對了，對方會付雙倍。沒有合適的，可以先去實驗桌做，再回來開門。</p>
-  <div class="list">${pots.length?pots.map(([k,n])=>{const st=+k.split(':')[1];return `<button class="item" data-give="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b>${c.want==='combo'?(a=>a[0]===c.main&&a[1]===c.sub?'<small class="cfit">✓ 主副屬性都對</small>':a[0]===c.main?'<small class="cnear">主屬性對了</small>':'')(potAttrs(k.split(':')[0])):''}</div><span class="stars">${'★'.repeat(st)}</span></button>`}).join(''):'<p class="sub">背包裡沒有能給的魔藥。</p>'}</div>
+  const all=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).form&&!(POTIONS[k.split(':')[0]]||{}).ae);
+  const ord=(x,y)=>(+y[0].split(':')[1]-+x[0].split(':')[1])||(potTier(y[0])-potTier(x[0]))||(y[1]-x[1]);
+  const rec=all.filter(([k])=>custFit(c,k)==='right').sort(ord),oth=all.filter(([k])=>custFit(c,k)!=='right').sort((x,y)=>(custFit(c,y[0])==='near')-(custFit(c,x[0])==='near')||ord(x,y));
+  let pickK=rec.length?rec[0][0]:null,showO=!!openDoor.showO;openDoor.showO=false;
+  const row=([k,n])=>{const st=+k.split(':')[1],f=custFit(c,k),t=potTier(k);return `<button class="item dpot ${k===pickK?'on':''}" data-pk="${k}">${potIcon(k.split(':')[0],38)}<div class="t"><b>${potName(k)} ×${n}</b>${f==='right'?`<small class="cfit">✓ ${c.want==='combo'?'主副屬性皆符合':c.want==='any'?'都可以':'正是他要的'}</small>`:f==='near'?'<small class="cnear">主屬性對了・謝禮少一點</small>':''}</div><span class="stars">${'★'.repeat(st)}</span></button>`};
+  openSheet(`${repBar()}<h2>${c.n}</h2><p>${line}</p>
+  <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${reqChips(c)}<p>「${custHint(c)}」</p></div>
+  ${rec.length?`<h3 class="dh">適合這位客人的魔藥 <small>${rec.length} 種符合</small></h3><div class="list">${rec.map(row).join('')}</div>`:
+   `<div class="dnone"><b>${cn} 想了一下……</b><p>「你的背包裡好像沒有適合的魔藥。要不要先去做一瓶？」</p><button class="btn" id="tolab">前往實驗桌</button><small>客人會在這裡等你。</small></div>`}
+  ${oth.length?`<button class="dmore" id="dmore">${rec.length?'查看其他魔藥':'查看現有魔藥'}（${oth.length}）<i>▾</i></button><div class="list dother" id="doth" ${showO?'':'hidden'}>${oth.map(row).join('')}</div>`:''}
   ${giftHTML()}
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="later">「請稍等，我去做。」</button><button class="btn ghost" id="sorry">「抱歉，幫不上忙。」</button></div>`);
-  $('later').onclick=()=>{closeSheet();openLab()};$('repb').onclick=()=>openRep(openDoor);
-  $('panel').querySelectorAll('[data-give]').forEach(b=>b.onclick=()=>give(c,b.dataset.give));
+  <div class="dact">${all.length?`<button class="btn" id="dgive" ${pickK?'':'disabled'}>${pickK?`交付${potName(pickK)}`:'先選一瓶魔藥'}</button>`:''}
+  <div class="row">${rec.length?'<button class="btn ghost" id="later">先去實驗桌調製</button>':''}<button class="btn ghost" id="sorry">「抱歉，幫不上忙。」</button></div></div>`);
+  const toLab=()=>{S.labFor=c.n;closeSheet();openLab()};
+  {const l=$('later');if(l)l.onclick=toLab;const t=$('tolab');if(t)t.onclick=toLab}
+  $('repb').onclick=()=>openRep(openDoor);
+  {const m=$('dmore');if(m)m.onclick=()=>{const o=$('doth');o.hidden=!o.hidden;m.classList.toggle('up',!o.hidden)};if(m&&showO)m.classList.add('up')}
+  $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pickK=b.dataset.pk;$('panel').querySelectorAll('.dpot').forEach(x=>x.classList.toggle('on',x===b));const g=$('dgive');g.disabled=false;g.textContent=`交付${potName(pickK)}`});
+  {const g=$('dgive');if(g)g.onclick=()=>{if(pickK)give(c,pickK)}}
   $('panel').querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>giftPot(c,b.dataset.gift));
-  $('sorry').onclick=()=>{S.cust.shift();passTime(10);save();closeSheet();say(c.n,'「沒關係，下次再來。」')};
+  $('sorry').onclick=()=>{S.cust.shift();S.labFor=null;passTime(10);save();closeSheet();say(c.n,'「沒關係，下次再來。」')};
 }
+/* 實驗桌上方：正在等的客人需求 */
+function labReqHTML(){if(!S.labFor)return '';const l=doorList();if(!l.length||l[0]!==S.labFor){S.labFor=null;return ''}const c=custOf(S.labFor);
+  return `<div class="labreq"><div><small>🚪 ${c.n} 在等你</small>${reqChips(c)||`<p>${custHint(c)}</p>`}</div><button class="btn ghost sm" id="toCust">回到客人</button></div>`}
+function labReqBind(){const b=$('toCust');if(b)b.onclick=()=>{openDoor()}}
 function give(c,key){
   const [id,st]=key.split(':');const stars=+st;
   const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
@@ -1988,7 +2019,7 @@ function give(c,key){
   if(fx('hermit'))pay=Math.round(pay*1.5);
   const fullPay=pay,capped=(econDay().earn||0)>=ECON.softCap;pay=econCust(pay);const late=pay<fullPay?(capped?2:1):0;
   if(S.my&&S.my[id])S.my[id].sold=(S.my[id].sold||0)+1;
-  S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
+  S.labFor=null;S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
   {const G=REPCFG.gain,tr=potTier(key);let rp=right?G.right:G.near,why=[];if(cExact){rp+=G.combo;why.push('主副屬性都對')}if(tr&&right){rp+=G.tier[tr];why.push(PERFCFG.tierN[tr])}if(c.want==='hidden'||c.want==='midnight'){rp+=G.rare;why.push('特別的客人')}if(S.custN[c.n]===3){rp+=G.regular;why.push(c.n+'成了熟客')}repGain(rp,why.join('、'))}
   if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>toast(`收藏家多送了 ◆ ${g} 魔晶石當謝禮`),800)}
