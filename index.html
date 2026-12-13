@@ -723,7 +723,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .packtip{background:#fffaf0;border:1px dashed #d9b778;border-radius:10px;padding:8px 10px;margin-top:8px}
 .frmeet{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid #e2b46c}.frline .hearts{color:#d9736a;margin-left:6px}.item.fr .hearts{color:#d9736a}.item.fr.none{opacity:.6}
 .trg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.trc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 4px;text-align:center;color:inherit}
-.trc span{font-size:26px;display:block}.trc b{display:block;font-size:12px;line-height:1.3}.trc small{font-size:11px;color:var(--soft)}.trc.none{opacity:.45;border-style:dashed}
+.trc span{font-size:30px;display:flex;align-items:center;justify-content:center;height:50px}.trc span img{display:block}.trc b{display:block;font-size:12px;line-height:1.3}.trc small{font-size:11px;color:var(--soft)}.trc.none{opacity:.45;border-style:dashed}
 .trc.r-r{border-color:#9fb6e0;background:#f1f5fc}.trc.r-s{border-color:#d9b778;background:#fff6dc}.trc.r-f{border-color:#e0a7a0;background:#fdf1ef}.trc.r-q{border-color:#b9a3d6;background:#f5f0fb}
 .tvsay.fr b{font-size:20px;margin-right:4px}.tvsay.clue{border-style:dashed}.tvsay.clue small{display:block;font-size:11px;color:var(--soft);margin-top:4px}
 .grow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.grc{font-size:12px;padding:3px 9px;border-radius:99px;background:#f3ead6;border:1px solid var(--line)}.grc.up{background:#f6e3b8;border-color:#c9984f;font-weight:700}
@@ -924,7 +924,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.41.1'};
+const BUILD={devAllowed:true,ver:'v0.41.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5195,7 +5195,7 @@ const TRMAT={
   tr_star:{n:'微光星屑',i:'⭐',c:'#f3e2a8',at:{vigor:2,myst:2},d:'摸起來暖暖的星星碎片。'},
   tr_moon:{n:'月色水珠',i:'🌙',img:'assets/tr_moon.webp',c:'#d8e4f0',at:{dream:3,calm:2},d:'聽說和月蘿蔔一起放在月光下，會長成珍珠。'},
   tr_spore:{n:'發光的蘑菇孢子',i:'🍄',c:'#c9b8ec',at:{myst:3,dream:2},d:'一閃一閃的孢子。'}};
-const TRIMG={'神祕漂流瓶':'assets/tr_bottle.webp'};
+const TRIMG={'神祕漂流瓶':'assets/tr_bottle.webp','花瓣書籤':'assets/tr_petal.webp','野花書籤':'assets/tr_wildbm.webp','一片小雛菊':'assets/tr_daisy.webp','麵包店的小紙袋':'assets/tr_bag.webp','迷你奶油麵包吊飾':'assets/tr_crois.webp','屋頂上的小瓦片':'assets/tr_tile.webp','小貝殼':'assets/tr_shell.webp','蘑菇小帽':'assets/tr_mcap.webp','一根漂亮的羽毛':'assets/tr_feather.webp','蝶光粉末':'assets/tr_dust.webp','海玻璃':'assets/tr_seaglass.webp','幸運四葉草':'assets/tr_clover.webp'};
 const trIc=(n,sz)=>{const k=TRMK[n],im=TRIMG[n]||(k&&TRMAT[k].img);return USE_ART&&im?`<img src="${im}" width="${sz}" height="${sz}" alt="" style="object-fit:contain;vertical-align:middle">`:TREASURE[n].i};
 const TRMK=Object.fromEntries(Object.entries(TRMAT).map(([k,t])=>[t.n,k]));
 const invN=k=>TRMAT[k]?(S.souv[TRMAT[k].n]||0):(S.inv[k]||0);
@@ -5259,7 +5259,7 @@ const TRDESC={col:'收在寶物集裡，偶爾拿出來看看。',furn:'之後�
 const TRSAY={'遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰一直在找它。','生鏽的小鑰匙':'不知道能打開哪一扇門。','神祕漂流瓶':'瓶子裡的紙條，畫著一片很藍的海。','會唱歌的橡實':'放在耳邊，會聽到很小很小的歌聲。'};
 function openTreasure(back){const all=Object.keys(TREASURE).sort((x,y)=>(S.souv[y]?1:0)-(S.souv[x]?1:0)),got=all.filter(n=>S.souv[n]);
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · TREASURES</div><h2>${catNm()}的旅行寶物集</h2><p class="sub">找到的寶物 <b>${got.length} / ${all.length}</b></p></div>
-  <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${trIc(n,30)}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
+  <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${trIc(n,48)}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
   <p class="sub" style="margin-top:8px;font-size:12px">點寶物看它能做什麼：做成小屋擺設、做成貓咪玩具、丟進實驗桌研究魔藥、或是觸發故事。</p>
   <div class="row"><button class="btn" id="trcraft">🛠 手作工坊</button><button class="btn ghost" id="trb">返回</button></div>`);
   $('trcraft').onclick=()=>openCraft(()=>openTreasure(back));
