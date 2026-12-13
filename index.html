@@ -46,7 +46,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .fic{height:1.15em;width:auto;vertical-align:middle;filter:drop-shadow(0 2px 2px #0003)}.cggot .fic{height:1.6em;display:block;margin:0 auto 2px}
 .pinkic{font-style:normal;filter:hue-rotate(300deg) saturate(1.6)}
 .cgres{text-align:center}.cgres h2{margin:2px 0 6px}.cgresart{height:150px;display:flex;justify-content:center;align-items:flex-end}.cgresart img{height:100%;filter:drop-shadow(0 4px 6px #0002)}
-.cgev{display:flex;gap:10px;align-items:center;text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid var(--gold);animation:cgin .4s}.cgev>span{font-size:30px}.cgev small{display:block;color:var(--soft);font-size:12px;line-height:1.5}
+.cgev{display:flex;gap:10px;align-items:center;text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid var(--gold);animation:cgin .4s}.cgev>span{font-size:30px;flex:none;width:68px;display:flex;justify-content:center;align-items:center}.cgev>span img{max-width:68px;max-height:56px;width:auto;height:auto!important;object-fit:contain}.cgev>div{min-width:0;flex:1}.cgev small{display:block;color:var(--soft);font-size:12px;line-height:1.5}
 .cggot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cggot span{display:flex;flex-direction:column;align-items:center;font-size:24px;min-width:52px}.cggot small{font-size:11px;color:var(--soft)}
 .token .tknum{position:absolute;right:-4px;top:-6px;background:var(--gold);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .rm.hint{outline:4px solid #ffe27a;outline-offset:2px}.rm.hint::after{content:'✦';position:absolute;top:-6px;right:-2px;color:#ffd84a;font-size:18px}
@@ -399,6 +399,8 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sys.on{display:block;animation:pop .35s ease-out}
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
+.perfban{margin:8px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fff8e1,#f6e3b0);border:1px solid #d9b45f}.perfban.mag{background:linear-gradient(135deg,#f4f0ff,#e6ddf8);border-color:#b7a3df}.perfban b{display:block}.perfban small{display:block;color:#6b5236;font-size:12.5px;line-height:1.55}.perfban .ptitle{color:#9a6a1e;font-weight:700;margin-top:3px}
+.ptier{color:#9a6a1e}.pstamp{margin-left:4px;font-size:14px}.pglow{filter:drop-shadow(0 0 10px #f5d98a) drop-shadow(0 0 4px #ffe9a8)}.potglow{filter:drop-shadow(0 0 5px #f5d98acc)}
 .mplist{display:flex;flex-direction:column;gap:10px}.mprow b{font-size:14px;color:#6b4a2a}.mpch{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mpc{border:1px solid #dcc7a2;background:#fdf8ee;border-radius:99px;padding:5px 11px;font-size:13px;color:#4a3122}.mpc.on{background:#e9cf9c;border-color:#b0864f;font-weight:700}
 .mset{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 12px;background:#fdf8ee;border:1px solid #eadcc2;border-radius:12px;padding:10px 14px;margin:6px 0 12px}.mset small{grid-column:1/-1;color:var(--soft);font-size:12px}.msw{display:flex;align-items:center;gap:6px}.msw input{width:20px;height:20px;accent-color:#8a6a4a}.mset input[type=range]{width:100%;accent-color:#b0864f}
 @keyframes clopen{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
@@ -1074,7 +1076,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.57.0'};
+const BUILD={devAllowed:true,ver:'v0.58.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1795,13 +1797,15 @@ function brew(){
   const isVar=!!(q&&q.variant&&stars>=3);if(isVar){S.potVar=S.potVar||{};S.potVar[id]=(S.potVar[id]||0)+1;fst('potvar',{id})}
   S.firstBrew=false;S.brewed++;passTime(30);track('brew');
   if(id==='fail')fst('failpot',{n:res.n});else{fst('potion',{id,n:res.n,stars,meth,use:sel.slice()});if(res.hidden)fst('hidden',{id,n:res.n})}
-  const key=id==='fail'?'fail':`${id}:${stars}`;
+  const tq=!res.fail&&stars>=3&&q?(q.score>=100?100:q.score>=95?95:q.score>=90?90:0):0;
+  const key=id==='fail'?'fail':`${id}:${stars}${tq?':'+tq:''}`;
   S.pots[key]=(S.pots[key]||0)+1;
   const isNew=id!=='fail'&&!S.found[id];
   if(id!=='fail'&&!res.fam)S.found[id]=true;if(res.fam){S.famFound=S.famFound||{};var famNew=!S.famFound[id];S.famFound[id]=1}
   gainExp(isNew?20:4);if(isNew)track('newrec');
   const nt=noteAdd(pk,vec,id,stars,res.fail?null:res.n);const ms=res.fail?[]:prAdd(id,stars,meth,pk,q,sel);
-  const ax=SKILL.alc.xp;let axp=ax.brew+(nt.isNew?ax.newProfile:0)+(isNew?ax.newPotion:0);if(decoOn('glass')&&S.glassDay!==S.day){S.glassDay=S.day;axp*=2}
+  const pf=res.fail?null:perfRecord(id,q);
+  const ax=SKILL.alc.xp;let axp=ax.brew+(nt.isNew?ax.newProfile:0)+(isNew?ax.newPotion:0)+(pf&&pf.first?PERFCFG.firstXp:0);if(decoOn('glass')&&S.glassDay!==S.day){S.glassDay=S.day;axp*=2}
   save();
   const cols=sel.map(k=>(ING(k).c));
   if(0)openSheet(`<div class="cauldron"><div class="pot"><i style="background:${cols[0]}"></i><i style="background:${cols[1]||cols[0]}"></i><i style="background:${cols[2]||cols[0]}"></i><i style="background:${cols[0]}"></i><div class="liq" style="background:linear-gradient(90deg,${cols.join(',')}${cols.length<2?','+cols[0]:''})"></div></div><p class="sub">咕嘟……咕嘟……</p></div>`);
@@ -1812,10 +1816,11 @@ function brew(){
   const U=PUSE[potTop(id)];
   const cer=!res.fail&&(isNew||(res.fam&&famNew));
   const hd=res.fail?'嗯……這是什麼？':isVar?'✦ 特殊異變！':(isNew||(res.fam&&famNew))?'✧ 發現新的魔藥 ✧':stars>=3&&!tm.length?'✧ 完美煉製！':'煉製成功！';
-  openSheet(`<h2 class="resh">${hd}</h2>${isVar?`<p class="sub varline">在${q.why.join('、')}之下產生了異變。</p>`:''}<div class="reshero"><div class="popb ${!res.fail&&(stars>=3||isNew||nt.isNew)?'burst':''} ${cer?'cer':''}" style="--gl:${attrCol(vec)}">${potIcon(id,96)}${cer?'<b class="newstamp">新收錄</b>':''}</div><div class="rhx"><b class="rhn">${res.n}</b>${res.fail?'<span class="rhq">不穩定魔藥</span>':`<span class="rhs ${cer?'seq':''}">${[0,1,2].map(i=>`<i>${i<stars?'★':'☆'}</i>`).join('')}</span><span class="rhq">品質 <b>${q.score}</b> 分・<em class="qtt">${qTitle(q.score)}</em></span>`}${!res.fail&&top?`<span class="rht">${adv?'<i class="advt">進階</i> ':''}${asym(top,12)}${ATTR[top]}系</span>`:''}<small>${res.d}</small></div></div>
+  openSheet(`<h2 class="resh">${hd}</h2>${isVar?`<p class="sub varline">在${q.why.join('、')}之下產生了異變。</p>`:''}<div class="reshero"><div class="popb ${!res.fail&&(stars>=3||isNew||nt.isNew)?'burst':''} ${cer?'cer':''} ${tq===100?'pglow':''}" style="--gl:${attrCol(vec)}">${potIcon(id,96)}${cer?'<b class="newstamp">新收錄</b>':''}</div><div class="rhx"><b class="rhn">${res.n}</b>${res.fail?'<span class="rhq">不穩定魔藥</span>':`<span class="rhs ${cer?'seq':''}">${[0,1,2].map(i=>`<i>${i<stars?'★':'☆'}</i>`).join('')}</span><span class="rhq">品質 <b>${q.score}</b> 分・<em class="qtt">${qTitle(q.score)}</em></span>`}${!res.fail&&top?`<span class="rht">${adv?'<i class="advt">進階</i> ':''}${asym(top,12)}${ATTR[top]}系</span>`:''}<small>${res.d}</small></div></div>
   <div class="item" style="display:none">${potIcon(id,52)}<div class="t"><b>${res.n}</b><small>${res.d}</small></div>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`}</div>
   <div class="rstat">${res.fail?'':`<div><b>${pp}%</b><i><s style="width:${pp}%"></s></i><small>研究進度${pp>=100?'・完成':''}</small></div>`}<div><b>+${axp}</b><small>魔藥學經驗</small></div></div>
   ${ms.length?`<div class="prms">${ms.map(x=>`<div>${x.p>=100?'<span class="prmast">精通</span>':'🔓'} 研究 ${x.p}%：${x.n}</div>`).join('')}</div>`:''}
+  ${pf&&pf.newStamp?`<div class="perfban ${pf.type}"><b>${PERFCFG.stamp[pf.type][0]} ${pf.type==='nat'?'自然完美':'魔法完美'}・獲得${PERFCFG.stamp[pf.type][1]}</b><small>${PERFCFG.stamp[pf.type][2]}。${pf.first?`研究進度 +${PERFCFG.firstPct}%、魔藥學經驗 +${PERFCFG.firstXp}。`:''}賣給客人多 ${PERFCFG.prem[100]*100}%。</small>${pf.title?`<small class="ptitle">🏆 解鎖稱號「${pf.title}」（完美魔藥 ${perfN()} 種）</small>`:''}</div>`:tq?`<p class="sub ptier">✦ ${PERFCFG.tierN[tq]}：賣給客人時多 ${Math.round(PERFCFG.prem[tq]*100)}%</p>`:''}
   ${tip1?`<div class="rtip"><small>✧ 下次可以試試</small>${tip1}</div>`:''}
   <details class="rdet"><summary>查看五項品質分析</summary><div class="pvw res">${vecBars(vec)}${res.fail?'':qualHTML(q,B,sel,meth,'rows')}</div>${tl.filter(t=>t!==tm[0]||adv).length?`<div class="ana">${tl.filter(t=>t!==tm[0]||adv).map(t=>`<div class="q">◇ ${t}</div>`).join('')}</div>`:''}</details>
   <details class="rdet"><summary>配方詳情與研究紀錄</summary><p class="sub">配方：${sel.map(k=>ING(k).n).join('＋')}・${METHODS[meth].n}</p>${res.fail?'':prLine(id)+prKnow(id)}${U?`<p class="sub">${U.i} 用途：${U.n}（在背包裡使用，或交給客人）</p>`:''}<p class="sub">📓 這個配方做過 ${nt.n||1} 次。</p></details>
@@ -1830,9 +1835,9 @@ function brew(){
 /* ---------- 魔法書（圖鑑）---------- */
 function openBook(){setTimeout(()=>bindRbb($('panel')),0);
   const hint=fx('priest')?`<p class="sub">月之祭司的低語：「把三份同樣的植物，交給最適合它的火或月光。」</p>`:'';
-  openSheet(`<h2>魔法書・配方圖鑑</h2><p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
-  <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span></b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
-  ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span></b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
+  openSheet(`<h2>魔法書・配方圖鑑</h2>${perfN()?`<p class="sub perfsum">🏅 完美魔藥 ${perfN()} 種${perfTitle()?`・稱號「${perfTitle()}」`:''}<br><small>完美魔藥之後可以放上小屋的傑作展示架（之後開放）</small></p>`:''}<p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
+  <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
+  ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
   ${S.mems.length||Object.keys(S.hints).length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px">📜</span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
@@ -1866,7 +1871,7 @@ function potUse(key,back){const [id,st]=key.split(':'),stars=+st||1,a=potTop(id)
 const pbLine=()=>{const on=Object.keys(PUSE).filter(a=>pbOn(a));return on.length?`<p class="sub pbline">生效中：${on.map(a=>`${PUSE[a].i} ${PUSE[a].n}`).join('、')}</p>`:''};
 const LURECUST={n:'追著香氣來的收藏家',want:'any',h:'什麼魔藥都想要',say:'這股香氣……是從這裡飄出來的吧？我收集各種魔藥，不管是什麼都想要一瓶。'};
 const potDef=id=>POTIONS[id]||HIDDEN[id]||(S.my&&S.my[id])||famDef(id)||{n:'？',p:10,d:''};
-function potName(key){if(key==='fail')return '失敗作';const [id]=key.split(':');return potDef(id).n}
+function potName(key){if(key==='fail')return '失敗作';const [id]=key.split(':'),t=potTier(key);return potDef(id).n+(t?`（${PERFCFG.tierN[t]}）`:'')}
 function openBag(){
   const pots=Object.entries(S.pots).filter(([,n])=>n>0);
   openSheet(`<div class="labhd"><h2>背包</h2><button class="btn ghost sm" id="homeset">🪑 小屋擺設</button></div><p class="sub">${S.gold} 金幣・${Object.keys(PLANTS).reduce((a,k)=>a+(S.inv[k]||0),0)} 份植物</p>
@@ -1874,7 +1879,7 @@ function openBag(){
   ${extraIng().length||Object.keys(S.seeds).some(k=>!PLANTS[k]&&S.seeds[k]>0)?`<h2 style="margin-top:16px;font-size:20px">變異植物和新品種</h2><div class="grid">${[...new Set([...extraIng(),...Object.keys(S.seeds).filter(k=>!PLANTS[k]&&S.seeds[k]>0)])].map(k=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${PL(k).n}</b><small>${ingAttr(k,1)}・種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>`:''}
   ${Object.keys(MATS).some(k=>S.inv[k])?`<h2 style="margin-top:16px;font-size:20px">變身材料</h2><div class="grid">${Object.entries(MATS).filter(([k])=>S.inv[k]).map(([k,m])=>`<div class="tile"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${m.n}</b><small>${ingAttr(k)}</small></div>`).join('')}</div>`:''}
   <h2 style="margin-top:16px;font-size:20px">魔藥</h2>
-  <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${PUSE[potTop(k.split(':')[0])].i} 使用</button>`:''}</div>${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${PUSE[potTop(k.split(':')[0])].i} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
+  <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],36)}</span><div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${PUSE[potTop(k.split(':')[0])].i} 使用</button>`:''}</div>${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${PUSE[potTop(k.split(':')[0])].i} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
   $('homeset').onclick=()=>openHome('place',openBag);
   const b=$('panel').querySelector('[data-sellfail]');if(b)b.onclick=()=>{S.pots.fail--;S.gold+=5;glIn('sellfail',5);save();openBag()};
@@ -1923,6 +1928,7 @@ function give(c,key){
   if(!right&&!near){say(c.n,'「嗯……好像不是我需要的。」');toast('對方搖了搖頭');return}
   const base=potDef(id).p;
   let pay=Math.round(base*(1+.5*(stars-1))*2*(near?(cmb?COMBOCFG.near:.7):1)*(cExact?COMBOCFG.bonus:1));
+  const prem=PERFCFG.prem[potTier(key)]||0;if(prem)pay=Math.round(pay*(1+prem));
   if(cExact){track('combo');fst('combo',{n:c.n,pot:potName(key)})}
   if(c.want==='hidden')pay=200;
   if(c.want==='midnight')pay=150;
@@ -3902,6 +3908,19 @@ function prAdd(id,st,m,pk,q,use){S.pr=S.pr||{};const p=S.pr[id]=S.pr[id]||{b:0,m
   const p1=prPct(id);return PRMS.filter(x=>p0<x.p&&p1>=x.p)}
 /* 研究進度里程碑（使用者 19:26）：25 基本知識／50 理想比例／75 進階提示／100 精通印章＋最佳配方快速重做 */
 const PRMS=[{p:25,n:'魔藥基本知識'},{p:50,n:'理想屬性比例'},{p:75,n:'進階材料與技法提示'},{p:100,n:'精通印章・最佳配方'}];
+/* 完美魔藥（試玩後再平衡）：三星照舊 80 分；90/95/100 分的瓶子另外記品質，賣給客人時加價 */
+const PERFCFG={prem:{90:.10,95:.20,100:.30},tierN:{90:'職人傑作',95:'近乎完美',100:'完美之作'},firstXp:20,firstPct:10,
+  titles:[[1,'第一件傑作'],[5,'精萃研究者'],[10,'魔藥藝術家'],[20,'煉金大師'],[50,'奇蹟創造者']],
+  stamp:{nat:['🏅','金色職人印章','不靠任何特殊加成，基礎評分就達到 100 分'],mag:['✨','星光印章','借助稀有材料、天氣等特殊加成達到 100 分以上']}};
+const potTier=key=>+(String(key).split(':')[2]||0);
+const perfN=()=>Object.keys(S.perf||{}).length;
+const perfTitle=()=>{let t='';PERFCFG.titles.forEach(([n,x])=>{if(perfN()>=n)t=x});return t};
+const perfStamps=id=>{const r=(S.perf||{})[id];if(!r)return '';return ['nat','mag'].filter(k=>r[k]).map(k=>`<span class="pstamp ${k}" title="${PERFCFG.stamp[k][1]}">${PERFCFG.stamp[k][0]}</span>`).join('')};
+function perfRecord(id,q){if(!q||q.score<100)return null;const base=Object.values(q.parts).reduce((a,b)=>a+b,0),type=base>=99.5?'nat':'mag';
+  S.perf=S.perf||{};const first=!S.perf[id],r=S.perf[id]=S.perf[id]||{};const newStamp=!r[type];if(newStamp)r[type]=S.day;
+  const n0=first?perfN()-1:perfN(),tNew=PERFCFG.titles.find(([n])=>n0<n&&perfN()>=n);
+  if(first){S.pr=S.pr||{};const p=S.pr[id];if(p)p.pf=1}
+  return {type,first,newStamp,title:tNew?tNew[1]:null}}
 const QTITLE=[[100,'完美之作'],[95,'近乎完美'],[90,'職人傑作'],[80,'優秀之作'],[50,'精心調製'],[0,'普通之作']];
 const qTitle=sc=>QTITLE.find(x=>sc>=x[0])[1];
 function prKnow(id){const p=(S.pr||{})[id];if(!p)return '';const pc=prPct(id),o=[],d=potDef(id)||{};
@@ -3915,7 +3934,7 @@ function rebrewBest(id){const b=((S.pr||{})[id]||{}).best;if(!b)return;const nee
   if(b.use.length>maxSlots()){toast('鍋子格數不夠');return}
   openLab();sel=b.use.slice();meth=METHODS[b.m]?b.m:'moon';justAdded=true;drawLab();toast('最佳配方放好了，攪拌 3 下就完成')}
 function bindRbb(root){(root||document).querySelectorAll('[data-rbb]').forEach(b=>b.onclick=e=>{e.stopPropagation();rebrewBest(b.dataset.rbb)})}
-function prPct(id){const p=(S.pr||{})[id];if(!p)return 0;return Math.round(p.b/3*50+Math.min(p.m.length,3)/3*25+Math.min(p.r.length,3)/3*25)}
+function prPct(id){const p=(S.pr||{})[id];if(!p)return 0;return Math.min(100,Math.round(p.b/3*50+Math.min(p.m.length,3)/3*25+Math.min(p.r.length,3)/3*25+(p.pf?PERFCFG.firstPct:0)))}
 const prStars=(id,short)=>{const b=((S.pr||{})[id]||{}).b||0;return b?'★'.repeat(b)+(short?'':'☆'.repeat(3-b)):(short?'':'☆☆☆')};
 function prBar(id){const p=prPct(id),q=(S.pr||{})[id]||{m:[],r:[]};return `<div class="prb"><span class="rushbar"><i style="width:${p}%"></i></span><em>${p>=100?'研究完成':'研究進度 '+p+'%'}</em></div><small class="prh">${p>=100?'':[((q.b||0)<3?'最佳品質還沒到 3★':''),(q.m.length<3?`試過 ${q.m.length} 種手法`:''),(q.r.length<3?`找到 ${q.r.length} 種配方`:'')].filter(Boolean).join('・')}</small>`}
 function prLine(id){const p=prPct(id);return `<p class="sub" style="margin-top:4px">📖 這款魔藥的研究進度 <b style="color:var(--gold)">${p}%</b>${p>=100?'（研究完成）':'・換手法、換配方、做出更高品質都會讓進度增加'}</p>`}
@@ -4013,7 +4032,7 @@ function nameRecipe(pk,back){const e=S.note[pk];
 
 /* ---- 客人：送禮與招牌 ---- */
 function myCust(){const m=S.my[S.myWant]||{n:'招牌魔藥'};return {n:'常客',want:S.myWant,my:1,h:'想要你的招牌',say:`聽說${call()}有一種叫「${m.n}」的魔藥？朋友喝過以後一直在講，我也想要一瓶。`}}
-function giftHTML(){if(skLv('alc')<4)return '';const g=Object.entries(S.pots).filter(([k,n])=>n>0&&k.endsWith(':3')&&!(POTIONS[k.split(':')[0]]||{}).form);
+function giftHTML(){if(skLv('alc')<4)return '';const g=Object.entries(S.pots).filter(([k,n])=>n>0&&k.split(':')[1]==='3'&&!(POTIONS[k.split(':')[0]]||{}).form);
   if(!g.length)return `<p class="sub" style="margin-top:8px;opacity:.7">🎁 魔藥學 Lv4：有 3★ 魔藥的話，可以直接送給客人當禮物。</p>`;
   return `<p class="sub" style="margin-top:10px">🎁 或者，送一瓶 3★ 魔藥當禮物（不收錢，對方會回禮）：</p><div class="row">${g.map(([k,n])=>`<button class="btn ghost sm" data-gift="${k}">${potIcon(k.split(':')[0],20)} ${potName(k)} ×${n}</button>`).join('')}</div>`}
 function giftPot(c,key){if(!(S.pots[key]>0))return;S.pots[key]--;S.cust.shift();passTime(15);
