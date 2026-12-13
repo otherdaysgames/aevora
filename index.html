@@ -28,7 +28,8 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .flysp{transform:translate(-50%,-50%);color:#ffd84a;font-size:26px;z-index:9;animation:fpop .35s ease-out;pointer-events:none;text-shadow:0 0 6px #fff}
 .cgstage.yarn{background:linear-gradient(180deg,#e9d9bd 0,#e3cfae 38%,#c79f74 40%,#b98f63)}
 .rug{left:6%;right:6%;top:44%;bottom:4%;border-radius:50%;background:radial-gradient(ellipse at center,#f4ead8 0 52%,#d9c9ee 53% 56%,#f4ead8 57% 62%,#b9aed9 63% 66%,#efe3cc 67%);box-shadow:0 6px 14px #0002}
-.yball{width:15%;transform:translate(-50%,-50%);z-index:6;pointer-events:none}.yball img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0003)}
+.yball{width:15%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;transition:opacity .2s}
+.yball.yhint img{animation:yhint 1s ease-in-out infinite}@keyframes yhint{0%,100%{filter:drop-shadow(0 3px 3px #0003)}50%{filter:drop-shadow(0 0 10px #fff6c8) drop-shadow(0 0 4px #e8b54a)}}.yball img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0003)}
 .yhap{display:inline-block;width:70px;height:8px;border-radius:9px;background:#0001;overflow:hidden;vertical-align:middle;margin-right:6px}.yhap i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0a6a0,#D9B778);transition:width .2s}
 .cgstage.yarn .cgcat{height:19%}.cgcat.sleepy{height:17%}
 .cgstage.fish{background:linear-gradient(180deg,#dfe9c9 0,#c9dca8 22%,#8cc5c9 26%,#6fb0be 45%,#4f93a8 75%,#3f7f96)}
@@ -66,7 +67,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes wartglow{0%,100%{box-shadow:0 0 0 0 #ffe9a800}50%{box-shadow:0 0 18px 6px #ffe9a8aa}}
 .wname{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:11px;letter-spacing:1px;color:#4a3423;background:radial-gradient(ellipse at 30% 20%,#fffaf0 0,#f6ecd4 70%,#efe1c2 100%);border:1px solid #c9a24f;outline:1px solid #fbf3dfb0;outline-offset:1px;padding:1px 8px;border-radius:3px;white-space:nowrap;box-shadow:0 1px 4px #3a281b33}.wname em{position:absolute;top:-7px;right:-8px;min-width:15px;height:15px;border-radius:8px;background:#c0503a;color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 3px}
 .wname.lock,.wname.fog{color:#7d6b5c;background:#efe9e0b8}
-.wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:12px;letter-spacing:1px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:0}
+.wtitle{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;font-size:10px;letter-spacing:.5px;color:#4a3423;white-space:nowrap}.wtitle i{font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;letter-spacing:0}
 .wmap.night .wname{color:#f6ecd4;background:radial-gradient(ellipse at 30% 20%,#3e3762 0,#2b2645 80%);border-color:#c9a24fbb;outline-color:#2b264580}.wmap.night .wname.lock,.wmap.night .wname.fog{color:#c9bfdc}.wmap.night .wtitle{color:#f6e7b8;background:linear-gradient(90deg,#2b264500,#2b2645cc 18%,#2b2645cc 82%,#2b264500);padding:2px 22px;text-shadow:0 0 6px #ffe9a866}
 .updbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:9999;width:min(92vw,400px);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:#3a281bf2;color:#fbf6ec;box-shadow:0 6px 18px #0006;animation:updin .35s ease-out;transition:opacity .6s,transform .6s}.updbar .ut{flex:1;display:flex;flex-direction:column;line-height:1.35}.updbar b{font-size:14px;font-weight:600}.updbar small{font-size:11.5px;color:#e9dcc4}.updbar .ugo{border:0;border-radius:10px;padding:8px 14px;background:#d9b778;color:#3a281b;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}.updbar .ugo:disabled{opacity:.85}.updbar .ux{border:0;background:none;color:#e9dcc4;font-size:16px;padding:6px}.updbar.done{background:#4f6b45f2}.updbar.out{opacity:0;transform:translate(-50%,-12px)}.uspin{width:12px;height:12px;border:2px solid #3a281b55;border-top-color:#3a281b;border-radius:50%;animation:uspin .8s linear infinite}@keyframes uspin{to{transform:rotate(360deg)}}@keyframes updin{from{opacity:0;transform:translate(-50%,-10px)}}
 .beastart{display:block;width:120px;margin:4px auto 2px;filter:drop-shadow(0 4px 6px #0003);animation:beastbob 2.4s ease-in-out infinite}@keyframes beastbob{50%{transform:translateY(-4px)}}
@@ -1176,7 +1177,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.36'};
+const BUILD={devAllowed:true,ver:'v0.65.37'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5866,8 +5867,9 @@ function cgYarn(k){
   setPose('sit');cgPos(catEl,cx,cy);cgPos(ball,bx,by);
   cgSay('「……那個圓圓的，是什麼？」',1600);
   const mv=ev=>{const p=cgPt(ev);bx=Math.max(20,Math.min(CG.W-20,p.x));by=Math.max(YARNCFG.top,Math.min(YARNCFG.bot,p.y))};
-  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();drag=true;mv(ev);try{c.stage.setPointerCapture(ev.pointerId)}catch(e){}});
-  c.stage.addEventListener('pointermove',ev=>{if(drag&&!ended)mv(ev)});
+  let lastTouch=performance.now(),hinted=0;
+  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();drag=true;lastTouch=performance.now();ball.classList.remove('yhint');mv(ev);try{c.stage.setPointerCapture(ev.pointerId)}catch(e){}});
+  c.stage.addEventListener('pointermove',ev=>{if(drag&&!ended){mv(ev);lastTouch=performance.now()}});
   const up=()=>{drag=false};c.stage.addEventListener('pointerup',up);c.stage.addEventListener('pointercancel',up);
   function loop(t){
     if(!cgAlive()||ended)return;const dt=Math.min(50,t-(loop.last||t))/1000;loop.last=t;
@@ -5877,13 +5879,14 @@ function cgYarn(k){
     const d=Math.hypot(bx-cx,by-cy),busy=t<until;
     if(!busy){
       if(bsp>160&&d<95&&t-last>YARNCFG.cool){act('pounce','leap',650,9);cx+=(bx-cx)*.7;cy+=(by-cy)*.7;cgSay(pick(['「抓到了！」','「喵！」','「別跑！」']),900)}
-      else if(bsp<8&&d<YARNCFG.near+10){still+=dt;if(still>1.2&&t-last>YARNCFG.cool*(acts.belly_ball?1.8:1)){still=0;act('belly_ball','belly_ball',2200,12);cgSay(pick(['「這顆是我的。」','「呼嚕呼嚕……」']),1400)}else if(pose!=='sit'&&pose!=='crouch')setPose('crouch')}
+      else if(bsp<8&&d<YARNCFG.near+10){still+=dt;if(still>1.2&&t-last>YARNCFG.cool*(acts.belly_ball?1.8:1)){still=0;act('belly_ball','belly_ball',2200,12);cgSay(pick(['「這顆是我的。」','「呼嚕呼嚕……」']),1400);ball.style.opacity=0;cgLater(()=>{ball.style.opacity='';const k=(bx<CG.W/2?1:-1);bx=Math.max(30,Math.min(CG.W-30,cx+k*(110+Math.random()*50)));by=Math.max(YARNCFG.top+20,Math.min(YARNCFG.bot-10,by+(Math.random()*80-40)));pbx=bx;pby=by;setPose('sit')},2250)}else if(pose!=='sit'&&pose!=='crouch')setPose('crouch')}
       else if(d>YARNCFG.near){still=0;const sp=YARNCFG.speed*(d>180?1.4:1);cx+=(bx-cx)/d*sp*dt;cy+=(by-cy)/d*sp*dt;
         face=bx<cx?-1:1;wf+=dt*8;img.src=ART.cat['walk_0'+(1+((wf|0)%4))];img.style.transform=`scaleX(${face})`;pose='walk';
         if(bsp>40)hap=Math.min(100,hap+dt*6);}
       else{still=0;if(pose==='walk')setPose('sit')}
       if(bsp<8&&d>200){idle+=dt;if(idle>3&&t-last>YARNCFG.cool){idle=0;act('stretch','stretch',1600,3);cgSay('「呼啊——」',1100)}}else idle=0;
     }
+    if(!drag&&t-lastTouch>4500&&t-hinted>9000){hinted=t;ball.classList.add('yhint');cgSay(pick(['「把毛線球拖著跑嘛，我會追！」','「拖快一點，我會撲過去喔！」']),1600)}
     hap=Math.max(0,hap-dt*1.2);$('yhap').style.width=hap+'%';
     cgPos(catEl,cx,cy);catEl.style.zIndex=cy>by?7:5;
     if(left<=0){finish();return}
