@@ -1172,7 +1172,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.28'};
+const BUILD={devAllowed:true,ver:'v0.65.29'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2316,7 +2316,7 @@ const sproutSVG=k=>`<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden=
 function moundHTML(p,i){
   const st=!p?'empty':p.age>=1?'ripe':p.w?'sprout':'seed';
   const n=p?PL(p.k).n:'',nur=i===S.nurse;
-  const inner=st==='empty'?'':st==='seed'?'<i class="seedbump"></i>':st==='sprout'?(USE_ART?'<img class="gspr" src="assets/garden_sprout.webp" alt="">':sproutSVG(p.k)):plantIcon(p.k,54);
+  const inner=st==='empty'?'':st==='seed'?(USE_ART?'<img class="gspr" src="assets/garden_seed.webp" alt="">':'<i class="seedbump"></i>'):st==='sprout'?(USE_ART?'<img class="gspr" src="assets/garden_sprout.webp" alt="">':sproutSVG(p.k)):plantIcon(p.k,54);
   const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`${n}・可採收`;
   return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" aria-label="${n&&st!=='ripe'?n+'・':''}${lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
 }
