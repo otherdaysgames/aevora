@@ -1171,7 +1171,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.22'};
+const BUILD={devAllowed:true,ver:'v0.65.23'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6462,24 +6462,28 @@ const TRCRAFT={
   feather:{n:'羽毛逗貓棒',i:'🪶',kind:'toy',need:[[FEATHERS,2]],fx:'陪牠玩：親密度 +1、敏捷 +1（每天一次）',st:'agile',pose:'playful',say:['撲過去，又撲過去，最後抱著羽毛滾了一圈。','假裝不在意，尾巴卻一直跟著羽毛晃。']},
   bellball:{n:'銅鐘小球',i:'🔔',kind:'toy',need:[[['小小銅鐘片'],1],[['蘑菇小帽','松鼠的橡果'],1]],fx:'陪牠玩：親密度 +1、好奇心 +1（每天一次）',st:'curio',pose:'leap',say:['叮鈴叮鈴，球滾到桌子底下，牠也跟著鑽進去。','用前爪輕輕撥一下，聽聲音，再撥一下。']},
   boat:{n:'葉子小船',i:'⛵',kind:'toy',need:[[['葉子做的小船'],1],[['風吹來的羽毛','海鷗羽毛','一根漂亮的羽毛','市集的緞帶'],1]],fx:'放在水盆裡：親密度 +1、智慧 +1（每天一次）',st:'wisdom',pose:'look',say:['盯著水盆裡的小船看了好久，好像在想遠方的事。','用鼻子把小船推到對面，再繞過去推回來。']}};
+/* 手作的正式美術（沒有圖的還是用 emoji） */
+['chime','bread','glass','planter'].forEach(k=>TRCRAFT[k].img=`assets/craft_${k}.webp`);Object.assign(TRCRAFT.chime,{dw:32});Object.assign(TRCRAFT.bread,{dw:28});Object.assign(TRCRAFT.glass,{dw:28});Object.assign(TRCRAFT.planter,{dw:30});['feather','bellball','boat'].forEach(k=>TRCRAFT[k].img=`assets/toy_${k}.webp`);
+const crIc=(d,s)=>USE_ART&&d.img?`<img class="cric" src="${d.img}" width="${s}" height="${s}" alt="" style="vertical-align:middle">`:d.i;
 const decoOn=k=>!!(S.craft&&S.craft[k]&&TRCRAFT[k].kind==='deco');
 const craftHave=([names,n])=>names.reduce((a,x)=>a+(S.souv[x]||0),0)>=n;
 const craftOk=k=>TRCRAFT[k].need.every(craftHave);
 const craftTxt=k=>TRCRAFT[k].need.map(([names,n])=>`${names.length>1?names.slice(0,2).join('或')+(names.length>2?'…':''):names[0]} ×${n}`).join('＋');
 function craftUse(k){TRCRAFT[k].need.forEach(([names,n])=>{for(const x of names){while(n>0&&(S.souv[x]||0)>0){S.souv[x]--;n--}}})}
 function decoSVG(){if(!USE_ART||!S.craft)return '';return Object.keys(S.craft).filter(decoOn).map(k=>{const D=TRCRAFT[k],[x,y]=D.at;
+  if(D.img){const w=D.dw||22;return `<g class="deco" style="pointer-events:none"><image href="${D.img}" x="${x-w/2}" y="${y-w+3}" width="${w}" height="${w}" style="filter:drop-shadow(0 1px 1px #0004)"/></g>`}
   return `<g class="deco" style="pointer-events:none"><text x="${x}" y="${y}" font-size="15" text-anchor="middle" style="filter:drop-shadow(0 1px 1px #0005)">${D.i}</text></g>`}).join('')}
 function openCraft(back){S.craft=S.craft||{};
   openSheet(`<div class="labhd"><h2>🛠 手作工坊</h2><button class="btn ghost sm" id="crb">返回</button></div>
   <p class="sub">用白貓旅行帶回來的寶物，做成小屋的擺設或貓咪的玩具。每種只要做一次。</p>
   ${['deco','toy'].map(kd=>`<h3 style="margin:10px 0 4px">${kd==='deco'?'🏠 小屋擺設（會出現在小屋裡）':'🧸 貓咪玩具（在白貓的「陪伴」分頁玩）'}</h3><div class="list">${Object.entries(TRCRAFT).filter(([,d])=>d.kind===kd).map(([k,d])=>{const own=S.craft[k],ok=craftOk(k);
-    return `<div class="item"><span style="font-size:28px">${d.i}</span><div class="t"><b>${d.n}</b><small>${craftTxt(k)}</small><small class="fx">✦ ${d.fx}</small></div>${own?'<span class="tag">已完成</span>':`<button class="btn" data-cr="${k}" style="min-height:40px;padding:6px 12px" ${ok?'':'disabled'}>做做看</button>`}</div>`}).join('')}</div>`).join('')}
-  <p class="sub" style="font-size:12px">擺設的圖案是暫時的，之後會換成正式美術。</p>`);
+    return `<div class="item"><span style="font-size:28px">${crIc(d,44)}</span><div class="t"><b>${d.n}</b><small>${craftTxt(k)}</small><small class="fx">✦ ${d.fx}</small></div>${own?'<span class="tag">已完成</span>':`<button class="btn" data-cr="${k}" style="min-height:40px;padding:6px 12px" ${ok?'':'disabled'}>做做看</button>`}</div>`}).join('')}</div>`).join('')}
+  `);
   $('crb').onclick=back||(()=>openTreasure());
   $('panel').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const k=b.dataset.cr,d=TRCRAFT[k];if(!craftOk(k)||S.craft[k])return;craftUse(k);S.craft[k]=1;track('craft');fst('craft',{k,n:d.n});save();render();
-    sys(`${d.i} ${d.n} 做好了！`,`<div class="lvup"><b style="font-size:44px">${d.i}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
+    sys(`${d.n} 做好了！`,`<div class="lvup"><b style="font-size:44px">${crIc(d,96)}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
 function toyHTML(){const t=Object.keys(S.craft||{}).filter(k=>TRCRAFT[k]&&TRCRAFT[k].kind==='toy');if(!t.length)return '';S.toyDay=S.toyDay||{};
-  return `<h3 style="margin:10px 0 4px">🧸 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${TRCRAFT[k].i} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
+  return `<h3 style="margin:10px 0 4px">🧸 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${crIc(TRCRAFT[k],28)} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
 function playToy(k){const d=TRCRAFT[k];S.toyDay=S.toyDay||{};let x='';if(S.toyDay[k]!==S.day){S.toyDay[k]=S.day;catGrow('bond',1);catGrow(d.st,1);x=`（親密度 +1、${STATN[d.st]} +1）`}track('cat');save();
   const im=$('cpimg'),b=$('cpbub');if(im)im.src=catImg(d.pose);if(b)b.textContent=`${catNm()}${pick(d.say)}${x}`;const st=$('cpst');if(st){st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');st.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 /* 故事寶物：交給對的人，或打開看看 */
@@ -6493,7 +6497,7 @@ const TRSTORY={
   '會唱歌的橡實':{btn:'種進花園',ok:()=>S.fixed[1],no:'要先修好花園才能種。',run:()=>{const a=randMut(),b=randMut();S.seeds[a]=(S.seeds[a]||0)+1;S.seeds[b]=(S.seeds[b]||0)+1;return `橡實一碰到土就安靜了。第二天早上，那裡冒出兩顆形狀很奇怪的種子。<p class="sub">得到變異種子：${PL(a).n}、${PL(b).n}</p>`}}};
 function trPop(n,back){const T=TREASURE[n],h=S.souv[n]||0;let use='';
   if(T.u==='pot'){const k=TRMK[n],M=TRMAT[k];use=M?`<p class="sub">⚗️ 可以丟進實驗桌：${ingAttr(k,1)}<br>${M.d}</p>`:''}
-  else if(T.u==='furn'||T.u==='toy'){const cs=Object.entries(TRCRAFT).filter(([,d])=>d.need.some(([ns])=>ns.includes(n)));use=`<p class="sub">🛠 可以做成：${cs.map(([k,d])=>`${d.i} ${d.n}${S.craft&&S.craft[k]?'（已完成）':''}`).join('、')||'（之後開放）'}</p>`}
+  else if(T.u==='furn'||T.u==='toy'){const cs=Object.entries(TRCRAFT).filter(([,d])=>d.need.some(([ns])=>ns.includes(n)));use=`<p class="sub">🛠 可以做成：${cs.map(([k,d])=>`${crIc(d,22)} ${d.n}${S.craft&&S.craft[k]?'（已完成）':''}`).join('、')||'（之後開放）'}</p>`}
   else if(T.u==='story'&&TRSTORY[n]){const St=TRSTORY[n];use=St.ok()?`<button class="btn" id="trst" style="margin-top:6px">${St.btn}</button>`:`<p class="sub">${St.no||''}</p>`}
   else use=`<p class="sub">用途：${TRUSE[T.u]}</p>`;
   sys(`${T.i} ${n}`,`<p>${TRSAY[n]||TRDESC[T.u]}</p><p class="sub">${TRRARE[T.r]}・有 ${h} 個</p>${use}`);
