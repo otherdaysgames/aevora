@@ -7,7 +7,7 @@
 <title>遺忘之境</title>
 <meta name="claude:search" content="遺忘之境是一款手機直屏的療癒奇幻生活小遊戲。玩家收到神祕來信，跟著會說話的白貓繼承一間荒廢小屋，用魔法植物自由調配魔藥、照顧花園、抽每日命運牌、幫上門的客人解決煩惱、到低語森林地下城解謎（翻牌配對、符文記憶、蘑菇渡河，拿到金幣、魔晶石和家具），並修好屋裡的神祕物品找回被遺忘的記憶。畫面是夜幕紫與星光金的插畫風小屋場景。類似療癒系生活模擬與魔藥製作遊戲。">
 <link rel="preload" href="assets/iansui-sub.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
+<style>@font-face{font-family:"AevoraHand";src:url(assets/hand-sub.woff2) format("woff2");font-display:swap}/* 辰宇落雁體 subset, SIL OFL 1.1, renamed */@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
 html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cgstage{position:relative;width:100%;aspect-ratio:360/420;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line)}
 .cgstage>*{position:absolute}
@@ -1019,7 +1019,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.52.4'};
+const BUILD={devAllowed:true,ver:'v0.52.5'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1222,8 +1222,8 @@ const catBackTxt=()=>{const a=S.travel&&S.travel.active;return a?`大概 ${durTx
 const catLetterSign=()=>`—— ${catNm()}，這間小屋真正的主人。 🐾`;
 function openCatLetter(){if(!tvAway())return openTravel();
   /* 信紙圖上的字都擦掉了，留言由程式寫在信紙上 */
-  openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div><div id="clbox" style="position:relative;width:100%;max-width:420px;margin:0 auto;animation:clopen .45s ease-out"><img src="assets/cat_letter_open.webp" alt="" style="width:100%;display:block;filter:drop-shadow(0 4px 8px #0002)"><div id="cltxt" style="position:absolute;left:44.5%;top:49.5%;width:42%;height:27%;display:flex;flex-direction:column;justify-content:center;color:#5b3b26;line-height:1.75;letter-spacing:.04em;transform:rotate(-1.2deg);opacity:.88;text-shadow:0 0 .6px #5b3b2699"><div>${catLetterTxt()}</div><div style="text-align:right;margin-top:.6em;color:#7a5a3e;font-size:.72em;line-height:1.4">${catLetterSign()}</div></div></div><p class="sub" style="text-align:center;margin-top:6px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button></div>`);
-  const fit=()=>{const b=$('clbox');if(b)$('cltxt').style.fontSize=(b.clientWidth*0.034)+'px'};fit();setTimeout(fit,50);
+  openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div><div id="clbox" style="position:relative;width:100%;max-width:420px;margin:0 auto;animation:clopen .45s ease-out"><img src="assets/cat_letter_open.webp" alt="" style="width:100%;display:block;filter:drop-shadow(0 4px 8px #0002)"><div id="cltxt" style="position:absolute;left:46%;top:48.5%;width:41%;height:27%;display:flex;flex-direction:column;justify-content:center;color:#4e3222;line-height:1.65;letter-spacing:.02em;transform:rotate(3deg) skewX(-2deg);transform-origin:0 0;opacity:.92;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4e3222"><div>${catLetterTxt()}</div><div style="text-align:right;margin-top:.6em;color:#7a5a3e;font-size:.72em;line-height:1.4">${catLetterSign()}</div></div></div><p class="sub" style="text-align:center;margin-top:6px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button></div>`);
+  const fit=()=>{const b=$('clbox');if(b)$('cltxt').style.fontSize=(b.clientWidth*0.042)+'px'};fit();setTimeout(fit,50);
   $('clx').onclick=closeSheet;$('cltv').onclick=openTravel}
 function say(who,text,hint){
   // 白貓出門旅行時不在家：牠的台詞改成窗台上留下的紙條（提示類的話寫在紙條背面）
