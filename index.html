@@ -1147,7 +1147,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.64.1'};
+const BUILD={devAllowed:true,ver:'v0.64.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2064,8 +2064,19 @@ function openPlaytest(tab){const P=ptState();if(!P)return;ptFlush();const cur=pt
   {const g=$('ptgo');if(g)g.onclick=()=>openPtForm(tab,()=>openPlaytest(tab))}
   $('ptbug').onclick=()=>openBugReport(()=>openPlaytest(tab))}
 /* 休息時：今天這份還沒填，就打開一次（每天最多一次，可以按「晚點再填」） */
-function ptRemind(then){const P=ptState();if(!P)return false;const d=ptDay(),t=today();if(P.days.length>PLAYTEST.days+2||P.done[d]||P.pend[d]||P.rem===t)return false;P.rem=t;save();
-  openPtForm(d,then);return true}
+/* 主動提醒（使用者 15:34：朋友可能直接滑掉 App，不會按休息）
+   三個時機：休息時／隔天打開遊戲時（上一份還沒填）／今天玩滿 PLAYTEST.nudgeMin 分鐘、回到小屋沒在做事時。
+   每份問卷最多主動跳 PLAYTEST.nudgeMax 次，同一份一天最多一次，都可以按「晚點再填」。 */
+PLAYTEST.nudgeMax=2;PLAYTEST.nudgeMin=10;
+function ptCan(d){const P=ptState();if(!P||!d||d>PLAYTEST.days||d>P.days.length)return false;P.remN=P.remN||{};P.remD=P.remD||{};
+  return !P.done[d]&&!P.pend[d]&&(P.remN[d]||0)<PLAYTEST.nudgeMax&&P.remD[d]!==today()}
+function ptNudge(d,then){if(!ptCan(d))return false;const P=S.pt;P.remN[d]=(P.remN[d]||0)+1;P.remD[d]=today();save();openPtForm(d,then);return true}
+function ptRemind(then){return ptNudge(ptDay(),then)}
+function ptIdle(){const cs=$('cs');return !S.intro&&!S.run&&!$('sheet').classList.contains('on')&&!$('sys').classList.contains('on')&&!(cs&&cs.classList.contains('on'))&&!document.querySelector('.overlay.on')}
+setInterval(()=>{try{const P=!S.intro&&ptState();if(!P||document.hidden)return;const t=today();P.ts=P.ts&&P.ts.d===t?P.ts:{d:t,s:0};P.ts.s+=20;
+  if(!ptIdle())return;const cur=ptDay();
+  for(let d=1;d<cur;d++)if(ptCan(d)){ptNudge(d);return}               // 上一個登入日的還沒填 → 開場（第一次空檔）就問
+  if(P.ts.s>=PLAYTEST.nudgeMin*60)ptNudge(cur)}catch(e){}},20000);
 /* 回報問題：隨時可用，直接送到開發者。自動附上版本、場景、天數、等級 */
 function ptScene(){try{const k=MUSIC.sceneNow();return (MUSIC.scenes[k]||[k])[0]}catch(e){return '?'}}
 function openBugReport(back){const P=ptState();const info=`版本 ${BUILD.ver}・場景 ${ptScene()}・遊戲第 ${S.day} 天 ${clockTxt()}・Lv${S.lv}・${ptDev()}${P?'・試玩者 '+P.id:''}`;
