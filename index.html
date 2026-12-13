@@ -229,6 +229,23 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .newstamp{position:absolute;right:-8px;bottom:2px;padding:2px 7px;border:2px solid #b07a32;border-radius:8px;color:#b07a32;background:#fff8e6;font-size:13px;font-weight:800;transform:rotate(-12deg) scale(2);opacity:0;animation:stamp .35s 1.7s ease-in forwards;z-index:3}
 @keyframes stamp{to{opacity:1;transform:rotate(-12deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.popb.cer,.rhs.seq i,.newstamp{animation:none;opacity:1;transform:none}}
+.tmap{position:relative;height:min(62vh,470px);border-radius:16px;overflow:hidden;background:#efe3c8;border:1px solid var(--line);margin:4px 0 6px}
+.tmbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 60%}.tmveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,#fbf6ecaa,#f3e9d6d9 70%)}
+.tmpath{position:absolute;inset:0;width:100%;height:100%}
+.tshop{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tsign{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#fbf6ec;border:3px solid var(--c);box-shadow:0 3px 8px #3a281b33,inset 0 0 0 2px #fff8;font-size:25px;position:relative}
+.tsign::before{content:'';position:absolute;top:-9px;left:50%;width:22px;height:8px;margin-left:-11px;border:2px solid #8a6a4c;border-bottom:0;border-radius:8px 8px 0 0}
+.tshop b{font-size:12px;padding:1px 7px;border-radius:9px;background:#fbf6ecee;border:1px solid var(--line);white-space:nowrap}.tshop small{font-size:10.5px;color:var(--soft);background:#fbf6ecdd;border-radius:6px;padding:0 4px}
+.tshop.plaza .tsign{width:62px;height:62px;font-size:32px}.tshop.plaza .tsign::before{display:none}
+.tshop.lock .tsign{filter:grayscale(1);opacity:.55;font-size:18px}.tshop.lock b{opacity:.65}
+.tshop.new .tsign{animation:tnew 1.6s ease-in-out infinite}.tshop.new small{color:#b07a32;font-weight:700}
+@keyframes tnew{50%{box-shadow:0 0 0 6px #e6c06a55,0 3px 8px #3a281b33}}
+.tshop:active .tsign{transform:scale(.94)}.tbadge{position:absolute;top:-4px;right:-6px;background:#d9534f;color:#fff;font-style:normal;font-weight:800;border-radius:50%;width:18px;height:18px;font-size:12px;display:grid;place-items:center}
+.tmtip{text-align:center}
+.shhd{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.shhd h2{margin:0}.tsign.big{width:58px;height:58px;font-size:30px;flex:none;margin-top:8px}
+.shown{margin:2px 0 0;display:flex;align-items:center;gap:6px;font-size:14px}.shav{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff6e6;border:1px solid var(--line);font-size:17px}
+.shsay{margin:6px 0 10px;padding:9px 12px;border-radius:14px;background:#fffaf0;border:1px solid var(--line);position:relative}.shsay::before{content:'';position:absolute;top:-7px;left:26px;border:7px solid transparent;border-top:0;border-bottom-color:var(--line)}
+.shh{margin:12px 0 6px;font-size:15px}.item.soon{opacity:.62}.shfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:12px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#f6eedd00,#f6eedd 30%);z-index:2}
 .resbtns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:8px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#f6eedd00,#f6eedd 30%);z-index:2}
 .hroom{display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}.hroom span{flex:none;font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:#fbf6ec;white-space:nowrap}.hroom span.lock{opacity:.5}.hroom small{margin-left:4px;font-size:10px}.hroom span.on{background:#5a3f2c;color:#f7f1e8}
 .htabs{display:flex;gap:6px;margin:4px 0}.htabs button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--line);background:#fbf6ec;font:inherit;color:inherit}.htabs button.on{background:#e8c98a;font-weight:700}
@@ -963,7 +980,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.49.1'};
+const BUILD={devAllowed:true,ver:'v0.50.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1785,7 +1802,7 @@ function openGarden(){
     <div class="basket" id="basket">${BASKET_SVG}</div>
   </div>
   <p class="sub" id="ghint" style="margin:8px 0 2px;min-height:1.2em">${hint}</p>
-  <div class="tools" id="tools">${seeds.length?seeds.map(([k,n])=>`<button class="tool ${gSeed===k?'on':''}" data-sk="${k}"><span class="n">${n}</span>${plantIcon(k,32)}<small>${PL(k).n}種子</small><i class="sat">${ingAttr(k)}</i></button>`).join(''):'<p class="sub">沒有種子了，可以去麵包店買。</p>'}</div>
+  <div class="tools" id="tools">${seeds.length?seeds.map(([k,n])=>`<button class="tool ${gSeed===k?'on':''}" data-sk="${k}"><span class="n">${n}</span>${plantIcon(k,32)}<small>${PL(k).n}種子</small><i class="sat">${ingAttr(k)}</i></button>`).join(''):'<p class="sub">沒有種子了，可以去小鎮的四季種子屋買。</p>'}</div>
   ${gardenUpHTML()}`);
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
@@ -1796,7 +1813,7 @@ function gardenTap(i,el){
   if(gBusy)return;const p=S.plots[i];
   const slow=matchMedia('(prefers-reduced-motion:reduce)').matches?60:1;
   if(!p){
-    if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去麵包店買。';return}
+    if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去小鎮的四季種子屋買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
     setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant+(nk&&S.skBF2?SKILL.bot.xp.newKind:0);const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
@@ -1947,15 +1964,6 @@ function openOut(){
   $('ws_far').onclick=openFar;
   if(towerBest()>=OPEN_FLOORS&&!S.towerClue)setTimeout(towerClue,300);
 }
-/* 晨霧小鎮：目前只有麵包店；稀有任務（逃跑的角角菇）也從這裡進 */
-function openTown(){
-  if(!rareOn('runaway')){openBakery();return}
-  openSheet(`<h2>🏘 晨霧小鎮</h2><p class="sub">石板路上飄著麵包香。</p><div class="list">
-  <button class="item" id="bakery" style="text-align:left;color:inherit"><span style="font-size:28px">🥐</span><div class="t"><b>瑪莉奶奶的麵包店</b><small>買種子、聊天、看委託告示板</small></div></button>
-  <button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🍄</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button></div>
-  <p style="margin-top:12px"><button class="btn ghost" id="tback">回到地圖</button></p>`);
-  $('bakery').onclick=openBakery;$('runaway').onclick=openRunaway;$('tback').onclick=openOut;
-}
 /* 遠方：五大領域只露出名字，其餘都是迷霧；白貓會比玩家先去 */
 function openFar(){
   const n=Object.keys(S.cards||{}).length;
@@ -1979,23 +1987,88 @@ function openOblivion(){
   <p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>${S.towerClue?'「……那裡，現在還不能去。」':'「那個啊？……今天天氣真好，對吧。」'}</p>
   <p class="sub">尚未開放。之後會跟主線故事一起登場。</p><button class="btn ghost" id="oback">回到地圖</button>`);$('oback').onclick=openOut;
 }
-function openBakery(){
-  if(!openBakery.on){track('bakery');fst('bakery')}openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
-  const talk=pick([`「${address()}，又來啦。今天的麵包是月蘿蔔口味的。」`,'「那間小屋啊……我記得它一直都在。可是住在裡面的人，我怎麼就是想不起來呢。」','「下雨天的時候，常常會有一位戴兜帽的旅人經過。」','「你的貓？那不是你的貓吧。那隻貓誰的都不是。」']);
-  openSheet(`<h2>瑪莉奶奶的麵包店</h2><p>${talk}</p><p class="sub">種子一包 8 金幣。你有 ${S.gold} 金幣。</p>
-  <div class="grid">${Object.entries(PLANTS).map(([k,p])=>`<button class="tile" data-buy="${k}" ${S.gold<8?'disabled':''}><span class="n">${S.seeds[k]||0}</span>${plantIcon(k,36)}<b>${p.n}</b><small>8 G</small></button>`).join('')}</div>
-  <h3 style="margin:16px 0 4px">冒險補給</h3>${(()=>{const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily;return `<div class="item"><span style="font-size:30px">🥐</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" style="min-height:40px;padding:6px 10px" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${AE.food.g} G</button></div>`})()}
-  <div class="item" style="margin-top:8px"><span style="font-size:30px">🐟</span><div class="t"><b>${CATFOOD.fish.n}</b><small>白貓的點心，也是近郊旅行的便當・你有 ${S.catFood.fish||0} 份</small></div><button class="btn" id="buyfish" style="min-height:40px;padding:6px 10px" ${S.gold>=CATCFG.fishG?'':'disabled'}>${CATCFG.fishG} G</button></div>
-  <h3 style="margin:16px 0 4px">小屋家具</h3><p class="sub">瑪莉奶奶幫忙代訂家具。買了會永久留著，可以隨時擺出來、收起來或換風格。</p><button class="btn" id="furncat">🪑 打開家具目錄</button>
-  <p class="sub" style="margin-top:12px">委託告示板：${S.fixed[0]?`「急徵：${pick(CUST).say.slice(0,14)}……」看來有人會上門找你。`:'目前沒有委託。'}</p>
-  <p><button class="btn ghost" onclick="window.__close()">回到小屋</button></p>`);
-  $('panel').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{if(S.gold<8)return;S.gold-=8;glOut('seeds',8);const k=b.dataset.buy;S.seeds[k]=(S.seeds[k]||0)+1;save();toast(`買了 1 包${PLANTS[k].n}種子`);openBakery()});
-  $('buyfood').onclick=()=>{if(S.foodDay!==today()){S.foodDay=today();S.foodN=0}if(S.foodN>=AE.food.daily||S.gold<AE.food.g)return;S.gold-=AE.food.g;glOut('energyfood',AE.food.g);S.foodN++;S.food=(S.food||0)+1;save();refreshBar();toast(`買了 1 個${AE.food.n}`);openBakery()};
-  $('buyfish').onclick=()=>{if(S.gold<CATCFG.fishG)return;S.gold-=CATCFG.fishG;glOut('fish',CATCFG.fishG);S.catFood.fish=(S.catFood.fish||0)+1;save();refreshBar();toast('買了 1 份小魚乾');openBakery()};
-  $('furncat').onclick=()=>openHome('shop',openBakery);
+/* ---------- 小鎮（使用者 2026-12-13 19:31：麵包店拆成 8 個地點；店主名字暫定）----------
+   open(): 等級解鎖＋配合主線（肉球雜貨鋪在白貓能出門時就開，因為旅行要小魚乾）；
+   舊存檔（改版前去過麵包店）原本能買的家具、書、魚乾都不重新上鎖（S.townOld）。 */
+const TOWN={
+  bakery:{n:'瑪莉奶奶的麵包店',sg:'🌾',own:'瑪莉奶奶',oi:'👵',x:24,y:30,lv:1,col:'#e7b46c',
+    hi:()=>pick([`「${address()}，又來啦。今天出爐的是${BREADS[S.day%BREADS.length]}。」`,'「那間小屋啊……我記得它一直都在。可是住在裡面的人，我怎麼就是想不起來呢。」','「下雨天的時候，常常會有一位戴兜帽的旅人經過。」','「你的貓？那不是你的貓吧。那隻貓誰的都不是。」'])},
+  seeds:{n:'四季種子屋',sg:'🌱',own:'芽芽',oi:'👧',x:76,y:28,lv:1,col:'#a9c98a',
+    hi:()=>pick(['「今天的種子都曬過太陽了，很有精神喔！」','「月蘿蔔要在晚上澆水……啊，這是我奶奶說的，不知道是不是真的。」','「下雨天的種子，會比較想發芽。」'])},
+  plaza:{n:'小鎮中央廣場',sg:'⛲',own:'',oi:'',x:50,y:52,lv:1,col:'#addde5'},
+  oak:{n:'橡木工坊',sg:'🪚',own:'巴頓師傅',oi:'🧔',x:18,y:62,lv:2,old:1,col:'#b98a5e',
+    hi:()=>pick(['「好的家具，是會跟著主人一起變老的。」','「想要什麼樣子？說吧，木頭都聽得懂。」','「那間小屋的地板，以前是我爺爺鋪的。」'])},
+  books:{n:'星頁古書店',sg:'📖',own:'艾德先生',oi:'👓',x:82,y:60,lv:3,old:1,col:'#b9aed9',
+    hi:()=>pick(['「噓——書在睡覺。挑好了再叫醒它。」','「每一本書都在等一個讀它的人。」','「有些書的最後一頁，是空白的。我一直很好奇為什麼。」'])},
+  paw:{n:'小小肉球雜貨鋪',sg:'🐾',own:'可可',oi:'🧶',x:30,y:86,lv:4,old:1,col:'#f0b9c4',cat:1,
+    hi:()=>pick([`「是${catNm()}！今天的小魚乾特別香喔。」`,'「貓咪的東西，問我就對了。」',`「${catNm()}上次來，盯著魚乾看了好久……我假裝沒看到。」`])},
+  post:{n:'風信郵局',sg:'✉️',own:'皮皮局長',oi:'🕊️',x:70,y:86,lv:5,col:'#9cc3d6',
+    hi:()=>pick(['「今天的風，往你家的方向吹喔。」','「每一封信，都會找到它要去的地方。只是有時候比較慢。」','「咕咕。啊，失禮了。」'])},
+  moon:{n:'月影奇物店',sg:'🌙',own:'戴兜帽的旅人',oi:'🧙',x:50,y:12,lv:6,col:'#7a6ea8',prep:1}
+};
+const BREADS=['月蘿蔔麵包','雲高麗鹹派','星星番茄小圓餅','鈴鈴草蜂蜜捲','貓尾香草司康','角角菇鄉村麵包'];
+function townOpen(k){const t=TOWN[k];if(!t)return false;if((S.lv||1)>=t.lv)return true;if(t.old&&S.townOld)return true;if(t.cat&&S.catUnl)return true;return false}
+function townNeed(k){const t=TOWN[k];return t.cat?`Lv${t.lv} 或白貓能出門時`:`Lv${t.lv}`}
+function townInit(){if(S.townV)return;S.townV=1;if(S.firsts&&S.firsts.bakery||(S.acts||{}).bakery)S.townOld=1}
+function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
+  const ks=Object.keys(TOWN),run=rareOn('runaway');
+  const path=`<svg class="tmpath" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 52 L24 30 M50 52 L76 28 M50 52 L18 62 M50 52 L82 60 M50 52 L30 86 M50 52 L70 86 M50 52 L50 12 M50 52 L50 100" stroke="#e9dcc2" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 52 L24 30 M50 52 L76 28 M50 52 L18 62 M50 52 L82 60 M50 52 L30 86 M50 52 L70 86 M50 52 L50 12 M50 52 L50 100" stroke="#cdb88f" stroke-width=".6" stroke-dasharray="1.5 2" fill="none"/></svg>`;
+  const spot=k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k]&&S.townV&&k!=='plaza';
+    return `<button class="tshop ${o?'':'lock'} ${k==='plaza'?'plaza':''} ${nw?'new':''}" data-ts="${k}" style="left:${t.x}%;top:${t.y}%;--c:${t.col}">
+      <span class="tsign">${o?t.sg:'🔒'}</span><b>${t.n.replace('瑪莉奶奶的','')}</b>${o?(t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''):`<small>${townNeed(k)}</small>`}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`};
+  openSheet(`<div class="wmhead slim"><h3>晨霧小鎮 <small class="wmen">MORNING MIST TOWN</small></h3><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
+  <div class="tmap">${USE_ART?'<img class="tmbg" src="assets/tv_scene_town.webp" alt="">':''}<div class="tmveil"></div>${path}${ks.map(spot).join('')}</div>
+  <p class="sub tmtip">點招牌走進店裡。小鎮會慢慢熱鬧起來，有新的店搬來時會掛上「新開張」。</p>
+  <p><button class="btn ghost" id="tback">回到地圖</button></p>`);
+  $('tback').onclick=openOut;save();
+  $('panel').querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const k=b.dataset.ts;if(!townOpen(k)){toast(`${TOWN[k].n}還沒開張（${townNeed(k)}）`);return}S.townSeen[k]=1;openShop(k)});
 }
+function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}"><span class="tsign big">${t.sg}</span><div><h2>${t.n}</h2>${t.own?`<p class="shown"><span class="shav">${t.oi}</span><b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
+const shopFoot=`<div class="row shfoot"><button class="btn ghost" id="totown">← 回到小鎮</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`;
+const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${ic}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
+function openShop(k,keepSay){townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
+  if(k==='bakery'){if(!openBakery.on){track('bakery');fst('bakery')}openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
+    const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily;
+    b=`<h3 class="shh">今日出爐：${BREADS[S.day%BREADS.length]}</h3><div class="item"><span style="font-size:30px">🥐</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${AE.food.g} G</button></div>
+    ${soon('🍱',`${catNm()}的旅行便當`,'現在可以在白貓的「廚房」自己做')}${soon('🍰','季節限定甜點')}${soon('🎒','冒險補給包')}`}
+  if(k==='seeds')b=`<h3 class="shh">基本種子・一包 8 G</h3><div class="grid">${Object.entries(PLANTS).map(([p,P])=>`<button class="tile" data-buy="${p}" ${S.gold<8?'disabled':''}><span class="n">${S.seeds[p]||0}</span>${plantIcon(p,36)}<b>${P.n}</b><small>8 G</small></button>`).join('')}</div>
+    ${soon('✨','神祕種子','偶爾出現，和天氣、季節有關')}${soon('🌷','季節花卉','種在花園，也能插進花瓶')}${soon('🪣','花園用品','澆水壺、肥料')}`;
+  if(k==='oak')b=furnCatHTML()+soon('🛠️','特殊訂製家具')+soon('🏡','小屋擴建');
+  if(k==='books')b=`<p class="sub">買回來的書會放上小屋的書櫃，隨時可以翻開（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。</p>`+bookListHTML()+soon('🌿','植物圖鑑')+soon('⚗️','鍊金術研究筆記')+soon('🗝️','隱藏配方線索');
+  if(k==='paw')b=`<div class="item"><span style="font-size:30px">🐟</span><div class="t"><b>${CATFOOD.fish.n}</b><small>${catNm()}的點心，也是近郊旅行的便當・你有 ${S.catFood.fish||0} 份</small></div><button class="btn" id="buyfish" ${S.gold>=CATCFG.fishG?'':'disabled'}>${CATCFG.fishG} G</button></div>
+    ${soon('🍪','貓咪零食')}${soon('🎒','旅行背包')}${soon('🧶','玩具')}${soon('🎀','服飾與配件','貓咪幣 🐾 也能在這裡用')}${soon('🛏️','貓窩')}`;
+  if(k==='post'){const ml=[];Object.entries(S.fr||{}).forEach(([f,r])=>(r.mail||[]).filter(m=>m.read).forEach(m=>ml.push([f,m.i])));
+    b=`<div class="item"><span style="font-size:28px">🖼️</span><div class="t"><b>明信片收藏冊</b><small>${catNm()}旅行寄回來的明信片（${Object.keys(S.cards||{}).length} 張）</small></div><button class="btn" id="palb">打開</button></div>
+    <h3 class="shh">收到的信</h3>${ml.length?`<div class="row" style="flex-wrap:wrap;gap:6px">${ml.map(([f,i])=>`<button class="btn ghost sm" data-ml="${f}:${i}">${FRIENDS[f].i} ${FRIENDS[f].n}・第 ${i+1} 封</button>`).join('')}</div>`:`<p class="sub">還沒有信。${catNm()}的動物朋友熟了以後會寄信來。</p>`}
+    ${soon('📮','寄信給朋友')}${soon('🎁','遠方朋友的包裹')}${soon('💌','特殊劇情邀請')}`}
+  if(k==='moon')b=`<p class="sub">門上掛著一塊小牌子：「今日休息」。窗戶裡，好像有什麼在發光。</p>${soon('💎','稀有魔法材料','每天隨機的商品')}${soon('🧪','特殊容器與實驗器具')}${soon('🔮','水晶與神祕道具')}`;
+  if(k==='plaza'){const run=rareOn('runaway');
+    b=`<div class="item"><span style="font-size:28px">📋</span><div class="t"><b>委託告示板</b><small>${S.fixed[0]?`「急徵：${pick(CUST).say.slice(0,14)}……」看來有人會上門找你。`:'目前沒有委託。'}</small></div></div>
+    ${run?`<button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold);width:100%"><span style="font-size:28px">🍄</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button>`:''}
+    ${soon('🧺','流動商人')}${soon('🎪','節慶市集')}${soon('🗣️','居民交流')}`}
+  openSheet(shopHead(k,say)+b+shopFoot);
+  $('totown').onclick=openTown;
+  const re=()=>openShop(k,say);
+  $('panel').querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{if(S.gold<8)return;S.gold-=8;glOut('seeds',8);const p=x.dataset.buy;S.seeds[p]=(S.seeds[p]||0)+1;save();refreshBar();toast(`買了 1 包${PLANTS[p].n}種子`);re()});
+  if($('buyfood'))$('buyfood').onclick=()=>{if(S.foodDay!==today()){S.foodDay=today();S.foodN=0}if(S.foodN>=AE.food.daily||S.gold<AE.food.g)return;S.gold-=AE.food.g;glOut('energyfood',AE.food.g);S.foodN++;S.food=(S.food||0)+1;save();refreshBar();toast(`買了 1 個${AE.food.n}`);re()};
+  if($('buyfish'))$('buyfish').onclick=()=>{if(S.gold<CATCFG.fishG)return;S.gold-=CATCFG.fishG;glOut('fish',CATCFG.fishG);S.catFood.fish=(S.catFood.fish||0)+1;save();refreshBar();toast('買了 1 份小魚乾');re()};
+  if($('palb'))$('palb').onclick=openAlbum;
+  if($('runaway'))$('runaway').onclick=openRunaway;
+  $('panel').querySelectorAll('[data-ml]').forEach(x=>x.onclick=()=>{const [f,i]=x.dataset.ml.split(':'),F=FRIENDS[f];sys(`${F.i} ${F.n}的信`,`${frPic(F)}<p class="frletter">${F.letters[+i]}</p>`)});
+  furnCatBind(re);bookListBind(re);
+}
+/* 舊入口：其他地方叫「麵包店」的，現在依用途導到對的店 */
+function openBakery(){openShop('bakery')}
 
 /* ---------- 小屋擺設與家具目錄 ---------- */
+function furnCatHTML(){const own=S.furn||{};return Object.entries(FCAT).map(([c,cn])=>{const ks=Object.keys(FURN).filter(k=>FURN[k].cat===c);if(!ks.length)return `<h3 class="hcat">${cn}</h3><p class="sub">之後開放</p>`;
+      return `<h3 class="hcat">${cn}</h3>${ks.map(k=>{const f=FURN[k],has=own[k],ok=furnNeedOk(f),can=!has&&!(f.gift&&!f.g)&&ok&&S.gold>=f.g&&(S.gems||0)>=(f.m||0);
+        return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${f.g.toLocaleString()} G${f.m?` + ${f.m}◆`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
+function bookListHTML(){const bs=S.books||{};return Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="assets/furn2_${b.img}.webp" width="40" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?'已收藏，隨時可以翻開':'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${b.g} G</button>`}</div>`).join('')}
+function furnCatBind(re){$('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){toast(`${FURN[k].n} 搬進小屋了！`);re()}})}
+function bookListBind(re){$('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`);re()});
+  $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,re))}
+
 function furnThumb(k,sz){const f=FURN[k];if(f.sw)return `<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:8px;background:${f.sw} radial-gradient(circle at 30% 30%,#fff6,#0000 60%);box-shadow:inset 0 0 0 1px #0002"></span>`;if(USE_ART&&f.a2)return `<img src="assets/furn2_${a2Key(k)}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;return USE_ART&&f.img?`<img src="assets/furn_${f.img}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`:`<span style="font-size:${sz*.6}px">${f.ic||'🪑'}</span>`}
 function buyFurn(k){const f=FURN[k];if((S.furn||{})[k]||(f.gift&&!f.g)||!furnNeedOk(f)||S.gold<f.g||(S.gems||0)<(f.m||0))return false;
   S.gold-=f.g;S.gems-=(f.m||0);glOut('furn',f.g);if(f.m)glOut('furn',f.m,1);fst('furn',{k,n:f.n});track('furnbuy');S.furn=S.furn||{};S.furn[k]=true;roomSet('home')[f.slot]=k;save();render();refreshBar();return true}
@@ -2008,10 +2081,8 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
       return `<div class="hslot"><div class="hsl"><b>${FSLOT[sl]}</b><small>${cur?FURN[cur].n:NULLN2[sl]||'收起來了'}</small></div><div class="hopts">${alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-put="${sl}:${k}">${furnThumb(k,40)}<small>${FURN[k].n}</small></button>`).join('')}<button class="hopt ${cur?'':'on'}" data-put="${sl}:">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button></div></div>`}).join(''):'<p class="sub">還沒有家具。可以在「家具目錄」買。</p>';
     body=`<button class="btn" id="hmove" style="width:100%;margin:4px 0">✋ 移動家具位置</button>`+body+`<p class="sub" style="margin-top:8px">收起來的家具不會不見。小技巧：在小屋畫面長按家具，也能直接換。</p>`}
   else if(tab==='books'){const bs=S.books||{};
-    body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。</p>`+Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="assets/furn2_${b.img}.webp" width="40" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?'已收藏，隨時可以翻開':'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${b.g} G</button>`}</div>`).join('')}
-  else{body=Object.entries(FCAT).map(([c,cn])=>{const ks=Object.keys(FURN).filter(k=>FURN[k].cat===c);if(!ks.length)return `<h3 class="hcat">${cn}</h3><p class="sub">之後開放</p>`;
-      return `<h3 class="hcat">${cn}</h3>${ks.map(k=>{const f=FURN[k],has=own[k],ok=furnNeedOk(f),can=!has&&!(f.gift&&!f.g)&&ok&&S.gold>=f.g&&(S.gems||0)>=(f.m||0);
-        return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${f.g.toLocaleString()} G${f.m?` + ${f.m}◆`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
+    body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。也可以到小鎮的星頁古書店逛逛。</p>`+bookListHTML()}
+  else{body=furnCatHTML()}
   openSheet(`<div class="labhd"><h2>小屋擺設</h2><button class="btn ghost sm" id="hback">${back?'返回':'回到小屋'}</button></div>${rooms}${tabs}<p class="sub">你有 ${S.gold.toLocaleString()} 金幣・${S.gems||0} ◆</p>${body}`);
   $('hback').onclick=()=>back?back():closeSheet();
   if($('hmove'))$('hmove').onclick=()=>hEdit(back);
@@ -4379,7 +4450,7 @@ const ENC={
 const STATN={bond:'親密度',curio:'好奇心',agile:'敏捷力',wisdom:'智慧',magic:'魔法感知',social:'社交力'};
 const STATD={bond:'照顧與陪伴',curio:'探索與旅行',agile:'跳躍、反應類小遊戲',wisdom:'記憶與解謎',magic:'魔法與工藝',social:'認識新朋友'};
 const CATFOOD={
-  fish:{n:'普通小魚乾',i:'🐟',d:'麵包店買得到。餵白貓，或當成近郊旅行的便當。'},
+  fish:{n:'普通小魚乾',i:'🐟',d:'小鎮的肉球雜貨鋪買得到。餵白貓，或當成近郊旅行的便當。'},
   bento:{n:'旅行便當',i:'🍱',d:'雲高麗 ×1＋月蘿蔔 ×1。小鎮旅行的補給。',need:{cloud:1,moon:1}},
   forest:{n:'森林旅行零食',i:'🍪',d:'角角菇 ×2＋鈴鈴草 ×1。去森林前要帶著。',need:{kaku:2,bell:1}},
   treat:{n:'貓草餅乾',i:'🌿',d:'貓尾香草 ×2。白貓最喜歡的魔法零食。',need:{cat:2},feed:1}
@@ -5365,7 +5436,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   let body='';
   if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div>
     <h3 style="margin:8px 0 4px">🍽️ 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
-    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去麵包店買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
+    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
     return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
     <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
@@ -5395,7 +5466,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   $('panel').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{openCat(b.dataset.ct);$('panel').scrollTop=0});
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
   $('panel').querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>playToy(b.dataset.toy));
-  $('panel').querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>b.dataset.get==='fish'?openBakery():openCat('kitchen'));
+  $('panel').querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>b.dataset.get==='fish'?openShop('paw'):openCat('kitchen'));
   $('panel').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>openCatPath(b.dataset.cg));
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{if(cookFood(b.dataset.cook))openCat()});
   $('panel').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.ml.split(':'),F=FRIENDS[k];sys(`${F.i} ${F.n}的信`,`${frPic(F)}<p class="frletter">${F.letters[+i]}</p>`)});
