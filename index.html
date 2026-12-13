@@ -400,6 +400,36 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
 @keyframes clopen{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+#clbox{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;animation:clopen .45s ease-out;cursor:pointer}
+#clbox .clenv{position:absolute;left:3.3%;top:5.5%;width:63%;z-index:2;transition:all .8s cubic-bezier(.3,.8,.3,1)}
+#clbox .clenv img{width:100%;display:block}
+#clbox.s0 .clenv,#clbox.s1 .clenv{left:12%;top:24%;width:76%;transform:rotate(2deg)}
+#clbox.s0 .clenv{animation:clfloat 2.4s ease-in-out infinite}
+@keyframes clfloat{50%{transform:rotate(2deg) translateY(-5px)}}
+.clseal{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;margin:-11% 0 0 -11%;border-radius:50%;pointer-events:none;opacity:0}
+#clbox.s0 .clseal{opacity:1;animation:clglow 1.6s ease-in-out infinite;box-shadow:0 0 0 0 #ffd98a00}
+@keyframes clglow{50%{box-shadow:0 0 18px 6px #ffd98a99}}
+#clbox.s1 .clseal{opacity:1;animation:clpop .6s ease-out forwards}
+@keyframes clpop{0%{box-shadow:0 0 10px 4px #ffe3a0cc;transform:scale(1)}60%{box-shadow:0 0 30px 14px #ffe3a066;transform:scale(1.25)}100%{box-shadow:0 0 40px 20px #ffe3a000;transform:scale(1.4)}}
+#clbox .clpaper{position:absolute;left:29.2%;top:37.8%;width:69%;z-index:1;transition:transform 1s cubic-bezier(.25,.8,.3,1),opacity .5s;filter:drop-shadow(0 4px 8px #0002)}
+#clbox.s0 .clpaper,#clbox.s1 .clpaper{transform:translate(-14%,-24%) scale(.7) rotate(-6deg);opacity:0}
+#clbox.top .clpaper{z-index:3}
+#clbox .clpaper img{width:100%;display:block}
+.cltxt{position:absolute;left:23%;top:16%;width:63%;height:62%;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.7;letter-spacing:.03em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
+#clbox.done .cltxt{opacity:1}
+.clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;white-space:nowrap;line-height:1.4}
+.cltap{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:var(--soft);font-size:13px;margin:0;transition:opacity .3s}
+#clbox:not(.s0) .cltap{opacity:0}
+.clread{margin-top:8px;min-height:36px}
+.lbook{display:flex;flex-direction:column;gap:10px}
+.lbcard{background:#fdf6e8;border:1px solid #e8d8bb;border-radius:4px 12px 4px 12px;padding:10px 14px;box-shadow:0 2px 6px #0001;transform:rotate(-.4deg)}
+.lbcard:nth-child(2n){transform:rotate(.5deg)}
+.lbh{font:600 11.5px/1.5 system-ui;color:#a07a55;letter-spacing:.05em;margin-bottom:4px}
+.clcap{background:#fdf8ee;border:1px solid #eadcc2;border-radius:12px;padding:10px 14px;margin:8px auto 0;max-width:420px;opacity:0;transform:translateY(6px);transition:all .6s .2s}
+.clcap.on{opacity:1;transform:none}.clcap .dh{font:600 10.5px/1.5 system-ui;letter-spacing:.2em;color:#b0906c;margin-bottom:2px}
+.clcap p{margin:0;font-size:15px;line-height:1.75;color:#4a3122}.clcap .cs{text-align:right;color:#8a6a4a;font-size:13px;margin-top:4px}
+.lbt{font-family:Iansui,"LXGW WenKai TC",serif;color:#4a3122;font-size:15.5px;line-height:1.75}
+
 @keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:14px;z-index:10;display:none;white-space:nowrap}
 .toast.on{display:block}
@@ -1032,7 +1062,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.52.6'};
+const BUILD={devAllowed:true,ver:'v0.53.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1226,25 +1256,73 @@ const CAT_LETTER={
   bond:'外面的世界很大，也很漂亮。<br>不過，我還是比較喜歡有你的地方。<br>……這句不准告訴別人。',bondLv:4,
   rain:'下雨了，但我還是想出去看看。<br>如果回來時毛濕了……<br>你應該知道要怎麼做吧？',
   night:'我去看看月亮。<br>如果找到掉下來的星星，就帶一顆給你。<br>才不是特地找的。'};
-/* 每趟旅行固定抽一則（用出發時間當種子）；雨天/夜晚/親密度高時，限定的那則會一起放進籤筒（兩份） */
-function catLetterTxt(){const a=S.travel&&S.travel.active;if(!a)return '';const L=CAT_LETTER;
-  const pool=[...L.a,...L.fav.map(i=>L.a[i])];const pm=a.pm||'';
-  if(pm.includes('雨天'))pool.push(L.rain,L.rain);if(pm.includes('夜晚'))pool.push(L.night,L.night);if(catLv()>=L.bondLv)pool.push(L.bond,L.bond);
-  return pool[Math.abs(Math.floor((a.start||a.end||0)/1000))%pool.length]}
+/* 留言 = 開頭（出發時段或雨天）+ 地點 + 結尾（親密度越高越溫柔，但還是傲嬌）。出發時就寫好，之後不會變 */
+const LETTER={
+  open:{
+    morn:['趁早上的露水還沒乾，我先出發了。','早上的風很舒服，我就順便出門了。','你還在睡，所以我自己出發了。'],
+    day:['今天太陽很好，我出去走走。','中午太熱了，不想待在家裡。<br>……才不是想出門。','我出去一下，很快就回來。<br>大概。'],
+    eve:['傍晚的天空是橘色的，<br>我想去看看遠一點的地方。','趁天黑之前，我先出發了。','晚餐前我就出門了，不用等我吃飯。'],
+    night:['趁著月亮還在，我先出發了。<br>如果找到掉下來的星星，就帶一顆給你。','夜裡的路很安靜，很適合散步。','星星很亮，所以我出門了。<br>不是睡不著。'],
+    rain:['下雨了，但我還是想出去看看。<br>如果回來時毛濕了……你應該知道要怎麼做吧？','雨聲很好聽，我帶著它一起出門了。']
+  },
+  place:{
+    home:['只是去附近繞繞，不要大驚小怪。','我去後面的草地巡邏一下。'],
+    town:['我去小鎮看看麵包店今天烤了什麼。','小鎮的鴿子很吵，我去教訓牠們一下。'],
+    forest:['蘑菇森林的路我很熟，不用擔心。','聽說森林裡又長出了會發光的蘑菇。'],
+    coast:['我去海邊聞聞海風。<br>不准笑我怕水。','如果撿到漂亮的貝殼，就分你一個。'],
+    lane:['有一條只有我知道的小路。<br>不告訴你在哪裡。'],
+    glass:['琉璃之城很亮，我去看看自己的影子。'],
+    stars:['星辰高塔很高，我只是去看看，不會爬太高。']
+  },
+  close:[
+    ['不准偷偷養別的貓。','窗邊的位置幫我留著。<br>還有，不准坐我的墊子。','記得吃飯。<br>……我才沒有在擔心。','不用太想我。'],
+    ['你也要好好照顧自己。<br>只是順便說一下。','回來的時候，希望你在家。<br>……隨便啦。','真的很想我的話，也不是不可以。'],
+    ['外面的世界很漂亮。<br>不過，我還是比較喜歡有你的地方。','我一定會回來的。<br>因為這裡是我的家。','……這封信不准給別人看。']
+  ]
+};
+const letterSlot=t=>t<240?'morn':t<600?'day':t<780?'eve':'night';
+function mkLetter(k,t,rain,seed){let x=Math.abs(seed|0)||1;const r=n=>{x=(x*1103515245+12345)&0x7fffffff;return x%n};
+  const L=LETTER,tier=catLv()>=7?2:catLv()>=4?1:0,slot=rain?'rain':letterSlot(t);
+  const o=L.open[slot],pl=L.place[k]||L.place.home,cl=L.close[tier];
+  return {t:[o[r(o.length)],pl[r(pl.length)],cl[r(cl.length)]].join('<br>'),slot,tier}}
+function catLetter(){const a=S.travel&&S.travel.active;if(!a)return null;
+  if(!a.letter){const pm=a.pm||'';a.letter=mkLetter(a.k,pm.includes('夜晚')?800:(a.st!=null?a.st:S.t),pm.includes('雨天'),Math.floor((a.start||0)/1000));save()}
+  return a.letter}
+function catLetterTxt(){const l=catLetter();return l?l.t:''}
+function letterKeep(){const a=S.travel&&S.travel.active,l=catLetter();if(!l)return;S.catLetters=S.catLetters||[];
+  if(!S.catLetters.some(x=>x.t===l.t))S.catLetters.push({t:l.t,k:a.k,day:a.day||S.day,date:a.date||today(),slot:l.slot})}
 const catBackTxt=()=>{const a=S.travel&&S.travel.active;return a?`大概 ${durTxt(Math.max(1,Math.ceil((a.end-now())/60000)))}後回來`:''};
 const catLetterSign=()=>`—— ${catNm()}，這間小屋真正的主人。 🐾`;
+function letterPaper(t,sign){return `<div class="clpaper"><img src="assets/cat_letter_paper.webp" alt=""><div class="cltxt"><div>${t}</div><div class="clsign">${sign}</div></div></div>`}
 function openCatLetter(){if(!tvAway())return openTravel();
-  /* 信紙圖上的字都擦掉了，留言由程式寫在信紙上 */
-  openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div><div id="clbox" style="position:relative;width:100%;max-width:420px;margin:0 auto;animation:clopen .45s ease-out"><img src="assets/cat_letter_open.webp" alt="" style="width:100%;display:block;filter:drop-shadow(0 4px 8px #0002)"><div id="cltxt" style="position:absolute;left:46%;top:48.5%;width:41%;height:27%;display:flex;flex-direction:column;justify-content:center;color:#4e3222;line-height:1.65;letter-spacing:.02em;transform:rotate(3deg) skewX(-2deg);transform-origin:0 0;opacity:.92;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4e3222"><div>${catLetterTxt()}</div><div style="text-align:right;margin-top:.6em;color:#7a5a3e;font-size:.72em;line-height:1.4">${catLetterSign()}</div></div></div><p class="sub" style="text-align:center;margin-top:6px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button></div>`);
-  const fit=()=>{const b=$('clbox');if(b)$('cltxt').style.fontSize=(b.clientWidth*0.042)+'px'};fit();setTimeout(fit,50);
-  $('clx').onclick=closeSheet;$('cltv').onclick=openTravel}
+  const a=S.travel.active,first=!a.opened;
+  openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div>
+  <div id="clbox" class="${first?'s0':'s2 done'}"><div class="clenv"><img src="assets/cat_letter.webp" alt=""><i class="clseal"></i></div>${letterPaper(catLetterTxt(),catLetterSign())}${first?'<p class="cltap">輕點信封，拆開封蠟</p>':''}</div>
+  <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
+  <p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
+  const box=$('clbox'),fit=()=>{if(box)box.style.fontSize=(box.clientWidth*0.041)+'px'};fit();setTimeout(fit,50);
+  let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
+    box.classList.add('s1');try{CS.sfx('page')}catch(e){}
+    setTimeout(()=>{box.classList.remove('s0','s1');box.classList.add('s2')},650);
+    setTimeout(()=>box.classList.add('top'),1100);
+    setTimeout(()=>{box.classList.add('done');const c=$('clcap');if(c)c.classList.add('on')},1500)};
+  if(first){box.onclick=open;setTimeout(open,1800)}else{letterKeep();box.classList.add('top')}
+  $('clx').onclick=closeSheet;$('cltv').onclick=openTravel;const bk=$('clbk');if(bk)bk.onclick=()=>openLetterBook(openCatLetter)}
+function openLetterBook(back){const L=(S.catLetters||[]).slice().reverse(),SL={morn:'早上',day:'白天',eve:'傍晚',night:'夜晚',rain:'雨天'};
+  openSheet(`<div class="labhd"><h2>留下的信</h2><button class="btn ghost sm" id="lbx">返回</button></div>
+  <p class="sub">${catNm()}每次出門前寫的信，都收在這裡。越親近，字裡行間會越溫柔。（${L.length} 封）</p>
+  <div class="lbook">${L.length?L.map(x=>`<div class="lbcard"><div class="lbh">第 ${x.day} 天・${SL[x.slot]||''}出發・${(TRAVEL[x.k]||{}).n||''}</div><div class="lbt">${x.t}</div></div>`).join(''):'<p class="sub">還沒有收到信。牠出門旅行時，會在窗邊留一封。</p>'}</div>`);
+  $('lbx').onclick=back||(()=>openCat('travel'))}
+/* Donut 的狀態只在這裡判斷：home 在家 / away 旅行中 / back 回來了但還沒分享旅行故事。立繪、字幕、信封都看這個 */
+function catState(){if(!S||!S.travel||!tvAct())return 'home';return tvAway()?'away':'back'}
 function say(who,text,hint){
-  // 白貓出門旅行時不在家：牠的台詞改成窗台上留下的紙條（提示類的話寫在紙條背面）
-  if(who==='白貓'&&S&&S.travel&&S.travel.active&&Date.now()<S.travel.active.end&&!S.intro){
-    const a=S.travel.active,m=Math.max(1,Math.ceil((a.end-Date.now())/60000));
-    who='白貓留下的紙條';text=`「${catLetterTxt()}」<br><small style="color:var(--soft)">（${catBackTxt()}）</small>`+(hint?`<br><small style="color:var(--soft)">紙條背面還寫著：${hint===1?'':hint}</small>`:'');
+  const isCat=who==='白貓'||(S&&S.catUnl&&who&&who===catNm());
+  if(isCat&&S&&!S.intro){const st=catState(),cn=catNm();
+    if(st==='away'){const a=S.travel.active,m=Math.max(1,Math.ceil((a.end-Date.now())/60000));
+      who=cn+'的小旅行';text=`<small style="color:var(--soft)">旅行中</small><br>窗邊有一封牠留下的信。<br><small style="color:var(--soft)">預計 ${durTxt(m)}後回來</small>`+(hint&&hint!==1?`<br><small style="color:var(--soft)">信封背面還寫著：${hint}</small>`:'')+`<br><button class="btn sm clread" onclick="openCatLetter()">${a.opened?'再讀一次':'閱讀'} ${cn} 的信件</button>`}
+    else if(st==='back'){who=cn+'回來了';text=`牠坐在門邊，尾巴輕輕晃著，好像有好多事想說。<br><button class="btn sm clread" onclick="openReturn()">聽聽旅行的故事</button>`}
   }
-  if(who==='白貓')who=catNm();else if(who==='白貓留下的紙條')who=catNm()+'留下的紙條';
+  if(who==='白貓')who=catNm();
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text}
 function gainExp(n){
   if(fx('sun'))n*=2;
@@ -1398,11 +1476,12 @@ function hLongBind(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(
   svg.addEventListener('pointermove',e=>{if(t&&st&&Math.hypot(e.clientX-st[0],e.clientY-st[1])>8)clear()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,clear));
   svg.addEventListener('click',e=>{if(svg._lpDone&&Date.now()-svg._lpDone<700){e.stopPropagation();e.preventDefault()}},true);
+  svg.addEventListener('click',e=>{if(window.HEDIT||S.intro||e.defaultPrevented)return;if(e.target.closest('.hot'))return;const g=e.target.closest('[data-sl]');if(g)openSlotPick(g.dataset.sl)});
   svg.addEventListener('contextmenu',e=>e.preventDefault())}
 function openSlotPick(sl){const own=S.furn||{},cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
   const opts=alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-pk="${k}">${furnThumb(k,48)}<small>${FURN[k].n}</small></button>`).join('')+(alts.length?`<button class="hopt ${cur?'':'on'}" data-pk="">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button>`:'');
   openSheet(`<div class="labhd"><h2>換${FSLOT[sl]||'家具'}</h2><button class="btn ghost sm" id="spx">關閉</button></div>${alts.length?`<div class="hopts" style="flex-wrap:wrap">${opts}</div>`:`<p class="sub">還沒有這一類的家具。</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" id="spshop">去家具目錄看看</button>${sl==='shelf'?'<button class="btn ghost" id="spbk">📚 書架上的書</button>':''}</div>`);
-  $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');
+  $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');if(sl==='shelf'){const r=$('spx').closest('.labhd');r.insertAdjacentHTML('afterend','<button class="btn ghost sm" id="spst" style="margin:4px 0 8px">📖 讀一則書架上的小故事</button>');$('spst').onclick=()=>{window.__shelfStory=1;hot('shelf')}}
   $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{roomSet('home')[sl]=b.dataset.pk||null;save();render();openSlotPick(sl)})}
 /* 自由擺放：每個位置記住位移 S.rooms.home.pos[slot]=[dx,dy] */
 const HBASE={rug:[190,268],sidetable:[27,278],cushion:[292,271],stool:[180,262],chest:[325,239],tlamp:[266,198],vase:[128,158],wall:[197,138],desk:[206,201],candle:[248,198]};
@@ -1421,8 +1500,21 @@ function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');i
   $('hedreset').onclick=()=>{S.rooms.home.pos={};save();render()};
   $('heddone').onclick=()=>{window.HEDIT=false;b.style.display='none';render();openHome('place',back)}}
 function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART)return;c.setAttribute('href',ART.cat[k]);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)d.setAttribute('href',S.catSill?ART.cat.sit:ART.cat.curl)},ms||1600)}
+/* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
+function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
+  const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h)return;const H=Math.max(280,Math.round(360*h/w));
+  const old=svg.querySelector('#flext');if(old)old.remove();
+  if(H<=281){svg.setAttribute('viewBox','0 0 360 280');svg.style.height='';svg.style.aspectRatio='';return}
+  svg.setAttribute('viewBox',`0 0 360 ${H}`);svg.style.aspectRatio='auto';svg.style.height='100%';
+  const ext=H-280,k=Math.max(1.25,ext/52),src=[...svg.querySelectorAll('image')].filter(im=>/cottage_bg|room_fl|room_/.test(im.getAttribute('href')||'')&&!(im.getAttribute('href')||'').includes('room_wp')&&!/room_pl/.test(im.getAttribute('href')||''));
+  const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.id='flext';g.setAttribute('pointer-events','none');
+  g.innerHTML=`<defs><clipPath id="flclip"><rect x="0" y="279.6" width="360" height="${ext+1}"/></clipPath><linearGradient id="flsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1608" stop-opacity="0"/><stop offset=".25" stop-color="#2a1608" stop-opacity=".06"/><stop offset="1" stop-color="#2a1608" stop-opacity=".32"/></linearGradient></defs>
+  <g clip-path="url(#flclip)"><g transform="translate(0 280) scale(1 ${-k}) translate(0 -280)">${src.map(im=>im.outerHTML).join('')}</g><rect x="0" y="280" width="360" height="${ext}" fill="url(#flsh)"/></g>`;
+  svg.insertBefore(g,svg.firstChild.nextSibling)}
+window.addEventListener('resize',()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,120)});
+try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
 function bindScene(){
-  hLongBind();
+  hLongBind();sceneFit();
   $('scene').classList.toggle('hedit',!!window.HEDIT);if(window.HEDIT)setTimeout(hEditBind,0);
   $('scene').querySelectorAll('.hot').forEach(g=>{g.setAttribute('tabindex','0');g.onclick=()=>{if(g.dataset.h==='cat')catFace(S.catSill?pick(['happy','laugh','playful','surprised','laugh']):'annoyed');hot(g.dataset.h)};g.onkeydown=e=>{if(e.key==='Enter')hot(g.dataset.h)}});
 }
@@ -1454,7 +1546,7 @@ function hot(h){
     if(S.sold>=3){say('白貓','「牌好像想回家了。」');fix(2)}
     else say('白貓',`「這副牌只回應被需要的人。先幫鎮上的人解決 3 個煩惱吧。」（${S.sold}/3）`);
   }else if(h==='bottle'){
-    if(f[3]){say('','琉璃香水瓶在架上閃著光。裡面好像還留著一點點香氣。');return}
+    if(f[3]){say('','琉璃香水瓶在架上閃著光。裡面好像還留著一點點香氣。');if(USE_ART)openSlotPick('shelf');return}
     if(S.shard){say('白貓','「把碎片放回去……小心，別割到手。」');fix(3);return}
     say('白貓','「那個瓶子的碎片，聽說掉在低語森林深處，有一位很老的蘑菇守著。」');
   }else if(h==='collar'){
@@ -1477,7 +1569,8 @@ function hot(h){
     say('白貓',pick(lines.slice(0,2)));render();
   }else if(h==='ecards'){
     sys('長老的舊撲克牌','一副被摸得很光滑的舊撲克牌，聞起來有蘑菇茶的味道。牌盒內側刻著一行小字：「第三十三局，下次一定贏。」<br><br>白貓：「……那個老頭子，大概是想要你常常去找他打牌。」'+(((S.tower||{}).boss||{})[10]?'<br><br>（低語森林頁面可以「找長老打牌」）':''));return
-  }else if(h==='shelf'){
+  }else if(h==='shelf'&&USE_ART&&!window.__shelfStory){openSlotPick('shelf');
+  }else if(h==='shelf'){window.__shelfStory=0;
     const s=STORIES[S.read%STORIES.length];S.read++;
     openSheet(`<h2>${s[0]}</h2><p class="sub">書架上的異世界小故事</p><p>${s[1]}</p><button class="btn" onclick="window.__close()">放回書架</button>`);
   }else if(h==='parcel'){
@@ -2282,7 +2375,7 @@ function wake(early,bonus){
   save();render();
   const cs=S.fixed[0]?todaysCustomers():[];
   openDiary(diaryData(grown,catGift,cs,life,bonus));
-  say(S.catUnl?catNm():'白貓',pick([`「早安，${call()}。」`,'「你睡覺會說夢話。」','「早餐呢？……算了。」']));
+  say('白貓',pick([`「早安，${call()}。」`,'「你睡覺會說夢話。」','「早餐呢？……算了。」']));
 }
 
 /* ---------- 晨間生活手札 ---------- */
@@ -5385,7 +5478,7 @@ function depart(k){
   const card=pickCard(k,S.rain,tvSnack()==='moonbento');const rw=t.rw();
   if(S.cat.care.full>=CATCFG.fullBonus){const a=randPlant();rw.inv=Object.assign({},rw.inv);rw.inv[a]=(rw.inv[a]||0)+1}
   const sn=tvSnack();if(sn)S.catFood[sn]--;
-  fst('travel',{k});S.travel.active={pm:pmTxt({rain:S.rain,night:S.phase>=2}),sn,id,k,start:now(),end:now()+q.min*60000,card,souv:POSTCARDS[card].souv,trip:tvCount()+1,tale:pick(TALES[k]),rw,date:today(),day:S.day};
+  fst('travel',{k});S.travel.active={pm:pmTxt({rain:S.rain,night:S.phase>=2}),st:S.t,sn,id,k,start:now(),end:now()+q.min*60000,card,souv:POSTCARDS[card].souv,trip:tvCount()+1,tale:pick(TALES[k]),rw,date:today(),day:S.day};
   S.cat.care.full=Math.max(CATCFG.fullMin,S.cat.care.full-20);
   save();render();
   openSheet(`<h2>白貓出發了！</h2><div class="encart big tvscn" style="${tvHeroBg(k,t)}">${USE_ART?`<img src="${ART.cat.pack||ART.cat.happy}" alt="">`:''}</div><p>「我走了。不用送。」<br>白貓頭也不回地走出門，尾巴翹得高高的。</p><p class="sub">${durTxt(q.min)}後回來。這段時間你可以照常做自己的事。</p><button class="btn" onclick="window.__close()">好</button>`);
@@ -5607,7 +5700,8 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
   if(catTab==='kitchen')body=`<p class="sub">用花園的植物做點心和旅行料理。特別料理要在旅行前，自己決定要不要帶。</p><div class="list">${CATKIT.map(f=>{const F=CATFOOD[f],can=cookOk(f);return `<div class="item"><span style="font-size:26px">${F.i}</span><div class="t"><b>${F.n}（有 ${S.catFood[f]||0}）</b><small>${cookTxt(f)}</small><small class="fx">✦ ${F.fx||F.d}</small></div><button class="btn" data-cook="${f}" style="min-height:40px;padding:6px 12px" ${can?'':'disabled'}>做一份</button></div>`}).join('')}</div>`;
   if(catTab==='travel')body=`<p class="sub">${tvAct()?`牠出門旅行了，${tvBack()?'已經回來了！':'還在路上。'}`:`下一站：${TRAVEL[S.travel.plan].n}。要帶什麼，在旅行計畫裡選。`}</p>
-    <p class="sub">目前行囊：${tvSnack()?CATFOOD[tvSnack()].n:'什麼都沒帶'}</p><div class="row"><button class="btn" id="tv">打開旅行計畫</button></div>`;
+    <p class="sub">目前行囊：${tvSnack()?CATFOOD[tvSnack()].n:'什麼都沒帶'}</p><div class="row"><button class="btn" id="tv">打開旅行計畫</button></div>
+    <h3 style="margin:12px 0 4px">✉️ 旅行手札</h3><div class="list"><button class="item" id="ltb" style="text-align:left;color:inherit"><span style="font-size:26px">💌</span><div class="t"><b>留下的信</b><small>${catNm()}出門前寫給你的信（${(S.catLetters||[]).length} 封）</small></div></button></div>`;
   if(catTab==='friend'){const so=cstLv('social')>=2;
     body=`<p class="sub">${so?`${catNm()}旅行時，會在各地認識動物朋友。常去同一個地方，就會越來越熟。友好度不會下降。`:`社交力 Lv2 之後，${catNm()}旅行時會開始認識動物朋友。（現在 Lv${cstLv('social')}）`}</p><div class="list">${Object.entries(FRIENDS).map(([k,F])=>{const r=(S.fr||{})[k];
       if(!r)return `<div class="item fr none"><span style="font-size:26px">？</span><div class="t"><b>${F.sp.replace(/^.*的/,'')}・尚未認識</b><small>線索：${F.clue}</small></div></div>`;
@@ -5636,7 +5730,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{if(cookFood(b.dataset.cook))openCat()});
   $('panel').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.ml.split(':'),F=FRIENDS[k];sys(`${F.i} ${F.n}的信`,`${frPic(F)}<p class="frletter">${F.letters[+i]}</p>`)});
   const ps=$('cpst');if(ps)ps.onclick=e=>{const im=$('cpimg').getBoundingClientRect(),y=(e.clientY-im.top)/im.height;petReact(y<.4?'head':y<.68?'back':'belly')};
-  const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openTreasure();$('cnre').onclick=()=>openCatName(!!S.catNamed);
+  const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const ltb=$('ltb');if(ltb)ltb.onclick=()=>openLetterBook();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openTreasure();$('cnre').onclick=()=>openCatName(!!S.catNamed);
   const dr=$('devres');if(dr)dr.onclick=()=>{devCatRes();toast('白貓資源已加入');openCat()};
   frTick();
 }
@@ -5645,7 +5739,7 @@ function openCatPath(k){const P=CATLV.path[k],l=cstLv(k),N=cstNeed(k);
   <div class="grw">${P.t.slice(1).map((t,i)=>{const lv=i+1,b=cuBuilt(k,lv);return `<div class="gl ${lv<=l?'on':b?'next':'fut'}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${cuT(k,lv)}</small></div><em>${lv<=l?'✦':b?N[i]:'之後開放'}</em></div>`}).join('')}</div>`);
   $('cpb').onclick=()=>openCat('grow')}
 /* 自主行為：只是小小的一句話，不打斷玩家 */
-function catAuto(ctx){if(!S.catUnl||tvAct()&&!tvBack())return;if(ctx==='home')frTick();S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
+function catAuto(ctx){if(!S.catUnl||tvAct())return;if(ctx==='home')frTick();S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
   const cn=catNm(),L={garden:[`${cn}跑去聞花，然後在花圃旁邊趴下來了。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'peek'],rain:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
   if(!L||Math.random()>(ctx==='home'?1:.5))return;S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
