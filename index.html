@@ -901,7 +901,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.37.0'};
+const BUILD={devAllowed:true,ver:'v0.37.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5212,7 +5212,7 @@ function openDev(tab){
   let body='';
   if(tab==='res')body=`<p class="sub">金幣 ${S.gold}・魔晶石 ${S.gems||0}・白貓奇遇券 ${S.encTix||0}・冒險力 ${aeInf()?'∞（無限）':S.energy}</p>
     <h3>金幣</h3><div class="row">${b('g+1e4','+1萬')}${b('g+1e5','+10萬')}${b('g+1e6','+100萬')}${b('g-1e4','−1萬')}${b('g0','歸零')}</div>
-    <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}</div>
+    <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}${b('trs','旅行寶物 全部 +3')}</div>
     <h3>技能（植物學 Lv${skLv('bot')}・魔藥學 Lv${skLv('alc')}）</h3><div class="row">${b('xb','植物學 +50 經驗')}${b('xa','魔藥學 +50 經驗')}${b('mutseed','變異種子 ×6')}${b('xr','技能和升級歸零')}</div>
     <h3>冒險力</h3><div class="row">${b('inf',aeInf()?'無限：開（點一下關掉）':'無限：關（點一下打開）')}${b('efull','補滿')}${b('e0','歸零（測試用完）')}</div>
     <h3>全部解鎖</h3><div class="row">${b('rec','全部配方')}${b('furn','全部家具')}${b('fix','修好 5 個物件')}${b('floors','地下城全樓層')}</div>
@@ -5246,6 +5246,7 @@ function devDo(a,btn){
   if(k.startsWith('g')&&/^g[+-]?\d/.test(k)){const n=+k.slice(1);const d=n<0?Math.max(n,-S.gold):n;S.gold+=d;if(d>0)glIn('dev',d);else glOut('dev',-d);msg(`金幣 ${d>0?'+':''}${d}`);return re()}
   switch(k){
     case 'g0':glOut('dev',S.gold);S.gold=0;return re();
+    case 'trs':Object.keys(TREASURE).forEach(n=>S.souv[n]=(S.souv[n]||0)+3);msg('每種旅行寶物 +3');return re();
     case 'gem':S.gems=(S.gems||0)+100;return re();
     case 'tix':S.encTix=(S.encTix||0)+999;return re();
     case 'mat':Object.keys(PLANTS).concat(Object.keys(MATS)).forEach(x=>S.inv[x]=(S.inv[x]||0)+20);msg('植物和材料各 +20');return re();
