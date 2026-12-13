@@ -852,6 +852,9 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .mound .soil{position:absolute;left:2%;right:2%;bottom:15px;height:26px;border-radius:50% 50% 42% 42%;background:radial-gradient(ellipse at 50% 30%,#8a6446,#5b4130);box-shadow:inset 0 -4px 0 #0002}
 .mound.wet .soil{background:radial-gradient(ellipse at 50% 30%,#5e4230,#3a2a1f)}
 .mound small{position:relative;font-size:11px;text-shadow:0 1px 2px #000c;line-height:1.1;white-space:nowrap}
+/* v0.65.39 植物名牌：清楚的深色字，不要黑色陰影 */
+.mound small,.beds.n6 .mound small,.beds.n9 .mound small{text-shadow:none;font-size:11.5px;font-weight:600;color:#3e2e1c;letter-spacing:0}
+.mound.ripe small{color:#5b3f10;background:#fff3cf}
 .mound .pl{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center}
 .mound .seedbump{display:block;width:12px;height:7px;border-radius:50%;background:#d9b778;margin-bottom:-3px}
 .gplotart .mound .soil{border:0;box-shadow:none;border-radius:0;height:40px;bottom:10px;background:url(assets/garden_plot.webp) center bottom/contain no-repeat}.gplotart .mound.wet .soil{background-image:url(assets/garden_plot_wet.webp)}.gplotart .mound.nurse .soil{filter:drop-shadow(0 0 3px #f2d48a)}.gplotart .mound .pl{bottom:24px}.gspr{width:40px;height:40px;object-fit:contain}.gsbag{width:22px;height:22px;vertical-align:-5px}
@@ -1177,7 +1180,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.38'};
+const BUILD={devAllowed:true,ver:'v0.65.39'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2324,8 +2327,8 @@ function moundHTML(p,i){
   const st=!p?'empty':p.age>=1?'ripe':p.w?'sprout':'seed';
   const n=p?PL(p.k).n:'',nur=i===S.nurse;
   const inner=st==='empty'?'':st==='seed'?(USE_ART?'<img class="gspr" src="assets/garden_seed.webp" alt="">':'<i class="seedbump"></i>'):st==='sprout'?(USE_ART?'<img class="gspr" src="assets/garden_sprout.webp" alt="">':sproutSVG(p.k)):plantIcon(p.k,54);
-  const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`${n}・可採收`;
-  return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" aria-label="${n&&st!=='ripe'?n+'・':''}${lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
+  const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`✦ ${n}`;
+  return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" aria-label="${n&&st!=='ripe'?n+'・':''}${st==='ripe'?n+'・可採收':lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
 }
 /* v0.61 花園改版：羊皮紙框、種植/雜交/培育分頁、石圈地塊、Donut 狀態、種子背包篩選。
    G_ART：拿到水彩花園背景/地塊美術後改成 true（檔名見 art-handoff/花園美術規格_v1.0.md） */
