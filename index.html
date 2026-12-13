@@ -681,6 +681,29 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .encart span{position:absolute;left:12px;top:10px;font-size:22px;letter-spacing:6px;opacity:.85}
 .encart img{height:88%;max-width:60%;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}
 .enter .encart{width:100%}
+.tvdiary{margin:-4px -2px 0}.tvdhero{position:relative;height:200px;border-radius:16px;background-size:cover;background-position:center;overflow:hidden;box-shadow:inset 0 0 0 1px #0001}
+.tvdfade{position:absolute;inset:0;background:linear-gradient(180deg,#fbf6ec00 35%,#fbf6ecd0 78%,#fbf6ec 100%)}
+.tvdcat{position:absolute;right:6px;bottom:4px;height:132px;transform-origin:50% 100%;animation:tvwag 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px #0003)}
+@keyframes tvwag{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg)}60%{transform:rotate(1.5deg)}}
+.tvdtt{position:absolute;left:14px;bottom:12px;color:#3f2e22}.tvdtt .dh{letter-spacing:.25em;font:600 10px/1.2 'Cormorant Garamond',Georgia,serif;color:#8a6a4a;font-style:italic}.tvdtt h2{margin:2px 0;font-size:24px}.tvdtt small{color:#7a6048;font-size:12px}
+.tvdpage{background:#fffaf0;border:1px solid #e6d5b8;border-radius:16px;margin-top:10px;padding:4px 14px 10px;background-image:repeating-linear-gradient(180deg,transparent 0 31px,#efe2c955 31px 32px)}
+.tvdpage h4{margin:14px 0 4px;font-size:13px;color:#a07a55;letter-spacing:.1em}.tvdpage h4:before{content:'✦ ';color:#D9B778}
+.tvdtale{margin:4px 0;font-size:16px;line-height:1.8}
+.tvdfr{margin:10px 0 2px;padding-top:10px;border-top:1px dashed #dcc7a3}.tvdfrh{display:flex;align-items:center;gap:8px}.tvdfrh>:first-child{font-size:24px}.tvdfr p{margin:4px 0;line-height:1.7}.tvdunl{color:#8a6a4a}
+.tvhearts{margin-left:auto;color:#d98c8c;letter-spacing:2px;font-size:15px}.tvhearts b{font-weight:400}.tvhearts .fill{display:inline-block;animation:hfill 1.2s .8s ease-out both}
+@keyframes hfill{0%{color:#ccc;transform:scale(.6)}60%{transform:scale(1.35)}100%{color:#d98c8c;transform:scale(1)}}
+.tvdclue{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#f7f0ff,#fff8e8);border:1px solid #e3d3f0;position:relative;overflow:hidden}.tvdclue b{color:#7a5aa8}.tvdclue p{margin:4px 0 0}
+.tvdclue:after{content:'';position:absolute;top:-20%;left:-40%;width:30%;height:140%;background:linear-gradient(90deg,#fff0,#fff9,#fff0);transform:rotate(20deg);animation:tvshine 1.6s 1s ease-out both}
+@keyframes tvshine{from{left:-40%}to{left:130%}}
+.tvgifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0}
+.tvg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px 4px;border-radius:12px;background:#fbf3e3;animation:tvgin .5s ease-out both;font-size:12px}
+.tvg i{font-style:normal;font-size:26px;height:38px;display:flex;align-items:center}.tvg img{max-height:38px;max-width:56px}.tvg b{margin-left:3px;color:#a07a55}.tvg .tvpc{border-radius:3px;box-shadow:0 1px 3px #0003}
+.tvg.newpc{background:#fff6dc;box-shadow:0 0 0 1px #e8cf8a,0 0 14px #f3d98a99;animation:tvgin .5s ease-out both,tvglow 2.2s 1s ease-in-out 2}
+@keyframes tvgin{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes tvglow{50%{box-shadow:0 0 0 1px #e8cf8a,0 0 26px #f3d98add}}
+.tvgrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tvgrow span{font-size:12px;padding:3px 9px;border-radius:99px;background:#f1e7d4;color:#6b5238}.tvgrow span.up{background:#fff0c8;color:#8a5a1a;font-weight:600}
+.tvdend{text-align:center;font-size:12px;margin:12px 0 2px}
+.tvfoot{position:sticky;bottom:-14px;display:flex;gap:8px;padding:10px 0 14px;margin-top:6px;background:linear-gradient(180deg,#f6eedf00,#f6eedf 30%)}.tvfoot .btn{flex:1}
 .tvhead{text-align:center}.tvhead .dh{letter-spacing:.3em;font:700 11px system-ui;color:var(--mist);margin-bottom:2px}.tvhead h2{margin:0 0 8px}
 .tvsay{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fffaf0;border:1px solid var(--line);font-size:16px}
 .tvreq{display:flex;flex-direction:column;gap:8px}
@@ -929,7 +952,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.47.1'};
+const BUILD={devAllowed:true,ver:'v0.48.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5099,6 +5122,8 @@ function depart(k){
   save();render();
   openSheet(`<h2>白貓出發了！</h2><div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.happy}" alt="">`:''}</div><p>「我走了。不用送。」<br>白貓頭也不回地走出門，尾巴翹得高高的。</p><p class="sub">${durTxt(q.min)}後回來。這段時間你可以照常做自己的事。</p><button class="btn" onclick="window.__close()">好</button>`);
 }
+/* 旅行歸來的背景：正式的地點水彩圖還沒畫好前，先用小屋外觀和世界地圖的局部 */
+const TVSCENE={home:['assets/cottage_exterior.webp','center 58%','cover'],town:['assets/map_life.webp','14% 31%','330%'],forest:['assets/map_life.webp','64% 36%','330%'],coast:['assets/map_life.webp','16% 14%','330%'],lane:['assets/map_life.webp','82% 57%','330%']};
 function openReturn(){
   const a=tvAct();if(!a||!tvBack())return;
   if(S.ledger[a.id]){S.travel.active=null;save();render();return}
@@ -5120,17 +5145,32 @@ function openReturn(){
   const TS=x=>TREASURE[x]?TREASURE[x].i+' ':'';
   if(S.travel.plan==='home'&&tvCount()===1)S.travel.plan='town';
   save();render();
-  openSheet(`<div class="tvhead"><div class="dh">${t.en.toUpperCase()}</div><h2>我回來了！</h2></div>
-  <div class="encart big" style="background:${t.bg}"><span>${t.deco}</span>${USE_ART?`<img src="${ART.cat.happy}" alt="">`:''}</div>
-  <h3 style="margin:12px 0 4px">${catNm()}說，今天……</h3>
-  <p class="tvsay">${a.tale}</p>${fr.say||''}${clue?`<p class="tvsay clue">${clue}<small>（也許是下一趟旅行的線索）</small></p>`:''}
-  <h3 style="margin:12px 0 4px">帶回來的東西</h3>
-  ${lootHtml(Object.assign({card:isNew?'新':'×1'},rw))}
-  <p class="sub trline">${TS(a.souv)}${a.souv}${s2?`<br>${TS(s2)}${s2}（好奇心讓牠多帶了一個）`:''}<br>📮 明信片「${c.n}」${isNew?'<b class="newtag">新</b>':`（第 ${S.cards[a.card].n} 次，多帶了 2 個貓咪幣）`}${a.pm?'・'+a.pm:''}</p>
-  ${fr.res?`<h3 style="margin:12px 0 4px">朋友</h3><p class="sub frline">${fr.res}</p>`:''}
-  <h3 style="margin:12px 0 4px">${catNm()}長大了一點</h3><p class="grow">${gro}</p>${ups}
-  <p class="sub" style="font-size:12px">這趟旅行的東西都已經收好了。</p>
-  <div class="row" style="margin-top:8px"><button class="btn" id="keep">看看明信片</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
+  /* 旅行日記：背景（地點水彩）與 Donut 立繪分層；之後 TRAVEL[k].scene / ART.cat.travel 有正式美術就自動換上 */
+  const nightT=(a.pm||'').includes('夜晚'),TV=TVSCENE[a.k]||TVSCENE.home,heroSt=t.scene&&USE_ART?`background-image:url(${t.scene})`:USE_ART?`background-image:url(${nightT&&TV[0].includes('map_life')?'assets/map_life_night.webp':TV[0]});background-position:${TV[1]};background-size:${TV[2]}`:`background:${t.bg}`;
+  const catPic=USE_ART?`<img class="tvdcat" src="${ART.cat.travel||ART.cat.happy}" alt="">`:'';
+  const gifts=[];const G=(ic,n,cnt,cls)=>gifts.push(`<div class="tvg ${cls||''}"><i>${ic}</i><span>${n}${cnt?`<b>×${cnt}</b>`:''}</span></div>`);
+  G(c.img&&USE_ART?`<img class="tvpc" src="${c.img}" alt="">`:'💌',isNew?'新明信片':`明信片（第 ${S.cards[a.card].n} 次）`,0,isNew?'newpc':'');
+  if(rw.paw)G(ART.paw?`<img src="${ART.paw}" alt="">`:'<em class="pawc">🐾</em>','貓咪幣',rw.paw);
+  if(rw.gold)G('<span class="coin"></span>','金幣',rw.gold);if(rw.gems)G('<span class="gem"></span>','魔晶石',rw.gems);
+  for(const [k,n] of Object.entries(rw.inv||{}))G(plantIcon(k,30),ING(k).n,n);
+  for(const [k,n] of Object.entries(rw.food||{}))G(CATFOOD[k].i,CATFOOD[k].n,n);
+  for(const [k,n] of Object.entries(rw.seeds||{}))G('<span class="seed"></span>',PLANTS[k].n+'種子',n);
+  [a.souv,s2].filter(Boolean).forEach(x=>G(TS(x).trim()||'🎁',x,0,'tr'));
+  const hearts=fr.F?Array.from({length:5},(_,i)=>`<b class="${i<fr.h?'on':''}${i>=fr.h0&&i<fr.h?' fill':''}">${i<fr.h?'♥':'♡'}</b>`).join(''):'';
+  const groS=Object.keys(STATN).map(k=>{const d=(S.cat.stats[k]||0)-(st0[k]||0);if(!d)return '';const l=cstLv(k),up=l>lv0[k];return `<span class="${up?'up':''}">${STATN[k]} +${d} · Lv${l}</span>`}).filter(Boolean).join('');
+  openSheet(`<div class="tvdiary">
+  <div class="tvdhero" style="${heroSt}"><div class="tvdfade"></div>${catPic}
+    <div class="tvdtt"><div class="dh">${t.en.toUpperCase()}</div><h2>我回來了！</h2><small>${t.n}${a.pm?' ・ '+a.pm.replace('・',' ・ '):''}</small></div></div>
+  <div class="tvdpage">
+    <h4>今天的小故事</h4><p class="tvdtale">${a.tale}</p>
+    ${fr.F?`<div class="tvdfr"><div class="tvdfrh">${frIc(fr.F,30)}<b>${fr.neu?'認識了新朋友：':'遇見'}${fr.F.n}</b><span class="tvhearts">${hearts}</span></div><p>${fr.neu?fr.F.sp+'。'+fr.line:fr.line}</p>${fr.unl?`<small class="tvdunl">更熟了！解鎖：${fr.unl}</small>`:''}</div>`:''}
+    ${clue?`<div class="tvdclue"><b>✧ 下一趟旅行的祕密</b><p>${clue}</p></div>`:''}
+    <h4>帶回來的小禮物</h4><div class="tvgifts">${gifts.join('')}</div>
+    ${groS?`<h4>${catNm()}又長大了一點</h4><div class="tvgrow">${groS}</div>${ups}`:''}
+    <p class="sub tvdend">這趟旅行的回憶都已經收好了。</p>
+  </div>
+  <div class="tvfoot"><button class="btn" id="keep">看看明信片</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div></div>`);
+  $('panel').querySelectorAll('.tvg').forEach((g,i)=>g.style.animationDelay=(0.5+i*0.18)+'s');
   $('keep').onclick=()=>openCard(a.card,true);
 }
 function pcArt(id,big){
@@ -5268,10 +5308,11 @@ const FRCARD={
 for(const [k,c] of Object.entries(FRCARD))POSTCARDS['fr_'+k]=Object.assign({r:FRIENDS[k].at,rare:'special',cond:'fr_'+k,hint:`和${FRIENDS[k].sp}變成最好的朋友之後……`},c);
 const frPts=k=>((S.fr||{})[k]||{}).p||0,frH=k=>FRCFG.pts.filter(n=>frPts(k)>=n).length,heartTxt=h=>'♥'.repeat(h)+'♡'.repeat(5-h);
 function frTrip(a){if(cstLv('social')<2)return '';const k=Object.keys(FRIENDS).find(f=>FRIENDS[f].at===a.k);if(!k)return '';const F=FRIENDS[k];S.fr=S.fr||{};let r=S.fr[k];
-  if(!r){r=S.fr[k]={p:1,met:today(),mail:[]};fst('friend',{k});return {say:`<div class="frmeet">${frPic(F)}✦ 認識了新朋友：<b>${frIc(F)} ${F.n}</b>（${F.sp}）<br><small>${F.meet}</small></div>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(1)}</span>　新朋友`}}
+  if(!r){r=S.fr[k]={p:1,met:today(),mail:[]};fst('friend',{k});return {k,F,h:1,h0:0,neu:1,line:F.meet,say:`<div class="frmeet">${frPic(F)}✦ 認識了新朋友：<b>${frIc(F)} ${F.n}</b>（${F.sp}）<br><small>${F.meet}</small></div>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(1)}</span>　新朋友`}}
   const h0=frH(k);r.p+=1+(a.sn==='rainbow'?1:0);const h=frH(k);
   FRCFG.letter.forEach((lh,i)=>{if(h>=lh&&!r.mail.some(m=>m.i===i))r.mail.push({i,day:S.day+1,read:0})});
-  return {say:`<p class="tvsay fr"><b>${frIc(F)}</b> ${pick(F.tales)}</p>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(h)}</span>${h>h0?`　更熟了！<br><small>解鎖：${FRLAD[h]}${FRCFG.letter.includes(h)?'（信明天會寄到）':''}</small>`:''}`}}
+  const line=pick(F.tales);
+  return {k,F,h,h0,line,unl:h>h0?FRLAD[h]+(FRCFG.letter.includes(h)?'（信明天會寄到）':''):'',say:`<p class="tvsay fr"><b>${frIc(F)}</b> ${line}</p>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(h)}</span>${h>h0?`　更熟了！<br><small>解鎖：${FRLAD[h]}${FRCFG.letter.includes(h)?'（信明天會寄到）':''}</small>`:''}`}}
 /* 來信（隔天送到）＋朋友來窗邊拜訪（每個遊戲日最多一次） */
 function frTick(){if(!S.fr||tvAway()&&!tvBack())return;let ch=0;
   for(const [k,r] of Object.entries(S.fr))for(const m of r.mail||[])if(!m.read&&S.day>=m.day){m.read=1;ch=1;const F=FRIENDS[k];let gx='';if(m.i===0&&F.lg){S.souv[F.lg]=(S.souv[F.lg]||0)+1;gx=`<p class="sub">信封裡還有一份小禮物：${TREASURE[F.lg].i} ${F.lg}（放進旅行寶物集了）</p>`}
