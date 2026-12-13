@@ -222,7 +222,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .hroom{display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}.hroom span{flex:none;font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:#fbf6ec;white-space:nowrap}.hroom span.lock{opacity:.5}.hroom small{margin-left:4px;font-size:10px}.hroom span.on{background:#5a3f2c;color:#f7f1e8}
 .htabs{display:flex;gap:6px;margin:4px 0}.htabs button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--line);background:#fbf6ec;font:inherit;color:inherit}.htabs button.on{background:#e8c98a;font-weight:700}
 .hslot{border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0;background:#fbf6ec}.hsl{display:flex;justify-content:space-between;align-items:baseline}.hsl small{color:var(--soft);font-size:12px}.hopts{display:flex;gap:6px;overflow-x:auto;margin-top:4px}.hopt{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#fff8;font:inherit;color:inherit;font-size:22px}.hopt small{font-size:10.5px;line-height:1.2;text-align:center}.hopt.on{border-color:#c9a04a;box-shadow:0 0 0 2px #e8c98a}
-.hcat{margin:12px 0 2px;font-size:15px}.bookpg{background:#fbf3e2;border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.75}.bookpg p{margin:8px 0}.bkcov{float:right;width:54px;margin:0 0 6px 10px}.hitem img{flex:none}.hchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.hchips i{font-style:normal;font-size:10.5px;padding:0 6px;border-radius:8px;background:#e9dfcb;color:#5a4636}.hchips i.no{background:#f3d9d0;color:#9a4a3a}.hitem .btn{min-height:40px;padding:6px 10px;white-space:nowrap}
+.hcat{margin:12px 0 2px;font-size:15px}.hedit .hot{pointer-events:none}.hedit svg{touch-action:none}.hedit .mv{cursor:grab}.mvmark{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:3 2;opacity:.9}.mv.drag{opacity:.85}#hedbar{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:60;display:none;gap:6px;align-items:center;background:#3a281b;color:#fbf6ec;padding:8px 10px;border-radius:12px;box-shadow:0 4px 14px #0005;font-size:14px}#hedbar span{flex:1}#hedbar .btn.ghost{color:#fbf6ec;border-color:#fbf6ec99;background:transparent}.bookpg{background:#fbf3e2;border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.75}.bookpg p{margin:8px 0}.bkcov{float:right;width:54px;margin:0 0 6px 10px}.hitem img{flex:none}.hchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.hchips i{font-style:normal;font-size:10.5px;padding:0 6px;border-radius:8px;background:#e9dfcb;color:#5a4636}.hchips i.no{background:#f3d9d0;color:#9a4a3a}.hitem .btn{min-height:40px;padding:6px 10px;white-space:nowrap}
 .resfoot{margin-top:6px;padding:6px 10px;border-radius:12px;background:#3f2e220a;font-size:13px}.resfoot .ana{margin:0 0 4px}.resfoot p{margin:3px 0}
 .jtag{position:absolute;top:3px;left:5px;font-style:normal;font-size:9.5px;padding:0 4px;border-radius:5px;color:#fff;line-height:1.5}.jar.mat .jtag{background:#9b7fd0}.jar.trj .jtag{background:#d08aac}.jar.mut .jtag{background:#c9a04a}
 .jar.mat{background:linear-gradient(#e3d8f4aa,#fbf6ec 45%)}
@@ -928,7 +928,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.45.5'};
+const BUILD={devAllowed:true,ver:'v0.46.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1175,10 +1175,10 @@ function sceneSVG(){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
       ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/><image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/><rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
-      :`<g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="34" ry="4" fill="#0002"/><image id="catpic" href="${ART.cat.curl}" x="258" y="210" width="68" height="60"/><rect class="hl" x="252" y="214" width="80" height="56" rx="10" fill="#fff"/></g>`;
+      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="34" ry="4" fill="#0002"/><image id="catpic" href="${ART.cat.curl}" x="258" y="210" width="68" height="60"/><rect class="hl" x="252" y="214" width="80" height="56" rx="10" fill="#fff"/></g></g>`;
     const catT=tvAway()?`<g class="hot" data-h="travelnote"><rect x="70" y="140" width="28" height="18" rx="2" fill="#fbf6ec" stroke="#b99a6a" transform="rotate(-6 84 149)"/><path d="M75 146 h16 M75 151 h12" stroke="#a07a55" stroke-width="1.5" transform="rotate(-6 84 149)"/><text x="94" y="137" font-size="10">🐾</text><rect class="hl" x="64" y="128" width="42" height="34" rx="6" fill="#fff"/></g>`
       :tvBack()?`<g class="hot catimg" data-h="travelback"><ellipse cx="300" cy="266" rx="30" ry="4" fill="#0002"/><circle cx="262" cy="248" r="16" fill="#ffe9a8" opacity=".35" class="spark"/><rect x="250" y="240" width="24" height="16" rx="2" fill="#fbf6ec" stroke="#c9934a"/><path d="M250 240 l12 9 l12 -9" stroke="#c9934a" fill="none"/><image href="${ART.cat.happy}" x="272" y="212" width="58" height="58"/><rect class="hl" x="246" y="208" width="88" height="64" rx="10" fill="#fff"/></g>`:catA;
-    const books=[[0,104],[2,166]].map(([r,y])=>[0,1,2,3,4,5].map(i=>`<rect x="${252+i*9+(i>2?6:0)}" y="${y-18+(i%3)*2}" width="7" height="${18-(i%3)*2}" rx="1" fill="${['#8a6aa8','#c9a35a','#6a8aa8','#b06a6a','#7aa070','#a88aca'][(i+r)%6]}"/>`).join('')).join('');
+    const books=`<image href="assets/furn2_oldbooks1.webp" x="254" y="${104-30*0.525}" width="30" height="${30*0.525}"/><image href="assets/furn2_oldbooks2.webp" x="254" y="${166-30*0.616}" width="30" height="${30*0.616}"/>`+Object.keys(S.books||{}).filter(k=>BOOKS[k]).map((k,i)=>{const sh=i<3?104:166,x=287+(i%3)*10,h=9*(FA[BOOKS[k].img]||1.35);return `<image href="assets/furn2_${BOOKS[k].img}.webp" x="${x}" y="${sh-h}" width="9" height="${h}"/>`}).join('');
     return `<svg class="art" viewBox="0 0 360 280" preserveAspectRatio="xMidYMin meet" role="img" aria-label="小屋內部">
   <image href="${bg}" x="0" y="0" width="360" height="280" preserveAspectRatio="none"/>
   ${roomLayers(night?'night':S.rain?'rain':'day')}
@@ -1190,7 +1190,7 @@ function sceneSVG(){
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
-  ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>`:''}
+  ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>${slotItem('cloth')&&FURN[slotItem('cloth')].a2?a2Img(FURN[slotItem('cloth')].a2,SPOS.cloth[0],SPOS.cloth[1],SPOS.cloth[2],SPOS.cloth[3]):''}`:''}
   <g class="hot" data-h="book">${f[0]?`<circle cx="172" cy="172" r="24" fill="#ffe9a8" opacity=".22"/><image href="${ART.obj.book[1]}" x="152" y="144" width="40" height="48"/>`:`<image href="${ART.obj.book[0]}" x="150" y="150" width="40" height="43"/>`}${spark(196,152,canFix[0])}<rect class="hl" x="146" y="142" width="52" height="52" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2])}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant">${f[1]?`${glow?'<circle cx="67" cy="214" r="36" fill="#ffe9a8" opacity=".14"/>':''}<image href="${ART.obj.plant[1]}" x="44" y="188" width="46" height="68"/>`:`<image href="${ART.obj.plant[0]}" x="44" y="186" width="46" height="70"/>`}<g transform="translate(0 14)" style="display:none"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}</g>${spark(90,184,canFix[1])}<rect class="hl" x="40" y="172" width="56" height="84" rx="6" fill="#fff"/></g>
@@ -1222,45 +1222,59 @@ function sceneSVG(){
 const RMETA={"wp_star2_day":[0.25,21.27,359.49,194.94],"wp_vine2_day":[0.25,21.27,359.49,194.94],"wp_star2_night":[0.25,22.78,359.49,186.08],"wp_vine2_night":[0.25,22.78,359.49,186.08],"wp_star2_rain":[0.25,21.77,359.49,194.94],"wp_vine2_rain":[0.25,21.77,359.49,194.94],"wp_flower_day":[0.25,21.27,359.49,194.94],"wp_star_day":[0.25,21.27,359.49,194.94],"fl_plank_day":[0,226.84,360,53.16],"fl_herring_day":[0,226.84,360,53.16],"fl_pale_day":[0,226.84,360,53.16],"wp_flower_night":[0.25,22.78,359.49,186.08],"wp_star_night":[0.25,22.78,359.49,186.08],"fl_plank_night":[0,219.49,360,60.51],"fl_herring_night":[0,219.49,360,60.51],"fl_pale_night":[0,219.49,360,60.51],"wp_flower_rain":[0.25,21.77,359.49,194.94],"wp_star_rain":[0.25,21.77,359.49,194.94],"fl_plank_rain":[0,227.34,360,52.66],"fl_herring_rain":[0,227.34,360,52.66],"fl_pale_rain":[0,227.34,360,52.66]};
 /* 壁紙／地板：依日夜雨各一張，蓋在背景的牆面或地板上 */
 function roomLayers(v){if(!USE_ART)return '';return ['floor','wallpaper'].map(sl=>{const k=slotItem(sl);if(!k||!FURN[k].room)return '';const m=RMETA[FURN[k].room+'_'+v];return m?`<image href="assets/room_${FURN[k].room}_${v}.webp" x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" preserveAspectRatio="none"/>`:''}).join('')}
-const FA={rug_rose:0.624,curtain2:0.95,curtainA:1.286,vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.237,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
+const FA={cloth:0.682,rug_rose:0.624,curtain2:0.95,curtainA:1.286,vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.237,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
 /* 家具在畫面裡的位置（360x280 座標）：[中心 x, 底部 y, 寬, 垂直壓縮] */
-const SPOS={cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[194,80,36],curtain:[92,124,62],glasswin:[131,112,12],napmat:[96,161,64],tlamp:[260,171,22],sidetable:[27,278,46],shelf:[37,234,76],vase:[128,158,15],wall:[158,112,30],candle:[268,200,11]};
+const SPOS={cloth:[206,224,112,.5],cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[194,80,36],curtain:[92,124,62],glasswin:[131,112,12],napmat:[96,161,64],tlamp:[260,171,22],sidetable:[27,278,46],shelf:[37,234,76],vase:[128,158,15],wall:[158,112,30],candle:[268,200,11]};
 const a2Key=k=>{const f=FURN[k];return f.a2==='shelf'?'shelf'+bookShelfLv():f.a2};
 function a2Img(key,cx,by,w,sy,mir){sy=sy||1;const h=w*(FA[key]||1)*sy,im=`<image href="assets/furn2_${key}.webp" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;return mir?`<g transform="translate(${2*cx} 0) scale(-1 1)">${im}</g>`:im}
 function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)return '';const [cx,by,w,sy]=SPOS[slot],key=a2Key(k);
-  if(slot==='curtain'){if(key==='curtain2')return a2Img(key,cx,by+36,120);if(key==='curtainA')return a2Img(key,cx-w/2,by+34,w,1.4)+a2Img(key,cx+w/2,by+34,w,1.4,1);return a2Img(key,cx-w/2,by+34,w,1.45,1)+a2Img(key,cx+w/2,by+34,w,1.45)}
+  if(slot==='curtain'){if(key==='curtain2')return a2Img(key,cx,by+20,120,.85);if(key==='curtainA')return a2Img(key,cx-w/2,by+18,w,1.2)+a2Img(key,cx+w/2,by+18,w,1.2,1);return a2Img(key,cx-w/2,by+18,w,1.23,1)+a2Img(key,cx+w/2,by+18,w,1.23)}
   if(slot==='vase'){const vh=w*(FA[key]||1);let fl='';const fk=slotItem('flower');if(key==='vase_glow')fl=`<radialGradient id="vgg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-vh*.45}" r="${night?20:8}" fill="url(#vgg)"/>`;else if(fk&&key!=='pot_hydra'){const fw=FURN[fk].a2==='fl_lav'?12:17;fl=a2Img(FURN[fk].a2,cx,by-vh*.55,fw)}return fl+`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.42}" ry="1.6" fill="#3a281b" opacity=".2"/>`+a2Img(key,cx,by,w)}
   let o=`${['rug','curtain','glasswin','wall','hlamp','napmat'].includes(slot)?'':`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.4}" ry="${Math.max(1.5,w*.05)}" fill="#3a281b" opacity=".2"/>`}`+a2Img(key,cx,by,w,sy);
   if(slot==='candle'){o+=`<radialGradient id="cdg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.4}" r="${night?26:9}" fill="url(#cdg)" opacity="${night?1:.6}"/>`}
   if(slot==='tlamp')o=`<radialGradient id="lgw2"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.05}" r="${night?46:22}" fill="url(#lgw2)" opacity="${night?1:.55}"/>`+o;
   return o}
 const FPOS={chest:[296,181,58],cushion:[252,191,80],stool:[158,218,44],lamp:[238,127,44],bookshelf:[-12,138,98],roundtable:[0,226,54]};
-function furnBackSVG(){const F=furnShown();return a2Slot('shelf')+Object.keys(F).filter(k=>FURN[k].back&&FURN[k].img&&USE_ART).map(k=>fImg(FURN[k].img)).join('')}
+function furnBackSVG(){const F=furnShown();return MV('shelf',a2Slot('shelf')+Object.keys(F).filter(k=>FURN[k].back&&FURN[k].img&&USE_ART).map(k=>fImg(FURN[k].img)).join(''))}
 const fImg=k=>{const [x,y,w]=FPOS[k];return `<ellipse cx="${x+w/2}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/><image href="assets/furn_${k}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`};
 function furnSVG(night){
   const F=furnShown();let o='';
   const T=(dy,str)=>USE_ART?`<g transform="translate(0 ${dy})">${str}</g>`:str;
   const A2=k=>USE_ART&&F[k]&&FURN[k].a2;
-  o+=['curtain','glasswin','napmat','wall','vase'].map(sl=>a2Slot(sl,night)).join('');
+  const cap=fn=>{const s0=o;o='';fn();const r=o;o=s0;return r};
+  o+=['curtain','glasswin','napmat'].map(sl=>a2Slot(sl,night)).join('');
+  o+=MV('wall',a2Slot('wall',night))+MV('vase',a2Slot('vase',night));
   if(F.napmat&&!A2('napmat'))o+=T(46,`<rect x="58" y="103" width="60" height="7" rx="3" fill="#8aa4e8"/><path d="M60 110 h56" stroke="#D9B778" stroke-dasharray="2 3"/>`);
   if(F.glasswin&&!A2('glasswin'))o+=T(30,`<circle cx="62" cy="56" r="7" fill="#f3a6c8" opacity=".55"/><circle cx="114" cy="56" r="7" fill="#ADDDE5" opacity=".6"/><circle cx="88" cy="40" r="6" fill="#D9B778" opacity=".6"/><circle cx="64" cy="90" r="5" fill="#b7d98b" opacity=".5"/><circle cx="112" cy="90" r="5" fill="#b9aed9" opacity=".6"/>`);
-  Object.keys(F).filter(k=>FURN[k].img&&!FURN[k].back&&!['memorial','cushion','stool','tlamp_vine'].includes(k)&&USE_ART).forEach(k=>o+=fImg(FURN[k].img));
-  if(F.memorial&&USE_ART)o+=fImg('chest');else if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;
-  if(S.pets&&S.pets.tribeast)o+=USE_ART?`<g class="bob"><ellipse cx="114" cy="254" rx="16" ry="3" fill="#0003"/><image href="assets/kaku_beast.webp" x="94" y="208" width="40" height="44"/></g>`:`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
   if(F.curtain&&!A2('curtain'))o+=T(22,`<path d="M34 26 q10 40 0 86 h14 q-8 -40 2 -86z M142 26 q-10 40 0 86 h-14 q8 -40 -2 -86z" fill="#B9AED9" opacity=".85"/><path d="M30 24 H146" stroke="#D9B778" stroke-width="3"/>`);
-  o+=a2Slot('rug',night)+a2Slot('sidetable',night);
-  if(F.rug&&!A2('rug'))o+=`<ellipse cx="190" cy="252" rx="70" ry="14" fill="#5a4c8a"/><ellipse cx="190" cy="252" rx="58" ry="10" fill="none" stroke="#D9B778" stroke-dasharray="3 5"/><path d="M190 246 l2 4 l4 1 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -1z" fill="#ffe9a8" class="spark"/>`;
-  o+=a2Slot('cushion',night);
-  if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;
-  if(F.stool&&USE_ART)o+=fImg('stool');else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;  // 蘑菇小凳：放在桌子前面，不要壓到角角菇獸
-  if(F.tlamp_vine&&USE_ART)o+=`<radialGradient id="lgw"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${FPOS.lamp[0]+FPOS.lamp[2]/2}" cy="${FPOS.lamp[1]+FPOS.lamp[2]*.25}" r="${night?46:22}" fill="url(#lgw)" opacity="${night?1:.55}"/>${fImg('lamp')}`;
-  o+=a2Slot('desk',night)+a2Slot('tlamp',night)+a2Slot('candle',night)+a2Slot('hlamp',night);
+  o+=MV('rug',a2Slot('rug',night)+cap(()=>{if(F.rug&&!A2('rug'))o+=`<ellipse cx="190" cy="252" rx="70" ry="14" fill="#5a4c8a"/><ellipse cx="190" cy="252" rx="58" ry="10" fill="none" stroke="#D9B778" stroke-dasharray="3 5"/><path d="M190 246 l2 4 l4 1 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -1z" fill="#ffe9a8" class="spark"/>`;}));
+  const fl=[['sidetable',a2Slot('sidetable',night)+(USE_ART&&F.table_leaf?fImg('roundtable'):'')],['chest',cap(()=>{if(F.memorial&&USE_ART)o+=fImg('chest');else if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;})],['cushion',a2Slot('cushion',night)+cap(()=>{if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;})],['stool',cap(()=>{if(F.stool&&USE_ART)o+=fImg('stool');else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;})]];
+  fl.sort((a,b)=>hBy(a[0])-hBy(b[0])).forEach(([sl,str])=>o+=MV(sl,str));
+  if(S.pets&&S.pets.tribeast)o+=USE_ART?`<g class="bob"><ellipse cx="114" cy="254" rx="16" ry="3" fill="#0003"/><image href="assets/kaku_beast.webp" x="94" y="208" width="40" height="44"/></g>`:`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
+  o+=MV('desk',a2Slot('desk',night))+MV('tlamp',a2Slot('tlamp',night)+cap(()=>{if(F.tlamp_vine&&USE_ART)o+=`<radialGradient id="lgw"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${FPOS.lamp[0]+FPOS.lamp[2]/2}" cy="${FPOS.lamp[1]+FPOS.lamp[2]*.25}" r="${night?46:22}" fill="url(#lgw)" opacity="${night?1:.55}"/>${fImg('lamp')}`;}))+MV('candle',a2Slot('candle',night))+a2Slot('hlamp',night);
   if(F.lamp&&USE_ART)o+=`<radialGradient id="lg"><stop offset="0" stop-color="#cfeef5" stop-opacity=".6"/><stop offset=".5" stop-color="#ADDDE5" stop-opacity=".25"/><stop offset="1" stop-color="#ADDDE5" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="193" cy="80" r="${night?58:30}" fill="url(#lg)" opacity="${night?1:.6}"/>${[[180,82],[206,78],[193,94]].map(([x,y],i)=>`<circle class="lampmote" cx="${x}" cy="${y}" r="1.2" fill="#e6f8fc" style="animation-delay:-${i*1.3}s"/>`).join('')}`;
   else if(F.lamp)o+=`<path d="M190 30 l-10 14 h20z" fill="#ADDDE5" opacity=".85"/><radialGradient id="lg"><stop offset="0" stop-color="#ADDDE5" stop-opacity=".45"/><stop offset="1" stop-color="#ADDDE5" stop-opacity="0"/></radialGradient><circle cx="190" cy="48" r="${night?60:36}" fill="url(#lg)" opacity="${night?1:.5}"/>`;
   return o;
 }
+/* 自由擺放：每個位置記住位移 S.rooms.home.pos[slot]=[dx,dy] */
+const HBASE={rug:[190,268],sidetable:[27,278],cushion:[292,271],stool:[180,262],chest:[325,239],shelf:[37,234],tlamp:[260,171],vase:[128,158],wall:[158,112],desk:[206,201],candle:[268,200]};
+const hPos=()=>{roomSet('home');const r=S.rooms.home;r.pos=r.pos||{};return r.pos};
+const hOff=sl=>hPos()[sl]||[0,0];
+const hBy=sl=>(HBASE[sl]||[0,0])[1]+hOff(sl)[1];
+function MV(sl,str){if(!str)return '';const [dx,dy]=hOff(sl);const ed=window.HEDIT&&HBASE[sl];return `<g data-mv="${sl}"${ed?' class="mv"':''} transform="translate(${dx} ${dy})">${str}${ed?`<ellipse class="mvmark" cx="${HBASE[sl][0]}" cy="${HBASE[sl][1]-2}" rx="14" ry="4"/>`:''}</g>`}
+function hClamp(sl,dx,dy){const [bx,by]=HBASE[sl];return [Math.max(8-bx,Math.min(352-bx,dx)),Math.max(40-by,Math.min(288-by,dy))]}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function hEditBind(){const svg=$('scene').querySelector('svg.art');if(!svg)return;
+  svg.querySelectorAll('[data-mv].mv').forEach(g=>{g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const sl=g.dataset.mv,p0=svgPt(svg,e),o0=hOff(sl);g.setPointerCapture(e.pointerId);g.classList.add('drag');
+    g.onpointermove=ev=>{const p=svgPt(svg,ev);const d=hClamp(sl,o0[0]+p.x-p0.x,o0[1]+p.y-p0.y);g.setAttribute('transform',`translate(${d[0]} ${d[1]})`);g._d=d};
+    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;g.onpointerup=null;g.classList.remove('drag');if(g._d){hPos()[sl]=g._d.map(v=>Math.round(v*10)/10);g._d=null;save();render()}}}})}
+function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');if(!b){b=document.createElement('div');b.id='hedbar';document.body.appendChild(b)}
+  b.innerHTML=`<span>✋ 按住家具拖到喜歡的位置</span><button class="btn ghost sm" id="hedreset">全部還原</button><button class="btn sm" id="heddone">完成</button>`;b.style.display='flex';
+  $('hedreset').onclick=()=>{S.rooms.home.pos={};save();render()};
+  $('heddone').onclick=()=>{window.HEDIT=false;b.style.display='none';render();openHome('place',back)}}
 function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART)return;c.setAttribute('href',ART.cat[k]);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)d.setAttribute('href',S.catSill?ART.cat.sit:ART.cat.curl)},ms||1600)}
 function bindScene(){
+  $('scene').classList.toggle('hedit',!!window.HEDIT);if(window.HEDIT)setTimeout(hEditBind,0);
   $('scene').querySelectorAll('.hot').forEach(g=>{g.setAttribute('tabindex','0');g.onclick=()=>{if(g.dataset.h==='cat')catFace(S.catSill?pick(['happy','laugh','playful','surprised','laugh']):'annoyed');hot(g.dataset.h)};g.onkeydown=e=>{if(e.key==='Enter')hot(g.dataset.h)}});
 }
 
@@ -1910,7 +1924,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   if(tab==='place'){const slots=Object.keys(FSLOT).filter(sl=>Object.keys(FURN).some(k=>FURN[k].slot===sl&&own[k]));
     body=slots.length?slots.map(sl=>{const cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
       return `<div class="hslot"><div class="hsl"><b>${FSLOT[sl]}</b><small>${cur?FURN[cur].n:'收起來了'}</small></div><div class="hopts">${alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-put="${sl}:${k}">${furnThumb(k,40)}<small>${FURN[k].n}</small></button>`).join('')}<button class="hopt ${cur?'':'on'}" data-put="${sl}:">📦<small>收起</small></button></div></div>`}).join(''):'<p class="sub">還沒有家具。可以在「家具目錄」買。</p>';
-    body+=`<p class="sub" style="margin-top:8px">收起來的家具不會不見，隨時可以再擺出來。</p>`}
+    body=`<button class="btn" id="hmove" style="width:100%;margin:4px 0">✋ 移動家具位置</button>`+body+`<p class="sub" style="margin-top:8px">收起來的家具不會不見，隨時可以再擺出來。</p>`}
   else if(tab==='books'){const bs=S.books||{};
     body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。</p>`+Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="assets/furn2_${b.img}.webp" width="40" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?'已收藏，隨時可以翻開':'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${b.g} G</button>`}</div>`).join('')}
   else{body=Object.entries(FCAT).map(([c,cn])=>{const ks=Object.keys(FURN).filter(k=>FURN[k].cat===c);if(!ks.length)return `<h3 class="hcat">${cn}</h3><p class="sub">之後開放</p>`;
@@ -1918,6 +1932,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
         return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${f.g.toLocaleString()} G${f.m?` + ${f.m}◆`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
   openSheet(`<div class="labhd"><h2>小屋擺設</h2><button class="btn ghost sm" id="hback">${back?'返回':'回到小屋'}</button></div>${rooms}${tabs}<p class="sub">你有 ${S.gold.toLocaleString()} 金幣・${S.gems||0} ◆</p>${body}`);
   $('hback').onclick=()=>back?back():closeSheet();
+  if($('hmove'))$('hmove').onclick=()=>hEdit(back);
   $('panel').querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>openHome(b.dataset.ht,back));
   $('panel').querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{const [sl,k]=b.dataset.put.split(':');roomSet('home')[sl]=k||null;save();render();openHome('place',back)});
   $('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;const lv0=bookShelfLv();S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`+(bookShelfLv()>lv0&&slotItem('shelf')==='shelf_arch'?'，書架變滿了一點':''));openHome('books',back)});
@@ -2179,7 +2194,7 @@ function earlyRest(){
 /* 遊戲時鐘：玩的時候時間自己走 */
 let clockTvBack=false;
 setInterval(()=>{
-  if(S.intro||document.hidden)return;
+  if(S.intro||document.hidden||window.HEDIT)return;
   if(aeTick())refreshBar();
   if(tvBack()&&!clockTvBack){clockTvBack=true;render();toast('白貓旅行回來了！');}else if(!tvBack())clockTvBack=false;
   const busy=$('sheet').classList.contains('on')||$('sys').classList.contains('on');
@@ -2415,7 +2430,7 @@ const FURN={
   curtain:{n:'蕾絲綁帶窗簾',g:700,drop:1,m:2,d:'奶油色蕾絲，用金色的環輕輕綁起來。',slot:'curtain',cat:'space',ser:'spring',ty:'deco',ic:'🪟',a2:'curtainC'},
   napmat:{n:'白貓專屬小睡墊',gift:1,g:600,m:0,d:'生活第 7 天的禮物。',slot:'napmat',cat:'donut',ser:'spring',ty:'memo',ic:'🛏️',a2:'napmat'},
   glasswin:{n:'琉璃窗戶裝飾',gift:1,g:800,m:0,d:'生活第 14 天的禮物。',slot:'glasswin',cat:'deco',ser:'moon',ty:'memo',ic:'🔮',a2:'glasswin'},
-  memorial:{n:'月亮花紋寶箱',gift:1,d:'生活第 30 天的禮物。放著這間小屋的回憶。',slot:'chest',cat:'life',ser:'sun',ty:'memo',img:'chest'},
+  memorial:{n:'月亮花紋寶箱',gift:1,g:1500,m:0,d:'生活第 30 天的禮物。放著這間小屋的回憶。',slot:'chest',cat:'life',ser:'sun',ty:'memo',img:'chest'},
   shelf_forest:{n:'森林草本書櫃',g:1800,m:0,d:'鼠尾草綠的書櫃，層架上有渾天儀、魔藥瓶和小提燈。',slot:'shelf',cat:'know',ser:'forest',ty:'deco',img:'bookshelf',need:{lv:3},back:1},
   table_leaf:{n:'葉紋小圓桌',g:1200,m:0,d:'桌面嵌著葉子花環和一顆小星星。',slot:'sidetable',cat:'life',ser:'forest',ty:'deco',img:'roundtable',need:{lv:2}},
   rug_flower:{n:'花草地毯',g:500,m:0,d:'奶油色的圓地毯，繡著一圈小花和葉子。',slot:'rug',cat:'space',ser:'spring',ty:'deco',a2:'rug_flower'},
@@ -2448,13 +2463,14 @@ const FURN={
   inkquill:{n:'墨水與羽毛筆',g:250,m:0,d:'用來寫手札。墨水是夜空的顏色。',slot:'desk',cat:'know',ser:'moon',ty:'deco',a2:'inkquill'},
   armillary:{n:'黃銅渾天儀',g:1800,m:0,d:'會慢慢轉動的星環。星象學的入門工具。',slot:'desk',cat:'magic',ser:'moon',ty:'deco',a2:'armillary'},
   catbed2:{n:'Donut 的圓窩',g:700,m:0,d:'圓圓的布窩，Donut 一進去就不想出來。',slot:'cushion',cat:'donut',ser:'forest',ty:'deco',a2:'catbed2'},
+  cloth:{n:'葉紋桌巾',g:400,m:0,d:'鋪在工作桌上，邊緣有一圈蕾絲。',slot:'cloth',cat:'deco',ser:'spring',ty:'deco',a2:'cloth'},
   candle:{n:'黃銅燭台',g:150,m:0,d:'晚上點起來，桌上會有一小圈暖光。',slot:'candle',cat:'deco',ser:'sun',ty:'deco',a2:'candle'}
 };
 const FCAT={space:'空間裝潢',life:'生活家具',magic:'魔法設備',know:'知識收藏',deco:'生活擺設',donut:'Donut 的家具'};
 const FSER={forest:'森林草本',spring:'春日花語',moon:'月夜星辰',sun:'暖陽陶土'};
 const FTY={deco:'裝飾',func:'功能',memo:'紀念'};
 /* 發展方式：style = 換風格（不分強弱）、collect = 逐件收藏（書、紀念品）、tool = 功能升級（研磨缽、澆水壺；外觀與能力分開選） */
-const FSLOT={rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
+const FSLOT={rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',cloth:'桌巾',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
 /* 多空間預留：現在只有小屋開放，其他空間之後依專業等級、金幣、探索成就開放，各自有自己的家具位置。 */
 const SPACES={home:{n:'魔法小屋',d:'生活與陪伴',open:1},workshop:{n:'職人工坊',d:'專業創作'},studio:{n:'藝術家的工作室',d:'自由創作'},collection:{n:'珍奇收藏室',d:'收藏與展示'},greenhouse:{n:'琉璃溫室',d:'植物學進階'},shop:{n:'魔法商店',d:'經營與陳列'}};
 const roomSet=r=>{S.rooms=S.rooms||{};S.rooms[r]=S.rooms[r]||{set:{}};return S.rooms[r].set};
