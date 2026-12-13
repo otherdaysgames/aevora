@@ -386,6 +386,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar b{color:var(--warm);font-weight:700}
 .bar .sp{flex:1}
 .pill{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.uism{width:20px;height:20px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 1px #0003)}.uism.dic{width:16px;height:16px;display:block}.uism.tvic{width:30px;height:30px}
 .gold{color:var(--gold)}
 .ico{background:none;border:0;padding:6px;border-radius:10px;color:var(--soft);font-size:18px;line-height:1}
 .ico:focus-visible,.act:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -1163,7 +1164,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.6'};
+const BUILD={devAllowed:true,ver:'v0.65.7'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2617,7 +2618,7 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
     <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><img class="tvi eve" src="assets/town_map4_eve.webp" alt="" draggable="false"><img class="tvi night" src="assets/town_map4_night.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
     <div class="tvlbls" id="tvlbls">${ks.map(k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k];
       return `<button class="tvlbl ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" data-k="${k}">${t.sn||t.n}${!o?`<small>籌備中・${townNeed(k)}</small>`:t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`}).join('')}</div>
-    <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">🗺️</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">🏠</button></div>
+    <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">${uiSm('map','🗺️','tvic')}</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">${uiSm('home','🏠','tvic')}</button></div>
     ${S.townHint?'':'<div class="tvhint" id="tvhint">點房子走進店裡<br><small>雙指可以放大、拖曳看看</small></div>'}`;
   if(!S.townHint){S.townHint=1;setTimeout(()=>{const h=$('tvhint');if(h)h.classList.add('bye')},3800)}
   save();
@@ -6681,7 +6682,7 @@ function devDo(a,btn){
   }
 }
 function refreshBar(){
-  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ⚙</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill">Lv<b>${S.lv}</b></span><span class="pill gold">◎ <b>${S.gold}</b></span><span class="pill gem" title="魔晶石">◆ <b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
+  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ${uiSm('gear','⚙')}</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill">Lv<b>${S.lv}</b></span><span class="pill gold">${uiSm('gold','◎ ')}<b>${S.gold}</b></span><span class="pill gem" title="魔晶石">${uiSm('gem','◆ ')}<b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
   const m=$('me');if(m)m.onclick=openProfile;const ab=$('aeb');if(ab)ab.onclick=()=>openAE();const dvb=$('devb');if(dvb)dvb.onclick=()=>openDev();
 }
 const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。花園照顧好以後，桌上那副缺一張的牌會開始發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
@@ -6705,7 +6706,7 @@ function render(){
   if(S.lastGoal!==g.id){S.lastGoal=g.id;say('白貓',g.cat,g.cat);save()}
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   const fglow=fateOn()&&!fateDrawn();
-  $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''} ${k==='fate'&&fglow?'fglow':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):'🔒'}</span>${n}${k==='fate'&&fglow?'<small class="fnot">今日尚未抽取 ●</small>':''}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>☀️</span><span>🌙</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
+  $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''} ${k==='fate'&&fglow?'fglow':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):'🔒'}</span>${n}${k==='fate'&&fglow?'<small class="fnot">今日尚未抽取 ●</small>':''}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>${uiSm('sun','☀️','dic')}</span><span>${uiSm('moon','🌙','dic')}</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x[0]===b.dataset.a);if(b.dataset.a==='sleep')earlyRest();else if(b.dataset.a==='journal')openJournal();else if(a&&a[3])a[4]();else if(a)say('白貓',LOCKHINT[a[0]]||'「還沒到時候。」')});
   $('me').onclick=openProfile;
   catUnlockCheck();if(!catNameCheck())loginHintCheck();
@@ -6722,7 +6723,8 @@ function openMusicPick(){const sc=MUSIC.scenes,st=MUSIC.themes;MUSIC.unlock();
     b.parentNode.querySelectorAll('.mpc').forEach(x=>x.classList.toggle('on',x===b));MUSIC.preview=v;MUSIC.pick();toast(`試聽：${MUSIC.themes[v].n}`)});
   const ob=$('sheet');const watch=setInterval(()=>{if(!ob.classList.contains('on')||!$('mpx')){clearInterval(watch);stop()}},800)}
 /* 首頁功能圖示：美術到了就把 key 加進 UI_HAVE（檔名 assets/ui_<key>.webp，1024² 透明背景水彩），沒有的先用 emoji */
-const UI_HAVE=['lab','garden','fate','door','out','bag','journal','sleep'];
+const UI_HAVE=['lab','garden','fate','door','out','bag','journal','sleep','gold','gem','sun','moon','gear','home','map'];
+const uiSm=(k,e,c)=>USE_ART&&UI_HAVE.includes(k)?`<img class="uism ${c||''}" src="assets/ui_${k}.webp" alt="">`:e;
 const uiIc=(k,e)=>USE_ART&&UI_HAVE.includes(k)?`<img class="uiic" src="assets/ui_${k}.webp" alt="">`:e;
 /* ---------- 開場 ---------- */
 let tmpName='',tmpG=4,tmpAsk=false;
