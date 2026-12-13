@@ -740,7 +740,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
 .encart{position:relative;height:120px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--line)}
-.encart.big{height:170px}.encart.tvscn img{filter:drop-shadow(0 4px 6px #0004)}
+.encart.big{height:170px}.pk em{display:block;font-style:normal;font-size:11px;margin-top:3px;color:#b07a32}.pk.need{opacity:.7}.pk.need em{color:var(--soft)}.pk.cook{border-style:dashed;border-color:#d9a838}.gearsoon{font-size:12px;margin:8px 0 4px}.encart.tvscn img{filter:drop-shadow(0 4px 6px #0004)}
 .encart span{position:absolute;left:12px;top:10px;font-size:22px;letter-spacing:6px;opacity:.85}
 .encart img{height:88%;max-width:60%;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}
 .enter .encart{width:100%}
@@ -1015,7 +1015,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.51.1'};
+const BUILD={devAllowed:true,ver:'v0.51.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5475,10 +5475,15 @@ function packHTML(k){const sn=tvSnack(),fk=Object.keys(FRIENDS).find(f=>FRIENDS[
     :sn==='rainbow'&&fk&&cstLv('social')>=2?`✧ 帶著彩虹便當，也許會在${TRAVEL[k].n}遇到${S.fr&&S.fr[fk]?FRIENDS[fk].n:'新朋友'}。`:sn==='rainbow'?'✧ 社交力 Lv2 之後，旅行時才會開始交朋友。'
     :sn==='starpie'?'✧ 星星魚派讓牠對魔法更敏感。':'「什麼都不帶也可以，我自己會找東西吃。」';
   return `<h3 style="margin:12px 0 4px">🎒 ${catNm()}的行囊</h3><p class="sub" style="margin-bottom:6px">特別料理（會在出發時用掉一份）</p>
-  <div class="pack"><button class="pk ${sn?'':'on'}" data-sn=""><b>— 不帶</b><small>輕裝出門</small></button>${TSNACK.map(f=>{const F=CATFOOD[f],n=S.catFood[f]||0;return `<button class="pk ${sn===f?'on':''}" data-sn="${f}" ${n?'':'disabled'}><b>${F.i} ${F.n} ×${n}</b><small>${F.sh}</small></button>`}).join('')}</div>
-  <p class="sub" style="margin:8px 0 6px">旅行裝備（之後開放）</p><div class="pack"><button class="pk on" disabled><b>— 不帶裝備</b><small>輕裝出門</small></button>${TGEAR.map(g=>`<button class="pk" disabled><b>${g[1]} ${g[2]}</b><small>${g[3]}</small></button>`).join('')}</div>
-  <p class="sub packtip">目前行囊：${sn?CATFOOD[sn].n:'什麼都沒帶'}<br>${tip}</p>${TSNACK.some(f=>!(S.catFood[f]>0))?'<p class="sub" style="font-size:12px">特別料理在白貓的「廚房」做。</p>':''}`}
-function packBind(re){$('panel').querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{if(b.disabled)return;S.travel.snack=b.dataset.sn;save();re()})}
+  <div class="pack"><button class="pk ${sn?'':'on'}" data-sn=""><b>— 不帶</b><small>輕裝出門</small></button>${TSNACK.map(f=>{const F=CATFOOD[f],n=S.catFood[f]||0,ok=cookOk(f);return `<button class="pk ${sn===f?'on':''} ${n?'':ok?'cook':'need'}" data-sn="${f}"><b>${F.i} ${F.n} ×${n}</b><small>${F.sh}</small>${n?'':`<em>${ok?'點一下，現在做一份':'需要 '+cookTxt(f)}</em>`}</button>`}).join('')}</div>
+  <p class="sub gearsoon">旅行裝備（${TGEAR.map(g=>g[1]+' '+g[2]).join('、')}）之後會在小鎮的肉球雜貨鋪買得到。</p>
+  <p class="sub packtip">目前行囊：${sn?CATFOOD[sn].n:'什麼都沒帶'}<br>${tip}</p>`}
+function packBind(re){$('panel').querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{const f=b.dataset.sn;
+  if(f&&!(S.catFood[f]>0)){if(!cookOk(f)){toast(`材料不夠：需要 ${cookTxt(f)}`);return}
+    const cs=tvChecks(S.travel.plan),clash=Object.entries(CATFOOD[f].food||{}).find(([p,n])=>{const c=cs.find(c=>c.food===p);return c&&(S.catFood[p]||0)-n<c.need});
+    if(clash){toast(`做${CATFOOD[f].n}會用掉這趟要帶的${CATFOOD[clash[0]].n}，先到肉球雜貨鋪多買一份吧`);return}
+    cookFood(f)}
+  S.travel.snack=f;save();re()})}
 /* 動物朋友（原型：三位）。友好度只會上升，靠白貓旅行自然變熟，不用每天刷 */
 const FRCFG={pts:[1,2,4,6,9],letter:[3,4],visit:4,card:5,visitChance:.35};
 const FRLAD=['','初次認識','成為玩伴','寄來第一封信和小禮物','來小屋拜訪、第二封信（一起旅行之後開放）','一起旅行的明信片（專屬故事之後開放）'];
