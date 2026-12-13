@@ -1171,7 +1171,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.23'};
+const BUILD={devAllowed:true,ver:'v0.65.24'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6292,7 +6292,7 @@ function cookFood(f){if(!cookOk(f))return false;const F=CATFOOD[f];for(const [p,
 const tvSnack=()=>{const f=S.travel.snack;return f&&(S.catFood[f]||0)>0?f:''};
 const frIc=(F,sz)=>USE_ART&&F.img?`<img class="fric" src="${F.img}" alt="" style="width:${sz||'1.4em'}${sz?'px':''};height:${sz||'1.4em'}${sz?'px':''}">`:F.i;
 const frPic=F=>USE_ART&&F.pic?`<img class="frpic" src="${F.pic}" alt="${F.n}">`:'';
-const GEARIMG={'☂':'umbrella','🏮':'lantern','🧣':'scarf'};
+const GEARIMG={'☂':'umbrella','🏮':'lantern','🧣':'scarf','🎒':'backpack','🌟':'cloak','🎀':'bow','🔔':'bell','🎩':'tophat'};
 const gearIc=(e,c)=>USE_ART&&GEARIMG[e]?`<img class="${c||'fdic'}" src="assets/gear_${GEARIMG[e]}.webp?v2" alt="">`:e;
 const TGEAR=[['umbrella','☂','小小雨傘','雨天限定景點'],['scarf','🧣','旅行圍巾','寒冷的地方'],['lantern','🏮','星辰提燈','夜晚的小徑']];
 function packHTML(k){const sn=tvSnack(),fk=Object.keys(FRIENDS).find(f=>FRIENDS[f].at===k);
@@ -6377,7 +6377,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     <p class="sub" style="font-size:12px">之後開放：圖書館的貓頭鷹、月光兔、星星狐狸、朋友的專屬故事。</p>`}
   if(catTab==='wear')body=`${(S.wardrobe||{}).mushhat?`<h3 style="margin:4px 0 4px">✨ 已擁有</h3><div class="item"><img src="assets/cat_mushhat.webp" width="48" height="53" alt=""><div class="t"><b>蘑菇帽</b><small>喝了蘑菇幻裝露得到的・只是好看</small></div><button class="btn sm" id="hatw">${S.catHat==='mushhat'?'拿下來':'戴上'}</button></div>`:''}<p class="sub">衣櫥會分成兩種：好看的服裝，和讓旅行多一點可能的裝備。基本旅行永遠不需要裝備。（之後開放）</p>
     <h3 style="margin:8px 0 4px">旅行裝備</h3><div class="wgrid">${[['☂','月光雨傘','雨天奇遇'],['🏮','星辰提燈','夜間探索'],['🧣','冬日圍巾','寒冷地區'],['🎒','旅人背包','多帶紀念品'],['🌟','星辰斗篷','魔法探索']].map(w=>`<div class="wit"><span>${gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
-    <h3 style="margin:10px 0 4px">服裝</h3><div class="wgrid">${[['🎀','森林蝴蝶結','外觀'],['🔔','小鈴鐺項圈','外觀'],['🎩','小小禮帽','外觀']].map(w=>`<div class="wit"><span>${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
+    <h3 style="margin:10px 0 4px">服裝</h3><div class="wgrid">${[['🎀','森林蝴蝶結','外觀'],['🔔','小鈴鐺項圈','外觀'],['🎩','小小禮帽','外觀']].map(w=>`<div class="wit"><span>${gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
     <p class="sub" style="margin-top:10px">取得方式：成長解鎖、朋友送的禮物，或用 🐾 貓咪幣在貓咪商店買。<br>貓咪幣之後也能買：玩具、貓咪家具、送朋友的禮物、紀念冊封面。（你現在有 🐾 ${S.paw}）</p>`;
   if(catTab==='album')body=`<p class="sub">牠旅行帶回來的明信片和寶物，都收在這裡。</p><div class="list"><button class="item" id="alb" style="text-align:left;color:inherit"><span style="font-size:28px">📮</span><div class="t"><b>旅行紀念冊</b><small>明信片 ${Object.keys(S.cards).length} 張</small></div></button>
     <button class="item" id="trs" style="text-align:left;color:inherit"><span style="font-size:28px">🧺</span><div class="t"><b>旅行寶物集</b><small>寶物 ${Object.keys(TREASURE).filter(n=>S.souv[n]).length} / ${Object.keys(TREASURE).length}</small></div></button></div>`;
