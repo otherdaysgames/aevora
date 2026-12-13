@@ -963,7 +963,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.49.0'};
+const BUILD={devAllowed:true,ver:'v0.49.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1195,7 +1195,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={elder:'assets/elder_knowing.webp',bg:{day:'assets/cottage_bg2_day.webp',night:'assets/cottage_bg2_night.webp',rain:'assets/cottage_bg2_rain.webp'},
-  cat:{travel:'assets/cat_travel_back.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
+  cat:{travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
   obj:{table:['assets/obj_table_plain.webp','assets/obj_table_full.webp'],collar:['assets/obj_collar_broken.webp','assets/obj_collar_fixed.webp'],bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
@@ -1292,13 +1292,13 @@ const FPOS={chest:[296,181,58],cushion:[252,191,80],stool:[158,218,44],lamp:[244
 /* 書架：背景的壁龕已拿掉，書架是一件真的家具（沒擺別的書架時 = 原本的舊書架） */
 const SHB={cx:287,w:88,b:186};
 const shelfTop=()=>SHB.b-SHB.w*(FA.shelf0||1.182);
-const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx-34,125]:[SHB.cx-25,shelfRow(0)]};
+const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx+14,165]:[SHB.cx-25,shelfRow(0)]};
 const shelfRow=i=>{const t=shelfTop(),h=SHB.b-t;return t+h*[.423,.66,.883][i]};
 function furnBackSVG(){if(!USE_ART)return '';const k=slotItem('shelf');const {cx,w,b}=SHB;let im='';
   if(!k){im=a2Img('shelf0',cx,b,w);
     im+=`<image href="assets/furn2_oldbooks1.webp" x="${cx-36}" y="${shelfRow(1)-30*0.525}" width="30" height="${30*0.525}"/><image href="assets/furn2_oldbooks2.webp" x="${cx-36}" y="${shelfRow(2)-30*0.616}" width="30" height="${30*0.616}"/>`+Object.keys(S.books||{}).filter(x=>BOOKS[x]).slice(0,6).map((x,i)=>{const sh=shelfRow(i<3?1:2),xx=cx-4+(i%3)*9,h=8*(FA[BOOKS[x].img]||1.35);return `<image href="assets/furn2_${BOOKS[x].img}.webp" x="${xx}" y="${sh-h}" width="8" height="${h}"/>`}).join('')}
   else if(FURN[k].a2)im=a2Img(a2Key(k),cx,b,w);
-  else if(FURN[k].img){const S2=124;im=`<ellipse cx="${cx}" cy="227" rx="44" ry="3" fill="#3a281b" opacity=".2"/><image href="assets/furn_${FURN[k].img}.webp" x="${cx-S2*.535}" y="${228-S2}" width="${S2}" height="${S2}"/>`}
+  else if(FURN[k].img){const W=84,H=W*1.585;im=`<ellipse cx="${cx}" cy="228" rx="44" ry="3" fill="#3a281b" opacity=".22"/><image href="assets/furn_${FURN[k].img}.webp" x="${cx-W/2}" y="${229-H}" width="${W}" height="${H}"/>`}
   return `<g data-sl="shelf">${im}</g>`}
 const fImg=k=>{const [x,y,w]=FPOS[k];return `<ellipse cx="${x+w/2}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/><image href="assets/furn_${k}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`};
 function furnSVG(night){
@@ -2513,7 +2513,7 @@ const FURN={
   napmat:{n:'白貓專屬小睡墊',gift:1,g:600,m:0,d:'生活第 7 天的禮物。',slot:'napmat',cat:'donut',ser:'spring',ty:'memo',ic:'🛏️',a2:'napmat'},
   glasswin:{n:'琉璃窗戶裝飾',gift:1,g:800,m:0,d:'生活第 14 天的禮物。',slot:'glasswin',cat:'deco',ser:'moon',ty:'memo',ic:'🔮',a2:'glasswin'},
   memorial:{n:'月亮花紋寶箱',gift:1,g:1500,m:0,d:'生活第 30 天的禮物。放著這間小屋的回憶。',slot:'chest',cat:'life',ser:'sun',ty:'memo',img:'chest'},
-  shelf_forest:{n:'森林草本書櫃',g:1800,m:0,d:'鼠尾草綠的書櫃，層架上有渾天儀、魔藥瓶和小提燈。',slot:'shelf',cat:'know',ser:'forest',ty:'deco',img:'bookshelf',need:{lv:3},back:1},
+  shelf_forest:{n:'森林草本書櫃',g:1800,m:0,d:'鼠尾草綠的書櫃，層架上有渾天儀、魔藥瓶和小提燈。',slot:'shelf',cat:'know',ser:'forest',ty:'deco',img:'bookshelf2',need:{lv:3},back:1},
   table_leaf:{n:'葉紋小圓桌',g:1200,m:0,d:'桌面嵌著葉子花環和一顆小星星。',slot:'sidetable',cat:'life',ser:'forest',ty:'deco',img:'roundtable',need:{lv:2}},
   rug_flower:{n:'花草地毯',g:500,m:0,d:'奶油色的圓地毯，繡著一圈小花和葉子。',slot:'rug',cat:'space',ser:'spring',ty:'deco',a2:'rug_flower'},
   rug_rose:{n:'玫瑰花環地毯',g:650,m:0,d:'中間一束粉色玫瑰，邊緣是蕾絲花邊。',slot:'rug',cat:'space',ser:'spring',ty:'deco',a2:'rug_rose'},
@@ -5275,7 +5275,7 @@ const cstLv=k=>{const v=((S.cat||{}).stats||{})[k]||0;let l=0;cstNeed(k).forEach
 const cuT=(k,l)=>{const u=CATLV.path[k].u[l];return Array.isArray(u)?u[0]:u},cuBuilt=(k,l)=>l<=1||Array.isArray(CATLV.path[k].u[l]);
 /* 姿勢：依時間、天氣、親密度、自主行為換圖。正式美術到了，只要在 CATPOSE 填檔名（ART.cat 的 key）就會換上 */
 const CATPOSE={sit:'sit',happy:'happy',sleep:'curl',nap:'curl',stretch:'bow',belly:'belly_up',wave:'paw_up',lie:'lie_smile',loaf:'loaf',look:'sit_look',eat:'eat',peek:'peek',walk:'walk',playful:'playful',annoyed:'annoyed',surprised:'surprised',
-  groom:null,pack:'bow',gift:'lie_smile'};   /* 舔毛、準備旅行、送禮物：等新立繪 */
+  groom:null,pack:'pack',gift:'lie_smile'};   /* 舔毛、準備旅行、送禮物：等新立繪 */
 const POSEFB={groom:'sit',pack:'walk',gift:'happy'};
 const catImg=p=>ART.cat[CATPOSE[p]||POSEFB[p]||p]||ART.cat.sit;
 function catPoseNow(){const c=S.cat.care;if(tvAway())return 'pack';if(S.rain)return 'nap';if(S.phase>=2)return 'sleep';if(c.full<40)return 'peek';
