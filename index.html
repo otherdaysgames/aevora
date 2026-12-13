@@ -526,6 +526,8 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .upcard{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(#f3e2a855,var(--card))}.upcard div{flex:1}.upcard small{display:block;font-size:12px;color:var(--soft)}
 .uplock{display:block;width:100%;margin-top:10px;opacity:.8;text-align:center;border:1px dashed var(--line);border-radius:10px;background:none;padding:6px;color:inherit}.uplock u{color:var(--gold)}
 #cs{position:fixed;inset:0;z-index:300;display:none;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:inherit}#cs.on{display:block}#cs.bye{opacity:0;transition:opacity .5s}
+.cspic{position:absolute;left:4%;right:4%;top:22%;opacity:0;transform:scale(.97);transition:opacity 1.6s,transform 6s ease-out;pointer-events:none}.cspic.on{opacity:1;transform:scale(1)}.cspic img{width:100%;display:block;border-radius:14px;box-shadow:0 10px 40px #000a}
+#cs.pic .csbg{filter:blur(16px) brightness(.5)}#cs.pic .csnarr{top:auto;bottom:33%}
 .csbg{position:absolute;inset:-4%;background:#1a1426 center/cover no-repeat;will-change:transform}
 #cs.mem .csbg{filter:blur(2.5px) saturate(.75) brightness(1.08) sepia(.2)}.csmem{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#fff9 85%,#fff 100%)}#cs.mem .csmem{opacity:1}
 .csparts{position:absolute;inset:0;pointer-events:none}.csparts.motes,.csparts.mem{background-image:radial-gradient(2px 2px at 20% 30%,#fff6c0,transparent),radial-gradient(2px 2px at 70% 60%,#fff6c0,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(2px 2px at 85% 25%,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 15%,#fff6c0,transparent);background-size:100% 100%;animation:csmote 9s linear infinite}
@@ -878,7 +880,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.35.4'};
+const BUILD={devAllowed:true,ver:'v0.35.5'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2627,8 +2629,8 @@ function roomDone(html,reward){RULESNOW=null;
    音樂：目前沒有音檔，sfx 用 WebAudio 合成；之後有音檔再接 CS.music。 */
 const CS={live:false,
   play(steps,o){o=o||{};this.steps=steps;this.i=-1;this.o=o;this.live=true;this.chars={};
-    let el=$('cs');if(!el){el=document.createElement('div');el.id='cs';document.body.appendChild(el)}
-    el.innerHTML=`<div class="csbg" id="csbg"></div><div class="csmem"></div><div class="csparts" id="csparts"></div><div class="cschars" id="cschars"></div>
+    let el=$('cs');if(!el){el=document.createElement('div');el.id='cs';document.body.appendChild(el)}el.classList.remove('pic','light','mem');
+    el.innerHTML=`<div class="csbg" id="csbg"></div><div class="cspic" id="cspic"></div><div class="csmem"></div><div class="csparts" id="csparts"></div><div class="cschars" id="cschars"></div>
       <div class="csnarr" id="csnarr"></div><div class="csdlg" id="csdlg"><b id="csname"></b><p id="cstext"></p><i class="csnext">▼</i></div>
       <div class="cscard" id="cscard"></div><div class="csbadge" id="csbadge"></div><div class="csfade" id="csfade"></div>
       <button class="csskip" id="csskip">跳過 ››</button>`;
@@ -2655,6 +2657,7 @@ const CS={live:false,
     if(s.say!==undefined){$('csnarr').classList.remove('on');const d=$('csdlg');d.classList.add('on');$('csname').textContent=s.say;this.type($('cstext'),s.t,()=>{this.waitTap=()=>this.next()});return}
     $('csdlg').classList.remove('on');
     if(s.narr){const n=$('csnarr');n.classList.remove('on');n.innerHTML=s.narr;void n.offsetWidth;n.classList.add('on');setTimeout(()=>{this.waitTap=()=>{n.classList.remove('on');this.after(350)}},R?0:700);return}
+    if(s.pic!==undefined){const p=$('cspic');if(s.pic){p.innerHTML=`<img src="${s.pic}" alt="">`;void p.offsetWidth;p.classList.add('on')}else p.classList.remove('on');$('cs').classList.toggle('pic',!!s.pic)}
     if(s.float){const n=$('csnarr');n.innerHTML=s.float;n.classList.add('on');setTimeout(()=>n.classList.remove('on'),(s.ms||2600)-700);return this.after(s.ms||2600)}
     if(s.badge){const b=$('csbadge');b.innerHTML=`<small>${s.badge.h}</small><b>${s.badge.t}</b><em>${s.badge.s||''}</em>`;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2800);return this.after(3000)}
     if(s.card){const c=$('cscard');c.innerHTML=`<small>${s.card.en||''}</small><b>${s.card.t}</b><i>${s.card.sub||''}</i><em>${s.card.end||''}</em><p>${s.card.line||''}</p>`;c.classList.add('on');
@@ -2712,8 +2715,9 @@ function elderScene(onEnd){const cn=catNm(),CT='assets/',EL={id:'elder',img:CT+'
     {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.05},parts:'motes'},
     {ch:{id:'cat',img:CT+'cat_story_sad.webp',side:'c',anim:'breathe'},speak:''},{fade:'clear',t:1200},
     {float:'牠沒有再說話。',ms:2800},
-    {pose:{id:'cat',img:CT+'cat_story_wistful.webp'},float:'只是望著遠方，將尾巴捲得緊緊的。',ms:3400},
-    {sfx:'wind',fade:'black',t:2200},{hide:'cat'},{bg:'',parts:''},{fade:'clear',t:60},{wait:900},
+    {fade:'black',t:900},{hide:'cat'},{bg:CT+'story_cat_window.webp',parts:'motes'},{pic:CT+'story_cat_window.webp'},{fade:'clear',t:1400},
+    {float:'只是望著遠方，將尾巴捲得緊緊的。',ms:3800},
+    {sfx:'wind',fade:'black',t:2200},{pic:''},{bg:'',parts:''},{fade:'clear',t:60},{wait:900},
     {card:{en:'CHAPTER I',t:'低語森林',end:'第一章・完'}},
     {fade:'black',t:600},{wait:1200}
   ],{onEnd});
