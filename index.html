@@ -1171,7 +1171,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.17'};
+const BUILD={devAllowed:true,ver:'v0.65.18'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -4379,10 +4379,10 @@ function reqGap(v){if(!S.labFor||!v)return '';const c=custOf(S.labFor);if(!c)ret
   if(!ok){const want=nM?m:sb;const t=tip(want);const bad=Object.keys(mfx).filter(a=>mfx[a]>0&&a!==m&&a!==sb&&rivals(want,nM?[]:[m]).includes(a));
     hint=[t,bad.length?`或換掉<b>${METHODS[meth].n}</b>（它會加${lst(bad)}）`:''].filter(Boolean).join('，')}
   return `<div class="reqgap ${ok?'good':''}"><small>🚪 ${c.n} 要的：${nm(m)}${sb?'＋'+nm(sb):''}</small>${out.join('')}${ok?'<span class="ok">這樣就對了，可以攪拌了！</span>':hint?`<span class="tip">💡 ${hint}</span>`:''}</div>`}
-function guessTxt(v){const o=ordV(v),t=o[0],s=o[1];
-  const named=Object.entries(POTIONS).find(([k,p])=>p.k.length===2&&((p.k[0]===t&&p.k[1]===s)||(p.k[1]===t&&p.k[0]===s)));
-  if(named&&S.found[named[0]])return `看起來會是「${named[1].n}」的方向`;
-  if(s&&FAMILY[t]&&FAMILY[t][s]&&S.famFound&&S.famFound['f_'+t+'_'+s])return `看起來會是「${FAMILY[t][s]}」的方向`;
+/* v0.65.18 預覽和真正煉製用同一套判斷（brewResult：特殊材料配方、alt、隱藏配方都先判），只說出玩家已經做過的名字，不劇透 */
+function guessTxt(v){if(!sel.length)return '';const b=brewResult(sel,meth);
+  if(b.res.fail)return b.res.n==='差一點什麼的藥水'?'好像還差一點什麼……':'這樣好像還湊不成一瓶魔藥';
+  if(knownPot(b.id)||b.res.fun)return `看起來會是「${b.res.n}」`;
   return '這個方向……還沒試過'}
 /* 用手指繞著鍋子畫圈也能攪拌：轉滿一圈算一下 */
 function potDrag(el){let on=false,last=null,acc=0;potDrag.moved=false;
