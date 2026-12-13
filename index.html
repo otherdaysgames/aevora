@@ -878,7 +878,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.35.2'};
+const BUILD={devAllowed:true,ver:'v0.35.3'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -4825,7 +4825,7 @@ const cstLv=k=>{const v=((S.cat||{}).stats||{})[k]||0;let l=0;cstNeed(k).forEach
 const cuT=(k,l)=>{const u=CATLV.path[k].u[l];return Array.isArray(u)?u[0]:u},cuBuilt=(k,l)=>l<=1||Array.isArray(CATLV.path[k].u[l]);
 /* 姿勢：依時間、天氣、親密度、自主行為換圖。正式美術到了，只要在 CATPOSE 填檔名（ART.cat 的 key）就會換上 */
 const CATPOSE={sit:'sit',happy:'happy',sleep:'sleep',nap:'sleep_ball',stretch:'stretch',belly:'belly',eat:'eat',peek:'peek',walk:'walk',playful:'playful',annoyed:'annoyed',surprised:'surprised',
-  groom:null,pack:null,gift:'story_smile'};   /* 舔毛、準備旅行、送禮物：等新立繪 */
+  groom:null,pack:null,gift:null};   /* 舔毛、準備旅行、送禮物：等新立繪 */
 const POSEFB={groom:'sit',pack:'walk',gift:'happy'};
 const catImg=p=>ART.cat[CATPOSE[p]||POSEFB[p]||p]||ART.cat.sit;
 function catPoseNow(){const c=S.cat.care;if(tvAway())return 'pack';if(S.rain)return 'nap';if(S.phase>=2)return 'sleep';if(c.full<40)return 'peek';
