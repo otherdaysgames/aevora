@@ -412,6 +412,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .act span{font-size:20px;line-height:1}
 .act[disabled],.act[data-lock]{opacity:.45;cursor:default}
 .act.fglow{border-color:#d9b778;box-shadow:0 0 0 2px #e8cf8f66,0 0 14px #f0d79a88;animation:fglow 2.6s ease-in-out infinite}@keyframes fglow{50%{box-shadow:0 0 0 2px #e8cf8f99,0 0 20px #f3dea8cc}}.act .fnot{font-size:10px;color:#b0862f;line-height:1}
+.priest{background:linear-gradient(#f4eefb,#efe7f7);border:1px solid #cdbde3;border-radius:12px;padding:9px 12px;margin:6px 0 10px;font-size:14px;color:#4a3c5e}.priest b{display:block;color:#6d5596;font-size:13px}.priest small{display:block;font-size:11px;color:#8b7ca3;margin-top:2px}
 #fatebox{text-align:center}.fateln{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 8px;margin:4px auto 0;max-width:94%;border:1px solid #e2cf9f;background:#fbf4e2;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;color:#5a4632}.fateln b{color:#8a5f1f}.fateln span{color:#6b5a42}.fateln em{font-style:normal;font-size:11px;color:#6f8c53;border:1px solid #b9cba0;border-radius:999px;padding:0 7px}.fateln em.used{color:#9a8a74;border-color:#d3c6ae}.fateln.none em{color:#b0862f;border-color:#e2c983}
 .fatemorn{text-align:center}.fatemorn .row{justify-content:center}
 .act.new{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77833}
@@ -1156,7 +1157,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.1'};
+const BUILD={devAllowed:true,ver:'v0.65.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1931,7 +1932,7 @@ function brew(){
 
 /* ---------- 魔法書（圖鑑）---------- */
 function openBook(){setTimeout(()=>bindRbb($('panel')),0);
-  const hint=fx('priest')?`<p class="sub">月之祭司的低語：「把三份同樣的植物，交給最適合它的火或月光。」</p>`:'';
+  const hint=fx('priest')?`<div class="priest"><b>🌙 月之祭司的低語</b>「把三份同樣的植物，交給最適合它的火或月光。」<small>今天的命運牌給的隱藏配方線索</small></div>`:'';
   openSheet(`<h2>魔法書・配方圖鑑</h2>${perfN()?`<p class="sub perfsum">🏅 完美魔藥 ${perfN()} 種${perfTitle()?`・稱號「${perfTitle()}」`:''}<br><small>完美魔藥之後可以放上小屋的傑作展示架（之後開放）</small></p>`:''}<p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
   <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
@@ -2388,7 +2389,7 @@ const FATE_DONUT=['「牌在桌上等你喔。……我才沒有在等。」','�
 function fateStat(c){if(c.k==='traveler')return S.firstBrew?'等第一次實驗':'已使用';if(c.k==='star')return '低語森林 9F 生效';return '今天有效'}
 function fateLine(){if(!fateOn())return '';const c=fateCard();
   if(!c)return '';  // 還沒抽：只讓命運牌按鈕發光，不多一行
-  const st=fateStat(c);return `<button class="fateln" id="fateln">🃏 今日命運・<b>${c.n}</b><span>${c.d.replace(/^今天/,'')}</span><em class="${st==='已使用'?'used':''}">${st}</em></button>`}
+  const st=fateStat(c);return `<button class="fateln" id="fateln">🃏 今日命運・<b>${c.n}</b><span>${c.k==='priest'?'點這裡翻開魔法書，看隱藏配方的線索':c.d.replace(/^今天/,'')}</span><em class="${st==='已使用'?'used':''}">${st}</em></button>`}
 function fateMorning(){if(!fateOn()||fateDrawn()||S.fateAsk===S.day||S.run)return;S.fateAsk=S.day;save();
   openSheet(`<div class="fatemorn"><h2>今天，命運會帶來什麼呢？</h2><p>${catNm()}正坐在命運牌旁邊，等著你翻開今日的預言。</p>
   <div class="row"><button class="btn" id="fmgo">抽取今日命運牌</button><button class="btn ghost" id="fmlater">晚點再抽</button></div></div>`);
@@ -6693,7 +6694,7 @@ function render(){
     ['bag','🎒','背包',true,openBag],
   ];
   const g=goal();
-  $('goal').innerHTML=`<span>✦ 目標</span>${g.t}`;{let f=$('fatebox');if(!f){$('goal').insertAdjacentHTML('afterend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=openFate}{const P=!S.intro&&ptState();let r=$('ptrib');if(P){if(!r){$('goal').insertAdjacentHTML('afterend','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`📜 試玩手札・Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
+  $('goal').innerHTML=`<span>✦ 目標</span>${g.t}`;{let f=$('fatebox');if(!f){$('goal').insertAdjacentHTML('afterend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=()=>fx('priest')?openBook():openFate()}{const P=!S.intro&&ptState();let r=$('ptrib');if(P){if(!r){$('goal').insertAdjacentHTML('afterend','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`📜 試玩手札・Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
   if(S.lastGoal!==g.id){S.lastGoal=g.id;say('白貓',g.cat,g.cat);save()}
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   const fglow=fateOn()&&!fateDrawn();
