@@ -343,6 +343,12 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .kart{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kit{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fbf4e4;border:1px solid #dcc89f;border-radius:12px;padding:8px 4px;font:inherit;color:inherit}.kit small{font-size:11px;text-align:center}.kit.off{opacity:.5}.kit.off .kart{font-size:20px;color:#b8a685}
 .kshow{text-align:center;margin:8px 0}
+
+#ptrib{display:block;margin:4px auto 0;border:1px solid #d9c49b;background:#fbf4e4;border-radius:999px;padding:4px 14px;font:inherit;font-size:13px;color:#6b5a42}#ptrib i{font-style:normal;color:#c0634a;font-size:10px}
+.ptbook .ptk{font-size:10px;letter-spacing:1px;color:var(--soft)}.ptbook h2{margin:0}
+.pttabs{display:flex;gap:6px;margin:10px 0}.pttabs button{flex:1;position:relative;border:1px solid #d4bf94;border-radius:12px;background:#f8f0de;padding:8px 4px;font:inherit;color:#5a4a36}.pttabs button b{display:block;font-size:14px}.pttabs button small{font-size:11px;color:var(--soft)}.pttabs button.on{background:linear-gradient(#8ea86e,#6f8c53);color:#fff;border-color:#6f8c53}.pttabs button.on small{color:#eef3e4}.pttabs button.lk{opacity:.55}.pttabs i{position:absolute;top:2px;right:6px;font-style:normal;color:#6f8c53}.pttabs button.on i{color:#fff}
+.ptcard{background:#fbf4e4;border:1px solid #dcc89f;border-radius:14px;padding:12px 14px;margin-bottom:10px}.ptcard h3{margin:0 0 4px}.ptcard .btn{width:100%;margin-top:6px}
+.ptdone{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}.ptdone input{width:20px!important;height:20px;flex:none;margin:0}.ptmeta{font-size:12px;color:var(--soft);margin:6px 0 10px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -1130,7 +1136,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.62.5'};
+const BUILD={devAllowed:true,ver:'v0.63.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1952,6 +1958,60 @@ function openBag(){
   $('panel').querySelectorAll('[data-use]').forEach(x=>x.onclick=()=>potUse(x.dataset.use,openBag));
 }
 
+
+/* ===== v0.63 三天 Alpha 試玩回饋（使用者 2026-12-13 15:18）=====
+   PLAYTEST.on 關掉就整個消失。表單網址還沒建立：把三份 Google 表單的「預填連結」貼進 forms，
+   預填欄位的 entry 編號貼進 entry（id／ver／day／lv）。bug 表單可以和第 3 天共用或另外一份。 */
+const PLAYTEST={on:true,days:3,
+  forms:['','',''],bug:'',
+  entry:{id:'',ver:'',day:'',lv:''},
+  tabs:[['Day 1','初次相遇','今天在魔法小屋過得如何？想聽聽你對這個世界的第一印象。',2],['Day 2','逐漸熟悉','開始有想做的事了嗎？告訴我們你都在玩什麼、卡在哪裡。',2],['Day 3','異世界日常','三天過去了。這次想聽聽完整的感想，也謝謝你陪 Aevora 走這一段。',5]]};
+function ptState(){if(!PLAYTEST.on||DEV)return null;S.pt=S.pt||{};const P=S.pt;if(!P.id){const r=crypto.getRandomValues(new Uint8Array(4));P.id='AV-'+Array.from(r).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();P.start=today();P.open={};P.done={};save()}return P}
+const ptDay=()=>{const P=ptState();if(!P)return 0;const d=Math.floor((new Date(today())-new Date(P.start))/864e5)+1;return Math.max(1,Math.min(PLAYTEST.days,d))};
+function ptUrl(base){if(!base)return '';const E=PLAYTEST.entry,P=ptState(),q=[[E.id,P.id],[E.ver,BUILD.ver],[E.day,S.day],[E.lv,S.lv]].filter(x=>x[0]).map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&');return base+(q?(base.includes('?')?'&':'?')+q:'')}
+function ptOpenForm(d){const u=ptUrl(PLAYTEST.forms[d-1]);const P=ptState();save();
+  if(!u){sys('表單還在準備中','這一天的回饋表單還沒放上來。<br>可以先用「回報問題」把想法寫下來，複製後傳給開發者。');return}
+  P.open[d]=today();save();window.open(u,'_blank','noopener');setTimeout(()=>openPlaytest(d),300)}
+function openPlaytest(tab){const P=ptState();if(!P)return;const cur=ptDay();tab=tab||cur;const T=PLAYTEST.tabs[tab-1],lock=tab>cur;
+  openSheet(`<div class="ptbook"><div class="labhd"><div><small class="ptk">A E V O R A ・ P L A Y T E S T</small><h2>異世界的三日手札</h2></div><button class="btn ghost sm" onclick="window.__close()">關閉</button></div>
+  <p class="sub">在這個世界留下你的第一段生活紀錄。</p>
+  <div class="pttabs">${PLAYTEST.tabs.map((t,i)=>`<button data-pt="${i+1}" class="${tab===i+1?'on':''} ${i+1>cur?'lk':''}"><b>第${'一二三'[i]}天</b><small>${t[1]}</small>${P.done[i+1]?'<i>✓</i>':''}</button>`).join('')}</div>
+  <div class="ptcard"><h3>${T[0]}・${T[1]}</h3><p>${T[2]}</p><p class="sub">預計填寫時間：${T[3]} 分鐘</p>
+   ${lock?`<p class="sub">🔒 第 ${tab} 天（現實日期）才會打開。</p>`:`<button class="btn" id="ptgo">${P.done[tab]?'再打開一次表單':`填寫第 ${tab} 天試玩回饋`}</button>
+   ${P.open[tab]?`<label class="ptdone"><input type="checkbox" id="ptck" ${P.done[tab]?'checked':''}> 我已經填好了</label>`:''}`}</div>
+  <div class="ptmeta">試玩者編號 <b>${P.id}</b>・從 ${P.start} 開始・今天是試玩第 ${cur} 天</div>
+  <div class="row"><button class="btn ghost" id="ptbug">🐞 回報問題</button><button class="btn ghost" id="ptdata">📊 試玩數據</button></div></div>`);
+  $('panel').querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>openPlaytest(+b.dataset.pt));
+  {const g=$('ptgo');if(g)g.onclick=()=>ptOpenForm(tab);const c=$('ptck');if(c)c.onchange=()=>{P.done[tab]=c.checked?today():0;save();openPlaytest(tab)}}
+  $('ptbug').onclick=()=>openBugReport(()=>openPlaytest(tab));$('ptdata').onclick=()=>openPtData(()=>openPlaytest(tab))}
+/* 休息時：今天的表單還沒打開過，就輕輕提醒一次（每天最多一次，不擋遊戲） */
+function ptRemind(then){const P=ptState();if(!P)return false;const d=ptDay(),t=today();if(P.open[d]||P.done[d]||P.rem===t)return false;P.rem=t;save();
+  openSheet(`<div class="ptbook"><h2>📜 異世界的三日手札</h2><p>今天在 Aevora 過得如何？留下一點你的試玩心得吧。</p><p class="sub">第 ${d} 天・大約 ${PLAYTEST.tabs[d-1][3]} 分鐘</p>
+  <div class="row"><button class="btn" id="ptnow">填寫今日回饋</button><button class="btn ghost" id="ptlater">晚點再填</button></div></div>`);
+  $('ptnow').onclick=()=>{ptOpenForm(d);then&&setTimeout(then,600)};$('ptlater').onclick=()=>{closeSheet();then&&then()};return true}
+/* 回報問題：隨時可用。自動附上版本、場景、天數、等級 */
+function ptScene(){try{const k=MUSIC.sceneNow();return (MUSIC.scenes[k]||[k])[0]}catch(e){return '?'}}
+function openBugReport(back){const P=ptState()||{id:'-'};const info=`版本 ${BUILD.ver}・場景 ${ptScene()}・遊戲第 ${S.day} 天 ${clockTxt()}・Lv${S.lv}・試玩者 ${P.id}`;
+  openSheet(`<div class="labhd"><h2>🐞 回報問題</h2><button class="btn ghost sm" id="bgx">返回</button></div><p class="sub">遇到 Bug、看不懂、卡住，或是畫面怪怪的，都可以寫下來。有截圖的話，也可以一起傳給開發者。</p>
+  <textarea id="bgt" rows="5" placeholder="發生了什麼事？在哪個畫面？"></textarea><p class="sub">會自動附上：${info}</p>
+  <div class="row"><button class="btn" id="bgs">${PLAYTEST.bug?'送出到回報表單':'複製回報內容'}</button></div><p class="sub" id="bgm"></p>`);
+  $('bgx').onclick=back||closeSheet;
+  $('bgs').onclick=async()=>{const txt=$('bgt').value.trim();const all=`【Aevora 問題回報】\n${txt||'（沒有填寫描述）'}\n${info}`;save();
+    if(PLAYTEST.bug){window.open(ptUrl(PLAYTEST.bug),'_blank','noopener');try{await navigator.clipboard.writeText(all);$('bgm').textContent='已開啟表單，描述也複製好了，可以直接貼上。'}catch(e){$('bgm').textContent='已開啟表單。'}return}
+    try{await navigator.clipboard.writeText(all);$('bgm').textContent='已複製！貼到 LINE 或訊息傳給開發者就可以了。'}catch(e){$('bgt').value=all;$('bgt').select();$('bgm').textContent='請長按上面的文字，全選後複製。'}}}
+/* 試玩數據：只存在這台裝置。玩家同意後才整理，自己按匯出再傳出去 */
+function ptStats(){const gl=S.gl||{},days={};Object.entries(gl).forEach(([d,g])=>{days[d]={min:Math.round((g.sec||0)/60),enc:g.enc||0,en:g.en||0}});
+  const best=Object.values(S.pr||{}).reduce((m,p)=>Math.max(m,(p.best||{}).sc||0),0);
+  return {id:(S.pt||{}).id,ver:BUILD.ver,start:(S.pt||{}).start,gameDay:S.day,lv:S.lv,days,acts:S.acts||{},found:Object.keys(S.found||{}).length,fam:Object.keys(S.famFound||{}).length,bestQ:best,perf:Object.keys(S.perf||{}).length,
+    sk:{bot:skLv('bot'),alc:skLv('alc')},rep:typeof repLv==='function'?repLv():0,dg:Object.fromEntries(Object.entries(S.dg||{}).map(([k,v])=>[k,{best:v.best||0}])),fixed:(S.fixed||[]).filter(Boolean).length,
+    cat:{lv:typeof catLv==='function'?catLv():0,travels:(S.acts||{}).travel||0},books:Object.keys(S.books||{}).length,keep:Object.keys(S.bookKeep||{}).length}}
+function openPtData(back){const P=ptState();if(!P)return;
+  openSheet(`<div class="labhd"><h2>📊 試玩數據</h2><button class="btn ghost sm" id="pdx">返回</button></div>
+  <p class="sub">這些是匿名的遊玩統計（遊玩時間、各功能使用次數、配方與品質、進度），只存在你的裝置上，不會自動上傳。不含名字、Email 或帳號。</p>
+  <label class="ptdone"><input type="checkbox" id="pdok" ${P.ok?'checked':''}> 我同意把這些匿名數據提供給開發者</label>
+  ${P.ok?`<textarea id="pdt" rows="6" readonly>${JSON.stringify(ptStats())}</textarea><div class="row"><button class="btn" id="pdc">複製數據</button></div><p class="sub" id="pdm">複製後，貼到第 3 天的表單或傳給開發者。</p>`:''}`);
+  $('pdx').onclick=back||closeSheet;$('pdok').onchange=e=>{P.ok=e.target.checked?1:0;save();openPtData(back)};
+  {const c=$('pdc');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText($('pdt').value);$('pdm').textContent='已複製！'}catch(e){$('pdt').select()}}}}
 /* ---------- 商店聲望（職人知名度，不是營業額；不會衰退） ---------- */
 const REPCFG={need:[0,30,90,200,400],max:5,
   t:['無名小屋','森林小店','特色魔法屋','知名職人工坊','傳奇魔法商店','異世界名店','魔法藝術殿堂'],
@@ -2552,8 +2612,9 @@ function dreamOutcome(d){
   if(d.type==='energy'){if(S.dreamAE!==today()){S.dreamAE=today();r.energy=1;r.txt='白貓在夢裡長出翅膀，載著你飛過小鎮。醒來覺得精神特別好。（冒險力 +1）'}else{r.rw={gold:20};r.txt='白貓在夢裡長出翅膀，載著你飛過小鎮。牠在屋頂上撿到幾枚亮晶晶的金幣。'}}
   return r;
 }
-function sleep(early){
+function sleep(early,ptSkip){
   if(S.run){toast(S.run.enc?'白貓奇遇還沒結束':'還在地下城裡');return}
+  if(!ptSkip&&ptRemind(()=>sleep(early,1)))return;
   const pool=shuf(DREAMS.slice()).slice(0,3);if(pbOn('dream'))pool.push({k:'potdream',n:'魔藥帶來的夢',i:'💫',type:'potion'});
   openSheet(`<h2>今晚，你會夢見什麼？</h2><p class="sub">${early?'你提早上床，眼皮越來越重……':'夜深了，你不知不覺在椅子上睡著。白貓幫你蓋了條毯子。'}<br>選擇一個夢境，進入今晚的故事。</p>
   <div class="bubbles">${pool.map((d,i)=>`<button class="bub" data-d="${i}"><span>${d.i}</span><b>${d.n}</b></button>`).join('')}</div>`);
@@ -2951,12 +3012,13 @@ function openProfile(){
 function openSettings(){
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
   openSheet(`<h2>設定與存檔</h2><div class="mset"><b>🎵 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><b>🐾 按鈕音效</b><label class="msw"><input type="checkbox" id="son" ${MUSIC.set.sfx!==false?'checked':''}><span>${MUSIC.set.sfx!==false?'開':'關'}</span></label><input type="range" id="svol" min="0" max="100" value="${Math.round((MUSIC.set.sfxVol==null?.6:MUSIC.set.sfxVol)*100)}"><button class="btn ghost sm" id="mpick" style="grid-column:1/-1">🎼 選擇各地的音樂</button><small id="mnow">${MUSIC.cur&&MUSIC.set.on?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
-  <textarea id="code" rows="3" readonly>${code}</textarea>
+  ${ptState()?'<div class="row" style="margin:4px 0 12px"><button class="btn" id="topt">📜 異世界的三日手札</button><button class="btn ghost" id="tobug">🐞 回報問題</button></div>':'<div class="row" style="margin:4px 0 12px"><button class="btn ghost" id="tobug">🐞 回報問題</button></div>'}<textarea id="code" rows="3" readonly>${code}</textarea>
   <div class="row" style="margin:8px 0 16px"><button class="btn" id="cp">複製存檔碼</button></div>
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
   <textarea id="imp" rows="3" placeholder="把存檔碼貼在這裡"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="im">匯入</button><button class="btn ghost" id="rs">重新開始</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>
   <p class="sub" id="msg"></p><p class="sub" id="ver" style="margin-top:16px;opacity:.6">遺忘之境 Aevora・${BUILD.ver}${DEV?'・開發者模式（存檔和正式版分開）':''}</p>${DEV?'<p><button class="btn ghost" id="opdev">開發者工具</button> <button class="btn ghost" id="toreal">回到正式存檔</button></p>':''}`);
+  {const a=$('topt');if(a)a.onclick=()=>openPlaytest();$('tobug').onclick=()=>openBugReport(openSettings)}
   {let n=0;const v=$('ver');if(BUILD.devAllowed&&!DEV)v.onclick=async()=>{if(++n<7)return;n=0;
     if(!cl.user){v.innerHTML='開發者模式要先用 Google 登入（上面的雲端存檔）。';return}
     let c='';try{c=await devCode(cl.user.uid)}catch(e){}
@@ -6435,7 +6497,7 @@ function render(){
     ['bag','🎒','背包',true,openBag],
   ];
   const g=goal();
-  $('goal').innerHTML=`<span>✦ 目標</span>${g.t}`;
+  $('goal').innerHTML=`<span>✦ 目標</span>${g.t}`;{const P=!S.intro&&ptState();let r=$('ptrib');if(P){if(!r){$('goal').insertAdjacentHTML('afterend','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`📜 試玩手札・第 ${d} 天${P.done[d]?' ✓':P.open[d]?'':' <i>●</i>'}`}else if(r)r.remove()}
   if(S.lastGoal!==g.id){S.lastGoal=g.id;say('白貓',g.cat,g.cat);save()}
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):'🔒'}</span>${n}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>☀️</span><span>🌙</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
