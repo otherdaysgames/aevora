@@ -786,6 +786,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .csfade{position:absolute;inset:0;pointer-events:none;opacity:1;background:#000;transition:opacity .9s,background .2s}.csfade.clear{opacity:0}.csfade.white{background:#fff;opacity:1}.csfade.black{background:#000;opacity:1}
 .csskip{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:5;background:#0006;color:#fff;border:1px solid #fff5;border-radius:99px;padding:5px 12px;font-size:13px}
 .pvw.rad{display:flex;gap:6px;align-items:center;padding:4px 8px}.radar{width:132px;height:119px;display:block}.radar .rg{fill:none;stroke:#3f2e2226;stroke-width:.8}.radar .rl{font:700 7.5px system-ui}
+.reqgap{display:flex;flex-direction:column;gap:3px;margin:-2px 0 8px;padding:8px 12px;border-radius:12px;background:#fbf1e2;border:1px solid #e3c9a0;font-size:13px}.reqgap.good{background:#eef3e2;border-color:#b5c99a}.reqgap small{color:var(--soft);font-size:11.5px}.reqgap .ok{color:#5d7a43}.reqgap .no{color:#a8573f}.reqgap .tip{color:#6b5a42}
 .radr{display:flex;flex-direction:column;gap:3px}.radr b{font-size:15px}.radr small{font-size:11px;color:var(--soft)}.radr .radg{color:var(--gold);font-weight:700}
 .tfx{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.tfx i{position:absolute;bottom:30%;font-style:normal;opacity:0;animation:tfx 4.2s linear infinite;font-size:14px}
 @keyframes tfx{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-120px)}}
@@ -1146,7 +1147,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.64.0'};
+const BUILD={devAllowed:true,ver:'v0.64.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1751,7 +1752,7 @@ function drawLab(){
   </div>
   ${sel.length?`<div class="potin">${sel.map((k,i)=>`<button class="pchip" data-rm="${i}">${plantIcon(k,20)}${ING(k).n}<i>✕</i></button>`).join('')}</div>`:''}
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
-  <div class="pvw rad">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>
+  <div class="pvw rad">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>${reqGap(pv)}
   ${catLabHint()}${catSenseHTML()}
   <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,56)}<b>${p.n}</b><span class="jrows">${ingAttrRows(k,aL>=2)}</span></button>`}).join('')}</div>
   ${sel.length?'':labUpHTML()}</div>`);
@@ -4270,6 +4271,26 @@ function radar(v,num){const R=42,cx=60,cy=54,mx=Math.max(8,...AO.map(a=>v[a]||0)
   return `<svg class="radar" viewBox="-12 -2 144 112"><polygon points="${ring(1)}" class="rg"/><polygon points="${ring(.5)}" class="rg"/>${AO.map((a,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" class="rg"/>`}).join('')}
   <polygon points="${poly}" fill="${attrCol(v)}" fill-opacity=".55" stroke="${attrCol(v)}" stroke-width="1.6"/>
   ${AO.map((a,i)=>{const [x,y]=pt(i,R+9);return `<text x="${x}" y="${y+3}" text-anchor="middle" class="rl" fill="${ACOL[a]}">${ATTR[a]}${num&&v[a]?' '+v[a]:''}</text>`}).join('')}</svg>`}
+/* v0.64.1 帶著客人需求進實驗桌：直接告訴玩家主／副屬性現在排第幾、被誰並列或超過、還差幾點（只是提示，不改規則） */
+function reqGap(v){if(!S.labFor||!v)return '';const c=custOf(S.labFor);if(!c)return '';const rq=custReq(c);if(!rq||!rq[0])return '';
+  const [m,sb]=rq,I=a=>AO.indexOf(a),N=a=>v[a]||0;
+  const need=(a,ex)=>Math.max(0,...AO.filter(o=>o!==a&&!ex.includes(o)).map(o=>N(o)-N(a)+(I(o)<I(a)?1:0)));  // 同分時排在前面的屬性會贏
+  const rivals=(a,ex)=>AO.filter(o=>o!==a&&!ex.includes(o)&&(N(o)>N(a)||(N(o)===N(a)&&N(a)>0&&I(o)<I(a))));
+  const nm=a=>ATTR[a],lst=a=>a.map(nm).join('、');
+  const tip=a=>{const ks=Object.keys(PLANTS).filter(k=>(ingV(k)[a]||0)>=3);const have=ks.filter(k=>(S.inv[k]||0)>0);const k=(have[0]||ks[0]);return k?`${sel.length>=maxSlots()?'拿掉一份材料，換成':'加一份'}<b>${PL(k).n}</b>（${nm(a)} +${ingV(k)[a]}）`:''};
+  const mfx=(METHODS[meth]||{}).fx||{};
+  const out=[];let ok=true;
+  const nM=need(m,[]);
+  if(!nM)out.push(`<span class="ok">✓ ${nm(m)}是最強的</span>`);
+  else{ok=false;const r=rivals(m,[]);out.push(`<span class="no">✗ ${nm(m)}要變最強：被${lst(r)}${r.every(o=>N(o)===N(m))?'追平':'超過'}，還差 <b>${nM}</b> 點</span>`);}
+  if(sb){const nS=need(sb,[m]);
+    if(!nS)out.push(`<span class="ok">✓ ${nm(sb)}${nM?'夠多了':'是第二強'}</span>`);
+    else{ok=false;const r=rivals(sb,[m]),tie=r.every(o=>N(o)===N(sb));
+      out.push(`<span class="no">✗ ${nm(sb)}要排第二：${tie?`和${lst(r)}一樣多，同分時會被${nm(r[0])}搶走`:`被${lst(r)}超過`}，還差 <b>${nS}</b> 點</span>`);}}
+  let hint='';
+  if(!ok){const want=nM?m:sb;const t=tip(want);const bad=Object.keys(mfx).filter(a=>mfx[a]>0&&a!==m&&a!==sb&&rivals(want,nM?[]:[m]).includes(a));
+    hint=[t,bad.length?`或換掉<b>${METHODS[meth].n}</b>（它會加${lst(bad)}）`:''].filter(Boolean).join('，')}
+  return `<div class="reqgap ${ok?'good':''}"><small>🚪 ${c.n} 要的：${nm(m)}${sb?'＋'+nm(sb):''}</small>${out.join('')}${ok?'<span class="ok">這樣就對了，可以攪拌了！</span>':hint?`<span class="tip">💡 ${hint}</span>`:''}</div>`}
 function guessTxt(v){const o=ordV(v),t=o[0],s=o[1];
   const named=Object.entries(POTIONS).find(([k,p])=>p.k.length===2&&((p.k[0]===t&&p.k[1]===s)||(p.k[1]===t&&p.k[0]===s)));
   if(named&&S.found[named[0]])return `看起來會是「${named[1].n}」的方向`;
