@@ -1062,7 +1062,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.53.0'};
+const BUILD={devAllowed:true,ver:'v0.53.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1319,9 +1319,10 @@ function say(who,text,hint){
   const isCat=who==='白貓'||(S&&S.catUnl&&who&&who===catNm());
   if(isCat&&S&&!S.intro){const st=catState(),cn=catNm();
     if(st==='away'){const a=S.travel.active,m=Math.max(1,Math.ceil((a.end-Date.now())/60000));
-      who=cn+'的小旅行';text=`<small style="color:var(--soft)">旅行中</small><br>窗邊有一封牠留下的信。<br><small style="color:var(--soft)">預計 ${durTxt(m)}後回來</small>`+(hint&&hint!==1?`<br><small style="color:var(--soft)">信封背面還寫著：${hint}</small>`:'')+`<br><button class="btn sm clread" onclick="openCatLetter()">${a.opened?'再讀一次':'閱讀'} ${cn} 的信件</button>`}
-    else if(st==='back'){who=cn+'回來了';text=`牠坐在門邊，尾巴輕輕晃著，好像有好多事想說。<br><button class="btn sm clread" onclick="openReturn()">聽聽旅行的故事</button>`}
+      window.__sayCat='away';who=cn+'的小旅行';text=`<small style="color:var(--soft)">旅行中</small><br>窗邊有一封牠留下的信。<br><small style="color:var(--soft)">預計 ${durTxt(m)}後回來</small>`+(hint&&hint!==1?`<br><small style="color:var(--soft)">信封背面還寫著：${hint}</small>`:'')+`<br><button class="btn sm clread" onclick="openCatLetter()">${a.opened?'再讀一次':'閱讀'} ${cn} 的信件</button>`}
+    else if(st==='back'){window.__sayCat='back';who=cn+'回來了';text=`牠坐在門邊，尾巴輕輕晃著，好像有好多事想說。<br><button class="btn sm clread" onclick="openReturn()">聽聽旅行的故事</button>`}
   }
+  if(isCat&&catState()==='home')window.__sayCat=null;
   if(who==='白貓')who=catNm();
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text}
 function gainExp(n){
@@ -1371,7 +1372,7 @@ function sceneSVG(){
   const cat=S.catSill
     ?`<g class="hot" data-h="cat"><ellipse cx="88" cy="112" rx="26" ry="6" fill="#0003"/><path d="M66 110 q0 -22 22 -22 q22 0 22 22z" fill="#f7f1e8"/><path d="M72 92 l4 -12 l7 9z M94 89 l7 -9 l4 12z" fill="#f7f1e8"/><circle cx="82" cy="97" r="2" fill="#302A48"/><circle cx="94" cy="97" r="2" fill="#302A48"/><path d="M108 108 q16 -2 10 -16" stroke="#f7f1e8" stroke-width="5" fill="none" stroke-linecap="round"/><rect class="hl" x="60" y="76" width="66" height="40" rx="8" fill="#fff"/></g>`
     :`<g class="hot" data-h="cat"><ellipse cx="300" cy="250" rx="24" ry="5" fill="#0003"/><path d="M280 250 q0 -14 20 -14 q20 0 20 14z" fill="#f7f1e8"/><path d="M284 240 l3 -9 l6 6z M310 237 l6 -6 l3 9z" fill="#f7f1e8"/><path d="M292 243 q3 2 6 0 M304 243 q3 2 6 0" stroke="#302A48" stroke-width="1.5" fill="none"/><rect class="hl" x="274" y="226" width="54" height="30" rx="8" fill="#fff"/></g>`;
-  const parcel=S.parcel?`<g class="hot" data-h="parcel"><rect x="318" y="226" width="26" height="20" rx="2" fill="#c49a6c"/><path d="M318 236 h26 M331 226 v20" stroke="#8a6a44" stroke-width="2"/>${spark(344,224,1)}<rect class="hl" x="314" y="220" width="34" height="30" rx="4" fill="#fff"/></g>`:'';
+  const parcel=S.parcel?`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="16" ry="2.6" fill="#0003"/><rect x="319" y="228" width="24" height="18" rx="2.5" fill="#d9b48a"/><rect x="319" y="228" width="24" height="5" rx="2" fill="#e8c9a0"/><rect x="319" y="240" width="24" height="6" rx="2" fill="#c39a6e" opacity=".55"/><path d="M331 228 v18 M319 236.5 h24" stroke="#f3e6cf" stroke-width="2.2"/><path d="M331 228 c-5 -6 -9 -2 -5 1 M331 228 c5 -6 9 -2 5 1" stroke="#e9a3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="331" cy="228" r="1.6" fill="#e9a3a8"/>${spark(344,224,1)}<rect class="hl" x="314" y="220" width="34" height="30" rx="4" fill="#fff"/></g>`:'';
   if(USE_ART){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
@@ -1508,10 +1509,11 @@ function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!
   svg.setAttribute('viewBox',`0 0 360 ${H}`);svg.style.aspectRatio='auto';svg.style.height='100%';
   const ext=H-280,k=Math.max(1.25,ext/52),src=[...svg.querySelectorAll('image')].filter(im=>/cottage_bg|room_fl|room_/.test(im.getAttribute('href')||'')&&!(im.getAttribute('href')||'').includes('room_wp')&&!/room_pl/.test(im.getAttribute('href')||''));
   const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.id='flext';g.setAttribute('pointer-events','none');
-  g.innerHTML=`<defs><clipPath id="flclip"><rect x="0" y="279.6" width="360" height="${ext+1}"/></clipPath><linearGradient id="flsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1608" stop-opacity="0"/><stop offset=".25" stop-color="#2a1608" stop-opacity=".06"/><stop offset="1" stop-color="#2a1608" stop-opacity=".32"/></linearGradient></defs>
-  <g clip-path="url(#flclip)"><g transform="translate(0 280) scale(1 ${-k}) translate(0 -280)">${src.map(im=>im.outerHTML).join('')}</g><rect x="0" y="280" width="360" height="${ext}" fill="url(#flsh)"/></g>`;
+  g.innerHTML=`<defs><clipPath id="flclip"><rect x="0" y="279.6" width="360" height="${ext+1}"/></clipPath><linearGradient id="flsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1608" stop-opacity="0"/><stop offset=".25" stop-color="#2a1608" stop-opacity=".06"/><stop offset="1" stop-color="#2a1608" stop-opacity=".42"/></linearGradient><filter id="flblur" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="1.4 .6"/></filter></defs>
+  <g clip-path="url(#flclip)"><g filter="url(#flblur)"><g transform="translate(0 280) scale(1 ${-k}) translate(0 -280)">${src.map(im=>im.outerHTML).join('')}</g></g><rect x="0" y="280" width="360" height="${ext}" fill="url(#flsh)"/></g>`;
   svg.insertBefore(g,svg.firstChild.nextSibling)}
 window.addEventListener('resize',()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,120)});
+setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayCat)render()}catch(e){}},2000);
 try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
 function bindScene(){
   hLongBind();sceneFit();
@@ -6040,6 +6042,7 @@ function refreshBar(){
 const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。花園照顧好以後，桌上那副缺一張的牌會開始發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
 function render(){
   if(S.intro)return;
+  if(window.__sayCat&&catState()!==window.__sayCat){const was=window.__sayCat;window.__sayCat=null;setTimeout(()=>{if(catState()==='home')say('白貓',was==='back'?pick(['「……家裡還是比較好睡。」','「我回來了。不用特地出來迎接。」','「外面很好玩。不過，這裡也還可以。」']):'「……」');else say('白貓','')},0)}
   if(S.t==null)S.t=S.phase*360;S.phase=phaseOf(S.t);ensureJournal();
   refreshBar();
   $('scene').innerHTML=sceneSVG();$('scene').style.setProperty('--wallc',S.phase>=2?'#241d3f':'#3d3466');$('scene').style.setProperty('--floor',S.phase>=2?'#87493a':S.rain?'#ae5d38':'#b46941');$('scene').style.setProperty('--floor2',S.phase>=2?'#6a3a2e':S.rain?'#8c4a2c':'#93532f');bindScene();
