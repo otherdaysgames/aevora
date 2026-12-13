@@ -419,9 +419,9 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 #clbox.s0 .clpaper,#clbox.s1 .clpaper{transform:translate(-14%,-24%) scale(.7) rotate(-6deg);opacity:0}
 #clbox.top .clpaper{z-index:3}
 #clbox .clpaper img{width:100%;display:block}
-.cltxt{position:absolute;left:23%;top:16%;width:63%;height:62%;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.7;letter-spacing:.03em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
+.cltxt{position:absolute;left:21%;top:19%;width:61%;height:58%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.7;letter-spacing:.03em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
 #clbox.done .cltxt{opacity:1}
-.clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;white-space:nowrap;line-height:1.4}
+.clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;line-height:1.4}
 .cltap{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:var(--soft);font-size:13px;margin:0;transition:opacity .3s}
 #clbox:not(.s0) .cltap{opacity:0}
 .clread{margin-top:8px;min-height:36px}
@@ -1076,7 +1076,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.58.0'};
+const BUILD={devAllowed:true,ver:'v0.58.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1307,14 +1307,14 @@ function letterKeep(){const a=S.travel&&S.travel.active,l=catLetter();if(!l)retu
   if(!S.catLetters.some(x=>x.t===l.t))S.catLetters.push({t:l.t,k:a.k,day:a.day||S.day,date:a.date||today(),slot:l.slot})}
 const catBackTxt=()=>{const a=S.travel&&S.travel.active;return a?`大概 ${durTxt(Math.max(1,Math.ceil((a.end-now())/60000)))}後回來`:''};
 const catLetterSign=()=>`—— ${catNm()}，這間小屋真正的主人。 🐾`;
-function letterPaper(t,sign){return `<div class="clpaper"><img src="assets/cat_letter_paper.webp" alt=""><div class="cltxt"><div>${t}</div><div class="clsign">${sign}</div></div></div>`}
+function letterPaper(t,sign){return `<div class="clpaper"><img src="assets/cat_letter_paper.webp" alt=""><div class="cltxt"><div class="cli"><div>${t}</div><div class="clsign">${sign}</div></div></div></div>`}
 function openCatLetter(){if(!tvAway())return openTravel();
   const a=S.travel.active,first=!a.opened;
   openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div>
   <div id="clbox" class="${first?'s0':'s2 done'}"><div class="clenv"><img src="assets/cat_letter.webp" alt=""><i class="clseal"></i></div>${letterPaper(catLetterTxt(),catLetterSign())}${first?'<p class="cltap">輕點信封，拆開封蠟</p>':''}</div>
   <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
   <p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
-  const box=$('clbox'),fit=()=>{if(box)box.style.fontSize=(box.clientWidth*0.041)+'px'};fit();setTimeout(fit,50);
+  const box=$('clbox'),fit=()=>{if(!box)return;let f=box.clientWidth*0.041;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i)return;let n=0;while(n++<30&&f>6&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
     box.classList.add('s1');try{CS.sfx('page')}catch(e){}
     setTimeout(()=>{box.classList.remove('s0','s1');box.classList.add('s2')},650);
