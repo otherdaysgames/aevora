@@ -853,6 +853,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .mound small{position:relative;font-size:11px;text-shadow:0 1px 2px #000c;line-height:1.1;white-space:nowrap}
 .mound .pl{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center}
 .mound .seedbump{display:block;width:12px;height:7px;border-radius:50%;background:#d9b778;margin-bottom:-3px}
+.gplotart .mound .soil{border:0;box-shadow:none;border-radius:0;height:40px;bottom:10px;background:url(assets/garden_plot.webp) center bottom/contain no-repeat}.gplotart .mound.wet .soil{background-image:url(assets/garden_plot_wet.webp)}.gplotart .mound.nurse .soil{filter:drop-shadow(0 0 3px #f2d48a)}.gplotart .mound .pl{bottom:24px}.gspr{width:40px;height:40px;object-fit:contain}.gsbag{width:22px;height:22px;vertical-align:-5px}
 .mound.ripe .pl{animation:sway 2.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes sway{0%,100%{transform:translateX(-50%) rotate(-5deg)}50%{transform:translateX(-50%) rotate(5deg)}}
 .mound .glow{position:absolute;bottom:32px;left:50%;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:radial-gradient(#fff6c0bb,transparent 65%);animation:tw 1.8s ease-in-out infinite}
@@ -1171,7 +1172,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.27'};
+const BUILD={devAllowed:true,ver:'v0.65.28'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2315,13 +2316,13 @@ const sproutSVG=k=>`<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden=
 function moundHTML(p,i){
   const st=!p?'empty':p.age>=1?'ripe':p.w?'sprout':'seed';
   const n=p?PL(p.k).n:'',nur=i===S.nurse;
-  const inner=st==='empty'?'':st==='seed'?'<i class="seedbump"></i>':st==='sprout'?sproutSVG(p.k):plantIcon(p.k,54);
+  const inner=st==='empty'?'':st==='seed'?'<i class="seedbump"></i>':st==='sprout'?(USE_ART?'<img class="gspr" src="assets/garden_sprout.webp" alt="">':sproutSVG(p.k)):plantIcon(p.k,54);
   const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`${n}・可採收`;
   return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" aria-label="${n&&st!=='ripe'?n+'・':''}${lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
 }
 /* v0.61 花園改版：羊皮紙框、種植/雜交/培育分頁、石圈地塊、Donut 狀態、種子背包篩選。
    G_ART：拿到水彩花園背景/地塊美術後改成 true（檔名見 art-handoff/花園美術規格_v1.0.md） */
-const G_ART={bg:false,plot:false};
+const G_ART={bg:false,plot:true};
 let gTab='plant',gFilt='';
 function gardenCatHTML(){const st=catState(),cn=catNm();
   const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:S.rain?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:S.phase>=2?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:S.plots.some(p=>p&&p.age>=1)?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:pick([`${cn}跑去聞花，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印。`]);
@@ -2329,14 +2330,14 @@ function gardenCatHTML(){const st=catState(),cn=catNm();
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
   const catIn=catState()==='home'&&!S.rain;
   return `<div class="gtip"><span>🌱 ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
-  <div class="gscene ${G_ART.bg?'art':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?'<span class="rainl"></span>':''}
+  <div class="gscene ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?'<span class="rainl"></span>':''}
     ${catIn?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
     <div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>
-    <div class="basket" id="basket">${BASKET_SVG}</div>
+    <div class="basket" id="basket">${USE_ART?'<img src="assets/garden_basket.webp" alt="" style="width:100%;height:100%;object-fit:contain">':BASKET_SVG}</div>
   </div>
   ${gardenCatHTML()}
   <p class="sub" id="ghint" style="margin:6px 0 2px;min-height:1.2em">${hint}</p>
-  <div class="ghd"><b>🌰 種子背包（${nS}）</b><select id="gfilt"><option value="">全部屬性</option>${Object.entries(ATTR).map(([k,n])=>`<option value="${k}" ${gFilt===k?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="ghd"><b>${USE_ART?'<img class="gsbag" src="assets/garden_seedbag.webp" alt="">':'🌰'} 種子背包（${nS}）</b><select id="gfilt"><option value="">全部屬性</option>${Object.entries(ATTR).map(([k,n])=>`<option value="${k}" ${gFilt===k?'selected':''}>${n}</option>`).join('')}</select></div>
   <div class="tools" id="tools">${seeds.length?fl.length?fl.map(([k,n])=>`<button class="tool ${gSeed===k?'on':''}" data-sk="${k}"><span class="n">${n}</span>${plantIcon(k,40)}<small>${PL(k).n}種子</small><i class="sat">${ingAttr(k)}</i></button>`).join(''):'<p class="sub">沒有這個屬性的種子。</p>':'<p class="sub">沒有種子了，可以去小鎮的四季種子屋買。</p>'}</div>
   ${gardenUpHTML()}`}
 function gardenCross(){const bl=skLv('bot'),on=bl>=5;const pairs=[];
@@ -2386,7 +2387,7 @@ function gardenTap(i,el){
       gMsg=hv.msg;openGarden();const bk=$('basket');if(bk)bk.classList.add('got');hv.after&&hv.after()});return;
   }
   if(!p.w){
-    gBusy=true;el.insertAdjacentHTML('beforeend',`<span class="wcan">${CAN_SVG}</span>${[0,1,2].map(d=>`<i class="drop" style="left:${42+d*8}%;animation-delay:${.2+d*.12}s"></i>`).join('')}`);
+    gBusy=true;el.insertAdjacentHTML('beforeend',`<span class="wcan">${USE_ART?'<img src="assets/garden_can.webp" alt="" style="width:100%;height:100%;object-fit:contain">':CAN_SVG}</span>${[0,1,2].map(d=>`<i class="drop" style="left:${42+d*8}%;animation-delay:${.2+d*.12}s"></i>`).join('')}`);
     setTimeout(()=>{p.w=true;gMsg=`澆好水了！明天${PL(p.k).n}會多收 1 份。`;track('water');save();gBusy=false;openGarden()},800/slow);return;
   }
   el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');$('ghint').textContent=`${PL(p.k).n}喝飽水了，正在努力長大。明天就能採收。`;
