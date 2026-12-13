@@ -399,6 +399,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sys.on{display:block;animation:pop .35s ease-out}
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
+.mplist{display:flex;flex-direction:column;gap:10px}.mprow b{font-size:14px;color:#6b4a2a}.mpch{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mpc{border:1px solid #dcc7a2;background:#fdf8ee;border-radius:99px;padding:5px 11px;font-size:13px;color:#4a3122}.mpc.on{background:#e9cf9c;border-color:#b0864f;font-weight:700}
 .mset{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 12px;background:#fdf8ee;border:1px solid #eadcc2;border-radius:12px;padding:10px 14px;margin:6px 0 12px}.mset small{grid-column:1/-1;color:var(--soft);font-size:12px}.msw{display:flex;align-items:center;gap:6px}.msw input{width:20px;height:20px;accent-color:#8a6a4a}.mset input[type=range]{width:100%;accent-color:#b0864f}
 @keyframes clopen{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 #clbox{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;animation:clopen .45s ease-out;cursor:pointer}
@@ -1073,7 +1074,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.55.0'};
+const BUILD={devAllowed:true,ver:'v0.56.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1348,7 +1349,7 @@ function gainExp(n){
   }
 }
 function openSheet(html){$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
-function closeSheet(){RULESNOW=null;$('sheet').classList.remove('on');render()}
+function closeSheet(){RULESNOW=null;if(window.MUSIC)MUSIC.hint=null;$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 /* ---------- 場景 ---------- */
@@ -2757,7 +2758,7 @@ function openProfile(){
 }
 function openSettings(){
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  openSheet(`<h2>設定與存檔</h2><div class="mset"><b>🎵 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><small id="mnow">${MUSIC.cur&&MUSIC.set.on?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
+  openSheet(`<h2>設定與存檔</h2><div class="mset"><b>🎵 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><b>🐾 按鈕音效</b><label class="msw"><input type="checkbox" id="son" ${MUSIC.set.sfx!==false?'checked':''}><span>${MUSIC.set.sfx!==false?'開':'關'}</span></label><input type="range" id="svol" min="0" max="100" value="${Math.round((MUSIC.set.sfxVol==null?.6:MUSIC.set.sfxVol)*100)}"><button class="btn ghost sm" id="mpick" style="grid-column:1/-1">🎼 選擇各地的音樂</button><small id="mnow">${MUSIC.cur&&MUSIC.set.on?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
   <textarea id="code" rows="3" readonly>${code}</textarea>
   <div class="row" style="margin:8px 0 16px"><button class="btn" id="cp">複製存檔碼</button></div>
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
@@ -2770,6 +2771,9 @@ function openSettings(){
     if(DEV_IDS.length&&!DEV_IDS.includes(c)){v.innerHTML='這個帳號還沒有開發者權限。<br>開發者代碼：<b>'+c+'</b><br>把這組代碼傳給管理者，加入名單後就能進入。';return}
     v.innerHTML='要切換到 Other Days 開發者模式嗎？開發存檔和正式存檔完全分開，不會互相影響。 <button class="btn" id="todev">切換</button>';$('todev').onclick=()=>{try{localStorage.setItem('aevora-mode','dev')}catch(e){}window.__noSave=1;location.reload()}};const od=$('opdev');if(od)od.onclick=()=>openDev();const tr=$('toreal');if(tr)tr.onclick=()=>{try{localStorage.removeItem('aevora-mode')}catch(e){}location.reload()}}
   $('mon').onchange=e=>{MUSIC.toggle(e.target.checked);$('mvol').disabled=!e.target.checked;e.target.nextElementSibling.textContent=e.target.checked?'開':'關';setTimeout(()=>{const n=$('mnow');if(n)n.textContent=MUSIC.set.on&&MUSIC.cur?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'音樂已關閉'},1200)};
+  $('mpick').onclick=openMusicPick;
+  $('son').onchange=e=>{MUSIC.set.sfx=e.target.checked;MUSIC.save();e.target.nextElementSibling.textContent=e.target.checked?'開':'關';$('svol').disabled=!e.target.checked};
+  $('svol').oninput=e=>{MUSIC.set.sfxVol=e.target.value/100;MUSIC.save()};$('svol').onchange=()=>tapChirp();
   $('mvol').oninput=e=>{MUSIC.set.vol=e.target.value/100;MUSIC.save();MUSIC.applyVol()};
   clBoxRefresh();if(clOn()&&!cl.api)clLoad().then(clBoxRefresh,()=>{cl.msg='雲端功能載入失敗，請檢查網路。';clBoxRefresh()});
   $('cp').onclick=()=>{navigator.clipboard?.writeText(code).then(()=>$('msg').textContent='已複製。',()=>{$('code').select();$('msg').textContent='請長按上面的文字手動複製。'})};
@@ -2781,13 +2785,21 @@ function openSettings(){
 const MUSIC={
   set:(()=>{try{return Object.assign({on:true,vol:.5},JSON.parse(localStorage.getItem('aevora-music')||'{}'))}catch(e){return {on:true,vol:.5}}})(),
   themes:{
-    day:{n:'小屋・白天',bpm:72,beats:8,prog:[[53,57,60],[50,53,57],[46,50,53],[48,52,55]],scale:[0,2,4,5,7,9,11],root:65,mel:'box',dens:.42,oct:[72,91],pad:.05,bass:'soft',hold:2},
-    night:{n:'小屋・夜晚',bpm:54,beats:8,prog:[[50,53,57,60],[46,50,53,57],[41,45,48,52],[48,52,55,59]],scale:[0,2,3,5,7,9,10],root:62,mel:'cel',dens:.24,oct:[69,88],pad:.07,bass:'soft',hold:3},
-    rain:{n:'雨天',bpm:58,beats:8,prog:[[45,48,52],[41,45,48],[48,52,55],[43,47,50]],scale:[0,2,3,5,7,8,10],root:57,mel:'piano',dens:.3,oct:[64,84],pad:.05,bass:'soft',rain:1,hold:3},
-    town:{n:'晨霧小鎮',bpm:104,beats:6,waltz:1,prog:[[43,47,50],[38,42,45],[40,43,47],[36,40,43]],scale:[0,2,4,5,7,9,11],root:67,mel:'pluck',dens:.55,oct:[67,86],pad:0,bass:'pluck',hold:1},
-    forest:{n:'低語森林',bpm:62,beats:8,prog:[[40,47,52,55],[38,45,50,54],[40,47,52,55],[45,52,57,60]],scale:[0,2,3,5,7,9,10],root:64,mel:'flute',dens:.28,oct:[64,83],pad:.07,bass:'drone',hold:3},
-    story:{n:'劇情',bpm:48,beats:8,prog:[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]],scale:[0,2,4,5,7,9,11],root:60,mel:'cel',dens:.14,oct:[72,88],pad:.09,bass:'soft',hold:4}
+    day:{n:'音樂盒的早晨',bpm:100,beats:8,prog:[[53,57,60],[50,53,57],[46,50,53],[48,52,55]],scale:[0,2,4,7,9],root:65,mel:'box',dens:.62,oct:[74,93],pad:.03,bass:'soft',hold:1,bounce:1,swing:.14},
+    night:{n:'星星鋼片琴',bpm:72,beats:8,prog:[[46,50,53,57],[43,46,50,53],[39,43,46,50],[41,45,48,51]],scale:[0,2,4,7,9],root:70,mel:'cel',dens:.38,oct:[74,91],pad:.05,bass:'soft',hold:2,bounce:1,swing:.1},
+    rain:{n:'雨滴鋼琴',bpm:80,beats:8,prog:[[48,52,55],[45,48,52],[41,45,48],[43,47,50]],scale:[0,2,4,7,9],root:60,mel:'piano',dens:.42,oct:[72,88],pad:.04,bass:'soft',rain:1,hold:2,bounce:1,swing:.1},
+    town:{n:'小鎮華爾滋',bpm:138,beats:6,waltz:1,prog:[[43,47,50],[38,42,45],[40,43,47],[36,40,43]],scale:[0,2,4,7,9],root:67,mel:'mar',dens:.6,oct:[72,91],pad:0,bass:'pluck',hold:1},
+    forest:{n:'森林木琴',bpm:88,beats:8,prog:[[40,47,52,55],[38,45,50,54],[40,47,52,55],[45,52,57,60]],scale:[0,2,3,7,9],root:64,mel:'mar',dens:.42,oct:[71,88],pad:.05,bass:'drone',hold:1,bounce:1,swing:.12},
+    march:{n:'出發小步舞',bpm:116,beats:8,prog:[[48,52,55],[53,57,60],[50,53,57],[43,47,50]],scale:[0,2,4,7,9],root:60,mel:'pluck',dens:.58,oct:[72,91],pad:0,bass:'pluck',hold:1,bounce:1,swing:.06},
+    bubble:{n:'魔藥泡泡',bpm:92,beats:8,prog:[[48,52,55,59],[50,54,57,60],[48,52,55,59],[45,48,52,55]],scale:[0,2,4,6,7,9,11],root:60,mel:'cel',dens:.5,oct:[74,93],pad:.04,bass:'soft',hold:1,bounce:1,swing:.12},
+    garden:{n:'花園小調',bpm:108,beats:8,prog:[[55,59,62],[52,55,59],[48,52,55],[50,54,57]],scale:[0,2,4,7,9],root:67,mel:'box',dens:.6,oct:[76,95],pad:0,bass:'soft',hold:1,bounce:1,swing:.18},
+    swing:{n:'麵包店搖擺',bpm:112,beats:8,prog:[[53,57,60,64],[50,53,57,60],[46,50,53,57],[48,52,55,58]],scale:[0,2,4,7,9],root:65,mel:'piano',dens:.55,oct:[70,88],pad:0,bass:'pluck',hold:1,bounce:1,swing:.26},
+    travel:{n:'旅行口哨',bpm:104,beats:8,prog:[[50,54,57],[55,59,62],[47,50,54],[52,55,59]],scale:[0,2,4,7,9],root:62,mel:'flute',dens:.45,oct:[74,90],pad:.03,bass:'pluck',hold:2,bounce:1,swing:.14},
+    story:{n:'夢幻長音',bpm:48,beats:8,prog:[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]],scale:[0,2,4,5,7,9,11],root:60,mel:'cel',dens:.14,oct:[72,88],pad:.09,bass:'soft',hold:4}
   },
+  scenes:{day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  hint:null,preview:null,
+  styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
   save(){try{localStorage.setItem('aevora-music',JSON.stringify(this.set))}catch(e){}},
   ctx(){if(this.ac)return this.ac;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const a=this.ac=new AC();
@@ -2801,8 +2813,10 @@ const MUSIC={
   unlock(){if(!this.set.on)return;const a=this.ctx();if(!a)return;if(a.state!=='running')a.resume();this.applyVol();this.pick()},
   applyVol(){if(!this.ac)return;const v=this.set.on?Math.pow(this.set.vol,1.3)*2:0;this.master.gain.setTargetAtTime(v,this.ac.currentTime,.4)},
   toggle(on){this.set.on=on;this.save();if(on){this.unlock()}else this.applyVol()},
-  themeNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro)return 'story';if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(S.run)return 'forest';
+  sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro)return 'story';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');
+    if(open&&this.hint&&this.hint!=='town')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
+  themeNow(){return this.preview||this.styleOf(this.sceneNow())},
   pick(){if(!this.ac||this.ac.state!=='running')return;const w=this.themeNow();if(w===this.cur)return;const a=this.ac,t=a.currentTime;
     if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}
     const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(1,t+.3,1.2);g.connect(this.dry);const rs=a.createGain();rs.gain.value=1;g.connect(rs);rs.connect(this.rev);
@@ -2816,6 +2830,7 @@ const MUSIC={
     if(kind==='box'){add('sine',f,.5).connect(g);add('sine',f*4,.08).connect(g);add('sine',f*2.01,.06).connect(g);this.env(g,t,.004,.22*vel,1.5);end=t+2.2}
     else if(kind==='cel'){add('sine',f,.5).connect(g);add('sine',f*2,.15).connect(g);add('triangle',f*3,.03).connect(g);this.env(g,t,.008,.2*vel,2.4);end=t+3.2}
     else if(kind==='piano'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.connect(g);add('triangle',f,.5).connect(lp);add('sine',f*2,.12).connect(lp);add('sine',f*.5,.06).connect(lp);this.env(g,t,.006,.24*vel,2.6);end=t+3.4}
+    else if(kind==='mar'){add('sine',f,.6).connect(g);add('sine',f*4,.07).connect(g);add('sine',f*10,.015).connect(g);this.env(g,t,.003,.24*vel,.5);end=t+.9}
     else if(kind==='pluck'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(500,t+.35);lp.connect(g);add('sawtooth',f,.22).connect(lp);add('triangle',f,.4).connect(lp);this.env(g,t,.003,.2*vel,.55);end=t+1}
     else if(kind==='flute'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(g);const x=add('sine',f,.55);x.connect(lp);add('triangle',f*2,.05).connect(lp);
       const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=4.8;lg.gain.value=f*.006;lfo.connect(lg);o.forEach(([osc])=>lg.connect(osc.frequency));lfo.start(t);lfo.stop(t+dur+1);
@@ -2824,18 +2839,34 @@ const MUSIC={
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+dur*.35);g.gain.setValueAtTime(vel,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur+.6);end=t+dur+.8}
     else if(kind==='soft'||kind==='drone'){add('sine',f,.6).connect(g);add('sine',f*2,.08).connect(g);this.env(g,t,kind==='drone'?.4:.02,(kind==='drone'?.12:.16)*vel,kind==='drone'?4:1.4);end=t+(kind==='drone'?5:2)}
     o.forEach(([x])=>{x.start(t);x.stop(end)});setTimeout(()=>{try{g.disconnect()}catch(e){}},(end-a.currentTime+1)*1000)},
-  tick(){const a=this.ac;if(!a||a.state!=='running'||!this.bus||!this.cur)return;const T=this.themes[this.cur],sd=60/T.bpm/2;
+  tick(){const a=this.ac;if(!a||a.state!=='running'||!this.bus||!this.cur)return;const T=this.themes[this.cur],sd=60/T.bpm/2,sw=T.swing||(T.waltz?0:.08);
     while(this.next<a.currentTime+.25){const t=this.next,s=this.step%T.beats,ch=T.prog[this.bar%T.prog.length];
-      if(s===0){if(T.pad)ch.forEach(m=>this.voice('pad',m+12,t,sd*T.beats,T.pad));this.voice(T.bass,ch[0]-12,t,sd*T.beats,1)}
+      if(s===0){if(T.pad)ch.forEach(m=>this.voice('pad',m+12,t,sd*T.beats,T.pad));this.voice(T.bass,ch[0]-12,t,sd*T.beats,1);
+        const odd=this.bar%2===1&&this.pat;this.prevPat=odd?null:this.pat;this.rep=odd?{p:this.pat,sh:ch[0]-this.patRoot}:null;if(!odd){this.pat=[];this.patRoot=ch[0]}}
       if(T.waltz&&(s===2||s===4))ch.slice(1).forEach(m=>this.voice('pluck',m+12,t,sd,.45));
+      if(T.bounce&&(s===2||s===6))this.voice('mar',ch[1+((s/2)%2)]+12,t,sd,.32);
       if(!T.waltz&&T.bass==='soft'&&s===4)this.voice('soft',ch[0]-12+7,t,sd*4,.6);
-      if(Math.random()<T.dens*(s%2?.6:1.2)){const tones=[];for(let m=T.oct[0];m<=T.oct[1];m++){const pc=(m-T.root+120)%12;if(T.scale.includes(pc))tones.push(m)}
+      const tones=[];for(let m=T.oct[0];m<=T.oct[1];m++){const pc=(m-T.root+120)%12;if(T.scale.includes(pc))tones.push(m)}
+      if(this.rep){const e=this.rep.p.find(x=>x.s===s);if(e){const want=e.m+this.rep.sh;const pick=tones.reduce((b,m)=>Math.abs(m-want)<Math.abs(b-want)?m:b,tones[0]);this.last=pick;this.voice(T.mel,pick,t,e.len,e.v)}}
+      else if(Math.random()<T.dens*(s%2?.6:1.2)){
         const chordPc=ch.map(m=>m%12);let cand=tones;if(this.last!=null)cand=tones.filter(m=>Math.abs(m-this.last)<=7);if(!cand.length)cand=tones;
         const w=cand.map(m=>(chordPc.includes(m%12)?3:1)*(this.last==null?1:1/(1+Math.abs(m-this.last)*.25)));let r=Math.random()*w.reduce((x,y)=>x+y,0),pick=cand[0];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){pick=cand[i];break}}
-        this.last=pick;const len=sd*(T.hold+Math.floor(Math.random()*2));this.voice(T.mel,pick,t,len,.7+Math.random()*.3)}
-      this.next+=sd*(T.waltz?1:(s%2?.92:1.08));this.step++;if(this.step%T.beats===0)this.bar++}}
+        this.last=pick;const len=sd*(T.hold+Math.floor(Math.random()*2)),v=.7+Math.random()*.3;this.voice(T.mel,pick,t,len,v);if(this.pat)this.pat.push({s,m:pick,len,v})}
+      this.next+=sd*(T.waltz?1:(s%2?1-sw:1+sw));this.step++;if(this.step%T.beats===0)this.bar++}}
 };
+
+/* 音樂場景：打開這些畫面時換成對應的音樂（關掉畫面就回到小屋/小鎮的音樂） */
+[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['travel','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
 window.MUSIC=MUSIC;
+/* 按鈕的小「啾」：像小貓短短的一聲，音高每次稍微不同 */
+function tapChirp(){const st=MUSIC.set;if(st.sfx===false)return;const a=MUSIC.ctx();if(!a||a.state!=='running')return;const t=a.currentTime;if(tapChirp.lt&&t-tapChirp.lt<.06)return;tapChirp.lt=t;
+  const base=720+Math.random()*260,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),bp=a.createBiquadFilter();o.type='triangle';o2.type='sine';
+  o.frequency.setValueAtTime(base*.82,t);o.frequency.exponentialRampToValueAtTime(base*1.28,t+.045);o.frequency.exponentialRampToValueAtTime(base*.9,t+.13);
+  o2.frequency.setValueAtTime(base*1.64,t);o2.frequency.exponentialRampToValueAtTime(base*2.5,t+.045);o2.frequency.exponentialRampToValueAtTime(base*1.8,t+.13);
+  const g2=a.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(bp);o.connect(bp);bp.type='bandpass';bp.frequency.value=base*1.5;bp.Q.value=.9;bp.connect(g);
+  const v=.16*Math.max(.15,st.sfxVol==null?.6:st.sfxVol);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.16);
+  g.connect(a.destination);[o,o2].forEach(x=>{x.start(t);x.stop(t+.18)})}
+document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.act,.hot,[data-ts],.tvhit'))tapChirp()},true);
 ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>MUSIC.unlock(),{passive:true}));
 
 /* ---------- 圖示 ---------- */
@@ -6146,6 +6177,16 @@ function render(){
   catUnlockCheck();if(!catNameCheck())loginHintCheck();
 }
 
+
+function openMusicPick(){const sc=MUSIC.scenes,st=MUSIC.themes;MUSIC.unlock();
+  openSheet(`<div class="labhd"><h2>🎼 各地的音樂</h2><button class="btn ghost sm" id="mpx">完成</button></div><p class="sub">點一下曲子可以試聽，選好的會在那個地方播放。</p>
+  <div class="mplist">${Object.entries(sc).map(([k,[n]])=>`<div class="mprow"><b>${n}</b><div class="mpch">${Object.entries(st).map(([sk,T])=>`<button class="mpc ${MUSIC.styleOf(k)===sk?'on':''}" data-sc="${k}" data-st="${sk}">${T.n}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="mprs">全部恢復預設</button></div>`);
+  const stop=()=>{MUSIC.preview=null;MUSIC.pick()};
+  $('mpx').onclick=()=>{stop();openSettings()};$('mprs').onclick=()=>{MUSIC.set.pick={};MUSIC.save();stop();openMusicPick()};
+  $('panel').querySelectorAll('.mpc').forEach(b=>b.onclick=()=>{const k=b.dataset.sc,v=b.dataset.st;MUSIC.set.pick=MUSIC.set.pick||{};MUSIC.set.pick[k]=v;MUSIC.save();
+    b.parentNode.querySelectorAll('.mpc').forEach(x=>x.classList.toggle('on',x===b));MUSIC.preview=v;MUSIC.pick();toast(`試聽：${MUSIC.themes[v].n}`)});
+  const ob=$('sheet');const watch=setInterval(()=>{if(!ob.classList.contains('on')||!$('mpx')){clearInterval(watch);stop()}},800)}
 /* 首頁功能圖示：美術到了就把 key 加進 UI_HAVE（檔名 assets/ui_<key>.webp，1024² 透明背景水彩），沒有的先用 emoji */
 const UI_HAVE=[];
 const uiIc=(k,e)=>USE_ART&&UI_HAVE.includes(k)?`<img class="uiic" src="assets/ui_${k}.webp" alt="">`:e;
