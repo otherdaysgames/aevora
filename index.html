@@ -928,7 +928,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.45.1'};
+const BUILD={devAllowed:true,ver:'v0.45.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1228,7 +1228,7 @@ const SPOS={cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[
 const a2Key=k=>{const f=FURN[k];return f.a2==='shelf'?'shelf'+bookShelfLv():f.a2};
 function a2Img(key,cx,by,w,sy,mir){sy=sy||1;const h=w*(FA[key]||1)*sy,im=`<image href="assets/furn2_${key}.webp" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;return mir?`<g transform="translate(${2*cx} 0) scale(-1 1)">${im}</g>`:im}
 function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)return '';const [cx,by,w,sy]=SPOS[slot],key=a2Key(k);
-  if(slot==='curtain'){if(key==='curtain2')return a2Img(key,cx,by+36,120);if(key==='curtainA')return a2Img(key,cx-w/2,by+2,w)+a2Img(key,cx+w/2,by+2,w,1,1);return a2Img(key,cx-w/2,by,w,1,1)+a2Img(key,cx+w/2,by,w)}
+  if(slot==='curtain'){if(key==='curtain2')return a2Img(key,cx,by+36,120);if(key==='curtainA')return a2Img(key,cx-w/2,by+34,w,1.4)+a2Img(key,cx+w/2,by+34,w,1.4,1);return a2Img(key,cx-w/2,by+34,w,1.45,1)+a2Img(key,cx+w/2,by+34,w,1.45)}
   if(slot==='vase'){const vh=w*(FA[key]||1);let fl='';const fk=slotItem('flower');if(key==='vase_glow')fl=`<radialGradient id="vgg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-vh*.45}" r="${night?20:8}" fill="url(#vgg)"/>`;else if(fk&&key!=='pot_hydra'){const fw=FURN[fk].a2==='fl_lav'?12:17;fl=a2Img(FURN[fk].a2,cx,by-vh*.55,fw)}return fl+`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.42}" ry="1.6" fill="#3a281b" opacity=".2"/>`+a2Img(key,cx,by,w)}
   let o=`${['rug','curtain','glasswin','wall','hlamp','napmat'].includes(slot)?'':`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.4}" ry="${Math.max(1.5,w*.05)}" fill="#3a281b" opacity=".2"/>`}`+a2Img(key,cx,by,w,sy);
   if(slot==='candle'){o+=`<radialGradient id="cdg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.4}" r="${night?26:9}" fill="url(#cdg)" opacity="${night?1:.6}"/>`}
