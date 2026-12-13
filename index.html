@@ -1171,7 +1171,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.26'};
+const BUILD={devAllowed:true,ver:'v0.65.27'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6293,7 +6293,7 @@ function cookFood(f){if(!cookOk(f))return false;const F=CATFOOD[f];for(const [p,
 const tvSnack=()=>{const f=S.travel.snack;return f&&(S.catFood[f]||0)>0?f:''};
 const frIc=(F,sz)=>USE_ART&&F.img?`<img class="fric" src="${F.img}" alt="" style="width:${sz||'1.4em'}${sz?'px':''};height:${sz||'1.4em'}${sz?'px':''}">`:F.i;
 const frPic=F=>USE_ART&&F.pic?`<img class="frpic" src="${F.pic}" alt="${F.n}">`:'';
-const GEARIMG={'☂':'umbrella','🏮':'lantern','🧣':'scarf','🎒':'backpack','🌟':'cloak','🎀':'bow','🔔':'bell','🎩':'tophat'};
+const GEARIMG={'☂':'umbrella','🏮':'lantern','🧣':'scarf','🎒':'backpack','🌟':'cloak','🎀':'bow','🔔':'bell2','🎩':'tophat'};
 const gearIc=(e,c)=>USE_ART&&GEARIMG[e]?`<img class="${c||'fdic'}" src="assets/gear_${GEARIMG[e]}.webp?v2" alt="">`:e;
 const TGEAR=[['umbrella','☂','小小雨傘','雨天限定景點'],['scarf','🧣','旅行圍巾','寒冷的地方'],['lantern','🏮','星辰提燈','夜晚的小徑']];
 function packHTML(k){const sn=tvSnack(),fk=Object.keys(FRIENDS).find(f=>FRIENDS[f].at===k);
