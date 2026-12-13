@@ -1177,7 +1177,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.37'};
+const BUILD={devAllowed:true,ver:'v0.65.38'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1348,7 +1348,7 @@ function openAE(back){
   <p class="sub">挑戰地下城關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
-  ${food?`<div class="item"><span style="font-size:30px">🥐</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
+  ${food?`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/tr_crois.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
   ${!pots.length&&!food?'<p class="sub">身上沒有補給品。</p>':''}</div>
   <p class="sub" style="margin-top:10px">怎麼補充：<br>・實驗桌做「晨露魔藥」（角角菇＋鈴鈴草）+1、「星露魔藥」（星星番茄＋月蘿蔔）+2<br>・麵包店的${AE.food.n} +1（每天限量）<br>・冒險者階級提升時，冒險力會完全恢復<br>・之後還會有：森林湧泉、白貓的禮物、冒險補給商店</p>
   <p style="margin-top:12px">${back?'<button class="btn" id="aeback">繼續</button> ':''}<button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
@@ -2666,19 +2666,22 @@ function tvBind(){const vp=$('tvvp');let last=null,dist=0,down=0;
   vp.ondblclick=e=>{const r=vp.getBoundingClientRect();if(TV.s>TV.s0*1.2)tvFit();else tvZoom(2.2,e.clientX-r.left,e.clientY-r.top)};
   window.removeEventListener('resize',tvFit);window.addEventListener('resize',()=>{if(townIsOpen())tvFit()})}
 const NPCIMG={bakery:'mary',seeds:'yaya',oak:'barton',books:'ed',paw:'coco',post:'pipi',moon:'hood'};
-function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}"><span class="tsign big">${t.sg}</span><div><h2>${t.n}</h2>${t.own?`<p class="shown">${USE_ART&&NPCIMG[k]?`<img class="shav pic" src="assets/npc_${NPCIMG[k]}.webp" alt="">`:`<span class="shav">${t.oi}</span>`}<b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
+function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}">${USE_ART&&NPCIMG[k]?'':`<span class="tsign big">${t.sg}</span>`}<div><h2>${t.n}</h2>${t.own?`<p class="shown">${USE_ART&&NPCIMG[k]?`<img class="shav pic" src="assets/npc_${NPCIMG[k]}.webp" alt="">`:`<span class="shav">${t.oi}</span>`}<b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
 const shopFoot=`<div class="row shfoot"><button class="btn ghost" id="totown">← 回到小鎮</button><button class="btn ghost" id="tohome">回到小屋</button></div>`;
-const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${ic}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
+/* v0.65.38 「之後開放」項目：有插圖就用插圖 */
+const SOONIMG={'🍱':'food_bento','🎒':'gear_backpack','🍪':'food_treat','🧶':'yn_red','🎀':'gear_bow','💌':'ui_letter','🎁':'gift_closed','🛏️':'furn2_catbed2','💎':'ui_gem','🗝️':'tr_key','🪣':'garden_can','✨':'garden_seedbag','📮':'icon_postcard','🧺':'garden_basket2'};
+const artIc=(ic,px)=>USE_ART&&SOONIMG[ic]?`<img src="assets/${SOONIMG[ic]}.webp" alt="" style="width:${px}px;height:${px}px;object-fit:contain">`:ic;
+const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${artIc(ic,36)}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
 function openShop(k,keepSay){townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
   if(k==='bakery'){if(!openBakery.on){track('bakery');fst('bakery')}openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
     const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily;
-    b=`<h3 class="shh">今日出爐：${BREADS[S.day%BREADS.length]}</h3><div class="item"><span style="font-size:30px">🥐</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${gI(AE.food.g)}</button></div>
+    b=`<h3 class="shh">今日出爐：${BREADS[S.day%BREADS.length]}</h3><div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/tr_crois.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${gI(AE.food.g)}</button></div>
     ${soon('🍱',`${catNm()}的旅行便當`,'現在可以在白貓的「廚房」自己做')}${soon('🍰','季節限定甜點')}${soon('🎒','冒險補給包')}`}
   if(k==='seeds')b=`<h3 class="shh">基本種子・一包 8 G</h3><div class="grid">${Object.entries(PLANTS).map(([p,P])=>`<button class="tile" data-buy="${p}" ${S.gold<8?'disabled':''}><span class="n">${S.seeds[p]||0}</span>${plantIcon(p,36)}<b>${P.n}</b><small>8 G</small></button>`).join('')}</div>
     ${soon('✨','神祕種子','偶爾出現，和天氣、季節有關')}${soon('🌷','季節花卉','種在花園，也能插進花瓶')}${soon('🪣','花園用品','澆水壺、肥料')}`;
   if(k==='oak')b=furnCatHTML()+soon('🛠️','特殊訂製家具')+soon('🏡','小屋擴建');
   if(k==='books')b=`<p class="sub">買回來的書會放上小屋的書櫃，隨時可以翻開（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。</p>`+bookListHTML()+soon('🌿','植物圖鑑')+soon('⚗️','鍊金術研究筆記')+soon('🗝️','隱藏配方線索');
-  if(k==='paw')b=`<div class="item"><span style="font-size:30px">🐟</span><div class="t"><b>${CATFOOD.fish.n}</b><small>${catNm()}的點心，也是近郊旅行的便當・你有 ${S.catFood.fish||0} 份</small></div><button class="btn" id="buyfish" ${S.gold>=CATCFG.fishG?'':'disabled'}>${gI(CATCFG.fishG)}</button></div>
+  if(k==='paw')b=`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_fish.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🐟'}</span><div class="t"><b>${CATFOOD.fish.n}</b><small>${catNm()}的點心，也是近郊旅行的便當・你有 ${S.catFood.fish||0} 份</small></div><button class="btn" id="buyfish" ${S.gold>=CATCFG.fishG?'':'disabled'}>${gI(CATCFG.fishG)}</button></div>
     ${soon('🍪','貓咪零食')}${soon('🎒','旅行背包')}${soon('🧶','玩具')}${soon('🎀','服飾與配件','貓咪幣 🐾 也能在這裡用')}${soon('🛏️','貓窩')}`;
   if(k==='post'){const ml=[];Object.entries(S.fr||{}).forEach(([f,r])=>(r.mail||[]).filter(m=>m.read).forEach(m=>ml.push([f,m.i])));
     b=`<div class="item"><span style="font-size:28px">🖼️</span><div class="t"><b>明信片收藏冊</b><small>${catNm()}旅行寄回來的明信片（${Object.keys(S.cards||{}).length} 張）</small></div><button class="btn" id="palb">打開</button></div>
@@ -2687,7 +2690,7 @@ function openShop(k,keepSay){townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi(
   if(k==='moon')b=`<p class="sub">門上掛著一塊小牌子：「今日休息」。窗戶裡，好像有什麼在發光。</p>${soon('💎','稀有魔法材料','每天隨機的商品')}${soon('🧪','特殊容器與實驗器具')}${soon('🔮','水晶與神祕道具')}`;
   if(k==='plaza'){const run=rareOn('runaway');
     b=`<div class="item"><span style="font-size:28px">📋</span><div class="t"><b>委託告示板</b><small>${S.fixed[0]?`「急徵：${pick(CUST).say.slice(0,14)}……」看來有人會上門找你。`:'目前沒有委託。'}</small></div></div>
-    ${run?`<button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold);width:100%"><span style="font-size:28px">🍄</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button>`:''}
+    ${run?`<button class="item" id="runaway" style="text-align:left;color:inherit;border-color:var(--gold);width:100%"><span style="font-size:28px">${USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🍄'}</span><div class="t"><b>追逃跑的角角菇</b><small>稀有任務・牠好像跑進小鎮了</small></div></button>`:''}
     ${soon('🧺','流動商人')}${soon('🎪','節慶市集')}${soon('🗣️','居民交流')}`}
   openSheet(shopHead(k,say)+b+shopFoot);
   $('totown').onclick=()=>townIsOpen()?closeSheet():openTown();$('tohome').onclick=townClose;
@@ -2806,13 +2809,13 @@ function dreamOutcome(d){
   return r;
 }
 const DREAMIMG={door:1,moongarden:1,glasssea:1,library:1,cloudbakery:1,starpot:1,flycat:1,oldhouse:1};
-const drIc=(d,s)=>USE_ART&&DREAMIMG[d.k]?`<img src="assets/dream_${d.k}.webp" width="${s}" height="${s}" alt="" style="object-fit:contain">`:d.i;
+const drIc=(d,s)=>USE_ART&&d.k==='potdream'?`<img src="assets/use_dream.webp" width="${s}" height="${s}" alt="" style="object-fit:contain">`:USE_ART&&DREAMIMG[d.k]?`<img src="assets/dream_${d.k}.webp" width="${s}" height="${s}" alt="" style="object-fit:contain">`:d.i;
 function sleep(early,ptSkip){
   if(S.run){toast(S.run.enc?'白貓奇遇還沒結束':'還在地下城裡');return}
   if(!ptSkip&&ptRemind(()=>sleep(early,1)))return;
   const pool=shuf(DREAMS.slice()).slice(0,3);if(pbOn('dream'))pool.push({k:'potdream',n:'魔藥帶來的夢',i:'💫',type:'potion'});
   openSheet(`<h2>今晚，你會夢見什麼？</h2><p class="sub">${early?'你提早上床，眼皮越來越重……':'夜深了，你不知不覺在椅子上睡著。白貓幫你蓋了條毯子。'}<br>選擇一個夢境，進入今晚的故事。</p>
-  <div class="bubbles">${pool.map((d,i)=>`<button class="bub${USE_ART&&DREAMIMG[d.k]?' lt':''}" data-d="${i}"><span>${drIc(d,64)}</span><b>${d.n}</b></button>`).join('')}</div>`);
+  <div class="bubbles">${pool.map((d,i)=>`<button class="bub${USE_ART&&(DREAMIMG[d.k]||d.k==='potdream')?' lt':''}" data-d="${i}"><span>${drIc(d,64)}</span><b>${d.n}</b></button>`).join('')}</div>`);
   $('panel').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
     $('panel').querySelectorAll('[data-d]').forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity='.2'});
     b.classList.add('pop');
@@ -3015,7 +3018,7 @@ function openRunaway(){
   if(last!=null){const dx=d.target%3-last%3,dy=((d.target/3)|0)-((last/3)|0);hint=`那裡沒有……地上有小小的腳印，往${(dx<0?'左':dx>0?'右':'')+(dy<0?'上':dy>0?'下':'')}邊去了。`}
   openSheet(`<h2>🍄 逃跑的角角菇</h2><p class="sub">${hint}</p><div class="grid">${spots.map(([e,n],i)=>`<button class="tile" data-sp="${i}" ${d.tried.includes(i)?'disabled':''} style="min-height:80px;justify-content:center"><span style="font-size:30px">${e}</span><small>${n}</small></button>`).join('')}</div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">先回家</button></p>`);
   $('panel').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sp;
-    if(i===d.target){b.classList.add('got');b.innerHTML='<span style="font-size:30px">🍄</span><small>找到了！</small>';rareDone();const rw={seeds:{kaku:3},gems:1};giveReward(rw);save();
+    if(i===d.target){b.classList.add('got');b.innerHTML=`<span style="font-size:30px">${USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🍄'}</span><small>找到了！</small>`;rareDone();const rw={seeds:{kaku:3},gems:1};giveReward(rw);save();
       setTimeout(()=>openSheet(`<h2>找到了！</h2><p>角角菇被你抓到的時候，還在原地踏步。回到花園後，牠抖了抖菇傘，留下幾包會發光的種子，就安心地睡著了。</p>${lootHtml(rw)}<p style="margin-top:14px"><button class="btn" onclick="window.__close()">回家</button></p>`),500)}
     else{d.tried.push(i);b.classList.add('shake');setTimeout(openRunaway,400)}});
 }
@@ -3552,7 +3555,7 @@ function lootHtml(rw){
   for(const [k,n] of Object.entries(rw.food||{}))it.push(`<span style="font-size:26px">${CATFOOD[k].i}</span><b>${n}</b><small>${CATFOOD[k].n}</small>`);
   for(const [k,n] of Object.entries(rw.inv||{}))it.push(`${plantIcon(k,34)}<b>${n}</b><small>${ING(k).n}</small>`);
   for(const [k,n] of Object.entries(rw.seeds||{}))it.push(`${USE_ART?`<span class="seedic"><img src="assets/garden_seedbag.webp" alt="">${plantIcon(k,20)}</span>`:'<span class="seed"></span>'}<b>${n}</b><small>${PLANTS[k].n}種子</small>`);
-  if(rw.furn)it.push(`<span style="font-size:28px">🪑</span><b>1</b><small>${FURN[rw.furn].n}</small>`);
+  if(rw.furn)it.push(`${USE_ART?furnThumb(rw.furn,36):'<span style="font-size:28px">🪑</span>'}<b>1</b><small>${FURN[rw.furn].n}</small>`);
   return `<div class="loots">${it.map((h,i)=>`<div class="loot" style="animation-delay:${i*.12}s">${h}</div>`).join('')}</div>`;
 }
 const rewardTxt=rw=>[rw.gold?`${rw.gold} 金幣`:'',rw.gems?`${rw.gems} 魔晶石`:'',...Object.entries(rw.inv||{}).map(([k,n])=>`${ING(k).n} ×${n}`),...Object.entries(rw.seeds||{}).map(([k,n])=>`${PLANTS[k].n}種子 ×${n}`),rw.furn?FURN[rw.furn].n:''].filter(Boolean).join('、');
