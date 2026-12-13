@@ -1130,7 +1130,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.62.0'};
+const BUILD={devAllowed:true,ver:'v0.62.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1533,7 +1533,7 @@ function furnSVG(night){
   const A2=k=>USE_ART&&F[k]&&FURN[k].a2;
   const cap=fn=>{const s0=o;o='';fn();const r=o;o=s0;return r};
   o+=['curtain','glasswin','napmat'].map(sl=>{const x=a2Slot(sl,night);return x?`<g data-sl="${sl}">${x}</g>`:''}).join('');
-  o+=MV('wall',a2Slot('wall',night))+MV('vase',a2Slot('vase',night));
+  const vaseLow=hBy('vase')>170;o+=MV('wall',a2Slot('wall',night))+(vaseLow?'':MV('vase',a2Slot('vase',night)));
   if(F.napmat&&!A2('napmat'))o+=T(46,`<rect x="58" y="103" width="60" height="7" rx="3" fill="#8aa4e8"/><path d="M60 110 h56" stroke="#D9B778" stroke-dasharray="2 3"/>`);
   if(F.glasswin&&!A2('glasswin'))o+=T(30,`<circle cx="62" cy="56" r="7" fill="#f3a6c8" opacity=".55"/><circle cx="114" cy="56" r="7" fill="#ADDDE5" opacity=".6"/><circle cx="88" cy="40" r="6" fill="#D9B778" opacity=".6"/><circle cx="64" cy="90" r="5" fill="#b7d98b" opacity=".5"/><circle cx="112" cy="90" r="5" fill="#b9aed9" opacity=".6"/>`);
   if(F.curtain&&!A2('curtain'))o+=T(22,`<path d="M34 26 q10 40 0 86 h14 q-8 -40 2 -86z M142 26 q-10 40 0 86 h-14 q8 -40 -2 -86z" fill="#B9AED9" opacity=".85"/><path d="M30 24 H146" stroke="#D9B778" stroke-width="3"/>`);
@@ -1541,7 +1541,7 @@ function furnSVG(night){
   const fl=[['sidetable',a2Slot('sidetable',night)+(USE_ART&&F.table_leaf?fImg('roundtable'):'')],['chest',cap(()=>{if(F.memorial&&USE_ART)o+=fImg('chest');else if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;})],['cushion',a2Slot('cushion',night)+cap(()=>{if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;})],['stool',cap(()=>{if(F.stool&&USE_ART)o+=fImg('stool');else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;})]];
   fl.sort((a,b)=>hBy(a[0])-hBy(b[0])).forEach(([sl,str])=>o+=MV(sl,str));
   if(S.pets&&S.pets.tribeast)o+=USE_ART?`<g class="bob"><ellipse cx="114" cy="254" rx="16" ry="3" fill="#0003"/><image href="assets/kaku_beast.webp" x="94" y="208" width="40" height="44"/></g>`:`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
-  o+=MV('desk',a2Slot('desk',night))+MV('tlamp',a2Slot('tlamp',night)+cap(()=>{if(F.tlamp_vine&&USE_ART)o+=`<radialGradient id="lgw"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${FPOS.lamp[0]+FPOS.lamp[2]/2}" cy="${FPOS.lamp[1]+FPOS.lamp[2]*.25}" r="${night?46:22}" fill="url(#lgw)" opacity="${night?1:.55}"/>${fImg('lamp')}`;}))+MV('candle',a2Slot('candle',night))+(()=>{const x=a2Slot('hlamp',night);return x?`<g data-sl="hlamp">${x}</g>`:''})();
+  o+=MV('desk',a2Slot('desk',night))+(vaseLow?MV('vase',a2Slot('vase',night)):'')+MV('tlamp',a2Slot('tlamp',night)+cap(()=>{if(F.tlamp_vine&&USE_ART)o+=`<radialGradient id="lgw"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${FPOS.lamp[0]+FPOS.lamp[2]/2}" cy="${FPOS.lamp[1]+FPOS.lamp[2]*.25}" r="${night?46:22}" fill="url(#lgw)" opacity="${night?1:.55}"/>${fImg('lamp')}`;}))+MV('candle',a2Slot('candle',night))+(()=>{const x=a2Slot('hlamp',night);return x?`<g data-sl="hlamp">${x}</g>`:''})();
   if(F.lamp&&USE_ART)o+=`<radialGradient id="lg"><stop offset="0" stop-color="#cfeef5" stop-opacity=".6"/><stop offset=".5" stop-color="#ADDDE5" stop-opacity=".25"/><stop offset="1" stop-color="#ADDDE5" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="193" cy="80" r="${night?58:30}" fill="url(#lg)" opacity="${night?1:.6}"/>${[[180,82],[206,78],[193,94]].map(([x,y],i)=>`<circle class="lampmote" cx="${x}" cy="${y}" r="1.2" fill="#e6f8fc" style="animation-delay:-${i*1.3}s"/>`).join('')}`;
   else if(F.lamp)o+=`<path d="M190 30 l-10 14 h20z" fill="#ADDDE5" opacity=".85"/><radialGradient id="lg"><stop offset="0" stop-color="#ADDDE5" stop-opacity=".45"/><stop offset="1" stop-color="#ADDDE5" stop-opacity="0"/></radialGradient><circle cx="190" cy="48" r="${night?60:36}" fill="url(#lg)" opacity="${night?1:.5}"/>`;
   return o;
@@ -1569,13 +1569,16 @@ const hOff=sl=>hPos()[sl]||[0,0];
 const hBy=sl=>(HBASE[sl]||[0,0])[1]+hOff(sl)[1];
 function MV(sl,str){if(!str)return '';const [dx,dy]=hOff(sl);const ed=window.HEDIT&&HBASE[sl];return `<g data-mv="${sl}" data-sl="${sl}"${ed?' class="mv"':''} transform="translate(${dx} ${dy})">${str}${ed?`<ellipse class="mvmark" cx="${HBASE[sl][0]}" cy="${HBASE[sl][1]-2}" rx="14" ry="4"/>`:''}</g>`}
 function hClamp(sl,dx,dy){const [bx,by]=HBASE[sl];return [Math.max(8-bx,Math.min(352-bx,dx)),Math.max(40-by,Math.min(288-by,dy))]}
+/* 小東西放開時會「放到」最近的檯面上：窗台、書桌桌面（v0.62.1，使用者：花瓶要能疊在桌上） */
+const HSURF=[{n:'sill',x:[52,178],y:[146,170],to:[157,157]},{n:'desk',x:[138,276],y:[176,218],to:[191,204]}],HSMALL=['vase','desk','candle','tlamp'];
+function hSnap(sl,d){if(!HSMALL.includes(sl))return d;const [bx,by]=HBASE[sl],x=bx+d[0],y=by+d[1];const s=HSURF.find(s=>x>=s.x[0]&&x<=s.x[1]&&y>=s.y[0]&&y<=s.y[1]);if(!s)return d;return [d[0],Math.max(s.to[0],Math.min(s.to[1],y))-by]}
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 function hEditBind(){const svg=$('scene').querySelector('svg.art');if(!svg)return;
   svg.querySelectorAll('[data-mv].mv').forEach(g=>{g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const sl=g.dataset.mv,p0=svgPt(svg,e),o0=hOff(sl);g.setPointerCapture(e.pointerId);g.classList.add('drag');
     g.onpointermove=ev=>{const p=svgPt(svg,ev);const d=hClamp(sl,o0[0]+p.x-p0.x,o0[1]+p.y-p0.y);g.setAttribute('transform',`translate(${d[0]} ${d[1]})`);g._d=d};
-    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;g.onpointerup=null;g.classList.remove('drag');if(g._d){hPos()[sl]=g._d.map(v=>Math.round(v*10)/10);g._d=null;save();render()}}}})}
+    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;g.onpointerup=null;g.classList.remove('drag');if(g._d){hPos()[sl]=hSnap(sl,g._d).map(v=>Math.round(v*10)/10);g._d=null;save();render()}}}})}
 function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');if(!b){b=document.createElement('div');b.id='hedbar';document.body.appendChild(b)}
-  b.innerHTML=`<span>✋ 按住家具拖到喜歡的位置</span><button class="btn ghost sm" id="hedreset">全部還原</button><button class="btn sm" id="heddone">完成</button>`;b.style.display='flex';
+  b.innerHTML=`<span>✋ 按住家具拖到喜歡的位置<small style="display:block;opacity:.75;font-size:11px">花瓶、小物放到桌面或窗台會自動放穩</small></span><button class="btn ghost sm" id="hedreset">全部還原</button><button class="btn sm" id="heddone">完成</button>`;b.style.display='flex';
   $('hedreset').onclick=()=>{S.rooms.home.pos={};save();render()};
   $('heddone').onclick=()=>{window.HEDIT=false;b.style.display='none';render();openHome('place',back)}}
 function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;c.setAttribute('href',ART.cat[k]);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)d.setAttribute('href',S.catSill?ART.cat.sit:ART.cat.curl)},ms||1600)}
