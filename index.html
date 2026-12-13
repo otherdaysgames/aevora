@@ -256,6 +256,10 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .tvbtn{width:42px;height:42px;border-radius:50%;border:1px solid #f3e9d655;background:#3a281bcc;color:#fff;font-size:20px;display:grid;place-items:center}
 .tvttl{flex:1;text-align:center;color:#fff;text-shadow:0 1px 4px #0008;display:flex;flex-direction:column;line-height:1.2}.tvttl b{font-size:18px;letter-spacing:.1em}.tvttl small{font:10px Georgia,serif;letter-spacing:.25em;opacity:.75}
 .tvhint{position:absolute;left:50%;bottom:calc(18% + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:#3a281bdd;color:#f7f1e8;text-align:center;font-size:14px;pointer-events:none;transition:opacity .8s}.tvhint small{opacity:.8}.tvhint.bye{opacity:0}
+#townv .tvi{opacity:0;transition:opacity 1.5s}#townv.eve .tvi.eve,#townv.night .tvi.night{opacity:1}
+#townv.eve .tvtint,#townv.night .tvtint{background:none}#townv.night.rain .tvtint,#townv.eve.rain .tvtint{background:#5a6a8a55;mix-blend-mode:multiply}
+#townv .tvglow,#townv .tvlamp{display:none}
+#townv.night .tvback img,#townv.eve .tvback img{filter:blur(16px) brightness(.9)}
 @media (prefers-reduced-motion:reduce){.tvsmoke,.tvfount b,.tvbirds,.tvrain,.tvglow{animation:none}}
 .tmapA{position:relative;height:min(46vh,320px);border-radius:16px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);margin:4px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tmapA::-webkit-scrollbar{display:none}
 .tmin{position:relative;height:100%;aspect-ratio:1671/941}.tmin img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1015,7 +1019,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.52.0'};
+const BUILD={devAllowed:true,ver:'v0.52.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2070,7 +2074,7 @@ const TVFX={smoke:[[195,312],[880,342],[35,462],[245,792]],glow:[[225,495,50],[4
 function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
   if(!USE_ART){openTownSheet();return}
   closeSheet();let v=$('townv');if(!v){v=document.createElement('div');v.id='townv';$('sheet').parentNode.insertBefore(v,$('sheet'))}
-  const ks=Object.keys(TOWN),run=rareOn('runaway'),night=S.phase>=2,eve=S.phase===1;
+  const ks=Object.keys(TOWN),run=rareOn('runaway'),night=S.phase>=2,eve=tvEve();
   const hit=k=>{const [x,y,w,h]=TOWNA[k];return `<button class="tvhit" data-ts="${k}" style="left:${x-w/2}%;top:${y-h/2}%;width:${w}%;height:${h}%" aria-label="${TOWN[k].n}"></button>`};
   const P=(x,y)=>`left:${x/TV.W*100}%;top:${y/TV.H*100}%`;
   const fx=`${TVFX.smoke.map(([x,y],i)=>`<i class="tvsmoke" style="${P(x,y)};animation-delay:${-i*1.3}s"></i><i class="tvsmoke" style="${P(x,y)};animation-delay:${-i*1.3-2.2}s"></i>`).join('')}
@@ -2080,8 +2084,8 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
     <svg class="tvbirds" viewBox="0 0 100 20"><g><path d="M0 5q2-2 4 0q2-2 4 0" /><path d="M7 1q1.5-1.5 3 0q1.5-1.5 3 0"/><path d="M-4 9q1.5-1.5 3 0q1.5-1.5 3 0"/></g></svg>
     ${S.rain?'<div class="tvrain"></div>':''}`;
   v.className=`on ${night?'night':eve?'eve':''} ${S.rain?'rain':''}`;
-  v.innerHTML=`<div class="tvback"><img src="assets/town_map4.webp" alt=""></div>
-    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
+  v.innerHTML=`<div class="tvback"><img src="assets/town_map4${night?'_night':eve?'_eve':''}.webp" alt=""></div>
+    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><img class="tvi eve" src="assets/town_map4_eve.webp" alt="" draggable="false"><img class="tvi night" src="assets/town_map4_night.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
     <div class="tvlbls" id="tvlbls">${ks.map(k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k];
       return `<button class="tvlbl ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" data-k="${k}">${t.sn||t.n}${!o?`<small>籌備中・${townNeed(k)}</small>`:t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`}).join('')}</div>
     <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">🗺️</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">🏠</button></div>
@@ -2091,8 +2095,9 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
   $('tvmap').onclick=()=>{townClose();openOut()};$('tvhome').onclick=()=>{townClose()};
   v.querySelectorAll('[data-ts]').forEach(b=>b.onclick=e=>{if(TV.moved)return;const k=b.dataset.ts;if(!townOpen(k)){toast(`${TOWN[k].n}還在籌備中（${townNeed(k)}）`);return}S.townSeen[k]=1;openShop(k)});
   tvFit();tvBind();
-  clearInterval(TV.tm);TV.tm=setInterval(()=>{const v=$('townv');if(!v||!v.classList.contains('on')){clearInterval(TV.tm);return}v.classList.toggle('night',S.phase>=2);v.classList.toggle('eve',S.phase===1);v.classList.toggle('rain',!!S.rain)},4000);
+  clearInterval(TV.tm);TV.tm=setInterval(()=>{const v=$('townv');if(!v||!v.classList.contains('on')){clearInterval(TV.tm);return}v.classList.toggle('night',S.phase>=2);v.classList.toggle('eve',tvEve());v.classList.toggle('rain',!!S.rain)},4000);
 }
+const tvEve=()=>S.phase<2&&(S.t||0)>=600;  /* 16:00–18:00 黃昏 */
 function townClose(){const v=$('townv');if(v){v.className='';v.innerHTML=''}closeSheet()}
 function townIsOpen(){const v=$('townv');return !!(v&&v.classList.contains('on'))}
 function tvFit(){const vp=$('tvvp');if(!vp)return;const W=vp.clientWidth,H=vp.clientHeight;TV.s0=Math.min(W/TV.W,H/TV.H);TV.s=TV.s0;TV.tx=(W-TV.W*TV.s)/2;TV.ty=(H-TV.H*TV.s)/2;tvApply()}
