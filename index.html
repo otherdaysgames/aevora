@@ -928,7 +928,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.46.1'};
+const BUILD={devAllowed:true,ver:'v0.46.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1237,7 +1237,8 @@ function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)
 const FPOS={chest:[296,181,58],cushion:[252,191,80],stool:[158,218,44],lamp:[238,127,44],bookshelf:[-12,138,98],roundtable:[0,226,54]};
 function furnBackSVG(){const k=slotItem('shelf');if(!k||!USE_ART)return '';
   /* 書架固定放在右邊壁龕裡（整間只有一個書架） */
-  const im=FURN[k].a2?a2Img(a2Key(k),287,204,86,1.2):FURN[k].img?`<image href="assets/furn_${FURN[k].img}.webp" x="${287-86*400/278/2}" y="${204-86*400/278}" width="${86*400/278}" height="${86*400/278}"/>`:'';
+  const W=92,B=207,H=152;/* 蓋滿整個壁龕（含拱形外框） */
+  const im=FURN[k].a2?a2Img(a2Key(k),287,B,W,H/(W*(FA[a2Key(k)]||1.17))):FURN[k].img?`<image href="assets/furn_${FURN[k].img}.webp" x="${287-W*400/278/2}" y="${B-H}" width="${W*400/278}" height="${H}" preserveAspectRatio="none"/>`:'';
   return `<g data-sl="shelf">${im}</g>`}
 const fImg=k=>{const [x,y,w]=FPOS[k];return `<ellipse cx="${x+w/2}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/><image href="assets/furn_${k}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`};
 function furnSVG(night){
