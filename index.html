@@ -928,7 +928,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.45.0'};
+const BUILD={devAllowed:true,ver:'v0.45.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1222,13 +1222,13 @@ function sceneSVG(){
 const RMETA={"wp_flower_day":[0.25,21.27,359.49,194.94],"wp_star_day":[0.25,21.27,359.49,194.94],"fl_plank_day":[0,226.84,360,53.16],"fl_herring_day":[0,226.84,360,53.16],"fl_pale_day":[0,226.84,360,53.16],"wp_flower_night":[0.25,22.78,359.49,186.08],"wp_star_night":[0.25,22.78,359.49,186.08],"fl_plank_night":[0,219.49,360,60.51],"fl_herring_night":[0,219.49,360,60.51],"fl_pale_night":[0,219.49,360,60.51],"wp_flower_rain":[0.25,21.77,359.49,194.94],"wp_star_rain":[0.25,21.77,359.49,194.94],"fl_plank_rain":[0,227.34,360,52.66],"fl_herring_rain":[0,227.34,360,52.66],"fl_pale_rain":[0,227.34,360,52.66]};
 /* 壁紙／地板：依日夜雨各一張，蓋在背景的牆面或地板上 */
 function roomLayers(v){if(!USE_ART)return '';return ['floor','wallpaper'].map(sl=>{const k=slotItem(sl);if(!k||!FURN[k].room)return '';const m=RMETA[FURN[k].room+'_'+v];return m?`<image href="assets/room_${FURN[k].room}_${v}.webp" x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" preserveAspectRatio="none"/>`:''}).join('')}
-const FA={vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.224,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
+const FA={curtain2:0.95,curtainA:1.286,vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.224,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
 /* 家具在畫面裡的位置（360x280 座標）：[中心 x, 底部 y, 寬, 垂直壓縮] */
 const SPOS={cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[194,80,36],curtain:[92,124,62],glasswin:[131,112,12],napmat:[96,161,64],tlamp:[260,171,22],sidetable:[27,278,46],shelf:[37,234,76],vase:[128,158,15],wall:[158,112,30],candle:[268,200,11]};
 const a2Key=k=>{const f=FURN[k];return f.a2==='shelf'?'shelf'+bookShelfLv():f.a2};
 function a2Img(key,cx,by,w,sy,mir){sy=sy||1;const h=w*(FA[key]||1)*sy,im=`<image href="assets/furn2_${key}.webp" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;return mir?`<g transform="translate(${2*cx} 0) scale(-1 1)">${im}</g>`:im}
 function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)return '';const [cx,by,w,sy]=SPOS[slot],key=a2Key(k);
-  if(slot==='curtain')return a2Img(key,cx-w/2,by,w,1,1)+a2Img(key,cx+w/2,by,w);
+  if(slot==='curtain'){if(key==='curtain2')return a2Img(key,cx,by+36,120);if(key==='curtainA')return a2Img(key,cx-w/2,by+2,w)+a2Img(key,cx+w/2,by+2,w,1,1);return a2Img(key,cx-w/2,by,w,1,1)+a2Img(key,cx+w/2,by,w)}
   if(slot==='vase'){const vh=w*(FA[key]||1);let fl='';const fk=slotItem('flower');if(key==='vase_glow')fl=`<radialGradient id="vgg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-vh*.45}" r="${night?20:8}" fill="url(#vgg)"/>`;else if(fk&&key!=='pot_hydra'){const fw=FURN[fk].a2==='fl_lav'?12:17;fl=a2Img(FURN[fk].a2,cx,by-vh*.55,fw)}return fl+`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.42}" ry="1.6" fill="#3a281b" opacity=".2"/>`+a2Img(key,cx,by,w)}
   let o=`${['rug','curtain','glasswin','wall','hlamp','napmat'].includes(slot)?'':`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.4}" ry="${Math.max(1.5,w*.05)}" fill="#3a281b" opacity=".2"/>`}`+a2Img(key,cx,by,w,sy);
   if(slot==='candle'){o+=`<radialGradient id="cdg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.4}" r="${night?26:9}" fill="url(#cdg)" opacity="${night?1:.6}"/>`}
@@ -2412,7 +2412,7 @@ const FURN={
   stool:{n:'角角菇凳',g:500,drop:1,m:2,d:'坐上去會輕輕彈一下。',slot:'stool',cat:'life',ser:'sun',ty:'deco',img:'stool'},
   lamp:{n:'琉璃吊燈',g:1500,drop:1,m:2,d:'把夜晚照成淡淡的藍色。',slot:'hlamp',cat:'life',ser:'moon',ty:'deco',ic:'💡',a2:'hlamp'},
   tlamp_vine:{n:'藤蔓檯燈',g:600,m:0,d:'燈罩上爬著小藤蔓，夜晚會亮起暖暖的光。',slot:'tlamp',cat:'life',ser:'forest',ty:'deco',img:'lamp'},
-  curtain:{n:'月光窗簾',g:700,drop:1,m:2,d:'月光會在上面留下花紋。',slot:'curtain',cat:'space',ser:'moon',ty:'deco',ic:'🪟',a2:'curtainC'},
+  curtain:{n:'蕾絲綁帶窗簾',g:700,drop:1,m:2,d:'奶油色蕾絲，用金色的環輕輕綁起來。',slot:'curtain',cat:'space',ser:'spring',ty:'deco',ic:'🪟',a2:'curtainC'},
   napmat:{n:'白貓專屬小睡墊',gift:1,g:600,m:0,d:'生活第 7 天的禮物。',slot:'napmat',cat:'donut',ser:'spring',ty:'memo',ic:'🛏️',a2:'napmat'},
   glasswin:{n:'琉璃窗戶裝飾',gift:1,g:800,m:0,d:'生活第 14 天的禮物。',slot:'glasswin',cat:'deco',ser:'moon',ty:'memo',ic:'🔮',a2:'glasswin'},
   memorial:{n:'月亮花紋寶箱',gift:1,d:'生活第 30 天的禮物。放著這間小屋的回憶。',slot:'chest',cat:'life',ser:'sun',ty:'memo',img:'chest'},
@@ -2433,6 +2433,8 @@ const FURN={
   fl_lav:{n:'薰衣草花束',g:200,m:0,d:'要先擺一個花瓶。聞起來很好睡。',slot:'flower',cat:'deco',ser:'forest',ty:'deco',a2:'fl_lav'},
   wreath:{n:'乾燥花圈',g:400,m:0,d:'用粉色緞帶綁起來的小花圈。',slot:'wall',cat:'deco',ser:'spring',ty:'deco',a2:'wreath'},
   painting:{n:'風景掛畫',g:1200,m:0,d:'畫裡是遠方的山和一條小路。',slot:'wall',cat:'deco',ser:'forest',ty:'deco',a2:'painting'},
+  curtain_bow:{n:'蝴蝶結雙片窗簾',g:600,m:0,d:'兩片一組，用粉紅緞帶綁起來。',slot:'curtain',cat:'space',ser:'spring',ty:'deco',a2:'curtain2'},
+  curtain_old:{n:'素色舊窗簾',g:300,m:0,d:'洗得有點舊的棉布窗簾，很有家的感覺。',slot:'curtain',cat:'space',ser:'sun',ty:'deco',a2:'curtainA'},
   wp_flower:{n:'春日花語壁紙',g:2500,m:0,d:'奶油色的底，爬滿粉色小花。整面牆都會換掉。',slot:'wallpaper',cat:'space',ser:'spring',ty:'deco',a2:'wp_flower',room:'wp_flower'},
   wp_star:{n:'月夜星辰壁紙',g:3200,m:0,d:'深藍色的牆上灑滿金色星星，像住在夜空裡。',slot:'wallpaper',cat:'space',ser:'moon',ty:'deco',a2:'wp_star',room:'wp_star'},
   fl_plank:{n:'暖木地板',g:1800,m:0,d:'寬寬的深色木板，踩起來很踏實。',slot:'floor',cat:'space',ser:'sun',ty:'deco',a2:'fl_plank',room:'fl_plank'},
