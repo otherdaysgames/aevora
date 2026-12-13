@@ -201,6 +201,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .puse{min-height:36px;padding:4px 10px;font-size:13px;white-space:nowrap}.puset{margin:-2px 0 6px 8px;font-size:12px}.pbline{color:var(--gold);margin-top:8px}
 .fric{border-radius:50%;object-fit:cover;vertical-align:middle;box-shadow:0 0 0 2px #fbf6ec,0 1px 4px #0003}.frpic{display:block;width:100%;max-width:300px;margin:0 auto 6px;border-radius:12px}.cbic .fric{width:34px;height:34px}
 .toyrow{display:flex;flex-wrap:wrap;gap:6px}.toyrow .btn{min-height:40px;padding:6px 10px;font-size:14px;display:flex;flex-direction:column;line-height:1.2}.toyrow small{font-size:10px;color:var(--soft)}.jar.trj{border-color:#e8b8d8;background:linear-gradient(#f6d8ea66,#fbf6ec 45%)}.tricon{display:inline-block;line-height:1}
+.plicon{object-fit:contain;display:inline-block;vertical-align:middle}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -901,7 +902,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.37.1'};
+const BUILD={devAllowed:true,ver:'v0.37.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1270,7 +1271,7 @@ function cauldronArt(col,items){
     [[84,1.05,.1],[100,1.4,.37],[116,1.7,0],[131,1.35,.22],[146,1.0,.5]].map(([x,k,d])=>`<g transform="translate(${x} 180) scale(${k})"><path class="fo" d="${F1}" style="animation-delay:-${d}s"/><path class="fm" d="${F2}" style="animation-delay:-${(d*1.7).toFixed(2)}s"/><path class="fc" d="${F3}" style="animation-delay:-${(d*2.3).toFixed(2)}s"/></g>`).join('')+
     [94,108,122,136].map((x,i)=>`<circle class="ember" cx="${x}" cy="150" r="1.1" style="animation-delay:-${(i*.55).toFixed(2)}s;--ex:${(i%2?4:-4)}px"/>`).join('');
   const bubs=items.length?[78,98,118,138,152].map((x,i)=>`<circle class="bb" cx="${x}" cy="41" r="${3+i%3*1.6}" fill="${col}" style="animation-delay:${i*.35}s" opacity=".8"/>`).join(''):'';
-  const fl2=items.map((k,i)=>plantIcon(k,26).replace('<svg ',`<svg x="${70+i*23}" y="${24+(i%2)*6}" `)).join('');
+  const fl2=items.map((k,i)=>(USE_ART&&PLANT_IMG[k]?`<image href="${PLANT_IMG[k]}" x="${70+i*23}" y="${24+(i%2)*6}" width="26" height="26"/>`:plantIcon(k,26).replace('<svg ',`<svg x="${70+i*23}" y="${24+(i%2)*6}" `))).join('');
   return `<svg viewBox="0 0 230 190" aria-hidden="true">${fl}
   <image href="assets/lab_cauldron.webp" x="33" y="12" width="164" height="170"/>
   <g transform="translate(115 43)"><g class="ladle"><g transform="rotate(24)"><image href="assets/lab_ladle.webp" x="-11" y="-64" width="62" height="66"/></g></g></g>
@@ -1284,7 +1285,7 @@ function cauldronSVG(col,items){
   if(USE_ART)return cauldronArt(col,items);
   const fl=[70,100,130,160].map((x,i)=>`<path class="flame" style="animation-delay:${i*.12}s" d="M${x} 182 q-10 -10 0 -26 q10 16 0 26z"/>`).join('');
   const bubs=items.length?[60,90,120,150,175].map((x,i)=>`<circle class="bb" cx="${x}" cy="62" r="${4+i%3*2}" fill="${col}" style="animation-delay:${i*.35}s" opacity=".8"/>`).join(''):'';
-  const fl2=items.map((k,i)=>plantIcon(k,30).replace('<svg ',`<svg x="${62+i*28}" y="${42+(i%2)*8}" `)).join('');
+  const fl2=items.map((k,i)=>(USE_ART&&PLANT_IMG[k]?`<image href="${PLANT_IMG[k]}" x="${62+i*28}" y="${42+(i%2)*8}" width="30" height="30"/>`:plantIcon(k,30).replace('<svg ',`<svg x="${62+i*28}" y="${42+(i%2)*8}" `))).join('');
   return `<svg viewBox="0 0 230 190" aria-hidden="true">${fl}
   <path d="M40 150 l-8 30 M190 150 l8 30" stroke="#1d1930" stroke-width="7" stroke-linecap="round"/>
   <path d="M28 66 q-4 96 87 100 q91 -4 87 -100z" fill="#2b2540" stroke="#4a3f6a" stroke-width="3"/>
@@ -2152,7 +2153,9 @@ function openSettings(){
 }
 
 /* ---------- 圖示 ---------- */
+const PLANT_IMG={cloud:'assets/plant_cloud.webp',star:'assets/plant_star.webp',bell:'assets/plant_bell.webp',cat:'assets/plant_cat.webp'};  /* 角角菇、月蘿蔔：等美術 */
 function plantIcon(k,s){
+  if(USE_ART&&PLANT_IMG[k])return `<img class="plicon" src="${PLANT_IMG[k]}" width="${s}" height="${s}" alt="">`;
   if(TRMAT[k])return `<span class="tricon" style="font-size:${s*.7}px">${TRMAT[k].i}</span>`;
   if(!PLANTS[k]&&!MATS[k]){const q=PL(k);if(!q)return '';return `<span class="mutic ${q.vari?'vari':''}" style="width:${s}px;height:${s}px">${plantIcon(q.base,s)}<i>${q.vari?'🌟':'✦'}</i></span>`}
   if(MATS[k])return USE_ART&&MATS[k].img?`<img class="maticon" src="${MATS[k].img}" width="${s}" height="${s}" alt="">`:`<span style="font-size:${s*.7}px">${MATS[k].i}</span>`;
