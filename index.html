@@ -248,9 +248,9 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes tvbird{0%{transform:translate(0,0)}100%{transform:translate(1300%,-30%)}}
 .tvrain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,#fff0 0 14px,#ffffff55 14px 15px);background-size:200px 200px;animation:tvrn .6s linear infinite;pointer-events:none;opacity:.5}@keyframes tvrn{to{background-position:-40px 200px}}
 .tvlbls{position:absolute;inset:0;pointer-events:none}
-.tvlbl{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:0 5px;border-radius:3px;border:0;background:#f7efdc8c;color:#4a3524;font:600 10px/1.35 inherit;letter-spacing:.04em;white-space:nowrap;-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.tvlbl{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:2px 4px;border:0;background:none;color:#fffaf0;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap;text-shadow:0 0 2px #2a1c12,0 0 4px #2a1c12cc,0 0 8px #2a1c1288}
 
-.tvlbl small{font-size:8.5px;font-weight:400;color:#7a5c44}.tvlbl.lock{background:#e9dfca80;color:#7a6650}.tvlbl.new{box-shadow:0 0 0 1px #d9a838}.tvlbl.new small{color:#b07a32;font-weight:700}
+.tvlbl small{font-size:7.5px;color:#f3e9d6!important;font-weight:400;color:#7a5c44}.tvlbl.lock{opacity:.75}.tvlbl.new{color:#ffe9a8}.tvlbl.new small{color:#b07a32;font-weight:700}
 .tvlbl .tbadge{top:-8px;right:-8px}
 .tvtop{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:10px}
 .tvbtn{width:42px;height:42px;border-radius:50%;border:1px solid #f3e9d655;background:#3a281bcc;color:#fff;font-size:20px;display:grid;place-items:center}
@@ -1019,7 +1019,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.52.1'};
+const BUILD={devAllowed:true,ver:'v0.52.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2097,6 +2097,7 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
   tvFit();tvBind();
   clearInterval(TV.tm);TV.tm=setInterval(()=>{const v=$('townv');if(!v||!v.classList.contains('on')){clearInterval(TV.tm);return}v.classList.toggle('night',S.phase>=2);v.classList.toggle('eve',tvEve());v.classList.toggle('rain',!!S.rain)},4000);
 }
+const TOWNL={bakery:[37,30],seeds:[65,26.2],oak:[80,30],books:[18,38.6],paw:[89,41.6],moon:[24,68.6],post:[74,61.6],plaza:[50,47.5]};  /* 店名小字的位置（招牌旁邊） */
 const tvEve=()=>S.phase<2&&(S.t||0)>=600;  /* 16:00–18:00 黃昏 */
 function townClose(){const v=$('townv');if(v){v.className='';v.innerHTML=''}closeSheet()}
 function townIsOpen(){const v=$('townv');return !!(v&&v.classList.contains('on'))}
@@ -2104,8 +2105,8 @@ function tvFit(){const vp=$('tvvp');if(!vp)return;const W=vp.clientWidth,H=vp.cl
 function tvClamp(){const vp=$('tvvp');const W=vp.clientWidth,H=vp.clientHeight,mw=TV.W*TV.s,mh=TV.H*TV.s;
   TV.tx=mw<=W?(W-mw)/2:Math.min(0,Math.max(W-mw,TV.tx));TV.ty=mh<=H?(H-mh)/2:Math.min(0,Math.max(H-mh,TV.ty))}
 function tvApply(){const el=$('tvin');if(!el)return;tvClamp();el.style.width=TV.W+'px';el.style.height=TV.H+'px';el.style.transform=`translate(${TV.tx}px,${TV.ty}px) scale(${TV.s})`;
-  const L=$('tvlbls');if(!L)return;const vp=$('tvvp'),o=vp.offsetTop;L.querySelectorAll('[data-k]').forEach(b=>{const [x,y,w,h]=TOWNA[b.dataset.k];
-    b.style.left=(TV.tx+x/100*TV.W*TV.s)+'px';b.style.top=(o+TV.ty+(y+h*.45)/100*TV.H*TV.s)+'px'})}
+  const L=$('tvlbls');if(!L)return;const vp=$('tvvp'),o=vp.offsetTop;L.querySelectorAll('[data-k]').forEach(b=>{const [x,y]=TOWNL[b.dataset.k];
+    b.style.left=(TV.tx+x/100*TV.W*TV.s)+'px';b.style.top=(o+TV.ty+y/100*TV.H*TV.s)+'px'})}
 function tvZoom(f,cx,cy){const ns=Math.max(TV.s0,Math.min(TV.s0*4,TV.s*f)),k=ns/TV.s;TV.tx=cx-(cx-TV.tx)*k;TV.ty=cy-(cy-TV.ty)*k;TV.s=ns;tvApply()}
 function tvBind(){const vp=$('tvvp');let last=null,dist=0,down=0;
   const mid=()=>{const a=[...TV.pts.values()];return a.length>1?[(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]:[a[0].x,a[0].y,0]};
