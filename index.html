@@ -399,6 +399,12 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sys.on{display:block;animation:pop .35s ease-out}
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
+.repbar{display:block;width:100%;text-align:left;background:#fdf6e6;border:1px solid #e2cfa8;border-radius:12px;padding:8px 12px;margin:0 0 10px;color:#4a3122}.repbar b{font-size:14px}.repbar small{margin-left:8px;color:#8a6a4a;font-size:12px}.repbar i{display:block;height:5px;border-radius:9px;background:#eadfca;margin-top:5px;overflow:hidden}.repbar s{display:block;height:100%;background:linear-gradient(90deg,#d9b778,#b0864f)}
+.shelfv{background:linear-gradient(#6b4a33,#5a3f2c);border-radius:14px;padding:10px 10px 4px;box-shadow:inset 0 2px 8px #0005;margin:8px 0}.shrow{display:flex;justify-content:space-around;align-items:flex-end;min-height:92px;border-bottom:8px solid #8a6446;margin-bottom:8px;box-shadow:0 6px 0 -2px #4a3122}
+.shb{position:relative;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;color:#f7f1e8;width:30%}.shb small{font-size:11px;line-height:1.2;color:#f3e6cf;text-align:center}.shb.empty{color:#c9a98a;font-size:22px;opacity:.5;height:70px;justify-content:center}
+.shb.nat>*:first-child{filter:drop-shadow(0 0 8px #f5d98a) drop-shadow(0 0 3px #ffe9a8)}.shb.mag>*:first-child{filter:drop-shadow(0 0 8px #c9b8ff) drop-shadow(0 0 3px #fff)}.shb.hi>*:first-child{filter:drop-shadow(0 0 4px #f5d98a88)}
+.shst{position:absolute;top:2px;left:18%;color:#fff6c8;font-style:normal;font-size:12px;animation:shtw 1.8s ease-in-out infinite}.shst.b{left:auto;right:18%;top:22px;animation-delay:.9s}@keyframes shtw{50%{opacity:.2;transform:scale(.6)}}
+.shinfo{display:flex;gap:14px;align-items:flex-start}.shinfo p{margin:2px 0}
 .perfban{margin:8px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fff8e1,#f6e3b0);border:1px solid #d9b45f}.perfban.mag{background:linear-gradient(135deg,#f4f0ff,#e6ddf8);border-color:#b7a3df}.perfban b{display:block}.perfban small{display:block;color:#6b5236;font-size:12.5px;line-height:1.55}.perfban .ptitle{color:#9a6a1e;font-weight:700;margin-top:3px}
 .ptier{color:#9a6a1e}.pstamp{margin-left:4px;font-size:14px}.pglow{filter:drop-shadow(0 0 10px #f5d98a) drop-shadow(0 0 4px #ffe9a8)}.potglow{filter:drop-shadow(0 0 5px #f5d98acc)}
 .mplist{display:flex;flex-direction:column;gap:10px}.mprow b{font-size:14px;color:#6b4a2a}.mpch{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mpc{border:1px solid #dcc7a2;background:#fdf8ee;border-radius:99px;padding:5px 11px;font-size:13px;color:#4a3122}.mpc.on{background:#e9cf9c;border-color:#b0864f;font-weight:700}
@@ -1076,7 +1082,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.58.1'};
+const BUILD={devAllowed:true,ver:'v0.59.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1503,7 +1509,7 @@ function hLongBind(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(
 function openSlotPick(sl){const own=S.furn||{},cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
   const opts=alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-pk="${k}">${furnThumb(k,48)}<small>${FURN[k].n}</small></button>`).join('')+(alts.length?`<button class="hopt ${cur?'':'on'}" data-pk="">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button>`:'');
   openSheet(`<div class="labhd"><h2>換${FSLOT[sl]||'家具'}</h2><button class="btn ghost sm" id="spx">關閉</button></div>${alts.length?`<div class="hopts" style="flex-wrap:wrap">${opts}</div>`:`<p class="sub">還沒有這一類的家具。</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" id="spshop">去家具目錄看看</button>${sl==='shelf'?'<button class="btn ghost" id="spbk">📚 書架上的書</button>':''}</div>`);
-  $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');if(sl==='shelf'){const r=$('spx').closest('.labhd');r.insertAdjacentHTML('afterend','<button class="btn ghost sm" id="spst" style="margin:4px 0 8px">📖 讀一則書架上的小故事</button>');$('spst').onclick=()=>{window.__shelfStory=1;hot('shelf')}}
+  $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');if(sl==='shelf'){const r=$('spx').closest('.labhd');r.insertAdjacentHTML('afterend','<button class="btn sm" id="spsh" style="margin:4px 6px 8px 0">🧪 魔藥展示架</button><button class="btn ghost sm" id="spst" style="margin:4px 0 8px">📖 讀一則書架上的小故事</button>');$('spsh').onclick=()=>openShowcase(closeSheet);$('spst').onclick=()=>{window.__shelfStory=1;hot('shelf')}}
   $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{roomSet('home')[sl]=b.dataset.pk||null;save();render();openSlotPick(sl)})}
 /* 自由擺放：每個位置記住位移 S.rooms.home.pos[slot]=[dx,dy] */
 const HBASE={rug:[190,268],sidetable:[27,278],cushion:[292,271],stool:[180,262],chest:[325,239],tlamp:[266,198],vase:[128,158],wall:[197,138],desk:[206,201],candle:[248,198]};
@@ -1874,18 +1880,63 @@ const potDef=id=>POTIONS[id]||HIDDEN[id]||(S.my&&S.my[id])||famDef(id)||{n:'？'
 function potName(key){if(key==='fail')return '失敗作';const [id]=key.split(':'),t=potTier(key);return potDef(id).n+(t?`（${PERFCFG.tierN[t]}）`:'')}
 function openBag(){
   const pots=Object.entries(S.pots).filter(([,n])=>n>0);
-  openSheet(`<div class="labhd"><h2>背包</h2><button class="btn ghost sm" id="homeset">🪑 小屋擺設</button></div><p class="sub">${S.gold} 金幣・${Object.keys(PLANTS).reduce((a,k)=>a+(S.inv[k]||0),0)} 份植物</p>
+  openSheet(`<div class="labhd"><h2>背包</h2><span><button class="btn ghost sm" id="toshow">🧪 展示架</button> <button class="btn ghost sm" id="homeset">🪑 小屋擺設</button></span></div><p class="sub">${S.gold} 金幣・${Object.keys(PLANTS).reduce((a,k)=>a+(S.inv[k]||0),0)} 份植物</p>
   <div class="grid">${Object.entries(PLANTS).map(([k,p])=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${p.n}</b><small>種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>
   ${extraIng().length||Object.keys(S.seeds).some(k=>!PLANTS[k]&&S.seeds[k]>0)?`<h2 style="margin-top:16px;font-size:20px">變異植物和新品種</h2><div class="grid">${[...new Set([...extraIng(),...Object.keys(S.seeds).filter(k=>!PLANTS[k]&&S.seeds[k]>0)])].map(k=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${PL(k).n}</b><small>${ingAttr(k,1)}・種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>`:''}
   ${Object.keys(MATS).some(k=>S.inv[k])?`<h2 style="margin-top:16px;font-size:20px">變身材料</h2><div class="grid">${Object.entries(MATS).filter(([k])=>S.inv[k]).map(([k,m])=>`<div class="tile"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${m.n}</b><small>${ingAttr(k)}</small></div>`).join('')}</div>`:''}
   <h2 style="margin-top:16px;font-size:20px">魔藥</h2>
   <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],36)}</span><div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${PUSE[potTop(k.split(':')[0])].i} 使用</button>`:''}</div>${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${PUSE[potTop(k.split(':')[0])].i} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
-  $('homeset').onclick=()=>openHome('place',openBag);
+  $('homeset').onclick=()=>openHome('place',openBag);$('toshow').onclick=()=>openShowcase(openBag);
   const b=$('panel').querySelector('[data-sellfail]');if(b)b.onclick=()=>{S.pots.fail--;S.gold+=5;glIn('sellfail',5);save();openBag()};
   $('panel').querySelectorAll('[data-drink]').forEach(x=>x.onclick=()=>{const k=x.dataset.drink;if(!(S.pots[k]>0))return;S.pots[k]--;const v=POTIONS[k.split(':')[0]].ae;aeGain(v);toast(`✦ 冒險力 +${v}`);openBag()});
   $('panel').querySelectorAll('[data-use]').forEach(x=>x.onclick=()=>potUse(x.dataset.use,openBag));
 }
+
+/* ---------- 商店聲望（職人知名度，不是營業額；不會衰退） ---------- */
+const REPCFG={need:[0,30,90,200,400],max:5,
+  t:['無名小屋','森林小店','特色魔法屋','知名職人工坊','傳奇魔法商店','異世界名店','魔法藝術殿堂'],
+  unl:['普通居民會上門','熟客名冊・展示架多 2 格','客製委託・招牌商品（之後開放）','魔藥收藏家・遠方旅人（之後開放）','特殊人物・高階委託（之後開放）','跨領域委託（之後開放）','展覽與藝術收藏家（之後開放）'],
+  gain:{right:3,near:1,combo:3,tier:{90:1,95:2,100:4},gift:2,regular:5,rare:6},
+  how:'客人拿到真正需要的魔藥 +3・主副屬性都對 +3・高品質作品 +1～+4・送禮 +2・成為熟客 +5・特別的客人 +6'};
+const repPts=()=>{S.rep=S.rep||{p:0};if(S.rep.init==null){S.rep.init=1;const v=Object.values(S.custN||{}).reduce((a,b)=>a+b,0);S.rep.p+=Math.min(60,v*2)}return S.rep.p};
+const repLv=()=>{const p=repPts();let l=1;REPCFG.need.forEach((n,i)=>{if(p>=n&&i<REPCFG.max)l=i+1});return l};
+function repGain(n,why){if(!n)return;const l0=repLv();S.rep.p+=n;const l1=repLv();
+  setTimeout(()=>toast(`🏠 商店聲望 +${n}${why?`（${why}）`:''}`),1300);
+  if(l1>l0)setTimeout(()=>sys('商店聲望提升',`<div class="lvup"><b>🏠</b><p>你的小屋現在是「<b>${REPCFG.t[l1-1]}</b>」（Lv${l1}）。</p><p class="sub">${REPCFG.unl[l1-1]}</p></div>`),1800)}
+function repBar(){const l=repLv(),p=repPts(),lo=REPCFG.need[l-1],hi=REPCFG.need[l];
+  return `<button class="repbar" id="repb"><b>🏠 ${REPCFG.t[l-1]}</b><small>商店聲望 Lv${l}${hi!=null&&l<REPCFG.max?`・還差 ${hi-p}`:''}</small><i><s style="width:${hi!=null&&l<REPCFG.max?Math.min(100,(p-lo)/(hi-lo)*100):100}%"></s></i></button>`}
+function openRep(back){const l=repLv();
+  openSheet(`<div class="labhd"><h2>🏠 商店聲望</h2><button class="btn ghost sm" id="rpx">返回</button></div><p class="sub">聲望代表你的職人名氣，不是賺了多少錢。不會因為沒上線而減少。</p>
+  <p class="sub">怎麼累積：${REPCFG.how}</p><div class="list">${REPCFG.t.map((t,i)=>`<div class="item" style="opacity:${i<l?1:.6}"><span style="font-size:20px">${i<l?'✦':'○'}</span><div class="t"><b>Lv${i+1}・${t}</b><small>${REPCFG.unl[i]}${i>=REPCFG.max?'':i>0?`・需要聲望 ${REPCFG.need[i]}`:''}</small></div></div>`).join('')}</div>
+  ${l>=2?`<h3 style="margin:14px 0 4px">📒 熟客名冊</h3>${regBook()}`:`<p class="sub" style="margin-top:12px">📒 熟客名冊：聲望 Lv2 開放</p>`}`);
+  $('rpx').onclick=back||closeSheet}
+function regBook(){const e=Object.entries(S.custN||{}).filter(([n])=>n!=='常客').sort((a,b)=>b[1]-a[1]);
+  return e.length?`<div class="list">${e.map(([n,v])=>{const c=custOf(n);const h=Math.min(5,Math.ceil(v/2));return `<div class="item"><span style="font-size:22px">${v>=3?'💛':'🤍'}</span><div class="t"><b>${n}</b><small><span class="hearts">${'♥'.repeat(h)}${'♡'.repeat(5-h)}</span>　來過 ${v} 次${c&&c.h?`・常常${c.h}`:''}</small></div></div>`}).join('')}</div>`:'<p class="sub">還沒有客人。</p>'}
+
+/* ---------- 魔藥展示架：自己選作品放上去，放著的不會被賣掉或用掉 ---------- */
+const SHOWCFG={slots:3,repLv2:2};
+const showSlots=()=>SHOWCFG.slots+(repLv()>=2?SHOWCFG.repLv2:0);
+function showPut(key){if(!(S.pots[key]>0))return;S.show=S.show||[];if(S.show.length>=showSlots()){toast('展示架滿了，先收回一瓶');return}
+  const [id]=key.split(':'),b=((S.pr||{})[id]||{}).best||{};S.pots[key]--;S.show.push({key,day:S.day,sc:b.sc||null,use:b.use||null,m:b.m||null});save()}
+function showTake(i){const e=(S.show||[])[i];if(!e)return;S.pots[e.key]=(S.pots[e.key]||0)+1;S.show.splice(i,1);save()}
+function showBottle(e,i){const [id,st]=e.key.split(':'),t=potTier(e.key),pf=(S.perf||{})[id]||{},cls=t===100?(pf.nat?'nat':'mag'):t?'hi':'';
+  return `<button class="shb ${cls}" data-shi="${i}">${potIcon(id,46)}${cls==='mag'?'<i class="shst">✦</i><i class="shst b">✧</i>':''}<small>${potDef(id).n}</small></button>`}
+function openShowcase(back){S.show=S.show||[];const n=showSlots(),sh=S.show;
+  const cand=Object.entries(S.pots).filter(([k,v])=>v>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).ae).sort((a,b)=>(potTier(b[0])-potTier(a[0]))||(+b[0].split(':')[1]-+a[0].split(':')[1]));
+  openSheet(`<div class="labhd"><h2>🧪 魔藥展示架</h2><button class="btn ghost sm" id="shx">返回</button></div><p class="sub">挑幾瓶最得意的作品放上來。放在架上的魔藥不會被賣掉或用掉，隨時可以免費換。</p>
+  <div class="shelfv">${[0,1].map(r=>`<div class="shrow">${Array.from({length:Math.ceil(n/2)},(_,j)=>{const i=r*Math.ceil(n/2)+j;if(i>=n)return '';return sh[i]?showBottle(sh[i],i):'<span class="shb empty">＋</span>'}).join('')}</div>`).join('')}</div>
+  <p class="sub" style="text-align:center">${sh.length} / ${n} 格${repLv()<2?'・商店聲望 Lv2 多 2 格':''}</p>
+  <h3 style="margin:12px 0 4px">放上展示架</h3><div class="list">${cand.length?cand.map(([k,v])=>`<button class="item" data-shp="${k}" style="text-align:left;color:inherit"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],34)}</span><div class="t"><b>${potName(k)} ×${v}</b><small>${'★'.repeat(+k.split(':')[1])}${perfStamps(k.split(':')[0])}</small></div><span class="btn ghost sm">放上去</span></button>`).join(''):'<p class="sub">背包裡沒有可以展示的魔藥。</p>'}</div>`);
+  $('shx').onclick=back||closeSheet;
+  $('panel').querySelectorAll('[data-shp]').forEach(b=>b.onclick=()=>{showPut(b.dataset.shp);openShowcase(back)});
+  $('panel').querySelectorAll('[data-shi]').forEach(b=>b.onclick=()=>showInfo(+b.dataset.shi,back))}
+function showInfo(i,back){const e=S.show[i];if(!e)return;const [id,st]=e.key.split(':'),d=potDef(id),t=potTier(e.key),pf=(S.perf||{})[id]||{};
+  openSheet(`<div class="labhd"><h2>${d.n}</h2><button class="btn ghost sm" id="sx">返回</button></div><div class="shinfo"><div class="${t===100?'pglow':''}">${potIcon(id,90)}</div><div>
+  <p><span class="stars">${'★'.repeat(+st)}</span> ${t?`<b style="color:#9a6a1e">${PERFCFG.tierN[t]}</b>`:''}</p>${perfStamps(id)?`<p class="sub">${['nat','mag'].filter(k=>pf[k]).map(k=>`${PERFCFG.stamp[k][0]} ${PERFCFG.stamp[k][1]}（第 ${pf[k]} 天）`).join('<br>')}</p>`:''}
+  <p class="sub">${e.sc?`最佳品質 ${e.sc} 分`:''}${e.use?`<br>配方：${e.use.map(k=>ING(k).n).join('＋')}${e.m&&METHODS[e.m]?'・'+METHODS[e.m].n:''}`:''}<br>第 ${e.day} 天放上展示架</p><p class="sub">${d.d||''}</p></div></div>
+  <div class="row"><button class="btn ghost" id="stake">收回背包</button></div>`);
+  $('sx').onclick=()=>openShowcase(back);$('stake').onclick=()=>{showTake(i);openShowcase(back)}}
 
 /* ---------- 客人 ---------- */
 function todaysCustomers(){
@@ -1911,11 +1962,11 @@ function openDoor(){
   const hint=c.want==='combo'?`要${comboTxt(c)}。主副屬性對了就可以，配方你自己決定。`:c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。筆記裡有它的屬性：${profTxt(potDef(c.want).pk)}`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……也許需要「${wp.k.map(a=>ATTR[a]).join('」和「')}」？`;
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
   const pots=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).form);
-  openSheet(`<h2>${c.n}</h2><p>${line}</p><p class="sub">白貓小聲說：「${hint}」</p><p class="sub">要給什麼魔藥？給對了，對方會付雙倍。沒有合適的，可以先去實驗桌做，再回來開門。</p>
+  openSheet(`${repBar()}<h2>${c.n}</h2><p>${line}</p><p class="sub">白貓小聲說：「${hint}」</p><p class="sub">要給什麼魔藥？給對了，對方會付雙倍。沒有合適的，可以先去實驗桌做，再回來開門。</p>
   <div class="list">${pots.length?pots.map(([k,n])=>{const st=+k.split(':')[1];return `<button class="item" data-give="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b>${c.want==='combo'?(a=>a[0]===c.main&&a[1]===c.sub?'<small class="cfit">✓ 主副屬性都對</small>':a[0]===c.main?'<small class="cnear">主屬性對了</small>':'')(potAttrs(k.split(':')[0])):''}</div><span class="stars">${'★'.repeat(st)}</span></button>`}).join(''):'<p class="sub">背包裡沒有能給的魔藥。</p>'}</div>
   ${giftHTML()}
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="later">「請稍等，我去做。」</button><button class="btn ghost" id="sorry">「抱歉，幫不上忙。」</button></div>`);
-  $('later').onclick=()=>{closeSheet();openLab()};
+  $('later').onclick=()=>{closeSheet();openLab()};$('repb').onclick=()=>openRep(openDoor);
   $('panel').querySelectorAll('[data-give]').forEach(b=>b.onclick=()=>give(c,b.dataset.give));
   $('panel').querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>giftPot(c,b.dataset.gift));
   $('sorry').onclick=()=>{S.cust.shift();passTime(10);save();closeSheet();say(c.n,'「沒關係，下次再來。」')};
@@ -1938,6 +1989,7 @@ function give(c,key){
   if(S.my&&S.my[id])S.my[id].sold=(S.my[id].sold||0)+1;
   S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
+  {const G=REPCFG.gain,tr=potTier(key);let rp=right?G.right:G.near,why=[];if(cExact){rp+=G.combo;why.push('主副屬性都對')}if(tr&&right){rp+=G.tier[tr];why.push(PERFCFG.tierN[tr])}if(c.want==='hidden'||c.want==='midnight'){rp+=G.rare;why.push('特別的客人')}if(S.custN[c.n]===3){rp+=G.regular;why.push(c.n+'成了熟客')}repGain(rp,why.join('、'))}
   if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>toast(`收藏家多送了 ◆ ${g} 魔晶石當謝禮`),800)}
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   gainExp(12);save();closeSheet();
@@ -2752,7 +2804,7 @@ function clBoxRefresh(){
 
 function openProfile(){
   const t=myT(),rk=trank();
-  openSheet(`<h2>${call()}</h2><p class="sub">${S.lv>=10?'正式居民':S.lv>=4?'見習魔法師':'異世界旅人'}・Lv.${S.lv}・${GENDERS[S.gender]}<br>冒險者階級：${rankName()}（低語森林 ${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS} 關）</p>
+  openSheet(`<h2>${call()}</h2><p class="sub">${S.lv>=10?'正式居民':S.lv>=4?'見習魔法師':'異世界旅人'}・Lv.${S.lv}・${GENDERS[S.gender]}<br>冒險者階級：${rankName()}（低語森林 ${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS} 關）</p>${S.fixed&&S.fixed[0]?repBar():''}
   ${t?`<div class="item" style="display:block"><b style="color:var(--gold)">天賦：${t.n}（第 ${rk} 階）</b>
   <div class="list" style="margin-top:8px">${t.e.map((e,i)=>`<div style="opacity:${i<rk?1:.45}">${i<rk?'✦':'○'} 第 ${i+1} 階${i===0?'':`（Lv.${i===1?4:7}）`}：${e}</div>`).join('')}</div>
   ${rk<3?`<p class="sub" style="margin:8px 0 0">下次覺醒：Lv.${rk===1?4:7}</p>`:''}</div>`:''}
@@ -4037,7 +4089,7 @@ function giftHTML(){if(skLv('alc')<4)return '';const g=Object.entries(S.pots).fi
   return `<p class="sub" style="margin-top:10px">🎁 或者，送一瓶 3★ 魔藥當禮物（不收錢，對方會回禮）：</p><div class="row">${g.map(([k,n])=>`<button class="btn ghost sm" data-gift="${k}">${potIcon(k.split(':')[0],20)} ${potName(k)} ×${n}</button>`).join('')}</div>`}
 function giftPot(c,key){if(!(S.pots[key]>0))return;S.pots[key]--;S.cust.shift();passTime(15);
   const m=randMut(),n=Math.random()<.35?2:1;S.seeds[m]=(S.seeds[m]||0)+n;track('gift');fst('gift',{n:c.n,pot:potName(key)});
-  skGain('alc',SKILL.alc.xp.gift);save();closeSheet();
+  skGain('alc',SKILL.alc.xp.gift);repGain(REPCFG.gain.gift,'送禮');save();closeSheet();
   say(c.n,`「送、送我的？……${pick(['那這個給你，是我在路邊撿到的，一直捨不得種。','謝謝。這是我們家院子裡長出來的怪種子，給你。','我沒有錢買這麼好的藥……那，這個請收下。'])}」<br>得到 <b class="gold">${PL(m).n}種子 ×${n}</b>`)}
 
 /* ---- 花園：採收、變異、育苗床、雜交 ---- */
