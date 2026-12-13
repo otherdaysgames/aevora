@@ -282,7 +282,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .tshop:active .tsign{transform:scale(.94)}.tbadge{position:absolute;top:-4px;right:-6px;background:#d9534f;color:#fff;font-style:normal;font-weight:800;border-radius:50%;width:18px;height:18px;font-size:12px;display:grid;place-items:center}
 .tmtip{text-align:center}
 .shhd{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.shhd h2{margin:0}.tsign.big{width:58px;height:58px;font-size:30px;flex:none;margin-top:8px}
-.shown{margin:2px 0 0;display:flex;align-items:center;gap:6px;font-size:14px}.shav{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff6e6;border:1px solid var(--line);font-size:17px}
+.shown{margin:2px 0 0;display:flex;align-items:center;gap:6px;font-size:14px}.shav{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff6e6;border:1px solid var(--line);font-size:17px}.shav.pic{width:56px;height:56px;object-fit:cover;padding:0;box-shadow:0 1px 3px #0002}
 .shsay{margin:6px 0 10px;padding:9px 12px;border-radius:14px;background:#fffaf0;border:1px solid var(--line);position:relative}.shsay::before{content:'';position:absolute;top:-7px;left:26px;border:7px solid transparent;border-top:0;border-bottom-color:var(--line)}
 .shh{margin:12px 0 6px;font-size:15px}.item.soon{opacity:.62}.shfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:12px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#f6eedd00,#f6eedd 30%);z-index:2}
 .resbtns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:8px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#f6eedd00,#f6eedd 30%);z-index:2}
@@ -1171,7 +1171,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.24'};
+const BUILD={devAllowed:true,ver:'v0.65.25'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2657,7 +2657,8 @@ function tvBind(){const vp=$('tvvp');let last=null,dist=0,down=0;
   vp.onwheel=e=>{e.preventDefault();const r=vp.getBoundingClientRect();tvZoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)};
   vp.ondblclick=e=>{const r=vp.getBoundingClientRect();if(TV.s>TV.s0*1.2)tvFit();else tvZoom(2.2,e.clientX-r.left,e.clientY-r.top)};
   window.removeEventListener('resize',tvFit);window.addEventListener('resize',()=>{if(townIsOpen())tvFit()})}
-function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}"><span class="tsign big">${t.sg}</span><div><h2>${t.n}</h2>${t.own?`<p class="shown"><span class="shav">${t.oi}</span><b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
+const NPCIMG={bakery:'mary',seeds:'yaya',oak:'barton',books:'ed',paw:'coco',post:'pipi',moon:'hood'};
+function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}"><span class="tsign big">${t.sg}</span><div><h2>${t.n}</h2>${t.own?`<p class="shown">${USE_ART&&NPCIMG[k]?`<img class="shav pic" src="assets/npc_${NPCIMG[k]}.webp" alt="">`:`<span class="shav">${t.oi}</span>`}<b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
 const shopFoot=`<div class="row shfoot"><button class="btn ghost" id="totown">← 回到小鎮</button><button class="btn ghost" id="tohome">回到小屋</button></div>`;
 const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${ic}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
 function openShop(k,keepSay){townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
