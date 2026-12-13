@@ -781,6 +781,16 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .bar{background:linear-gradient(#4a3628,#3a281b);box-shadow:0 2px 0 #2a1d16}
 .acts .act{background:linear-gradient(#6a4a33,var(--wood))!important;border-color:#2a1d16;box-shadow:0 3px 0 var(--wood2),inset 0 1px 0 #ffffff22;color:#F7F1E8}
 .acts .act:disabled,.acts .act[data-lock]{opacity:.55}
+/* v0.55 A 古典羊皮紙按鈕 */
+.acts .act{--ink:#4a3122;--warm:#4a3122;--soft:#8a6a4a;--gold:#c08a3e;--card:#f8efdc;--line:#dcc7a2;color:#4a3122;
+background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100%)!important;border:1px solid #d9c29b!important;box-shadow:0 2px 6px #6b4a2a1f,inset 0 0 0 1px #fffaf099!important;border-radius:16px;font-weight:600;letter-spacing:.04em}
+.acts .act:active{transform:translateY(1px);box-shadow:0 1px 3px #6b4a2a22!important}
+.acts .act span{font-size:24px;height:30px;display:flex;align-items:center;justify-content:center}
+.acts .act .uiic{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 1px #6b4a2a33)}
+.daybar .act .uiic{width:24px;height:24px}.daybar .act span{height:24px;font-size:18px}
+.acts .act.new{border-color:#c9a25c!important;box-shadow:0 0 0 2px #e6b66a55,0 2px 6px #6b4a2a1f!important}
+.acts .act[data-lock]{opacity:.5;filter:grayscale(.4)}
+
 .goal{background:#fbf0d8;border-color:#d9b778}
 .goal span{color:#9a6a2a}
 .bub{color:#F7F1E8}
@@ -1063,7 +1073,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.54.0'};
+const BUILD={devAllowed:true,ver:'v0.55.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6130,12 +6140,15 @@ function render(){
   $('goal').innerHTML=`<span>✦ 目標</span>${g.t}`;
   if(S.lastGoal!==g.id){S.lastGoal=g.id;say('白貓',g.cat,g.cat);save()}
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
-  $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?i:'🔒'}</span>${n}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>📖</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>☀️</span><span>🌙</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>🛏️</span>提早休息</button></div>`;
+  $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):'🔒'}</span>${n}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>☀️</span><span>🌙</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x[0]===b.dataset.a);if(b.dataset.a==='sleep')earlyRest();else if(b.dataset.a==='journal')openJournal();else if(a&&a[3])a[4]();else if(a)say('白貓',LOCKHINT[a[0]]||'「還沒到時候。」')});
   $('me').onclick=openProfile;
   catUnlockCheck();if(!catNameCheck())loginHintCheck();
 }
 
+/* 首頁功能圖示：美術到了就把 key 加進 UI_HAVE（檔名 assets/ui_<key>.webp，1024² 透明背景水彩），沒有的先用 emoji */
+const UI_HAVE=[];
+const uiIc=(k,e)=>USE_ART&&UI_HAVE.includes(k)?`<img class="uiic" src="assets/ui_${k}.webp" alt="">`:e;
 /* ---------- 開場 ---------- */
 let tmpName='',tmpG=4,tmpAsk=false;
 function startIntro(){
