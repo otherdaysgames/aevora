@@ -418,6 +418,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .act.fglow{border-color:#d9b778;box-shadow:0 0 0 2px #e8cf8f66,0 0 14px #f0d79a88;animation:fglow 2.6s ease-in-out infinite}@keyframes fglow{50%{box-shadow:0 0 0 2px #e8cf8f99,0 0 20px #f3dea8cc}}.act .fnot{font-size:10px;color:#b0862f;line-height:1}
 .priest{background:linear-gradient(#f4eefb,#efe7f7);border:1px solid #cdbde3;border-radius:12px;padding:9px 12px;margin:6px 0 10px;font-size:14px;color:#4a3c5e}.priest b{display:block;color:#6d5596;font-size:13px}.priest small{display:block;font-size:11px;color:#8b7ca3;margin-top:2px}
 #hrow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 12px 6px;min-width:0}#hrow>*{margin:0!important;min-width:0}#hrow #ptrib{flex:none;font-size:12px;padding:4px 10px}
+.gopen{animation:gfade 1.4s ease-in forwards}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
 #fatebox{min-width:0;flex:0 1 auto}.fateln{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;border:1px solid #e2cf9f;background:#fbf4e2;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;color:#5a4632}.fateln b{color:#8a5f1f;flex:none}.fateln span{color:#6b5a42;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}.fateln em{flex:none;font-style:normal;font-size:11px;color:#6f8c53;border:1px solid #b9cba0;border-radius:999px;padding:0 7px}.fateln em.used{color:#9a8a74;border-color:#d3c6ae}.fateln.none em{color:#b0862f;border-color:#e2c983}
 .fatemorn{text-align:center}.fatemorn .row{justify-content:center}
 .act.new{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77833}
@@ -1162,7 +1163,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.4'};
+const BUILD={devAllowed:true,ver:'v0.65.5'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1480,7 +1481,7 @@ function sceneSVG(){
   const cat=S.catSill
     ?`<g class="hot" data-h="cat"><ellipse cx="88" cy="112" rx="26" ry="6" fill="#0003"/><path d="M66 110 q0 -22 22 -22 q22 0 22 22z" fill="#f7f1e8"/><path d="M72 92 l4 -12 l7 9z M94 89 l7 -9 l4 12z" fill="#f7f1e8"/><circle cx="82" cy="97" r="2" fill="#302A48"/><circle cx="94" cy="97" r="2" fill="#302A48"/><path d="M108 108 q16 -2 10 -16" stroke="#f7f1e8" stroke-width="5" fill="none" stroke-linecap="round"/><rect class="hl" x="60" y="76" width="66" height="40" rx="8" fill="#fff"/></g>`
     :`<g class="hot" data-h="cat"><ellipse cx="300" cy="250" rx="24" ry="5" fill="#0003"/><path d="M280 250 q0 -14 20 -14 q20 0 20 14z" fill="#f7f1e8"/><path d="M284 240 l3 -9 l6 6z M310 237 l6 -6 l3 9z" fill="#f7f1e8"/><path d="M292 243 q3 2 6 0 M304 243 q3 2 6 0" stroke="#302A48" stroke-width="1.5" fill="none"/><rect class="hl" x="274" y="226" width="54" height="30" rx="8" fill="#fff"/></g>`;
-  const parcel=S.parcel?`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="16" ry="2.6" fill="#0003"/><rect x="319" y="228" width="24" height="18" rx="2.5" fill="#d9b48a"/><rect x="319" y="228" width="24" height="5" rx="2" fill="#e8c9a0"/><rect x="319" y="240" width="24" height="6" rx="2" fill="#c39a6e" opacity=".55"/><path d="M331 228 v18 M319 236.5 h24" stroke="#f3e6cf" stroke-width="2.2"/><path d="M331 228 c-5 -6 -9 -2 -5 1 M331 228 c5 -6 9 -2 5 1" stroke="#e9a3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="331" cy="228" r="1.6" fill="#e9a3a8"/>${spark(344,224,1)}<rect class="hl" x="314" y="220" width="34" height="30" rx="4" fill="#fff"/></g>`:'';
+  const parcel=S.parcel?(USE_ART?`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="15" ry="2.6" fill="#0003"/><image class="gbox" href="assets/gift_closed.webp" x="317" y="217.5" width="28" height="29.9"/>${spark(345,220,1)}<rect class="hl" x="314" y="214" width="34" height="36" rx="4" fill="#fff"/></g>`:`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="16" ry="2.6" fill="#0003"/><rect x="319" y="228" width="24" height="18" rx="2.5" fill="#d9b48a"/><rect x="319" y="228" width="24" height="5" rx="2" fill="#e8c9a0"/><rect x="319" y="240" width="24" height="6" rx="2" fill="#c39a6e" opacity=".55"/><path d="M331 228 v18 M319 236.5 h24" stroke="#f3e6cf" stroke-width="2.2"/><path d="M331 228 c-5 -6 -9 -2 -5 1 M331 228 c5 -6 9 -2 5 1" stroke="#e9a3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="331" cy="228" r="1.6" fill="#e9a3a8"/>${spark(344,224,1)}<rect class="hl" x="314" y="220" width="34" height="30" rx="4" fill="#fff"/></g>`):'';
   if(USE_ART){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
@@ -1702,7 +1703,8 @@ function hot(h){
     if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);toast(`包裹裡是 ${p.v} 金幣`)}
     else if(p.t==='seed'){S.seeds[p.v]=(S.seeds[p.v]||0)+2;toast(`包裹裡是 2 包${PLANTS[p.v].n}種子`)}
     else{S.inv[p.v]=(S.inv[p.v]||0)+2;toast(`包裹裡是 2 份${PLANTS[p.v].n}`)}
-    say('','包裹上沒有署名，只畫了一個小小的貓爪印。');save();render();
+    say('','包裹上沒有署名，只畫了一個小小的貓爪印。');save();
+    const gb=document.querySelector('[data-h=parcel] .gbox');if(gb){gb.setAttribute('href','assets/gift_open.webp');gb.setAttribute('x','313');gb.setAttribute('y','215.4');gb.setAttribute('width','35.3');gb.setAttribute('height','31.6');gb.closest('g').classList.remove('hot');gb.closest('g').classList.add('gopen');setTimeout(render,1400)}else render();
   }
 }
 window.__close=closeSheet;
@@ -3443,7 +3445,7 @@ const SPACES={home:{n:'魔法小屋',d:'生活與陪伴',open:1},workshop:{n:'�
 const roomSet=r=>{S.rooms=S.rooms||{};S.rooms[r]=S.rooms[r]||{set:{}};return S.rooms[r].set};
 /* 某個位置現在擺的家具：玩家選過的優先；null = 收起；沒選過 = 擁有的第一件 */
 const BOOKS={
-  b1:{n:'低語森林植物誌',img:'book1',g:150,tag:'自然觀察・植物收藏',pg:[
+  b1:{n:'低語森林植物誌',img:'book1',g:600,tag:'自然觀察・植物收藏',pg:[
     {t:'這本筆記屬於一位在森林裡「迷路」了四十年的植物學家。<br><br>不是因為找不到路，而是每次看到新的東西，就忘了要回家。'},
     {h:'角角菇',t:'頭上長著三個小角，夜裡會發出淡淡的光。聽說牠們喜歡聽故事。<br><br>我試過念植物學講義給牠們聽。第二天，整片菇都躲進了落葉底下。'},
     {h:'月蘿蔔・雲高麗',t:'月蘿蔔：滿月前一晚最甜。拔起來的時候，土裡會留下一個小小的月牙。<br><br>雲高麗：葉子輕得像雲。風大的日子，記得壓一顆小石頭。我有一顆飛走了，到現在還沒找回來。'},
@@ -3452,7 +3454,7 @@ const BOOKS={
     {h:'森林的傳聞',t:'森林裡的老樹會在夜裡交換消息，所以這裡才叫「低語森林」。<br><br>如果你在森林裡聽見有人叫你的名字，別急著回頭。先數到三。大部分時候，那只是鈴鈴草在學人說話。',mn:'數到三也沒用，它會數到四。—— 某位不願具名的魔藥師'},
     {h:'速寫',sk:'三隻角角菇排排站，最右邊那隻比較矮。',t:'旁邊寫著：「牠不是矮，是在蹲。」',note:'畫得不像。角角菇的角比較圓。'},
     {t:'最後一頁寫著：「植物不會說話，但它們會記得是誰照顧過自己。」<br><br>書頁之間，夾著一枚用乾燥森林花葉做的書籤。葉脈還看得很清楚，像一張小小的地圖。',keep:'leaf'}]},
-  b2:{n:'月亮的十二種面貌',img:'book2',g:250,tag:'地方傳說・過去的小故事',pg:[
+  b2:{n:'月亮的十二種面貌',img:'book2',g:680,tag:'地方傳說・過去的小故事',pg:[
     {t:'書裡記了十二種月亮。作者說，月亮每天都換一張臉，只是我們很少抬頭。'},
     {h:'新月・眉月・上弦月',t:'新月：什麼都看不見的夜晚，最適合許願。<br><br>眉月：細細的一彎，像有人在天上偷偷笑了一下。<br><br>上弦月：一半亮，一半暗。老一輩的人說，這時候調的藥最穩。'},
     {h:'盈凸月・滿月',t:'盈凸月：還差一點點就圓了。森林裡的人說，這時候最適合把吵架的話收回來。<br><br>滿月：森林裡的東西都醒著。',note:'滿月的晚上我也醒著。不是因為月亮。是因為你在打呼。'},
@@ -3462,14 +3464,14 @@ const BOOKS={
     {h:'雙影月・紅月・回聲月',t:'雙影月：湖裡的月亮比天上的亮。這種夜晚，別對著湖許願，湖會當真。<br><br>紅月：一百年才一次。看見的人會整晚睡不著。<br><br>回聲月：只在別人想起你的時候出現。'},
     {h:'鐘錶匠',t:'小鎮東邊住過一位鐘錶匠。他每天晚上都爬上屋頂，把月亮的樣子畫在本子上，一畫就是三十年。<br><br>有人問他為什麼，他說：「時鐘告訴我現在幾點，月亮告訴我日子還在往前走。」<br><br>後來他的店不見了，沒有人記得是哪一年。只有這本書還記得他。'},
     {t:'書頁裡夾著一枚郵票，印著河上漂滿燈籠的滿月。面額那一欄寫著「滿月祭紀念」，背面的膠早就乾了。<br><br>這種郵票，現在已經沒有人在印了。',keep:'stamp'}]},
-  b3:{n:'白貓的祕密',img:'book3',g:200,tag:'傲嬌習性・幽默生活觀察',pg:[
+  b3:{n:'白貓的祕密',img:'book3',g:480,tag:'傲嬌習性・幽默生活觀察',pg:[
     {t:'我和一隻&#30333;貓一起生活了好幾年。以下是我整理出來的觀察。<br><br>結論先說：我到現在還是不太懂牠。',note:'你當然不懂。'},
     {t:'&#30333;貓不喜歡被叫醒，但很喜歡被等待。<br><br>牠們會把最喜歡的東西藏在你看不到的地方，然後假裝不知道。',note:'……我沒有藏東西。'},
     {t:'當&#30333;貓背對著你坐下，並不代表牠討厭你。<br><br>有時只是希望你主動靠近，但又不願意承認。',note:'亂講。背對你是因為窗外比較好看。'},
     {t:'&#30333;貓很少承認自己想念誰。<br><br>牠們通常會改口說肚子餓了。',note:'……這一頁，勉強算對。'},
     {t:'如果&#30333;貓盯著空空的角落看，別擔心，牠只是在跟老朋友打招呼。<br><br>&#30333;貓記得的事，比牠們願意說的多。',note:'有些事不說，是因為還想不起來。'},
     {t:'最後，如果有一天&#30333;貓願意睡在你腳邊，那就代表你被選中了。<br><br>恭喜你。以後你的床只剩一半。',note:'這個作者根本不懂貓。……除了第四頁。',cat:1}]},
-  b4:{n:'異世界旅行手札',img:'book4',g:300,tag:'私人日記・旅行紀念物',pg:[
+  b4:{n:'異世界旅行手札',img:'book4',g:880,tag:'私人日記・旅行紀念物',pg:[
     {t:'這本手札的主人沒有寫下名字。<br><br>第一頁只有一句：「給下一個要出發的人。」'},
     {h:'晨霧小鎮',t:'晨霧小鎮的早上，霧會在麵包店門口停一下，好像也想聞聞剛出爐的味道。<br><br>我在那裡吃了三天的甜甜圈。店主每次都多給一個，說是「烤多了」。<br><br>我想付錢，她總說「下次再說」。我把硬幣偷偷塞在櫃台下，第二天，它們又出現在我的外套口袋裡。'},
     {h:'海邊小鎮',t:'海邊的燈塔每天晚上換一種顏色。守燈塔的老人說，這樣出海的人才分得出哪一天是哪一天。<br><br>港口的風很鹹，連信紙都帶著海的味道。'},
@@ -3479,7 +3481,7 @@ const BOOKS={
     {h:'沒有寫完的一頁',t:'明天就要離開小鎮了。<br><br>還有一件事情想告訴她，希望我有足夠的勇氣……'},
     {blank:1,t:''},
     {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻陶瓷貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的白瓷貓，尾巴缺了一角。',keep:'pcat'}]},
-  b5:{n:'古老魔藥師的筆記',img:'book5',cov:'assets/bookcov_b5.webp',g:350,tag:'魔藥學・隱藏配方',pg:[
+  b5:{n:'古老魔藥師的筆記',img:'book5',cov:'assets/bookcov_b5.webp',g:1200,tag:'魔藥學・隱藏配方',pg:[
     {t:'一位魔藥師的研究筆記。字很潦草，有好幾頁沾著來路不明的紫色污漬。'},
     {h:'研究心得',t:'好的魔藥沒有唯一的答案。同樣是療癒，可以溫柔，也可以明亮。<br><br>主屬性決定它是什麼，副屬性決定它像誰。<br><br>另外，把月蘿蔔泡在牛奶裡一晚，第二天會變成藍色。',mn:'這段根本不是真的。我試過了。—— 某位不願具名的魔藥師'},
     {h:'失敗實驗',t:'第 47 號：想做出讓人跑得更快的藥。喝的人確實跑得很快——倒著跑。<br><br>第 52 號：會唱歌的泥漿。它只會唱一首歌，而且走音。'},
@@ -3487,7 +3489,7 @@ const BOOKS={
     {h:'沒有用的小魔法',t:'・讓茶永遠保持剛好入口的溫度。<br>・讓襪子自己找到另一隻。<br>・讓雨滴落地時發出鈴聲。<br><br>以上，沒有人願意付錢。'},
     {h:'第 88 號',t:'「這瓶魔藥不能療傷，也不能讓人長生不老。唯一的成果，是我家的貓突然戴上了一頂蘑菇帽。<br><br>牠似乎很滿意。」'},
     {h:'蘑菇幻裝露',t:'角角菇三份，用星辰結晶。<br>攪拌的時候，心裡想著一頂帽子。<br><br>最後一頁寫著：「記得讓&#30333;貓聞一聞。」',rec:'mushhat'}]},
-  b6:{n:'寫給異世界的詩',img:'book6',g:400,tag:'詩歌・私人書信',pg:[
+  b6:{n:'寫給異世界的詩',img:'book6',g:800,tag:'詩歌・私人書信',pg:[
     {t:'這本詩集沒有作者的名字。<br><br>有些詩像寫給故鄉，有些像寫給一個很重要的人。'},
     {h:'〈小屋〉',t:'門沒有上鎖，<br>因為等的人，<br>總有一天會回來。'},
     {h:'〈花園〉',t:'今天種下的，<br>明天不一定發芽。<br>但土會記得。'},
