@@ -893,6 +893,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .goal{background:#fbf0d8;border-color:#d9b778}
 .goal span{color:#9a6a2a}
 .bub{color:#F7F1E8}
+/* v0.65.36 夢境泡泡改成米色卡片（跟收穫卡同風格） */
+.bub.lt{width:31%;aspect-ratio:auto;min-height:128px;border-radius:16px;border:1.5px solid #e3cfa6;background:#fbf6ec;color:#4a3524;box-shadow:0 2px 8px #8a6a4022;padding:10px 4px 8px;justify-content:flex-start;gap:6px}
+.bub.lt b{font-size:13.5px;font-weight:600;line-height:1.25}
+.seedic{position:relative;display:inline-block;width:36px;height:36px}.seedic>img:first-child{width:36px;height:36px;object-fit:contain}.seedic>:last-child{position:absolute;right:-6px;bottom:-4px}
 /* v0.6 白貓奇遇與旅行 */
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
@@ -1172,7 +1176,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.35'};
+const BUILD={devAllowed:true,ver:'v0.65.36'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2807,7 +2811,7 @@ function sleep(early,ptSkip){
   if(!ptSkip&&ptRemind(()=>sleep(early,1)))return;
   const pool=shuf(DREAMS.slice()).slice(0,3);if(pbOn('dream'))pool.push({k:'potdream',n:'魔藥帶來的夢',i:'💫',type:'potion'});
   openSheet(`<h2>今晚，你會夢見什麼？</h2><p class="sub">${early?'你提早上床，眼皮越來越重……':'夜深了，你不知不覺在椅子上睡著。白貓幫你蓋了條毯子。'}<br>選擇一個夢境，進入今晚的故事。</p>
-  <div class="bubbles">${pool.map((d,i)=>`<button class="bub" data-d="${i}"><span>${drIc(d,56)}</span><b>${d.n}</b></button>`).join('')}</div>`);
+  <div class="bubbles">${pool.map((d,i)=>`<button class="bub${USE_ART&&DREAMIMG[d.k]?' lt':''}" data-d="${i}"><span>${drIc(d,64)}</span><b>${d.n}</b></button>`).join('')}</div>`);
   $('panel').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
     $('panel').querySelectorAll('[data-d]').forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity='.2'});
     b.classList.add('pop');
@@ -3546,7 +3550,7 @@ function lootHtml(rw){
   if(rw.paw)it.push(`${USE_ART&&ART.paw?`<img src="${ART.paw}" alt="" style="width:30px;height:30px;object-fit:contain">`:'<span style="font-size:26px">🐾</span>'}<b>${rw.paw}</b><small>貓咪幣</small>`);
   for(const [k,n] of Object.entries(rw.food||{}))it.push(`<span style="font-size:26px">${CATFOOD[k].i}</span><b>${n}</b><small>${CATFOOD[k].n}</small>`);
   for(const [k,n] of Object.entries(rw.inv||{}))it.push(`${plantIcon(k,34)}<b>${n}</b><small>${ING(k).n}</small>`);
-  for(const [k,n] of Object.entries(rw.seeds||{}))it.push(`<span class="seed"></span><b>${n}</b><small>${PLANTS[k].n}種子</small>`);
+  for(const [k,n] of Object.entries(rw.seeds||{}))it.push(`${USE_ART?`<span class="seedic"><img src="assets/garden_seedbag.webp" alt="">${plantIcon(k,20)}</span>`:'<span class="seed"></span>'}<b>${n}</b><small>${PLANTS[k].n}種子</small>`);
   if(rw.furn)it.push(`<span style="font-size:28px">🪑</span><b>1</b><small>${FURN[rw.furn].n}</small>`);
   return `<div class="loots">${it.map((h,i)=>`<div class="loot" style="animation-delay:${i*.12}s">${h}</div>`).join('')}</div>`;
 }
