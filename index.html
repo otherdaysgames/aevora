@@ -1166,7 +1166,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.9'};
+const BUILD={devAllowed:true,ver:'v0.65.10'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2723,7 +2723,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
 }
 
 /* v0.62 書：分頁閱讀、前人批註、Donut 手寫、夾在書裡的紀念品（每件只拿一次） */
-function keepArt(id,sz){sz=sz||56;const A={
+function keepArt(id,sz){sz=sz||56;if(USE_ART&&['leaf','stamp','pcat','letter'].includes(id))return `<img class="keepic" src="assets/keep_${id}.webp" style="width:${sz}px;height:${sz}px;object-fit:contain" alt="">`;const A={
   leaf:`<svg viewBox="0 0 60 80" width="${sz*.75}" height="${sz}"><rect x="12" y="4" width="36" height="72" rx="4" fill="#f3e6c8" stroke="#b89a6a"/><path d="M30 62 C18 46 20 24 30 12 C40 24 42 46 30 62Z" fill="#a8b878"/><path d="M30 14 V62 M30 30 l-7 -5 M30 40 l8 -6 M30 50 l-6 -4" stroke="#6f8048" stroke-width="1.2" fill="none"/><circle cx="30" cy="70" r="2" fill="#b89a6a"/></svg>`,
   stamp:`<svg viewBox="0 0 70 80" width="${sz*.85}" height="${sz}"><rect x="4" y="4" width="62" height="72" fill="#f7efdc" stroke="#c9b48d" stroke-dasharray="3 2" stroke-width="3"/><rect x="11" y="11" width="48" height="58" fill="#2e3a5c"/><circle cx="35" cy="30" r="11" fill="#f7e6a8"/><path d="M11 54 q12 -6 24 0 t24 0 V69 H11Z" fill="#4a6a8a"/><circle cx="22" cy="53" r="2" fill="#f3b85a"/><circle cx="37" cy="56" r="2" fill="#f3b85a"/><circle cx="50" cy="52" r="2" fill="#f3b85a"/></svg>`,
   pcat:`<img src="${ART.cat.sit}" width="${sz}" height="${sz}" style="filter:grayscale(1) brightness(1.15) contrast(.9);object-fit:contain" alt="">`,
