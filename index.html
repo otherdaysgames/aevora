@@ -1172,7 +1172,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.34'};
+const BUILD={devAllowed:true,ver:'v0.65.35'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3200,7 +3200,7 @@ function openProfile(){
   <div class="list" style="margin-top:8px">${t.e.map((e,i)=>`<div style="opacity:${i<rk?1:.45}">${i<rk?'✦':'○'} 第 ${i+1} 階${i===0?'':`（Lv.${i===1?4:7}）`}：${e}</div>`).join('')}</div>
   ${rk<3?`<p class="sub" style="margin:8px 0 0">下次覺醒：Lv.${rk===1?4:7}</p>`:''}</div>`:''}
   <p class="sub" style="margin-top:14px">名字</p><div class="row"><input id="rn" maxlength="10" value="${esc(S.name)}" style="flex:1"><button class="btn ghost" id="rnb">改名</button></div>
-  <div class="item" style="display:block;margin-top:10px"><b>🌱 植物學 Lv${skLv('bot')}　⚗️ 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}${(S.mindTier||0)>=5?'・稱號：魔藥大師':''}</small> <button class="btn ghost sm" id="tonote2">📓 實驗筆記</button></div>
+  <div class="item" style="display:block;margin-top:10px"><b>${skIc(SKILL.bot)} 植物學 Lv${skLv('bot')}　${skIc(SKILL.alc)} 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}${(S.mindTier||0)>=5?'・稱號：魔藥大師':''}</small> <button class="btn ghost sm" id="tonote2">📓 實驗筆記</button></div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="tobd">記憶琉璃珠</button><button class="btn ghost" id="tomus">${uiSm('music','🎵')} 音樂</button><button class="btn ghost" id="toset">⚙ 設定與存檔</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   $('toset').onclick=openSettings;$('tomus').onclick=openMusicPick;$('tobd').onclick=()=>openBeads(openProfile);$('tonote2').onclick=()=>openNote(openProfile);
   $('rnb').onclick=()=>{const v=$('rn').value.trim();if(!v)return;S.name=v;save();render();toast('名字改好了');openProfile()};
