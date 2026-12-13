@@ -1167,7 +1167,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.12'};
+const BUILD={devAllowed:true,ver:'v0.65.13'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3012,7 +3012,9 @@ const lcCushion=()=>`<svg viewBox="0 0 120 84" class="lccsvg"><ellipse cx="60" c
   <path d="M22 24 Q60 16 98 24 Q104 44 98 62 Q60 70 22 62 Q16 44 22 24Z" fill="none" stroke="#D9B778" stroke-width="2" stroke-dasharray="4 4"/>
   <path d="M60 30 l3 8 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z" fill="#D9B778"/>
   <circle cx="12" cy="14" r="4" fill="#D9B778"/><circle cx="108" cy="14" r="4" fill="#D9B778"/><circle cx="12" cy="72" r="4" fill="#D9B778"/><circle cx="108" cy="72" r="4" fill="#D9B778"/></svg>`;
-function openLostCard(){rulesGate('lostcard',lcPlay)}
+function openLostCard(){const nm=catNm();
+  openSheet(`<h2>🃏 今天的命運牌不見了！</h2>${USE_ART?`<div style="text-align:center"><img src="assets/cat_walk.webp" alt="" style="height:110px"></div>`:''}<p>你打開牌盒，最上面那張牌不見了。一團白色的影子從你腳邊溜過去，是${nm}，嘴裡還叼著一張牌。</p><p class="sub">這是今天手札裡的稀有任務「消失的命運牌」。找到${nm}、拿回牌之後，就能照常抽今天的命運牌。沒有這個任務的日子，點命運牌就是一般的抽牌。</p><div class="row"><button class="btn" id="lcgo">去找牠</button><button class="btn ghost" id="lcno">等一下</button></div>`);
+  $('lcgo').onclick=()=>rulesGate('lostcard',lcPlay);$('lcno').onclick=()=>window.__close()}
 function lcPlay(){
   const j=S.journal;const d=j.lc||(j.lc={cat:rnd(3)});d.pos=[0,1,2];d.busy=true;
   const art=USE_ART;
