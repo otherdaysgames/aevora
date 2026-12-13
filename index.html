@@ -229,6 +229,13 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .newstamp{position:absolute;right:-8px;bottom:2px;padding:2px 7px;border:2px solid #b07a32;border-radius:8px;color:#b07a32;background:#fff8e6;font-size:13px;font-weight:800;transform:rotate(-12deg) scale(2);opacity:0;animation:stamp .35s 1.7s ease-in forwards;z-index:3}
 @keyframes stamp{to{opacity:1;transform:rotate(-12deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.popb.cer,.rhs.seq i,.newstamp{animation:none;opacity:1;transform:none}}
+.tmapA{position:relative;height:min(46vh,320px);border-radius:16px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);margin:4px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tmapA::-webkit-scrollbar{display:none}
+.tmin{position:relative;height:100%;aspect-ratio:1672/941}.tmin img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tart{position:absolute;background:none;border:0;padding:0;border-radius:18px;-webkit-tap-highlight-color:transparent;display:flex;align-items:flex-end;justify-content:center}
+.tart:active{background:#fff3}.tart .tlbl{margin-bottom:-6px;padding:2px 9px;border-radius:10px;background:#fbf6ecee;border:1px solid var(--line);font:700 12px inherit;color:var(--ink);white-space:nowrap;box-shadow:0 2px 6px #3a281b33;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.tart .tlbl small{font-size:10px;font-weight:400;color:var(--soft)}.tart.new .tlbl{border-color:#e6c06a;animation:tnew 1.6s ease-in-out infinite}.tart.new .tlbl small{color:#b07a32;font-weight:700}
+.tart.lock{background:radial-gradient(ellipse at 50% 50%,#f3e9d6cc 30%,#f3e9d600 72%)}.tart.lock .tlbl{opacity:.85}
+.tart .tbadge{top:8%;right:20%}
 .tmap{position:relative;height:min(62vh,470px);border-radius:16px;overflow:hidden;background:#efe3c8;border:1px solid var(--line);margin:4px 0 6px}
 .tmbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 60%}.tmveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,#fbf6ecaa,#f3e9d6d9 70%)}
 .tmpath{position:absolute;inset:0;width:100%;height:100%}
@@ -980,7 +987,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.50.0'};
+const BUILD={devAllowed:true,ver:'v0.50.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2006,6 +2013,7 @@ const TOWN={
     hi:()=>pick(['「今天的風，往你家的方向吹喔。」','「每一封信，都會找到它要去的地方。只是有時候比較慢。」','「咕咕。啊，失禮了。」'])},
   moon:{n:'月影奇物店',sg:'🌙',own:'戴兜帽的旅人',oi:'🧙',x:50,y:12,lv:6,col:'#7a6ea8',prep:1}
 };
+const TOWNA={"bakery": [23, 25, 22, 26], "seeds": [49, 18, 18, 22], "oak": [78, 26, 22, 26], "books": [13, 49, 22, 26], "paw": [86, 48, 20, 26], "moon": [23, 73, 22, 26], "post": [79, 76, 24, 26], "plaza": [50, 47, 16, 22]};  /* 地圖美術上的位置 [x%,y%,w%,h%]（town_map.webp 1672×941） */
 const BREADS=['月蘿蔔麵包','雲高麗鹹派','星星番茄小圓餅','鈴鈴草蜂蜜捲','貓尾香草司康','角角菇鄉村麵包'];
 function townOpen(k){const t=TOWN[k];if(!t)return false;if((S.lv||1)>=t.lv)return true;if(t.old&&S.townOld)return true;if(t.cat&&S.catUnl)return true;return false}
 function townNeed(k){const t=TOWN[k];return t.cat?`Lv${t.lv} 或白貓能出門時`:`Lv${t.lv}`}
@@ -2016,11 +2024,15 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
   const spot=k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k]&&S.townV&&k!=='plaza';
     return `<button class="tshop ${o?'':'lock'} ${k==='plaza'?'plaza':''} ${nw?'new':''}" data-ts="${k}" style="left:${t.x}%;top:${t.y}%;--c:${t.col}">
       <span class="tsign">${o?t.sg:'🔒'}</span><b>${t.n.replace('瑪莉奶奶的','')}</b>${o?(t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''):`<small>${townNeed(k)}</small>`}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`};
+  const aspot=k=>{const t=TOWN[k],o=townOpen(k),[x,y,w,h]=TOWNA[k],nw=o&&!S.townSeen[k];
+    return `<button class="tart ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" style="left:${x-w/2}%;top:${y-h/2}%;width:${w}%;height:${h}%"><span class="tlbl">${o?'':'🔒 '}${t.n.replace('瑪莉奶奶的','')}${o?(t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''):`<small>${townNeed(k)}</small>`}</span>${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`};
+  const artMap=USE_ART?`<div class="tmapA" id="tmapA"><div class="tmin"><img src="assets/town_map.webp" alt="">${ks.map(aspot).join('')}<button class="tart" data-ts="plaza" style="left:43%;top:58%;width:14%;height:20%" aria-label="委託告示板"></button></div></div>`:'';
   openSheet(`<div class="wmhead slim"><h3>晨霧小鎮 <small class="wmen">MORNING MIST TOWN</small></h3><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
-  <div class="tmap">${USE_ART?'<img class="tmbg" src="assets/tv_scene_town.webp" alt="">':''}<div class="tmveil"></div>${path}${ks.map(spot).join('')}</div>
-  <p class="sub tmtip">點招牌走進店裡。小鎮會慢慢熱鬧起來，有新的店搬來時會掛上「新開張」。</p>
+  ${artMap}<div class="tmap" ${USE_ART?'style="display:none"':''}>${USE_ART?'<img class="tmbg" src="assets/tv_scene_town.webp" alt="">':''}<div class="tmveil"></div>${path}${ks.map(spot).join('')}</div>
+  <p class="sub tmtip">${USE_ART?'左右滑動看看整個小鎮，點房子走進店裡。':'點招牌走進店裡。'}小鎮會慢慢熱鬧起來，有新的店搬來時會掛上「新開張」。</p>
   <p><button class="btn ghost" id="tback">回到地圖</button></p>`);
   $('tback').onclick=openOut;save();
+  {const m=$('tmapA');if(m)requestAnimationFrame(()=>{m.scrollLeft=(m.scrollWidth-m.clientWidth)/2})}
   $('panel').querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const k=b.dataset.ts;if(!townOpen(k)){toast(`${TOWN[k].n}還沒開張（${townNeed(k)}）`);return}S.townSeen[k]=1;openShop(k)});
 }
 function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}"><span class="tsign big">${t.sg}</span><div><h2>${t.n}</h2>${t.own?`<p class="shown"><span class="shav">${t.oi}</span><b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
