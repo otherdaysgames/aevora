@@ -192,7 +192,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .labc .fires{margin:6px 0 4px;gap:5px}.labc .fire{min-height:0;padding:4px 2px;font-size:13px;line-height:1.2}.labc .fire span{font-size:17px}.labc .fire small{font-size:10px;color:var(--soft);line-height:1.2}
 .labc .pvw.rad{padding:3px 8px;margin:2px 0 4px}.labc .vbars{grid-template-columns:repeat(3,1fr);gap:1px 8px;margin:3px 0}.labc .vb span{width:26px}
 .labc .radr small:not(.radg){display:none}
-.labc .cathint{margin:2px 0;font-size:12px}
+.labc .cathint{margin:2px 0;font-size:12px}.cfit{color:#5b8a4a;font-weight:700}.cnear{color:var(--soft)}.hidclue{background:linear-gradient(90deg,#efe4ff,#fff6dd);color:#5a3f7a}.askcat{margin:2px 0;padding:3px 10px;font-size:12px}
 .labc .jars{display:flex;overflow-x:auto;gap:7px;margin:4px -4px 0;padding:2px 4px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .labc .jar{flex:0 0 84px;scroll-snap-align:start;padding:6px 3px 5px;font-size:13px}.labc .jar svg{width:34px;height:34px}.labc .jar small{font-size:10.5px;line-height:1.25}
 .labc .upcard{margin-top:6px}
@@ -923,7 +923,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.40.0'};
+const BUILD={devAllowed:true,ver:'v0.41.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1016,7 +1016,21 @@ const CUST=[
   {n:'吵架的姐姐',want:'smile',h:'想和好',say:'跟妹妹吵架三天了，想和好又說不出口。'}
 ];
 const TRAVELER={n:'無名旅人',want:'hidden',h:'想要沒人喝過的藥',say:'雨天總讓人想起被忘掉的事。有沒有一瓶……從來沒有人喝過的藥？'};
-const custOf=n=>n===LURECUST.n?LURECUST:n==='無名旅人'?TRAVELER:n==='午夜的客人'?MIDNIGHT:n==='常客'?myCust():CUST.find(x=>x.n===n);
+const custOf=n=>n===LURECUST.n?LURECUST:COMBO.find(x=>x.n===n)?COMBO.find(x=>x.n===n):n==='無名旅人'?TRAVELER:n==='午夜的客人'?MIDNIGHT:n==='常客'?myCust():CUST.find(x=>x.n===n);
+/* 複合屬性需求（user 2026-12-13 第二階段第一步）：主屬性＋副屬性，任何主副屬性對的魔藥都可以（命名、分支、自創）。 */
+const COMBOCFG={chance:.5,minBrew:5,bonus:1.2,near:.7};
+const COMBO=[
+  {n:'失眠的畫家',want:'combo',main:'calm',sub:'dream',h:'想睡得安穩，也想做有顏色的夢',say:'我想好好睡一覺。可以的話，再讓我夢到一點顏色吧，醒來好畫下來。'},
+  {n:'跑山的郵差',want:'combo',main:'vigor',sub:'heal',h:'要有力氣，腳傷也還沒好',say:'今天要跑兩座山送信。腳上的水泡還沒好，可是不能停下來。'},
+  {n:'害羞的詩人',want:'combo',main:'lure',sub:'calm',h:'想讓人喜歡，又怕上台發抖',say:'下週要朗讀我的詩。我想讓大家喜歡它……可是我一站上去就會發抖。'},
+  {n:'占星學徒',want:'combo',main:'myst',sub:'dream',h:'想在夢裡看見星星的祕密',say:'老師說，真正的星象要在夢裡才看得到。有沒有能幫我的藥？'},
+  {n:'園丁爺爺',want:'combo',main:'heal',sub:'calm',h:'腰痠，又睡不安穩',say:'彎腰種了一輩子的花，腰不聽話了。晚上也總是翻來翻去睡不著。'},
+  {n:'舞會的少女',want:'combo',main:'lure',sub:'vigor',h:'想在舞會上發光，還要跳一整晚',say:'今晚是小鎮的舞會！我想讓大家都看見我，而且要跳到最後一首歌。'},
+  {n:'迷路的旅人',want:'combo',main:'myst',sub:'heal',h:'想找回方向，腳也磨破了',say:'我好像一直在繞圈子。腳底磨破了，心裡也有點迷糊。'},
+  {n:'守夜人',want:'combo',main:'vigor',sub:'myst',h:'要整夜清醒，還要看見黑暗裡的東西',say:'我負責看守小鎮的夜晚。最近總覺得黑暗裡有東西在動，可是眼睛一直想閉上。'}];
+function potAttrs(id){const p=POTIONS[id];if(p)return p.form||p.ae?[]:[p.k[0],p.k[1]||null];const f=famDef(id);if(f)return [f.top,f.sec];
+  const m=S.my&&S.my[id];if(m){const n=S.note&&S.note[m.pk];const o=n?ordV(n.v):[m.top];return [o[0],o[1]||null]}return []}
+const comboTxt=c=>`${asym(c.main,13)}<b>${ATTR[c.main]}</b>為主，再帶一點 ${asym(c.sub,13)}<b>${ATTR[c.sub]}</b>`;
 const STORIES=[
   ['《晨霧小鎮的由來》','據說小鎮原本沒有名字。直到某天早上，一位旅人在霧裡迷了路，說了一句「好美的晨霧」，小鎮就決定叫這個名字了。'],
   ['《會走路的郵筒》','小鎮的郵筒每到滿月就會散步。牠不太認路，所以滿月那天寄的信，常常會寄到別人的夢裡。'],
@@ -1347,13 +1361,14 @@ function drawLab(){
   ${sel.length?`<div class="potin">${sel.map((k,i)=>`<button class="pchip" data-rm="${i}">${plantIcon(k,20)}${ING(k).n}<i>✕</i></button>`).join('')}</div>`:''}
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
   <div class="pvw rad">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>
-  ${catLabHint()}
+  ${catLabHint()}${catSenseHTML()}
   <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,40)}<b>${p.n}</b><small class="jat">${aL>=2?ingAttrIc(k):ingA(k).map(a=>asym(a,20)).join('')}</small></button>`}).join('')}</div>
   ${sel.length?'':labUpHTML()}</div>`);
   justAdded=false;{const j=$('jars');if(j&&drawLab.sx)j.scrollLeft=drawLab.sx;if(j)j.onscroll=()=>drawLab.sx=j.scrollLeft}
   $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(labBusy||sel.length>=maxSlots())return;labBusy=true;const k=b.dataset.p;
     flyTo(b.querySelector('svg')||b,$('pot'),plantIcon(k,40),()=>{sel.push(k);stir=0;labBusy=false;justAdded=true;drawLab()})});
   $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(labBusy)return;meth=b.dataset.m;drawLab()});
+  {const ac=$('askcat');if(ac)ac.onclick=catAsk}
   $('panel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(labBusy)return;sel.splice(+b.dataset.rm,1);stir=0;drawLab()});
   {const c=$('clr');if(c)c.onclick=e=>{e.stopPropagation();if(labBusy)return;sel=[];stir=0;drawLab()}}
   $('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);
@@ -1560,6 +1575,7 @@ function todaysCustomers(){
     const pool=CUST.slice();const list=[];
     for(let i=0;i<n;i++)list.push(pool.splice(rnd(pool.length),1)[0].n);
     if(fx('wheel'))list.push('無名旅人');
+    if(S.brewed>=COMBOCFG.minBrew&&S.fixed[2]&&Math.random()<COMBOCFG.chance)list.splice(rnd(list.length+1),0,pick(COMBO).n);
     const myk=Object.keys(S.my||{});if(skLv('alc')>=5&&myk.length&&Math.random()<SKILL.myCust){S.myWant=pick(myk);list.push('常客')}
     S.cust=list;S.custDay=S.day;
   }
@@ -1573,11 +1589,11 @@ function openDoor(){
   const who=list[0];
   const c=custOf(who);
   const wp=POTIONS[c.want];
-  const hint=c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。筆記裡有它的屬性：${profTxt(potDef(c.want).pk)}`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……也許需要「${wp.k.map(a=>ATTR[a]).join('」和「')}」？`;
+  const hint=c.want==='combo'?`要${comboTxt(c)}。主副屬性對了就可以，配方你自己決定。`:c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。筆記裡有它的屬性：${profTxt(potDef(c.want).pk)}`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……也許需要「${wp.k.map(a=>ATTR[a]).join('」和「')}」？`;
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
   const pots=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).form);
   openSheet(`<h2>${c.n}</h2><p>${line}</p><p class="sub">白貓小聲說：「${hint}」</p><p class="sub">要給什麼魔藥？給對了，對方會付雙倍。沒有合適的，可以先去實驗桌做，再回來開門。</p>
-  <div class="list">${pots.length?pots.map(([k,n])=>{const st=+k.split(':')[1];return `<button class="item" data-give="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b></div><span class="stars">${'★'.repeat(st)}</span></button>`}).join(''):'<p class="sub">背包裡沒有能給的魔藥。</p>'}</div>
+  <div class="list">${pots.length?pots.map(([k,n])=>{const st=+k.split(':')[1];return `<button class="item" data-give="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b>${c.want==='combo'?(a=>a[0]===c.main&&a[1]===c.sub?'<small class="cfit">✓ 主副屬性都對</small>':a[0]===c.main?'<small class="cnear">主屬性對了</small>':'')(potAttrs(k.split(':')[0])):''}</div><span class="stars">${'★'.repeat(st)}</span></button>`}).join(''):'<p class="sub">背包裡沒有能給的魔藥。</p>'}</div>
   ${giftHTML()}
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="later">「請稍等，我去做。」</button><button class="btn ghost" id="sorry">「抱歉，幫不上忙。」</button></div>`);
   $('later').onclick=()=>{closeSheet();openLab()};
@@ -1587,11 +1603,13 @@ function openDoor(){
 }
 function give(c,key){
   const [id,st]=key.split(':');const stars=+st;
-  const right=c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
-  const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&wk&&fd&&fd.top===wk[0];
+  const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
+  const right=cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
+  const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=cNear||(!right&&wk&&fd&&fd.top===wk[0]);
   if(!right&&!near){say(c.n,'「嗯……好像不是我需要的。」');toast('對方搖了搖頭');return}
   const base=potDef(id).p;
-  let pay=Math.round(base*(1+.5*(stars-1))*2*(near?.7:1));
+  let pay=Math.round(base*(1+.5*(stars-1))*2*(near?(cmb?COMBOCFG.near:.7):1)*(cExact?COMBOCFG.bonus:1));
+  if(cExact){track('combo');fst('combo',{n:c.n,pot:potName(key)})}
   if(c.want==='hidden')pay=200;
   if(c.want==='midnight')pay=150;
   if(fx('whitecat'))pay=Math.round(pay*1.3);
@@ -1603,7 +1621,7 @@ function give(c,key){
   if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>toast(`收藏家多送了 ◆ ${g} 魔晶石當謝禮`),800)}
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   gainExp(12);save();closeSheet();
-  if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
+  if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
   if(S.fixed[1]&&!S.fixed[2]&&S.sold>=3)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
 }
 
@@ -4989,7 +5007,7 @@ const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] �
     wisdom:{how:'記憶、解謎類奇遇',t:['','愛打瞌睡','會看圖的貓','小小學者','解謎能手','書本的朋友','古文字讀者','智慧之貓','賢者的弟子','謎題之王','傳說的賢者'],
       u:['','會陪你玩記憶遊戲',['魔藥推理時，會偷偷告訴你一種沒用到的植物',1],'能讀懂簡單的古老文字','會提醒你地下城的機關','能讀懂魔法書的空白頁','破解古老文字','提供深層謎題的線索','找出被遺忘的字','解開塔的謎題','傳說的賢者']},
     magic:{how:'做料理、煉藥、魔法植物',t:['','聞到一點魔法','魔法的鼻子','實驗桌的助手','感應者','魔力之眼','月光的貓','星辰的貓','魔法的化身','古老的魔力','傳說的魔法貓'],
-      u:['','會好奇地看你煉藥','能聞出材料的魔力',['煉藥時，會小聲提醒你哪個手法比較好',1],'感應稀有材料','發現魔法事件','喚醒一段記憶','看得見魔力的流動','能和魔法植物說話','喚醒古老的魔力','傳說的魔法貓']},
+      u:['','會好奇地看你煉藥','感應特殊材料',['建議製作技法：煉藥時小聲提醒哪個手法比較好',1],'感應植物變異',['分析主副屬性：在實驗桌點「問問 Donut」',1],'感應特殊環境',['隱藏配方線索：接近沒發現的隱藏配方時，會有特別的反應',1],'辨識特殊素材','感應特殊異變','失落的魔法記憶']},
     social:{how:'旅行、認識新朋友',t:['','怕生','會打招呼','小鎮的熟面孔','朋友不少','受歡迎的貓','動物們的朋友','遠方有朋友','派對的主角','大家的貓','傳說的交際家'],
       u:['','在小鎮會跟人打招呼',['旅行時會結交動物朋友',1],'麵包店的人記得牠','可以和朋友一起旅行','朋友會帶新朋友來','開啟朋友的特別故事','帶新朋友回小屋','可以辦一場貓咪聚會','大家都認識牠','傳說的交際家']}
   }};
@@ -5137,6 +5155,30 @@ function catAuto(ctx){if(!S.catUnl||tvAct()&&!tvBack())return;if(ctx==='home')fr
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
 function catLabHint(){if(cstLv('magic')<3||!sel.length)return '';const sc=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl)).map(m=>{const b=brewResult(sel,m);if(b.res.fail)return [m,0];return [m,qScore(b.vec,m,b.id,sel,qCtx()).score]}).sort((a,b)=>b[1]-a[1]);
   return sc[0]&&sc[0][0]!==meth?`<p class="sub cathint">🐱 ${catNm()}小聲說：「這些材料……用${METHODS[sc[0][0]].n}好像會比較好。」</p>`:''}
+/* Donut 魔法感知（user 2026-12-13）：Lv3 技法、Lv5 主副屬性分析（點按詢問）、Lv7 隱藏配方線索。
+   預留：Lv2 特殊材料、Lv4 植物變異、Lv6 特殊環境、Lv8 特殊素材、Lv9 特殊異變、Lv10 失落的記憶（built:0）。提示不花資源、不影響品質。 */
+const CATSENSE={2:{k:'rare',built:0},3:{k:'tech',built:1},4:{k:'mutant',built:0},5:{k:'ask',built:1},6:{k:'env',built:0},7:{k:'hidden',built:1,chance:.6},8:{k:'souv',built:0},9:{k:'variant',built:0},10:{k:'memory',built:0}};
+const senseOn=l=>CATSENSE[l]&&CATSENSE[l].built&&cstLv('magic')>=l;
+const HIDCLUE={jam:'這股甜甜的熱氣……好像在哪裡吃過會發光的東西。',tear:'月亮的味道好濃。再安靜一點，它也許會哭出來。',rainbow:'這顆露珠在發抖，它好像想認識更多不同的朋友。',pearl:'水珠在鍋邊打轉，好像在等誰的光。',memory:'這個味道……我好像在很久以前聞過。'};
+function hidNear(){if(!sel.length)return null;const use={};sel.forEach(k=>use[k]=(use[k]||0)+1);
+  const ms=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl));
+  const ings=[...Object.keys(PLANTS),...Object.keys(MATS),...Object.keys(TRMAT)].filter(i=>invN(i)-(use[i]||0)>0);
+  for(const [k,h] of Object.entries(HIDDEN)){if(S.found[k]||h.test(meth,use))continue;
+    if(ms.some(m=>h.test(m,use)))return k;
+    if(sel.length<maxSlots()&&ings.some(i=>{const u=Object.assign({},use);u[i]=(u[i]||0)+1;return ms.some(m=>h.test(m,u))}))return k}
+  return null}
+function catSenseHTML(){if(!S.catUnl)return '';let h='';
+  if(senseOn(7)){const k=hidNear();if(k){const seed=[...sel.join(',')+meth+S.day].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);if(Math.abs(seed)%100<CATSENSE[7].chance*100)h+=`<p class="sub cathint hidclue">✨ ${catNm()}忽然抬起頭，鼻子動了動：「${HIDCLUE[k]}」</p>`}}
+  if(senseOn(5)&&sel.length)h+=`<button class="btn ghost sm askcat" id="askcat">🐱 問問 ${catNm()}</button>`;
+  return h}
+function catAsk(){const B=brewResult(sel,meth);let t;
+  if(B.res.fail||!B.top)t='還湊不成魔藥……先讓同一種味道多一點吧。';
+  else{const q=qScore(B.vec,meth,B.id,sel,qCtx()),r=q.raw,A=a=>ATTR[a];
+    if(r.str<.75)t=`${A(q.main)}的味道太淡了，再多一點會不會更好？`;
+    else if(r.har<.75){const d=q.sh[0]-q.ideal[0];t=d>0?(q.sec?`${A(q.sec)}好像少了一點，多一點點會更順。`:'只有一種味道，好像有點孤單。'):`${A(q.main)}和${A(q.sec)}快打成平手了，讓${A(q.main)}多一點吧。`}
+    else if(r.pur<.75){const ex=ordV(B.vec).slice(q.T.r.length);t=`有一點${ex.length?A(ex[0]):'別的'}的雜味跑進來了。`}
+    else t=pick(['這個方向很好，我聞不出哪裡要改。','嗯……聞起來剛剛好。','我覺得可以了。'])}
+  catBubble(t,{pose:'look'})}
 function catAway(){const t=today();if(S.lastSeen&&S.lastSeen!==t&&S.catUnl&&cstLv('bond')>=5){const d=(new Date(t)-new Date(S.lastSeen))/864e5;
     if(d>=2){const k=randPlant();S.inv[k]=(S.inv[k]||0)+2;S.paw=(S.paw||0)+3;setTimeout(()=>catBubble(`好久不見。${catNm()}把一份小禮物推到你腳邊：${PLANTS[k].n} ×2、🐾 3。`,{pose:'gift'}),1500)}}
   S.lastSeen=t;if(S.catUnl)setTimeout(frTick,2600)}
