@@ -1147,7 +1147,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.64.2'};
+const BUILD={devAllowed:true,ver:'v0.64.3'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2003,15 +2003,19 @@ const PTQ={
 const PLAYTEST={on:true,days:3,col:'feedback',
   tabs:[['Day 1','初次相遇','第一印象、新手引導、操作直覺性'],['Day 2','自由探索','玩法吸引力、養成動力、遊戲節奏'],['Day 3','異世界日常','核心玩法、長期遊玩意願、未來方向']]};
 /* 試玩日＝第 1、2、3 個「有打開遊戲」的現實日子，不必連續（使用者 15:24）。每天開遊戲寫一筆匿名登入紀錄 */
-function ptState(){if(!PLAYTEST.on||DEV)return null;S.pt=S.pt||{};const P=S.pt;
+/* 開發者預覽：只在記憶體裡，不存檔、不送出、不會主動跳 */
+const ptPrev={on:false,P:null};
+function ptPreview(){const t=today(),d=n=>{const x=new Date(t);x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+  ptPrev.on=true;ptPrev.P={id:'AV-PREVIEW',start:d(2),days:[d(2),d(1),t],done:{},pend:{},q:[],draft:{},remN:{1:9,2:9,3:9},lg:{}};openPlaytest(1)}
+function ptState(){if(DEV&&ptPrev.on)return ptPrev.P;if(!PLAYTEST.on||DEV)return null;S.pt=S.pt||{};const P=S.pt;
   if(!P.id){const r=crypto.getRandomValues(new Uint8Array(4));P.id='AV-'+Array.from(r).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();P.start=today();save()}
   P.done=P.done||{};P.q=P.q||[];P.pend=P.pend||{};if(!P.days){P.days=[P.start||today()];if(P.start!==today())P.days.push(today())}return P}
-function ptLogin(){const P=!S.intro&&ptState();if(!P)return;const t=today();P.lg=P.lg||{};if(!P.days.includes(t)){P.days.push(t);if(P.days.length>60)P.days.shift()}
+function ptLogin(){const P=!S.intro&&ptState();if(!P||P===ptPrev.P)return;const t=today();P.lg=P.lg||{};if(!P.days.includes(t)){P.days.push(t);if(P.days.length>60)P.days.shift()}
   if(P.lg[t]){ptFlush();return}P.lg[t]=1;save();ptSend({...ptBase('login'),doc:`${P.id}_login_${t}`,nth:P.days.length})}
 const ptDay=()=>{const P=ptState();return P?Math.max(1,Math.min(PLAYTEST.days,P.days.length)):0};
 const ptDev=()=>/iPad/i.test(navigator.userAgent)?'平板':/iPhone|Android|Mobile/i.test(navigator.userAgent)?'手機':'電腦';
 /* 送到 Firebase；失敗就排隊，下次開遊戲／送出時補送。問卷要真的送到才算「已完成」 */
-async function ptSend(doc){const P=ptState();if(!P)return false;P.q.push(doc);save();return ptFlush()}
+async function ptSend(doc){const P=ptState();if(!P)return false;if(P===ptPrev.P){const m=/^d(\d)$/.exec(doc.kind);if(m)P.done[m[1]]=today();toast('預覽模式：沒有真的送出');return true}P.q.push(doc);save();return ptFlush()}
 async function ptFlush(){const P=S.pt;if(!P||!P.q||!P.q.length||ptFlush.busy)return !(P&&P.q&&P.q.length);ptFlush.busy=1;let ok=true;
   try{const api=await clLoad();while(P.q.length){const d=P.q[0];await api.put(PLAYTEST.col,d.doc,d);P.q.shift();
     const m=/^d(\d)$/.exec(d.kind);if(m){P.done[m[1]]=today();delete P.pend[m[1]]}save()}}catch(e){ok=false}
@@ -2053,7 +2057,7 @@ function openPtForm(day,then){const P=ptState();if(!P)return;P.draft=P.draft||{}
 function openPlaytest(tab){const P=ptState();if(!P)return;ptFlush();const cur=ptDay();tab=tab||cur;const T=PLAYTEST.tabs[tab-1],lock=tab>cur;
   const st=i=>P.done[i]?'<i>✓</i>':P.pend[i]?'<i>…</i>':'';
   openSheet(`<div class="ptbook"><div class="labhd"><div><small class="ptk">A E V O R A ・ P L A Y T E S T</small><h2>異世界三日手札</h2></div><button class="btn ghost sm" onclick="window.__close()">關閉</button></div>
-  <p class="ptquote">「今天的異世界生活，還愉快嗎？」<small>— ${catNm()} 🐾</small></p>
+  ${P===ptPrev.P?'<p class="sub" style="color:#a8573f">👀 開發者預覽：三天都打開了，送出不會真的送。</p>':''}<p class="ptquote">「今天的異世界生活，還愉快嗎？」<small>— ${catNm()} 🐾</small></p>
   <div class="pttabs">${PLAYTEST.tabs.map((t,i)=>`<button data-pt="${i+1}" class="${tab===i+1?'on':''} ${i+1>cur?'lk':''}"><b>Day ${i+1}</b><small>${t[1]}</small>${st(i+1)}</button>`).join('')}</div>
   <div class="ptcard"><h3>Day ${tab}｜${T[1]}</h3><p class="sub">${T[2]}</p>
    ${lock?`<p class="sub">🔒 下一次打開遊戲的日子就會開放（不用連續）。</p>`:P.done[tab]?`<p class="ptok">✓ 已留下今日紀錄・已完成</p>`:P.pend[tab]?`<p class="sub">📮 已經填好，等連上網路就會送出。</p>`:
@@ -6555,7 +6559,7 @@ function openDev(tab){
     <div class="row">${b('bk','備份開發存檔')}${b('rs','還原備份')}</div>
     <h3>重來</h3><div class="row">${b('copy','把正式存檔複製進來（點兩下）')}${b('reset','重設開發存檔（點兩下）')}</div>
     <p class="sub" style="margin-top:14px">開發者代碼：<b>${devGate.code}</b><br>${DEV_IDS.length?'已綁定開發者帳號。':'設定階段：請把這組代碼傳給 Claude，鎖定成只有你的帳號能進。'}<br>注意：目前是瀏覽器端檢查，正式上線前會改成伺服器驗證。</p>`;
-  if(tab==='fb')body=`<p class="sub">朋友試玩時填的三日問卷和問題回報（Firebase feedback）。只有開發者帳號讀得到。</p><div id="fbv"><p class="sub">讀取中……</p></div>`;
+  if(tab==='fb')body=`<p class="sub">朋友試玩時填的三日問卷和問題回報（Firebase feedback）。只有開發者帳號讀得到。</p><div class="row"><button class="btn ghost sm" id="ptpv">👀 預覽朋友看到的三日手札（不送出）</button></div><div id="fbv"><p class="sub">讀取中……</p></div>`;
   if(tab==='stat')body=`<p class="sub">每天金幣從哪來、花到哪去（這個存檔）。玩家匯出的存檔也帶著這份帳本，可以拿來訂價。</p><p class="sub">今天（${econDay().d}）：第 ${econDay().cust} 位客人（前 ${ECON.custFull} 位全額）・第 ${econDay().jd} 本手札（前 ${ECON.journalFull} 本全額）・計入上限的金幣 ${econDay().earn||0} / ${ECON.softCap}</p>${glTable(S.gl,7)}`;
   openSheet(`<div class="dh">OTHER DAYS・DEVELOPER</div><h2>開發者工具</h2>
   <div class="diffseg">${Object.entries(T).map(([k,v])=>`<button class="${k===tab?'on':''}" data-dvt="${k}">${v}</button>`).join('')}</div>
@@ -6563,7 +6567,7 @@ function openDev(tab){
   <div class="row"><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   const P=$('panel');P.querySelectorAll('[data-dvt]').forEach(x=>x.onclick=()=>openDev(x.dataset.dvt));
   P.querySelectorAll('[data-dv]').forEach(x=>x.onclick=()=>devDo(x.dataset.dv,x));
-  if(tab==='fb'){if(fbv.rows)fbDevDraw();else fbDevLoad()}
+  if(tab==='fb'){$('ptpv').onclick=ptPreview;if(fbv.rows)fbDevDraw();else fbDevLoad()}
 }
 function devDo(a,btn){
   const msg=t=>{toast(t)};const re=()=>{save();refreshBar();render();openDev()};
