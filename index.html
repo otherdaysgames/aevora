@@ -329,6 +329,20 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .ghd select{font:inherit;font-size:13px;border:1px solid #c9b48d;border-radius:999px;background:#fbf4e4;padding:4px 10px;color:#4a3a28}
 .gpanel .tool{width:92px;min-height:104px;background:#fbf4e4;border-color:#dcc89f}
 .gbox{background:#fbf4e4;border:1px solid #dcc89f;border-radius:14px;padding:10px 12px;margin:8px 0}.gbox>b{display:block;margin-bottom:4px}.gbox p{margin:4px 0;font-size:14px}.gbox.dim{opacity:.65}.gbox .item span{font-size:14px;color:var(--soft)}
+
+.bkpage{background:#fbf6ea;border:1px solid #e0d0ae;border-radius:6px 14px 14px 6px;box-shadow:inset 8px 0 10px -8px #0003;padding:16px 18px 10px;min-height:46vh;position:relative;font-size:16px;line-height:1.9}
+.bkpage h3{margin:0 0 8px;font-size:18px;color:#5a3f2c}.bkpage .bkcov{display:block;width:84px;margin:0 auto 6px}.bktag{display:block;text-align:center;color:var(--soft);font-size:12px;margin-bottom:8px}
+.bkpage.blank{background:#fdfaf2}.bkempty{color:#c9b897;text-align:center;margin-top:18vh;font-size:13px}
+.bkmn{font-size:13px;color:#7a6a58;font-style:italic;border-left:2px solid #c9b897;padding-left:8px;margin:12px 0 0;transform:rotate(-1deg)}
+.bknote{font-family:'AevoraHand','Iansui',serif;font-size:20px;color:#6a4a8a;margin:14px 0 0 10px;transform:rotate(-2deg);line-height:1.5}.bknote small{display:block;font-family:inherit;font-size:11px;color:var(--soft);transform:none}
+.bksk{display:flex;gap:10px;align-items:center;border:1px dashed #c9b897;border-radius:10px;padding:10px;margin:4px 0 8px;background:#fffdf6}.bksk span{font-size:30px;color:#9a8a70}.bksk small{color:#7a6a58;line-height:1.6}
+.bkletter{background:#f3e6c8;border-radius:4px;padding:14px;margin:12px 0;font-size:15px;line-height:1.9;box-shadow:0 2px 6px #0002;transform:rotate(.6deg)}
+.bkrec{background:#efe4cf;border-radius:10px;padding:8px 12px;margin:10px 0}.bkrec small{display:block;color:var(--soft)}
+.bkkeep{display:flex;gap:12px;align-items:center;background:#fff8e8;border:1px solid #d9b778;border-radius:12px;padding:10px;margin:12px 0;animation:kpop .5s}@keyframes kpop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}.bkkeep b{display:block}.bkkeep small{display:block;color:var(--soft);margin-bottom:4px}
+.bkpn{text-align:center;color:var(--soft);font-size:12px;margin-top:10px}.bknav{margin-top:10px}.bknav .btn{flex:1}
+.kart{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kit{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fbf4e4;border:1px solid #dcc89f;border-radius:12px;padding:8px 4px;font:inherit;color:inherit}.kit small{font-size:11px;text-align:center}.kit.off{opacity:.5}.kit.off .kart{font-size:20px;color:#b8a685}
+.kshow{text-align:center;margin:8px 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -1116,7 +1130,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.61.0'};
+const BUILD={devAllowed:true,ver:'v0.62.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1181,6 +1195,7 @@ const HIDDEN={
   pearl:{n:'月光珍珠露',p:90,d:'月色水珠在月光裡慢慢長大，變成一顆會發光的珍珠。',test:(m,u)=>u.tr_moon&&u.moon&&m==='moon'},
   memory:{n:'記憶之露',p:90,d:'喝下去，會想起不屬於自己的回憶。',test:(m,u)=>u.kaku&&u.moon&&u.cat&&m==='star'}
 };
+const FUNPOT={mushhat:{n:'蘑菇幻裝露',p:15,d:'不能療傷，也不能變強。喝下去的貓會戴上一頂蘑菇帽，而且很滿意。',hint:'角角菇 ×3・星辰結晶',fun:1,test:(m,u)=>u.kaku===3&&Object.keys(u).length===1&&m==='star'}};
 const FAILS=['會唱歌的泥漿','有點想家的湯','冒泡泡的紫色疑問','聞起來像星期一的水','害羞的果凍','一直轉圈的霧'];
 const OBJ=[
   {id:'book',n:'未完成的魔法書',unl:'魔法實驗桌',mem:'書頁上的字跡突然亮起：「如果有一天有人讀到這裡，請替我把剩下的配方寫完。」最後一頁被撕掉了。'},
@@ -1299,7 +1314,7 @@ const address=()=>Math.random()<.5?call():S.gender===0?'小伙子':S.gender===1?
 
 /* ---------- 小工具 ---------- */
 let toastT;
-const catTx=x=>typeof x==='string'&&typeof S!=='undefined'&&S&&S.catNamed&&S.cat&&S.cat.name?x.replace(/白貓(?!奇遇|散步區|專屬|資源)/g,S.cat.name):x;
+const catTx=x=>typeof x==='string'&&typeof S!=='undefined'&&S&&S.catNamed&&S.cat&&S.cat.name?x.replace(/(?<!《)白貓(?!奇遇|散步區|專屬|資源|的祕密)/g,S.cat.name):x;
 function toast(t){t=catTx(t);const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 let sysQ=[];
 function sys(title,html){sysQ.push([title,html]);if(sysQ.length===1)showSys()}
@@ -1431,8 +1446,8 @@ function sceneSVG(){
   if(USE_ART){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
-      ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/><image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/><rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
-      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="28" ry="3.5" fill="#0002"/><image id="catpic" href="${ART.cat.curl}" x="264" y="218" width="57" height="50"/><rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g></g>`;
+      ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="58" y="91" width="60" height="66.7"/>':'<image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/>'}<rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
+      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="28" ry="3.5" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="262" y="200" width="60" height="66.7"/>':'<image id="catpic" href="${ART.cat.curl}" x="264" y="218" width="57" height="50"/>'}<rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g></g>`;
     const catT=tvAway()?`<g class="hot" data-h="travelnote"><ellipse cx="90" cy="157" rx="17" ry="2" fill="#0002"/><image href="assets/cat_letter.webp" x="70" y="131" width="40" height="26" transform="rotate(-5 90 146)"/><rect class="hl" x="64" y="128" width="42" height="34" rx="6" fill="#fff"/></g>`
       :tvBack()?`<g class="hot catimg" data-h="travelback"><ellipse cx="300" cy="266" rx="30" ry="4" fill="#0002"/><circle cx="262" cy="248" r="16" fill="#ffe9a8" opacity=".35" class="spark"/><rect x="250" y="240" width="24" height="16" rx="2" fill="#fbf6ec" stroke="#c9934a"/><path d="M250 240 l12 9 l12 -9" stroke="#c9934a" fill="none"/><image href="${ART.cat.happy}" x="272" y="212" width="58" height="58"/><rect class="hl" x="246" y="208" width="88" height="64" rx="10" fill="#fff"/></g>`:catA;
     const books='';
@@ -1563,7 +1578,7 @@ function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');i
   b.innerHTML=`<span>✋ 按住家具拖到喜歡的位置</span><button class="btn ghost sm" id="hedreset">全部還原</button><button class="btn sm" id="heddone">完成</button>`;b.style.display='flex';
   $('hedreset').onclick=()=>{S.rooms.home.pos={};save();render()};
   $('heddone').onclick=()=>{window.HEDIT=false;b.style.display='none';render();openHome('place',back)}}
-function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART)return;c.setAttribute('href',ART.cat[k]);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)d.setAttribute('href',S.catSill?ART.cat.sit:ART.cat.curl)},ms||1600)}
+function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;c.setAttribute('href',ART.cat[k]);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)d.setAttribute('href',S.catSill?ART.cat.sit:ART.cat.curl)},ms||1600)}
 /* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
 function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
   const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h)return;const H=Math.max(280,Math.round(360*h/w));
@@ -1785,7 +1800,8 @@ const ingAttrIc=k=>{const v=ingV(k);return ordV(v).map(a=>`<span class="jai">${a
 /* 判定配方會煉出什麼（不會消耗材料，實驗桌預覽和煉製共用） */
 function brewResult(list,m){const use={};list.forEach(k=>use[k]=(use[k]||0)+1);
   const vec=brewVec(list,m),ord=ordV(vec).map(a=>[a,vec[a]]),top=ord[0]?ord[0][0]:null,sec=ord[1]?ord[1][0]:null;let res=null,id=null;
-  for(const [k,h] of Object.entries(HIDDEN)){if(h.test(m,use)){id=k;res={n:h.n,d:h.d,hidden:1};break}}
+  for(const [k,h] of Object.entries(FUNPOT)){if((S.funRec||{})[k]&&h.test(m,use)){id=k;res={n:h.n,d:h.d,fun:1};break}}
+  if(!res)for(const [k,h] of Object.entries(HIDDEN)){if(h.test(m,use)){id=k;res={n:h.n,d:h.d,hidden:1};break}}
   if(!res&&top){for(const [k,p] of Object.entries(POTIONS).sort((a,b)=>(b[1].need?1:0)-(a[1].need?1:0))){
       if(p.alt&&p.alt(m,use)){id=k;res=p;break}
       const okKey=p.k.length===1?(top===p.k[0]&&(!sec||ord[0][1]>=ord[1][1]*2)):((top===p.k[0]&&sec===p.k[1])||(top===p.k[1]&&sec===p.k[0]));
@@ -1842,8 +1858,9 @@ function brew(){
   const tq=!res.fail&&stars>=3&&q?(q.score>=100?100:q.score>=95?95:q.score>=90?90:0):0;
   const key=id==='fail'?'fail':`${id}:${stars}${tq?':'+tq:''}`;
   S.pots[key]=(S.pots[key]||0)+1;
-  const isNew=id!=='fail'&&!S.found[id];
-  if(id!=='fail'&&!res.fam)S.found[id]=true;if(res.fam){S.famFound=S.famFound||{};var famNew=!S.famFound[id];S.famFound[id]=1}
+  const isNew=id!=='fail'&&!res.fun&&!S.found[id];
+  if(res.fun&&!(S.wardrobe||{})[id]){S.wardrobe=Object.assign({},S.wardrobe,{[id]:S.day});S.catHat=id;setTimeout(()=>sys('白貓的新造型','<p>你讓白貓聞了聞那瓶魔藥……</p><p>下一秒，牠頭上多了一頂小小的蘑菇帽。牠好像很滿意。</p><p class="sub">在 Donut 的「衣櫥」可以隨時戴上或拿下。不影響旅行、冒險和變身。</p>'),1600)}
+  if(id!=='fail'&&!res.fam&&!res.fun)S.found[id]=true;if(res.fam){S.famFound=S.famFound||{};var famNew=!S.famFound[id];S.famFound[id]=1}
   gainExp(isNew?20:4);if(isNew)track('newrec');
   const nt=noteAdd(pk,vec,id,stars,res.fail?null:res.n);const ms=res.fail?[]:prAdd(id,stars,meth,pk,q,sel);
   const pf=res.fail?null:perfRecord(id,q);
@@ -1912,7 +1929,7 @@ function potUse(key,back){const [id,st]=key.split(':'),stars=+st||1,a=potTop(id)
   save();refreshBar();sys(`${U.i} ${U.n}`,`<p>${msg}</p>${a!=='heal'&&a!=='lure'?`<p class="sub">${U.d}</p>`:''}`);if(back)back()}
 const pbLine=()=>{const on=Object.keys(PUSE).filter(a=>pbOn(a));return on.length?`<p class="sub pbline">生效中：${on.map(a=>`${PUSE[a].i} ${PUSE[a].n}`).join('、')}</p>`:''};
 const LURECUST={n:'追著香氣來的收藏家',want:'any',h:'什麼魔藥都想要',say:'這股香氣……是從這裡飄出來的吧？我收集各種魔藥，不管是什麼都想要一瓶。'};
-const potDef=id=>POTIONS[id]||HIDDEN[id]||(S.my&&S.my[id])||famDef(id)||{n:'？',p:10,d:''};
+const potDef=id=>POTIONS[id]||HIDDEN[id]||FUNPOT[id]||(S.my&&S.my[id])||famDef(id)||{n:'？',p:10,d:''};
 function potName(key){if(key==='fail')return '失敗作';const [id]=key.split(':'),t=potTier(key);return potDef(id).n+(t?`（${PERFCFG.tierN[t]}）`:'')}
 function openBag(){
   const pots=Object.entries(S.pots).filter(([,n])=>n>0);
@@ -2001,7 +2018,7 @@ function openDoor(){
   if(!list.length){openSheet(`<h2>門口</h2><p>今天的客人都來過了。明天再說吧。</p><button class="btn ghost" onclick="window.__close()">關門</button>`);return}
   const who=list[0],c=custOf(who),cn=catNm();
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
-  const all=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).form&&!(POTIONS[k.split(':')[0]]||{}).ae);
+  const all=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!FUNPOT[k.split(':')[0]]&&!(POTIONS[k.split(':')[0]]||{}).form&&!(POTIONS[k.split(':')[0]]||{}).ae);
   const ord=(x,y)=>(+y[0].split(':')[1]-+x[0].split(':')[1])||(potTier(y[0])-potTier(x[0]))||(y[1]-x[1]);
   const rec=all.filter(([k])=>custFit(c,k)==='right').sort(ord),oth=all.filter(([k])=>custFit(c,k)!=='right').sort((x,y)=>(custFit(c,y[0])==='near')-(custFit(c,x[0])==='near')||ord(x,y));
   let pickK=rec.length?rec[0][0]:null,showO=!!openDoor.showO;openDoor.showO=false;
@@ -2431,7 +2448,7 @@ function openBakery(){openShop('bakery')}
 function furnCatHTML(){const own=S.furn||{};return Object.entries(FCAT).map(([c,cn])=>{const ks=Object.keys(FURN).filter(k=>FURN[k].cat===c);if(!ks.length)return `<h3 class="hcat">${cn}</h3><p class="sub">之後開放</p>`;
       return `<h3 class="hcat">${cn}</h3>${ks.map(k=>{const f=FURN[k],has=own[k],ok=furnNeedOk(f),can=!has&&!(f.gift&&!f.g)&&ok&&S.gold>=f.g&&(S.gems||0)>=(f.m||0);
         return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${f.g.toLocaleString()} G${f.m?` + ${f.m}◆`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
-function bookListHTML(){const bs=S.books||{};return Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="assets/furn2_${b.img}.webp" width="40" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?'已收藏，隨時可以翻開':'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${b.g} G</button>`}</div>`).join('')}
+function bookListHTML(){const bs=S.books||{};return Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="assets/furn2_${b.img}.webp" width="40" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?((S.bookRead||{})[k]?'讀完了・可以再翻一次':'已收藏，還沒讀完'):b.tag||'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${b.g} G</button>`}</div>`).join('')}
 function furnCatBind(re){$('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){toast(`${FURN[k].n} 搬進小屋了！`);re()}})}
 function bookListBind(re){$('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`);re()});
   $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,re))}
@@ -2448,7 +2465,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
       return `<div class="hslot"><div class="hsl"><b>${FSLOT[sl]}</b><small>${cur?FURN[cur].n:NULLN2[sl]||'收起來了'}</small></div><div class="hopts">${alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-put="${sl}:${k}">${furnThumb(k,40)}<small>${FURN[k].n}</small></button>`).join('')}<button class="hopt ${cur?'':'on'}" data-put="${sl}:">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button></div></div>`}).join(''):'<p class="sub">還沒有家具。可以在「家具目錄」買。</p>';
     body=`<button class="btn" id="hmove" style="width:100%;margin:4px 0">✋ 移動家具位置</button>`+body+`<p class="sub" style="margin-top:8px">收起來的家具不會不見。小技巧：在小屋畫面長按家具，也能直接換。</p>`}
   else if(tab==='books'){const bs=S.books||{};
-    body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。也可以到小鎮的星頁古書店逛逛。</p>`+bookListHTML()}
+    body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。也可以到小鎮的星頁古書店逛逛。</p>`+bookListHTML()+keepListHTML()}
   else{body=furnCatHTML()}
   openSheet(`<div class="labhd"><h2>小屋擺設</h2><button class="btn ghost sm" id="hback">${back?'返回':'回到小屋'}</button></div>${rooms}${tabs}<p class="sub">你有 ${S.gold.toLocaleString()} 金幣・${S.gems||0} ◆</p>${body}`);
   $('hback').onclick=()=>back?back():closeSheet();
@@ -2456,11 +2473,37 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   $('panel').querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>openHome(b.dataset.ht,back));
   $('panel').querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{const [sl,k]=b.dataset.put.split(':');roomSet('home')[sl]=k||null;save();render();openHome('place',back)});
   $('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;const lv0=bookShelfLv();S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`+(bookShelfLv()>lv0&&slotItem('shelf')==='shelf_arch'?'，書架變滿了一點':''));openHome('books',back)});
-  $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,()=>openHome('books',back)));
+  $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,()=>openHome('books',back)));keepBind(()=>openHome('books',back));
   $('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){toast(`${FURN[k].n} 搬進小屋了！`);openHome('shop',back)}});
 }
 
-function readBook(k,back){const b=BOOKS[k];openSheet(`<div class="labhd"><h2>《${b.n}》</h2><button class="btn ghost sm" id="bkback">闔上</button></div><div class="bookpg"><img src="assets/furn2_${b.img}.webp" alt="" class="bkcov">${b.t.map(x=>`<p>${x}</p>`).join('')}</div>`);$('bkback').onclick=back||closeSheet}
+/* v0.62 書：分頁閱讀、前人批註、Donut 手寫、夾在書裡的紀念品（每件只拿一次） */
+function keepArt(id,sz){sz=sz||56;const A={
+  leaf:`<svg viewBox="0 0 60 80" width="${sz*.75}" height="${sz}"><rect x="12" y="4" width="36" height="72" rx="4" fill="#f3e6c8" stroke="#b89a6a"/><path d="M30 62 C18 46 20 24 30 12 C40 24 42 46 30 62Z" fill="#a8b878"/><path d="M30 14 V62 M30 30 l-7 -5 M30 40 l8 -6 M30 50 l-6 -4" stroke="#6f8048" stroke-width="1.2" fill="none"/><circle cx="30" cy="70" r="2" fill="#b89a6a"/></svg>`,
+  stamp:`<svg viewBox="0 0 70 80" width="${sz*.85}" height="${sz}"><rect x="4" y="4" width="62" height="72" fill="#f7efdc" stroke="#c9b48d" stroke-dasharray="3 2" stroke-width="3"/><rect x="11" y="11" width="48" height="58" fill="#2e3a5c"/><circle cx="35" cy="30" r="11" fill="#f7e6a8"/><path d="M11 54 q12 -6 24 0 t24 0 V69 H11Z" fill="#4a6a8a"/><circle cx="22" cy="53" r="2" fill="#f3b85a"/><circle cx="37" cy="56" r="2" fill="#f3b85a"/><circle cx="50" cy="52" r="2" fill="#f3b85a"/></svg>`,
+  pcat:`<img src="${ART.cat.sit}" width="${sz}" height="${sz}" style="filter:grayscale(1) brightness(1.15) contrast(.9);object-fit:contain" alt="">`,
+  letter:`<svg viewBox="0 0 80 60" width="${sz}" height="${sz*.75}"><rect x="4" y="6" width="72" height="48" rx="3" fill="#f3e6c8" stroke="#b89a6a"/><path d="M4 8 L40 34 L76 8" fill="none" stroke="#b89a6a"/><circle cx="40" cy="36" r="5" fill="#b8594a"/></svg>`};return `<span class="kart">${A[id]||'📎'}</span>`}
+function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
+function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.length,last=pg===N-1;S.bookRead=S.bookRead||{};
+  const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
+  if(P.rec&&!(S.funRec||{})[P.rec]){S.funRec=Object.assign({},S.funRec,{[P.rec]:1});save();setTimeout(()=>sys('學會了一個小魔法',`<p>你在筆記的最後一頁，記下了「<b>${FUNPOT[P.rec].n}</b>」的做法。</p><p class="sub">${FUNPOT[P.rec].hint}</p>`),400)}
+  if(last&&!S.bookRead[k]){S.bookRead[k]=S.day;save()}
+  openSheet(`<div class="labhd"><h2>《${b.n}》</h2><button class="btn ghost sm" id="bkback">闔上</button></div>
+  <div class="bkpage ${P.blank?'blank':''}">${pg===0?`<img src="assets/furn2_${b.img}.webp" alt="" class="bkcov"><small class="bktag">${b.tag||''}</small>`:''}
+    ${P.h?`<h3>${P.h}</h3>`:''}${P.sk?`<div class="bksk"><span>✎</span><small>（一幅鉛筆速寫）<br>${P.sk}</small></div>`:''}${P.blank?'<p class="bkempty">（這一頁是空白的）</p>':`<p>${P.t}</p>`}
+    ${P.mn?`<p class="bkmn">${P.mn}</p>`:''}${P.note?`<p class="bknote">${P.note}<small>—— 用爪子歪歪寫上的字</small></p>`:''}
+    ${P.letter?`<div class="bkletter">${P.letter}</div>`:''}
+    ${P.rec?`<div class="bkrec">📜 已記下配方：<b>${FUNPOT[P.rec].n}</b><small>${FUNPOT[P.rec].hint}</small></div>`:''}
+    ${kp?`<div class="bkkeep">${keepArt(P.keep,64)}<div><b>${had?'✓ ':''}${kp.n}</b><small>${had?`第 ${had.day} 天收進收藏`:'書頁之間夾著東西。'}</small>${had?'':'<button class="btn sm" id="bkk">收下</button>'}</div></div>`:''}
+    <div class="bkpn">${pg+1} / ${N}</div></div>
+  <div class="row bknav"><button class="btn ghost" id="bkp" ${pg?'':'disabled'}>‹ 上一頁</button><button class="btn ${last?'ghost':''}" id="bkn">${last?'讀完了':'下一頁 ›'}</button></div>`);
+  $('bkback').onclick=back||closeSheet;
+  $('bkp').onclick=()=>readBook(k,back,pg-1);
+  $('bkn').onclick=()=>{if(!last)return readBook(k,back,pg+1);(back||closeSheet)();if(k==='b3'&&catState()==='home')setTimeout(()=>say('白貓',pick(['「你看完了？……第四頁的事，不准跟別人說。」','「……我肚子餓了。不是因為別的。」','「那本書，放回最高那一格。我是說，放好一點。」'])),300)};
+  {const kk=$('bkk');if(kk)kk.onclick=()=>{if(bookKeep(P.keep)){CS.sfx&&CS.sfx('page');toast(`收下了「${kp.n}」`)}readBook(k,back,pg)}}}
+function keepListHTML(){const own=S.bookKeep||{},ks=Object.keys(BOOKKEEP);return `<h3 style="margin:14px 0 4px">📎 夾在書裡的東西（${ks.filter(x=>own[x]).length}/${ks.length}）</h3><div class="kgrid">${ks.map(x=>own[x]?`<button class="kit" data-kp="${x}">${keepArt(x,44)}<small>${BOOKKEEP[x].n}</small></button>`:`<div class="kit off"><span class="kart">？</span><small>還沒發現</small></div>`).join('')}</div>`}
+function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const x=b.dataset.kp,K=BOOKKEEP[x],L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'';
+  openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter">${L}</div>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>`);$('kx').onclick=re})}
 
 /* ---------- 夜晚：夢境 ---------- */
 const DREAMS=[
@@ -3154,12 +3197,64 @@ const SPACES={home:{n:'魔法小屋',d:'生活與陪伴',open:1},workshop:{n:'�
 const roomSet=r=>{S.rooms=S.rooms||{};S.rooms[r]=S.rooms[r]||{set:{}};return S.rooms[r].set};
 /* 某個位置現在擺的家具：玩家選過的優先；null = 收起；沒選過 = 擁有的第一件 */
 const BOOKS={
-  b1:{n:'低語森林植物誌',img:'book1',g:150,t:['角角菇：頭上長著三個小角，夜裡會發出淡淡的光。聽說牠們喜歡聽故事。','月蘿蔔：滿月前一晚最甜。拔起來的時候，土裡會留下一個小小的月牙。','雲高麗：葉子輕得像雲。風大的日子，記得壓一顆小石頭。','星星番茄：切開會看到五角形的籽。吃了會讓人想跑一跑。','鈴鈴草：風吹過會叮鈴叮鈴響。小動物常常循著聲音找來。','貓尾香草：毛茸茸的，摸起來像貓尾巴。白貓很喜歡在旁邊睡午覺。']},
-  b2:{n:'月亮的十二種面貌',img:'book2',g:250,t:['書裡記了十二種月亮，這裡抄下其中六種。','新月：什麼都看不見的夜晚，最適合許願。','眉月：細細的一彎，像有人在天上偷偷笑了一下。','上弦月：一半亮，一半暗。小屋的老主人說，這時候調的藥最穩。','滿月：森林裡的東西都醒著。','殘月：天快亮前的月亮，是留給還沒睡的人的。']},
-  b3:{n:'白貓的祕密',img:'book3',g:200,t:['白貓不喜歡被叫醒，但很喜歡被等待。','牠們會把最喜歡的東西藏在你看不到的地方，然後假裝不知道。','如果白貓盯著空空的角落看，別擔心，牠只是在跟老朋友打招呼。','白貓記得的事，比牠們願意說的多。']},
-  b4:{n:'異世界旅行手札',img:'book4',g:300,t:['琉璃之城：整座城像一顆被陽光照透的玻璃珠。走路要輕，不然街道會唱歌。','幻香水都：運河上漂著香氣，每一座橋的味道都不一樣。','星辰領域：那裡的夜晚比白天長，星星低得伸手就碰得到。','無名之境：這一頁只寫了一句——「還沒有人回來說過那裡的樣子。」']},
-  b5:{n:'古老魔藥師的筆記',img:'book5',g:350,t:['好的魔藥沒有唯一的答案。同樣是療癒，可以溫柔，也可以明亮。','主屬性決定它是什麼，副屬性決定它像誰。','雜味太多的時候，別急著加東西。有時候少放一樣，反而對了。','月光讓東西安靜，火讓東西醒來，星光讓東西變得神祕。','最後一頁寫著：「記得讓白貓聞一聞。」']},
-  b6:{n:'寫給異世界的詩',img:'book6',g:400,t:['〈小屋〉<br>門沒有上鎖，<br>因為等的人，<br>總有一天會回來。','〈花園〉<br>今天種下的，<br>明天不一定發芽。<br>但土會記得。','〈雨〉<br>雨落在屋頂上，<br>像有人輕輕敲門，<br>說：我在這裡。']}};
+  b1:{n:'低語森林植物誌',img:'book1',g:150,tag:'自然觀察・植物收藏',pg:[
+    {t:'這本筆記屬於一位在森林裡「迷路」了四十年的植物學家。<br><br>不是因為找不到路，而是每次看到新的東西，就忘了要回家。'},
+    {h:'角角菇',t:'頭上長著三個小角，夜裡會發出淡淡的光。聽說牠們喜歡聽故事。<br><br>我試過念植物學講義給牠們聽。第二天，整片菇都躲進了落葉底下。'},
+    {h:'月蘿蔔・雲高麗',t:'月蘿蔔：滿月前一晚最甜。拔起來的時候，土裡會留下一個小小的月牙。<br><br>雲高麗：葉子輕得像雲。風大的日子，記得壓一顆小石頭。我有一顆飛走了，到現在還沒找回來。'},
+    {h:'星星番茄・鈴鈴草',t:'星星番茄：切開會看到五角形的籽。吃了會讓人想跑一跑。<br><br>鈴鈴草：風吹過會叮鈴叮鈴響。小動物常常循著聲音找來。'},
+    {h:'貓尾香草',t:'毛茸茸的，摸起來像貓尾巴。&#30333;貓很喜歡在旁邊睡午覺。<br><br>採集紀錄第三十一號：想採一株會唱歌的苔蘚。它一看到我就閉嘴了。我懷疑它認得我的帽子。'},
+    {h:'森林的傳聞',t:'森林裡的老樹會在夜裡交換消息，所以這裡才叫「低語森林」。<br><br>如果你在森林裡聽見有人叫你的名字，別急著回頭。先數到三。大部分時候，那只是鈴鈴草在學人說話。',mn:'數到三也沒用，它會數到四。—— 某位不願具名的魔藥師'},
+    {h:'速寫',sk:'三隻角角菇排排站，最右邊那隻比較矮。',t:'旁邊寫著：「牠不是矮，是在蹲。」',note:'畫得不像。角角菇的角比較圓。'},
+    {t:'最後一頁寫著：「植物不會說話，但它們會記得是誰照顧過自己。」<br><br>書頁之間，夾著一枚用乾燥森林花葉做的書籤。葉脈還看得很清楚，像一張小小的地圖。',keep:'leaf'}]},
+  b2:{n:'月亮的十二種面貌',img:'book2',g:250,tag:'地方傳說・過去的小故事',pg:[
+    {t:'書裡記了十二種月亮。作者說，月亮每天都換一張臉，只是我們很少抬頭。'},
+    {h:'新月・眉月・上弦月',t:'新月：什麼都看不見的夜晚，最適合許願。<br><br>眉月：細細的一彎，像有人在天上偷偷笑了一下。<br><br>上弦月：一半亮，一半暗。老一輩的人說，這時候調的藥最穩。'},
+    {h:'盈凸月・滿月',t:'盈凸月：還差一點點就圓了。森林裡的人說，這時候最適合把吵架的話收回來。<br><br>滿月：森林裡的東西都醒著。',note:'滿月的晚上我也醒著。不是因為月亮。是因為你在打呼。'},
+    {h:'滿月祭',t:'從前，晨霧小鎮每年都辦滿月祭。<br><br>大家把紙燈籠放進河裡，燈籠會一直漂到看不見的地方，帶走一年裡說不出口的話。孩子們會偷偷在燈籠上畫貓。'},
+    {h:'床邊故事：月亮缺的那一角',t:'很久以前，月亮是圓的，每天都圓。<br><br>有一天，一隻小貓在屋頂上哭，因為牠找不到回家的路。月亮捨不得，就掰下自己的一角，變成一盞小燈送給牠。<br><br>從那以後，月亮每個月都要花好多天，才能把自己慢慢補回來。'},
+    {h:'下弦月・殘月・霧月',t:'下弦月：適合整理房間，也適合整理心事。<br><br>殘月：天快亮前的月亮，是留給還沒睡的人的。<br><br>霧月：月亮躲在霧後面，只有貓看得見。'},
+    {h:'雙影月・紅月・回聲月',t:'雙影月：湖裡的月亮比天上的亮。這種夜晚，別對著湖許願，湖會當真。<br><br>紅月：一百年才一次。看見的人會整晚睡不著。<br><br>回聲月：只在別人想起你的時候出現。'},
+    {h:'鐘錶匠',t:'小鎮東邊住過一位鐘錶匠。他每天晚上都爬上屋頂，把月亮的樣子畫在本子上，一畫就是三十年。<br><br>有人問他為什麼，他說：「時鐘告訴我現在幾點，月亮告訴我日子還在往前走。」<br><br>後來他的店不見了，沒有人記得是哪一年。只有這本書還記得他。'},
+    {t:'書頁裡夾著一枚郵票，印著河上漂滿燈籠的滿月。面額那一欄寫著「滿月祭紀念」，背面的膠早就乾了。<br><br>這種郵票，現在已經沒有人在印了。',keep:'stamp'}]},
+  b3:{n:'白貓的祕密',img:'book3',g:200,tag:'傲嬌習性・幽默生活觀察',pg:[
+    {t:'我和一隻&#30333;貓一起生活了好幾年。以下是我整理出來的觀察。<br><br>結論先說：我到現在還是不太懂牠。',note:'你當然不懂。'},
+    {t:'&#30333;貓不喜歡被叫醒，但很喜歡被等待。<br><br>牠們會把最喜歡的東西藏在你看不到的地方，然後假裝不知道。',note:'……我沒有藏東西。'},
+    {t:'當&#30333;貓背對著你坐下，並不代表牠討厭你。<br><br>有時只是希望你主動靠近，但又不願意承認。',note:'亂講。背對你是因為窗外比較好看。'},
+    {t:'&#30333;貓很少承認自己想念誰。<br><br>牠們通常會改口說肚子餓了。',note:'……這一頁，勉強算對。'},
+    {t:'如果&#30333;貓盯著空空的角落看，別擔心，牠只是在跟老朋友打招呼。<br><br>&#30333;貓記得的事，比牠們願意說的多。',note:'有些事不說，是因為還想不起來。'},
+    {t:'最後，如果有一天&#30333;貓願意睡在你腳邊，那就代表你被選中了。<br><br>恭喜你。以後你的床只剩一半。',note:'這個作者根本不懂貓。……除了第四頁。',cat:1}]},
+  b4:{n:'異世界旅行手札',img:'book4',g:300,tag:'私人日記・旅行紀念物',pg:[
+    {t:'這本手札的主人沒有寫下名字。<br><br>第一頁只有一句：「給下一個要出發的人。」'},
+    {h:'晨霧小鎮',t:'晨霧小鎮的早上，霧會在麵包店門口停一下，好像也想聞聞剛出爐的味道。<br><br>我在那裡吃了三天的甜甜圈。店主每次都多給一個，說是「烤多了」。<br><br>我想付錢，她總說「下次再說」。我把硬幣偷偷塞在櫃台下，第二天，它們又出現在我的外套口袋裡。'},
+    {h:'海邊小鎮',t:'海邊的燈塔每天晚上換一種顏色。守燈塔的老人說，這樣出海的人才分得出哪一天是哪一天。<br><br>港口的風很鹹，連信紙都帶著海的味道。'},
+    {h:'琉璃之城・幻香水都',t:'琉璃之城：整座城像一顆被陽光照透的玻璃珠。走路要輕，不然街道會唱歌。<br><br>幻香水都：運河上漂著香氣，每一座橋的味道都不一樣。'},
+    {h:'星辰領域・無名之境',t:'星辰領域：那裡的夜晚比白天長，星星低得伸手就碰得到。<br><br>無名之境：這一頁只寫了一句——「還沒有人回來說過那裡的樣子。」'},
+    {h:'路上遇見的人',t:'旅途上遇見最多的，是正在等待的人。等船的、等信的、等一個說好要回來的人。<br><br>我問一位等了很久的老婦人，不會累嗎？<br>她說：「等待也是一種生活。只要記得，替自己泡一杯茶。」'},
+    {h:'沒有寫完的一頁',t:'明天就要離開小鎮了。<br><br>還有一件事情想告訴她，希望我有足夠的勇氣……'},
+    {blank:1,t:''},
+    {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻陶瓷貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的白瓷貓，尾巴缺了一角。',keep:'pcat'}]},
+  b5:{n:'古老魔藥師的筆記',img:'book5',g:350,tag:'魔藥學・隱藏配方',pg:[
+    {t:'一位魔藥師的研究筆記。字很潦草，有好幾頁沾著來路不明的紫色污漬。'},
+    {h:'研究心得',t:'好的魔藥沒有唯一的答案。同樣是療癒，可以溫柔，也可以明亮。<br><br>主屬性決定它是什麼，副屬性決定它像誰。<br><br>另外，把月蘿蔔泡在牛奶裡一晚，第二天會變成藍色。',mn:'這段根本不是真的。我試過了。—— 某位不願具名的魔藥師'},
+    {h:'失敗實驗',t:'第 47 號：想做出讓人跑得更快的藥。喝的人確實跑得很快——倒著跑。<br><br>第 52 號：會唱歌的泥漿。它只會唱一首歌，而且走音。'},
+    {h:'技法筆記',t:'雜味太多的時候，別急著加東西。有時候少放一樣，反而對了。<br><br>月光讓東西安靜，火讓東西醒來，星光讓東西變得神祕。'},
+    {h:'沒有用的小魔法',t:'・讓茶永遠保持剛好入口的溫度。<br>・讓襪子自己找到另一隻。<br>・讓雨滴落地時發出鈴聲。<br><br>以上，沒有人願意付錢。'},
+    {h:'第 88 號',t:'「這瓶魔藥不能療傷，也不能讓人長生不老。唯一的成果，是我家的貓突然戴上了一頂蘑菇帽。<br><br>牠似乎很滿意。」'},
+    {h:'蘑菇幻裝露',t:'角角菇三份，用星辰結晶。<br>攪拌的時候，心裡想著一頂帽子。<br><br>最後一頁寫著：「記得讓&#30333;貓聞一聞。」',rec:'mushhat'}]},
+  b6:{n:'寫給異世界的詩',img:'book6',g:400,tag:'詩歌・私人書信',pg:[
+    {t:'這本詩集沒有作者的名字。<br><br>有些詩像寫給故鄉，有些像寫給一個很重要的人。'},
+    {h:'〈小屋〉',t:'門沒有上鎖，<br>因為等的人，<br>總有一天會回來。'},
+    {h:'〈花園〉',t:'今天種下的，<br>明天不一定發芽。<br>但土會記得。'},
+    {h:'〈溫柔〉',t:'我在陌生的世界種下花朵，<br>並不是為了等待誰歸來，<br>而是希望下一個迷路的人，<br>也能找到一處溫柔。'},
+    {h:'〈雨〉',t:'雨落在屋頂上，<br>像有人輕輕敲門，<br>說：我在這裡。'},
+    {h:'〈窗〉',t:'我把燈留在窗邊，<br>不是怕黑，<br>是怕有人找不到路。'},
+    {t:'最後一頁夾著一封信。信封沒有署名，也沒有郵票，好像從來沒有寄出去。',keep:'letter',letter:'如果你讀到這封信，代表小屋又有人住了。<br><br>窗台上那盆植物，記得一週澆兩次水。<br>貓很挑食，但別讓牠騙你說牠還沒吃。<br><br>……我本來還想寫很多。<br>算了，有些話，等見面再說吧。'}]}};
+
+const BOOKKEEP={
+  leaf:{n:'森林拾葉書籤',b:'b1',d:'夾在《低語森林植物誌》的最後一頁。葉子壓得很平，葉脈像一張小小的地圖。背面用很小的字寫著日期，數字已經看不清楚了。'},
+  stamp:{n:'昔日月夜祭郵票',b:'b2',d:'印著河上漂滿燈籠的滿月，面額寫著「滿月祭紀念」。這種郵票已經沒有人在印了。不知道最後一封貼著它的信，寄到了哪裡。'},
+  pcat:{n:'遠方的白瓷小貓',b:'b4',d:'從《異世界旅行手札》的舊紙袋裡掉出來。尾巴缺了一角，表情卻很得意，放在手心剛剛好。不知道為什麼，牠讓你想起某隻貓。'},
+  letter:{n:'未曾寄出的信',b:'b6',d:'夾在《寫給異世界的詩》最後一頁。沒有署名，沒有郵票，也沒有地址。'}};
 const bookN=()=>Object.keys(S.books||{}).length;
 const bookShelfLv=()=>{const n=bookN();return n<=1?0:n<=4?1:2};
 function slotItem(slot,room){const set=roomSet(room||'home');if(set[slot]===null)return null;if(slot==='floorpot'&&!set[slot])return null;if(set[slot]&&(S.furn||{})[set[slot]]&&FURN[set[slot]]&&FURN[set[slot]].slot===slot)return set[slot];return Object.keys(FURN).find(k=>FURN[k].slot===slot&&(S.furn||{})[k])||null}
@@ -5991,7 +6086,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
         ${ml.length?`<small>${ml.map(m=>`<button class="btn ghost sm" data-ml="${k}:${m.i}">✉ 第 ${m.i+1} 封信</button>`).join(' ')}</small>`:''}</div></div>`}).join('')}</div>
     <details class="frlad"><summary>友好度會解鎖什麼</summary>${FRLAD.slice(1).map((t,i)=>`<p><span class="hearts">${heartTxt(i+1)}</span> ${t}</p>`).join('')}</details>
     <p class="sub" style="font-size:12px">之後開放：圖書館的貓頭鷹、月光兔、星星狐狸、朋友的專屬故事。</p>`}
-  if(catTab==='wear')body=`<p class="sub">衣櫥會分成兩種：好看的服裝，和讓旅行多一點可能的裝備。基本旅行永遠不需要裝備。（之後開放）</p>
+  if(catTab==='wear')body=`${(S.wardrobe||{}).mushhat?`<h3 style="margin:4px 0 4px">✨ 已擁有</h3><div class="item"><img src="assets/cat_mushhat.webp" width="48" height="53" alt=""><div class="t"><b>蘑菇帽</b><small>喝了蘑菇幻裝露得到的・只是好看</small></div><button class="btn sm" id="hatw">${S.catHat==='mushhat'?'拿下來':'戴上'}</button></div>`:''}<p class="sub">衣櫥會分成兩種：好看的服裝，和讓旅行多一點可能的裝備。基本旅行永遠不需要裝備。（之後開放）</p>
     <h3 style="margin:8px 0 4px">旅行裝備</h3><div class="wgrid">${[['☂','月光雨傘','雨天奇遇'],['🏮','星辰提燈','夜間探索'],['🧣','冬日圍巾','寒冷地區'],['🎒','旅人背包','多帶紀念品'],['🌟','星辰斗篷','魔法探索']].map(w=>`<div class="wit"><span>${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
     <h3 style="margin:10px 0 4px">服裝</h3><div class="wgrid">${[['🎀','森林蝴蝶結','外觀'],['🔔','小鈴鐺項圈','外觀'],['🎩','小小禮帽','外觀']].map(w=>`<div class="wit"><span>${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
     <p class="sub" style="margin-top:10px">取得方式：成長解鎖、朋友送的禮物，或用 🐾 貓咪幣在貓咪商店買。<br>貓咪幣之後也能買：玩具、貓咪家具、送朋友的禮物、紀念冊封面。（你現在有 🐾 ${S.paw}）</p>`;
@@ -6010,7 +6105,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{if(cookFood(b.dataset.cook))openCat()});
   $('panel').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.ml.split(':'),F=FRIENDS[k];sys(`${F.i} ${F.n}的信`,`${frPic(F)}<p class="frletter">${F.letters[+i]}</p>`)});
   const ps=$('cpst');if(ps)ps.onclick=e=>{const im=$('cpimg').getBoundingClientRect(),y=(e.clientY-im.top)/im.height;petReact(y<.4?'head':y<.68?'back':'belly')};
-  const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const ltb=$('ltb');if(ltb)ltb.onclick=()=>openLetterBook();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openTreasure();$('cnre').onclick=()=>openCatName(!!S.catNamed);
+  {const hw=$('hatw');if(hw)hw.onclick=()=>{S.catHat=S.catHat==='mushhat'?null:'mushhat';save();render();openCat('wear')}}const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const ltb=$('ltb');if(ltb)ltb.onclick=()=>openLetterBook();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openTreasure();$('cnre').onclick=()=>openCatName(!!S.catNamed);
   const dr=$('devres');if(dr)dr.onclick=()=>{devCatRes();toast('白貓資源已加入');openCat()};
   frTick();
 }
