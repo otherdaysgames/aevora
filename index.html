@@ -357,6 +357,10 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .ptprog{position:sticky;top:-2px;z-index:2;background:#f3e9d6;padding:6px 0;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#5a4a36}.ptprog i{flex:1;height:7px;border-radius:9px;background:#e4d5b3;overflow:hidden}.ptprog i b{display:block;height:100%;background:#7f9c61;transition:width .3s}
 .ptsl{display:flex;align-items:center;gap:10px}.ptsl input{flex:1;accent-color:#6f8c53}.ptsl input.un{opacity:.45}.ptsl b{min-width:70px;text-align:right;font-size:15px}
 .ptquote{text-align:center;font-style:italic;color:#6b5a42;margin:6px 0 2px}.ptquote small{display:block;font-style:normal;font-size:12px;color:var(--soft)}
+.fbflt{display:flex;gap:6px;margin:4px 0 10px}.fbflt select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:5px;border-radius:9px;border:1px solid #d4bf94;background:#fff8ea}
+.fbkpi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.fbkpi>div{background:#fbf4e4;border:1px solid #e2d1ab;border-radius:12px;padding:8px 10px}.fbkpi small{display:block;font-size:11px;color:var(--soft)}.fbkpi b{font-size:20px}.fbkpi b small{display:inline;font-size:11px}
+.fbbars>div{display:grid;grid-template-columns:7.5em 1fr 2em;gap:6px;align-items:center;font-size:12px;margin:3px 0}.fbbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbbars i{height:8px;background:#ece0c6;border-radius:9px;overflow:hidden}.fbbars i b{display:block;height:100%;background:#8ea86e}.fbbars em{font-style:normal;text-align:right;color:var(--soft)}
+.fbtxt>div{font-size:13px;padding:6px 0;border-bottom:1px dashed #e0cfab}.fbtxt small{display:block;font-size:10.5px;color:var(--soft)}
 .fbtab>div{display:grid;grid-template-columns:1.3fr .7fr 1fr .6fr 1fr;gap:4px;font-size:12px;padding:5px 2px;border-bottom:1px dashed #e0cfab}.fbtab .fbh{font-weight:bold;color:var(--soft)}.fbtab small{display:block;font-size:10.5px;color:var(--soft)}.fbtab .gone{background:#f8e7df}.fblist details summary{cursor:pointer;font-size:13px}
 .ptdone{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}.ptdone input{width:20px!important;height:20px;flex:none;margin:0}.ptmeta{font-size:12px;color:var(--soft);margin:6px 0 10px}
 </style>
@@ -1147,7 +1151,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.64.3'};
+const BUILD={devAllowed:true,ver:'v0.64.4'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1979,22 +1983,22 @@ const PTQ={
     {k:'freq',t:'你平常玩遊戲的頻率？',ty:'c',o:['幾乎每天','偶爾玩','很少玩','幾乎不玩']},
     {k:'imp',t:'對遊戲的第一印象如何？',ty:'r',rows:['美術畫風','世界觀與氛圍','角色與劇情','整體好玩程度'],lo:'1 不喜歡',hi:'5 非常喜歡'},
     {k:'know',t:'剛開始玩時，你知道自己要做什麼嗎？',ty:'c',o:['很清楚','稍微摸索就懂了','有點混亂','完全不知道要做什麼']},
-    {k:'like',t:'今天有哪些玩法吸引你？（可複選）',ty:'m',o:['魔藥實驗','魔法花園','Donut 養成與互動','Donut 旅行','地下城探索','魔法變身','小屋布置','商店經營','命運牌','劇情與世界探索','圖鑑與收藏','暫時沒有'],only:'暫時沒有'},
+    {k:'like',t:'今天有哪些玩法吸引你？（可複選）',ty:'m',o:['魔藥實驗','魔法花園','Donut 養成與互動','Donut 旅行','低語森林探索','魔法變身','小屋布置','商店經營','命運牌','劇情與世界探索','圖鑑與收藏','暫時沒有'],only:'暫時沒有'},
     {k:'prob',t:'過程中遇到了什麼問題？（可複選）',ty:'m',o:['文字太多','文字太小','按鈕不好找','不知道下一步要做什麼','玩法規則看不懂','畫面切換不順','遊戲太慢或卡頓','遇到 Bug','沒有問題'],only:'沒有問題'},
     {k:'again',t:'明天還會想打開遊戲嗎？',ty:'c',o:['很期待','應該會','不確定','不太想']},
     {k:'say',t:'今天有什麼印象深刻的地方，或希望改善的地方？',ty:'t',ph:'選填'}],
  2:[{k:'time',t:'今天大約玩了多久？',ty:'c',o:['10 分鐘以內','10–30 分鐘','30–60 分鐘','1 小時以上','今天沒有玩']},
-    {k:'first',t:'今天打開遊戲時，最想先做什麼？（可複選）',ty:'m',o:['看看 Donut','看看旅行回來了沒','收成植物','研究魔藥','探索地下城','繼續劇情','賺錢與購物','布置小屋','解鎖新功能','沒有特別想做的事'],only:'沒有特別想做的事'},
+    {k:'first',t:'今天打開遊戲時，最想先做什麼？（可複選）',ty:'m',o:['看看 Donut','看看旅行回來了沒','收成植物','研究魔藥','探索低語森林','繼續劇情','賺錢與購物','布置小屋','解鎖新功能','沒有特別想做的事'],only:'沒有特別想做的事'},
     {k:'pace',t:'你覺得目前的遊戲節奏如何？',ty:'c',o:['太快，資訊有點多','剛剛好','太慢，等待時間太長','不知道自己要做什麼']},
-    {k:'ach',t:'以下哪些事情讓你有成就感？（可複選）',ty:'m',o:['發現新魔藥配方','做出高品質魔藥','培育特殊植物','Donut 成長或解鎖能力','收到旅行明信片或禮物','地下城通關','賺取金幣','解鎖新場景或功能','完成收藏','目前沒有特別的成就感'],only:'目前沒有特別的成就感'},
+    {k:'ach',t:'以下哪些事情讓你有成就感？（可複選）',ty:'m',o:['發現新魔藥配方','做出高品質魔藥','培育特殊植物','Donut 成長或解鎖能力','收到旅行明信片或禮物','低語森林通關','賺取金幣','解鎖新場景或功能','完成收藏','目前沒有特別的成就感'],only:'目前沒有特別的成就感'},
     {k:'donut',t:'你對 Donut 的感覺是？',ty:'c',o:['很有感情，會想照顧牠','很可愛，喜歡跟牠互動','覺得牠是普通的遊戲角色','目前沒什麼感覺','還沒深入體驗']},
-    {k:'bore',t:'有哪些事情開始讓你覺得麻煩或無聊？（可複選）',ty:'m',o:['重複種植與收成','魔藥製作','照顧 Donut','等待時間','地下城挑戰','賺錢與販售','閱讀對話或劇情','操作步驟太多','目前沒有'],only:'目前沒有'},
+    {k:'bore',t:'有哪些事情開始讓你覺得麻煩或無聊？（可複選）',ty:'m',o:['重複種植與收成','魔藥製作','照顧 Donut','等待時間','低語森林的挑戰','賺錢與販售','閱讀對話或劇情','操作步驟太多','目前沒有'],only:'目前沒有'},
     {k:'goal',t:'你現在有沒有自己想達成的遊戲目標？',ty:'c',o:['有，而且很想完成','有一些想做的事','沒有，看到什麼就玩什麼','不知道還能做什麼']},
     {k:'say',t:'今天有什麼新發現、卡住的地方，或其他想法？',ty:'t',ph:'選填'}],
  3:[{k:'fun',t:'整體而言，你覺得 Aevora 好玩嗎？',ty:'sl'},
-    {k:'top3',t:'最喜歡哪三個玩法？',ty:'m',max:3,o:['魔藥實驗','魔法花園','Donut 養成','Donut 旅行','地下城探索','魔法變身','小屋布置','商店經營','命運牌','劇情與世界觀','圖鑑與收藏','沒有特別喜歡的玩法'],only:'沒有特別喜歡的玩法'},
-    {k:'fix',t:'哪些玩法你覺得最需要改善？（可複選）',ty:'m',o:['魔藥實驗','魔法花園','Donut 養成','Donut 旅行','地下城探索','魔法變身','小屋布置','商店經營','命運牌','劇情與世界觀','圖鑑與收藏','新手引導','介面與操作','目前沒有'],only:'目前沒有'},
-    {k:'future',t:'未來最期待增加哪些內容？',ty:'m',max:3,o:['更多世界地圖與探索場景','更多角色與劇情','更多魔藥與隱藏配方','調香與香水創作','玻璃工藝與魔法手作','占星與星象魔法','更多植物與品種培育','Donut 的服裝與動物朋友','更多家具與自由布置','城鎮與不同店家','更深入的商店經營','更多地下城與策略小遊戲','好友拜訪與互動','目前沒有特別期待'],only:'目前沒有特別期待'},
+    {k:'top3',t:'最喜歡哪三個玩法？',ty:'m',max:3,o:['魔藥實驗','魔法花園','Donut 養成','Donut 旅行','低語森林探索','魔法變身','小屋布置','商店經營','命運牌','劇情與世界觀','圖鑑與收藏','沒有特別喜歡的玩法'],only:'沒有特別喜歡的玩法'},
+    {k:'fix',t:'哪些玩法你覺得最需要改善？（可複選）',ty:'m',o:['魔藥實驗','魔法花園','Donut 養成','Donut 旅行','低語森林探索','魔法變身','小屋布置','商店經營','命運牌','劇情與世界觀','圖鑑與收藏','新手引導','介面與操作','目前沒有'],only:'目前沒有'},
+    {k:'future',t:'未來最期待增加哪些內容？',ty:'m',max:3,o:['更多世界地圖與探索場景','更多角色與劇情','更多魔藥與隱藏配方','調香與香水創作','玻璃工藝與魔法手作','占星與星象魔法','更多植物與品種培育','Donut 的服裝與動物朋友','更多家具與自由布置','城鎮與不同店家','更深入的商店經營','更多冒險地點與策略小遊戲','好友拜訪與互動','目前沒有特別期待'],only:'目前沒有特別期待'},
     {k:'feel',t:'玩了三天，你對這款遊戲有什麼感覺？（可複選）',ty:'m',o:['療癒、放鬆','可愛、有陪伴感','有探索與驚喜感','有創作的自由','有研究與策略的樂趣','有收集的成就感','有自己的異世界生活','內容太多，有壓力','重複、容易無聊','沒有特別的感覺'],only:'沒有特別的感覺'},
     {k:'cont',t:'三天試玩結束後，還會想繼續玩嗎？',ty:'c',o:['會，想繼續每天玩','會，偶爾想起來就玩','有新內容更新時會回來','不確定','應該不會了']},
     {k:'rec',t:'你會想推薦這款遊戲給其他朋友嗎？',ty:'c',o:['會','等遊戲更完整就會','不確定','不會']},
@@ -2102,7 +2106,7 @@ setTimeout(()=>{try{ptLogin()}catch(e){}},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{ptLogin()}catch(e){}},1500)});
 /* ---------- 開發者：看全部回饋、匯出 ---------- */
 const fbv={rows:null,err:''};
-async function fbDevLoad(){fbv.err='';try{const api=await clLoad();fbv.rows=(await api.list(PLAYTEST.col)).sort((a,b)=>(a.ts||0)-(b.ts||0))}catch(e){fbv.rows=null;fbv.err=String(e&&e.code||e)}fbDevDraw()}
+async function fbDevLoad(){fbv.err='';try{const api=await clLoad();fbv.rows=(await api.list(PLAYTEST.col)).filter(r=>!/^AV-TEST/.test(r.id||'')).sort((a,b)=>(a.ts||0)-(b.ts||0))}catch(e){fbv.rows=null;fbv.err=String(e&&e.code||e)}fbDevDraw()}
 const fbTime=t=>{const d=new Date(t||0);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 function fbFlat(r){const o={時間:new Date(r.ts||0).toLocaleString('zh-TW',{hour12:false}),試玩者:r.id,類型:r.kind==='bug'?'問題回報':r.kind==='login'?'登入':'Day '+String(r.kind).slice(1),版本:r.ver,登入天數:r.loginDays,裝置:r.dev,遊戲天數:r.gameDay,等級:r.lv};
   if(r.kind==='bug'){o['回報內容']=r.txt;o['場景']=r.scene;return o}
@@ -2115,16 +2119,39 @@ function fbPlayers(R){const M={};R.forEach(r=>{const p=M[r.id]=M[r.id]||{id:r.id
 const fbQ=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
 function fbCSV(objs){const cols=[];objs.forEach(o=>Object.keys(o).forEach(k=>{if(!cols.includes(k))cols.push(k)}));return '﻿'+[cols.map(fbQ).join(',')].concat(objs.map(o=>cols.map(c=>fbQ(o[c])).join(','))).join('\r\n')}
 function fbDL(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function fbDevDraw(){const el=$('fbv');if(!el)return;const R=fbv.rows;
-  if(!R){el.innerHTML=fbv.err?`<p>讀不到回饋（${esc(fbv.err)}）。</p><p class="sub">permission-denied＝Firebase 權限規則還沒更新，或這個帳號不是開發者帳號。</p><div class="row"><button class="btn ghost sm" id="fbre">再試一次</button></div>`:'<p class="sub">讀取中……</p>';
+const fbF={id:'',k:'',ver:''};
+function fbDevDraw(){const el=$('fbv');if(!el)return;const R0=fbv.rows;
+  if(!R0){el.innerHTML=fbv.err?`<p>讀不到回饋（${esc(fbv.err)}）。</p><p class="sub">permission-denied＝Firebase 權限規則還沒更新，或這個帳號不是開發者帳號。</p><div class="row"><button class="btn ghost sm" id="fbre">再試一次</button></div>`:'<p class="sub">讀取中……</p>';
     const b=$('fbre');if(b)b.onclick=()=>{fbv.err='';fbDevDraw();fbDevLoad()};return}
-  const PL=fbPlayers(R),F=R.filter(r=>/^d\d$|^bug$/.test(r.kind)),cnt=k=>R.filter(r=>r.kind===k).length,stamp=today().replace(/-/g,''),T=today();
+  const R=R0.filter(r=>(!fbF.id||r.id===fbF.id)&&(!fbF.ver||r.ver===fbF.ver)&&(!fbF.k||r.kind===fbF.k||(fbF.k!=='bug'&&r.kind==='login')));
+  const PL=fbPlayers(R),F=R.filter(r=>/^d\d$|^bug$/.test(r.kind)),D=k=>R.filter(r=>r.kind===k),stamp=today().replace(/-/g,''),T=today();
   const gap=d=>d?Math.round((new Date(T)-new Date(d))/864e5):0;
-  el.innerHTML=`<p><b>${PL.length}</b> 位試玩者・Day1 ${cnt('d1')} 份・Day2 ${cnt('d2')} 份・Day3 ${cnt('d3')} 份・問題回報 ${cnt('bug')} 則</p>
-   <div class="row"><button class="btn sm" id="fbcsv">匯出問卷 CSV</button><button class="btn ghost sm" id="fbpcsv">匯出試玩者 CSV</button><button class="btn ghost sm" id="fbjson">匯出全部 JSON</button><button class="btn ghost sm" id="fbre">重新整理</button></div>
-   <h3>試玩者</h3><div class="fbtab"><div class="fbh"><span>編號</span><span>首次</span><span>最後</span><span>登入</span><span>問卷</span></div>${PL.map(p=>`<div class="${gap(p.lastDay)>=2?'gone':''}"><span>${esc(p.id)}<small>${esc(p.dev||'')}</small></span><span>${p.first.slice(5)}</span><span>${p.lastDay.slice(5)}${gap(p.lastDay)>=2?`<small>${gap(p.lastDay)} 天沒來</small>`:''}</span><span>${p.n} 天</span><span>${[1,2,3].map(i=>p.forms['d'+i]!=null?'✓':'·').join(' ')}${p.bug?` 🐞${p.bug}`:''}</span></div>`).join('')||'<p class="sub">還沒有人登入。</p>'}</div>
-   <h3>最新回饋</h3><div class="fblist">${F.slice().reverse().slice(0,30).map(r=>{const o=fbFlat(r);return `<details class="item" style="display:block"><summary><b>${esc(o.類型)}</b>・${esc(r.id)}・${fbTime(r.ts)}</summary><div class="sub">${Object.entries(o).slice(8).filter(([k,v])=>k!=='遊戲進度'&&v!=='').map(([k,v])=>`${esc(k)}：<b>${esc(v)}</b>`).join('<br>')}</div></details>`}).join('')||'<p class="sub">還沒有回饋。</p>'}</div>
-   ${F.length>30?`<p class="sub">只顯示最新 30 筆，完整內容請匯出。</p>`:''}`;
+  const tally=(rows,key)=>{const m={};rows.forEach(r=>{const v=(r.ans||{})[key];(Array.isArray(v)?v:v!=null?[v]:[]).forEach(x=>m[x]=(m[x]||0)+1)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const bars=(list,n)=>{const mx=Math.max(1,...list.map(x=>x[1]));return list.length?`<div class="fbbars">${list.slice(0,n||8).map(([k,v])=>`<div><span>${esc(k)}</span><i><b style="width:${v/mx*100}%"></b></i><em>${v}</em></div>`).join('')}</div>`:'<p class="sub">還沒有資料</p>'};
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):null,f1=x=>x==null?'—':x.toFixed(1);
+  // 平均遊玩時間：每位玩家最新一份進度裡的分鐘數
+  const mins=PL.map(p=>{const last=R.filter(r=>r.id===p.id&&r.prog).sort((a,b)=>b.ts-a.ts)[0];if(!last)return null;try{return Object.values(JSON.parse(last.prog).days||{}).reduce((t,d)=>t+(d.min||0),0)}catch(e){return null}}).filter(x=>x!=null);
+  const due=PL.reduce((t,p)=>t+Math.min(3,p.n),0),got=PL.reduce((t,p)=>t+Object.keys(p.forms).length,0);
+  const fun=avg(D('d3').map(r=>(r.ans||{}).fun).filter(x=>typeof x==='number')),imp=avg(D('d1').flatMap(r=>Object.values((r.ans||{}).imp||{})));
+  const like=tally(D('d1'),'like').concat(tally(D('d3'),'top3')).reduce((m,[k,v])=>{const kk=k.replace('Donut 養成與互動','Donut 養成').replace('劇情與世界探索','劇情與世界觀');m[kk]=(m[kk]||0)+v;return m},{});
+  const ret=[1,2,3].map(n=>[`登入 ${n}${n===3?'+':''} 天`,PL.filter(p=>n===3?p.n>=3:p.n===n).length]);
+  const txt=F.flatMap(r=>r.kind==='bug'?[[r,'🐞',r.txt]]:Object.entries(r.ans||{}).filter(([k,v])=>{const q=(PTQ[+String(r.kind).slice(1)]||[]).find(x=>x.k===k);return q&&q.ty==='t'&&v}).map(([k,v])=>[r,'💬',v])).sort((a,b)=>b[0].ts-a[0].ts);
+  const ids=[...new Set(R0.map(r=>r.id))].sort(),vers=[...new Set(R0.map(r=>r.ver).filter(Boolean))].sort();
+  const sel=(id,cur,opts)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  el.innerHTML=`<div class="fbflt">${sel('fbfi',fbF.id,[['','全部玩家']].concat(ids.map(i=>[i,i])))}${sel('fbfk',fbF.k,[['','全部'],['d1','Day 1'],['d2','Day 2'],['d3','Day 3'],['bug','問題回報']])}${sel('fbfv',fbF.ver,[['','全部版本']].concat(vers.map(v=>[v,v])))}</div>
+   <div class="fbkpi"><div><small>試玩人數</small><b>${PL.length}</b></div><div><small>平均遊玩時間</small><b>${mins.length?Math.round(avg(mins))+' 分':'—'}</b></div><div><small>問卷完成率</small><b>${due?Math.round(got/due*100)+'%':'—'}</b><small>${got}/${due} 份</small></div><div><small>整體評分</small><b>${f1(fun)}<small>/10</small></b><small>第一印象 ${f1(imp)}/5</small></div></div>
+   <h3>最受歡迎的玩法</h3><p class="sub">Day 1「吸引你的玩法」＋ Day 3「最喜歡的三個」</p>${bars(Object.entries(like).sort((a,b)=>b[1]-a[1]),12)}
+   <h3>最需要改善</h3>${bars(tally(D('d3'),'fix'),8)}
+   <h3>三日遊玩與回訪</h3>${bars(ret,3)}<p class="sub">明天還想玩（Day 1）</p>${bars(tally(D('d1'),'again'),4)}<p class="sub">試玩後還會玩（Day 3）</p>${bars(tally(D('d3'),'cont'),5)}
+   <h3>未來功能期待</h3>${bars(tally(D('d3'),'future'),8)}
+   <h3>Bug 與操作問題</h3>${bars(tally(D('d1'),'prob'),9)}<p class="sub">問題回報 ${D('bug').length} 則（在下面的文字建議裡，標 🐞）</p>
+   <h3>玩家文字建議</h3><div class="fbtxt">${txt.slice(0,40).map(([r,ic,v])=>`<div>${ic} ${esc(v)}<small>${esc(r.id)}・${r.kind==='bug'?'回報':'Day '+String(r.kind).slice(1)}・${fbTime(r.ts)}・${esc(r.ver||'')}</small></div>`).join('')||'<p class="sub">還沒有文字建議</p>'}</div>
+   <h3>試玩者</h3><div class="fbtab"><div class="fbh"><span>編號</span><span>首次</span><span>最後</span><span>登入</span><span>問卷</span></div>${PL.map(p=>`<div class="${gap(p.lastDay)>=2?'gone':''}" data-fbp="${esc(p.id)}"><span>${esc(p.id)}<small>${esc(p.dev||'')}・${esc(p.ver||'')}</small></span><span>${p.first.slice(5)}</span><span>${p.lastDay.slice(5)}${gap(p.lastDay)>=2?`<small>${gap(p.lastDay)} 天沒來</small>`:''}</span><span>${p.n} 天</span><span>${[1,2,3].map(i=>p.forms['d'+i]!=null?'✓':'·').join(' ')}${p.bug?` 🐞${p.bug}`:''}</span></div>`).join('')||'<p class="sub">還沒有人登入。</p>'}</div>
+   <h3>每一份回饋</h3><div class="fblist">${F.slice().reverse().slice(0,30).map(r=>{const o=fbFlat(r);return `<details class="item" style="display:block"><summary><b>${esc(o.類型)}</b>・${esc(r.id)}・${fbTime(r.ts)}</summary><div class="sub">${Object.entries(o).slice(8).filter(([k,v])=>k!=='遊戲進度'&&v!=='').map(([k,v])=>`${esc(k)}：<b>${esc(v)}</b>`).join('<br>')}</div></details>`}).join('')||'<p class="sub">還沒有回饋。</p>'}</div>
+   ${F.length>30?`<p class="sub">只顯示最新 30 筆，完整內容請匯出。</p>`:''}
+   <h3>匯出（依目前篩選）</h3><div class="row"><button class="btn sm" id="fbcsv">問卷 CSV</button><button class="btn ghost sm" id="fbpcsv">試玩者 CSV</button><button class="btn ghost sm" id="fbjson">全部 JSON</button><button class="btn ghost sm" id="fbre">重新整理</button></div>`;
+  [['fbfi','id'],['fbfk','k'],['fbfv','ver']].forEach(([i,k])=>$(i).onchange=e=>{fbF[k]=e.target.value;fbDevDraw()});
+  el.querySelectorAll('[data-fbp]').forEach(d=>d.onclick=()=>{fbF.id=fbF.id===d.dataset.fbp?'':d.dataset.fbp;fbDevDraw()});
   $('fbcsv').onclick=()=>fbDL(`aevora-問卷-${stamp}.csv`,fbCSV(F.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:(a.ts-b.ts)).map(fbFlat)),'text/csv;charset=utf-8');
   $('fbpcsv').onclick=()=>fbDL(`aevora-試玩者-${stamp}.csv`,fbCSV(PL.map(p=>({編號:p.id,裝置:p.dev,最新版本:p.ver,首次登入:p.first,最後登入:p.lastDay,登入天數:p.n,距今天數:gap(p.lastDay),Day1:p.forms.d1!=null?'✓':'',Day2:p.forms.d2!=null?'✓':'',Day3:p.forms.d3!=null?'✓':'',問題回報:p.bug,登入日期:[...p.days].sort().join(' ')}))),'text/csv;charset=utf-8');
   $('fbjson').onclick=()=>fbDL(`aevora-回饋-${stamp}.json`,JSON.stringify(R,null,1),'application/json');
