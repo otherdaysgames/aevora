@@ -952,7 +952,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.48.1'};
+const BUILD={devAllowed:true,ver:'v0.48.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1218,7 +1218,7 @@ function sceneSVG(){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
       ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/><image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/><rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
-      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="34" ry="4" fill="#0002"/><image id="catpic" href="${ART.cat.curl}" x="258" y="210" width="68" height="60"/><rect class="hl" x="252" y="214" width="80" height="56" rx="10" fill="#fff"/></g></g>`;
+      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="28" ry="3.5" fill="#0002"/><image id="catpic" href="${ART.cat.curl}" x="264" y="218" width="57" height="50"/><rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g></g>`;
     const catT=tvAway()?`<g class="hot" data-h="travelnote"><ellipse cx="90" cy="157" rx="17" ry="2" fill="#0002"/><image href="assets/cat_letter.webp" x="70" y="131" width="40" height="26" transform="rotate(-5 90 146)"/><rect class="hl" x="64" y="128" width="42" height="34" rx="6" fill="#fff"/></g>`
       :tvBack()?`<g class="hot catimg" data-h="travelback"><ellipse cx="300" cy="266" rx="30" ry="4" fill="#0002"/><circle cx="262" cy="248" r="16" fill="#ffe9a8" opacity=".35" class="spark"/><rect x="250" y="240" width="24" height="16" rx="2" fill="#fbf6ec" stroke="#c9934a"/><path d="M250 240 l12 9 l12 -9" stroke="#c9934a" fill="none"/><image href="${ART.cat.happy}" x="272" y="212" width="58" height="58"/><rect class="hl" x="246" y="208" width="88" height="64" rx="10" fill="#fff"/></g>`:catA;
     const books='';
@@ -1265,9 +1265,9 @@ function sceneSVG(){
 const RMETA={"wp_star2_day":[0.25,21.27,359.49,194.94],"wp_vine2_day":[0.25,21.27,359.49,194.94],"wp_star2_night":[0.25,22.78,359.49,186.08],"wp_vine2_night":[0.25,22.78,359.49,186.08],"wp_star2_rain":[0.25,21.77,359.49,194.94],"wp_vine2_rain":[0.25,21.77,359.49,194.94],"wp_flower_day":[0.25,21.27,359.49,194.94],"wp_star_day":[0.25,21.27,359.49,194.94],"fl_plank_day":[0,226.84,360,53.16],"fl_herring_day":[0,226.84,360,53.16],"fl_pale_day":[0,226.84,360,53.16],"wp_flower_night":[0.25,22.78,359.49,186.08],"wp_star_night":[0.25,22.78,359.49,186.08],"fl_plank_night":[0,219.49,360,60.51],"fl_herring_night":[0,219.49,360,60.51],"fl_pale_night":[0,219.49,360,60.51],"wp_flower_rain":[0.25,21.77,359.49,194.94],"wp_star_rain":[0.25,21.77,359.49,194.94],"fl_plank_rain":[0,227.34,360,52.66],"fl_herring_rain":[0,227.34,360,52.66],"fl_pale_rain":[0,227.34,360,52.66]};
 /* 壁紙／地板：依日夜雨各一張，蓋在背景的牆面或地板上 */
 function roomLayers(v){if(!USE_ART)return '';return ['floor','wallpaper'].map(sl=>{const k=slotItem(sl);if(!k||!FURN[k].room)return '';const m=RMETA[FURN[k].room+'_'+v];return m?`<image href="assets/room_${FURN[k].room}_${v}.webp" x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" preserveAspectRatio="none"/>`:''}).join('')}
-const FA={cloth:0.682,rug_rose:0.624,curtain2:0.95,curtainA:1.286,vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.237,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
+const FA={cloth:0.682,clothR:1.626,rug_rose:0.624,curtain2:0.95,curtainA:1.286,vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.237,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
 /* 家具在畫面裡的位置（360x280 座標）：[中心 x, 底部 y, 寬, 垂直壓縮] */
-const SPOS={cloth:[206,224,112,.5],cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[194,80,36],curtain:[92,124,62],glasswin:[131,112,12],napmat:[96,163,106,.74],tlamp:[266,198,20],sidetable:[27,278,46],shelf:[37,234,76],vase:[128,158,15],wall:[214,138,28],candle:[248,198,10]};
+const SPOS={cloth:[206,226,44,.56],cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[194,80,36],curtain:[92,124,62],glasswin:[131,112,12],napmat:[96,163,106,.74],tlamp:[266,198,20],sidetable:[27,278,46],shelf:[37,234,76],vase:[128,158,15],wall:[197,138,28],candle:[248,198,10]};
 const a2Key=k=>{const f=FURN[k];return f.a2==='shelf'?'shelf'+bookShelfLv():f.a2};
 function a2Img(key,cx,by,w,sy,mir){sy=sy||1;const h=w*(FA[key]||1)*sy,im=`<image href="assets/furn2_${key}.webp" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;return mir?`<g transform="translate(${2*cx} 0) scale(-1 1)">${im}</g>`:im}
 function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)return '';const [cx,by,w,sy]=SPOS[slot],key=a2Key(k);
@@ -1319,12 +1319,12 @@ function hLongBind(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(
   svg.addEventListener('click',e=>{if(svg._lpDone&&Date.now()-svg._lpDone<700){e.stopPropagation();e.preventDefault()}},true);
   svg.addEventListener('contextmenu',e=>e.preventDefault())}
 function openSlotPick(sl){const own=S.furn||{},cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
-  const opts=alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-pk="${k}">${furnThumb(k,48)}<small>${FURN[k].n}</small></button>`).join('')+(alts.length?`<button class="hopt ${cur?'':'on'}" data-pk="">📦<small>${sl==='shelf'?'舊書架':'收起'}</small></button>`:'');
+  const opts=alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-pk="${k}">${furnThumb(k,48)}<small>${FURN[k].n}</small></button>`).join('')+(alts.length?`<button class="hopt ${cur?'':'on'}" data-pk="">${({shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button>`:'');
   openSheet(`<div class="labhd"><h2>換${FSLOT[sl]||'家具'}</h2><button class="btn ghost sm" id="spx">關閉</button></div>${alts.length?`<div class="hopts" style="flex-wrap:wrap">${opts}</div>`:`<p class="sub">還沒有這一類的家具。</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" id="spshop">去家具目錄看看</button>${sl==='shelf'?'<button class="btn ghost" id="spbk">📚 書架上的書</button>':''}</div>`);
   $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');
   $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{roomSet('home')[sl]=b.dataset.pk||null;save();render();openSlotPick(sl)})}
 /* 自由擺放：每個位置記住位移 S.rooms.home.pos[slot]=[dx,dy] */
-const HBASE={rug:[190,268],sidetable:[27,278],cushion:[292,271],stool:[180,262],chest:[325,239],tlamp:[266,198],vase:[128,158],wall:[214,138],desk:[206,201],candle:[248,198]};
+const HBASE={rug:[190,268],sidetable:[27,278],cushion:[292,271],stool:[180,262],chest:[325,239],tlamp:[266,198],vase:[128,158],wall:[197,138],desk:[206,201],candle:[248,198]};
 const hPos=()=>{roomSet('home');const r=S.rooms.home;r.pos=r.pos||{};return r.pos};
 const hOff=sl=>hPos()[sl]||[0,0];
 const hBy=sl=>(HBASE[sl]||[0,0])[1]+hOff(sl)[1];
@@ -1991,7 +1991,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   let body='';
   if(tab==='place'){const slots=Object.keys(FSLOT).filter(sl=>Object.keys(FURN).some(k=>FURN[k].slot===sl&&own[k]));
     body=slots.length?slots.map(sl=>{const cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
-      return `<div class="hslot"><div class="hsl"><b>${FSLOT[sl]}</b><small>${cur?FURN[cur].n:sl==='shelf'?'原本的舊書架':'收起來了'}</small></div><div class="hopts">${alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-put="${sl}:${k}">${furnThumb(k,40)}<small>${FURN[k].n}</small></button>`).join('')}<button class="hopt ${cur?'':'on'}" data-put="${sl}:">📦<small>${sl==='shelf'?'舊書架':'收起'}</small></button></div></div>`}).join(''):'<p class="sub">還沒有家具。可以在「家具目錄」買。</p>';
+      return `<div class="hslot"><div class="hsl"><b>${FSLOT[sl]}</b><small>${cur?FURN[cur].n:NULLN2[sl]||'收起來了'}</small></div><div class="hopts">${alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-put="${sl}:${k}">${furnThumb(k,40)}<small>${FURN[k].n}</small></button>`).join('')}<button class="hopt ${cur?'':'on'}" data-put="${sl}:">${({shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button></div></div>`}).join(''):'<p class="sub">還沒有家具。可以在「家具目錄」買。</p>';
     body=`<button class="btn" id="hmove" style="width:100%;margin:4px 0">✋ 移動家具位置</button>`+body+`<p class="sub" style="margin-top:8px">收起來的家具不會不見。小技巧：在小屋畫面長按家具，也能直接換。</p>`}
   else if(tab==='books'){const bs=S.books||{};
     body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。</p>`+Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="assets/furn2_${b.img}.webp" width="40" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?'已收藏，隨時可以翻開':'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${b.g} G</button>`}</div>`).join('')}
@@ -2531,13 +2531,14 @@ const FURN={
   inkquill:{n:'墨水與羽毛筆',g:250,m:0,d:'用來寫手札。墨水是夜空的顏色。',slot:'desk',cat:'know',ser:'moon',ty:'deco',a2:'inkquill'},
   armillary:{n:'黃銅渾天儀',g:1800,m:0,d:'會慢慢轉動的星環。星象學的入門工具。',slot:'desk',cat:'magic',ser:'moon',ty:'deco',a2:'armillary'},
   catbed2:{n:'Donut 的圓窩',g:700,m:0,d:'圓圓的布窩，Donut 一進去就不想出來。',slot:'cushion',cat:'donut',ser:'forest',ty:'deco',a2:'catbed2'},
-  cloth:{n:'葉紋桌巾',g:400,m:0,d:'鋪在工作桌上，邊緣有一圈蕾絲。',slot:'cloth',cat:'deco',ser:'spring',ty:'deco',a2:'cloth'},
+  cloth:{n:'葉紋桌巾',g:400,m:0,d:'鋪在工作桌上，邊緣有一圈蕾絲。',slot:'cloth',cat:'deco',ser:'spring',ty:'deco',a2:'clothR'},
   candle:{n:'黃銅燭台',g:150,m:0,d:'晚上點起來，桌上會有一小圈暖光。',slot:'candle',cat:'deco',ser:'sun',ty:'deco',a2:'candle'}
 };
 const FCAT={space:'空間裝潢',life:'生活家具',magic:'魔法設備',know:'知識收藏',deco:'生活擺設',donut:'Donut 的家具'};
 const FSER={forest:'森林草本',spring:'春日花語',moon:'月夜星辰',sun:'暖陽陶土'};
 const FTY={deco:'裝飾',func:'功能',memo:'紀念'};
 /* 發展方式：style = 換風格（不分強弱）、collect = 逐件收藏（書、紀念品）、tool = 功能升級（研磨缽、澆水壺；外觀與能力分開選） */
+const NULLN={shelf:'舊書架',wallpaper:'灰泥牆',floor:'木地板'},NULLN2={shelf:'原本的舊書架',wallpaper:'原本的灰泥牆',floor:'原本的木地板'};
 const FSLOT={rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',cloth:'桌巾',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
 /* 多空間預留：現在只有小屋開放，其他空間之後依專業等級、金幣、探索成就開放，各自有自己的家具位置。 */
 const SPACES={home:{n:'魔法小屋',d:'生活與陪伴',open:1},workshop:{n:'職人工坊',d:'專業創作'},studio:{n:'藝術家的工作室',d:'自由創作'},collection:{n:'珍奇收藏室',d:'收藏與展示'},greenhouse:{n:'琉璃溫室',d:'植物學進階'},shop:{n:'魔法商店',d:'經營與陳列'}};
