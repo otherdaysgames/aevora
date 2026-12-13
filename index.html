@@ -918,7 +918,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.39.0'};
+const BUILD={devAllowed:true,ver:'v0.39.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2262,8 +2262,10 @@ function plantIcon(k,s){
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
 }
 const POT_IMG={dreamcloud:'assets/pot_dreamcloud.webp'};
+const BOTTLE_IMG={calm:'assets/bottle_calm.webp',heal:'assets/bottle_heal.webp',vigor:'assets/bottle_vigor.webp',lure:'assets/bottle_lure.webp',myst:'assets/bottle_myst.webp',dream:'assets/bottle_dream.webp'};
 function potIcon(id,s){
   if(USE_ART&&POT_IMG[id])return `<img class="poticon" src="${POT_IMG[id]}" width="${s}" height="${s}" alt="">`;
+  if(USE_ART){let a=null;try{a=potTop(id)}catch(e){}if(a&&BOTTLE_IMG[a])return `<img class="poticon" src="${BOTTLE_IMG[a]}" width="${s}" height="${s}" alt="">`;}
   const fd=famDef(id)||(typeof S!=='undefined'&&S&&S.my&&S.my[id]);if(fd&&fd.col)return potBottle(fd.col,fd.col2,s);
   const col={dew:'#bfe3c8',stardew:'#8fa8e8',sleep:'#8aa4e8',energy:'#f0b35c',salve:'#9fd4a8',brave:'#f08a6c',dream:'#b9aed9',smile:'#f3a6c8',catform:'#f7f1e8',cloudform:'#cfe9ee',catsense:'#b48ae0',silver:'#bcd3e8',jam:'#ffd36b',tear:'#d8e4f0',memory:'#ADDDE5',fail:'#7a8a5a',none:'#4a4266'}[id]||'#ADDDE5';
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="6" width="8" height="8" rx="2" fill="#c49a6c"/><path d="M19 14 h10 v6 q9 5 9 14 q0 10 -14 10 q-14 0 -14 -10 q0 -9 9 -14z" fill="${col}" stroke="#f7f1e8" stroke-opacity=".5"/><ellipse cx="18" cy="30" rx="3" ry="6" fill="#fff" opacity=".35"/></svg>`;
