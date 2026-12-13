@@ -345,7 +345,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .kshow{text-align:center;margin:8px 0}
 
 .btn.lockbtn{background:#e9e1d1!important;color:#8a7b66!important;border-color:#d6c9b0!important;box-shadow:none!important}
-#toast.long{max-width:86vw;white-space:normal;line-height:1.55;border-radius:16px;padding:10px 16px;text-align:left}
+#saypop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(92vw,420px);box-sizing:border-box;z-index:260;background:#fbf4e4;border:1px solid #d9c49b;border-radius:16px;box-shadow:0 6px 22px #3a281b40;padding:10px 14px;font-size:14px;line-height:1.6;color:#3f2e22;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#saypop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#saypop b{display:block;color:#a07a2c;font-size:12.5px}
 #ptrib{display:block;margin:4px auto 0;border:1px solid #d9c49b;background:#fbf4e4;border-radius:999px;padding:4px 14px;font:inherit;font-size:13px;color:#6b5a42}#ptrib i{font-style:normal;color:#c0634a;font-size:10px}
 .ptbook .ptk{font-size:10px;letter-spacing:1px;color:var(--soft)}.ptbook h2{margin:0}
 .pttabs{display:flex;gap:6px;margin:10px 0}.pttabs button{flex:1;position:relative;border:1px solid #d4bf94;border-radius:12px;background:#f8f0de;padding:8px 4px;font:inherit;color:#5a4a36}.pttabs button b{display:block;font-size:14px}.pttabs button small{font-size:11px;color:var(--soft)}.pttabs button.on{background:linear-gradient(#8ea86e,#6f8c53);color:#fff;border-color:#6f8c53}.pttabs button.on small{color:#eef3e4}.pttabs button.lk{opacity:.55}.pttabs i{position:absolute;top:2px;right:6px;font-style:normal;color:#6f8c53}.pttabs button.on i{color:#fff}
@@ -1156,7 +1156,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.0'};
+const BUILD={devAllowed:true,ver:'v0.65.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1422,8 +1422,11 @@ function say(who,text,hint){
   if(who==='白貓')who=catNm();text=catTx(text);
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text
   /* v0.64.5：選單開著時，首頁的對話框被蓋住，按了像沒反應 → 同時在畫面上方顯示 */
-  if($('sheet').classList.contains('on')&&!window.__sayQuiet){const d=document.createElement('div');d.innerHTML=text;const plain=d.textContent.trim();if(plain)sayPop((who?who+'：':'')+plain)}}
-function sayPop(t){const e=$('toast');e.textContent=t;e.classList.add('on','long');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on','long'),Math.min(6000,2200+t.length*70))}
+  if($('sheet').classList.contains('on')&&!window.__sayQuiet&&window.__inTap&&!$('cnin')&&!$('cs')?.classList.contains('on')){const d=document.createElement('div');d.innerHTML=text;const plain=d.textContent.trim();if(plain)sayPop((who?who+'：':'')+plain)}}
+/* 只在「玩家按了按鈕」當下的回應才浮出來；自動觸發的台詞（解鎖、計時）只留在首頁對話框 */
+document.addEventListener('click',()=>{window.__inTap=1;setTimeout(()=>{window.__inTap=0},0)},true);
+function sayPop(t){let e=$('saypop');if(!e){e=document.createElement('div');e.id='saypop';document.body.appendChild(e);e.onclick=()=>e.classList.remove('on')}
+  const m=/^([^：]{1,10})：(.*)$/.exec(t);e.innerHTML=m&&!t.startsWith('🔒')?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(t);e.classList.add('on');clearTimeout(sayPop.t);sayPop.t=setTimeout(()=>e.classList.remove('on'),Math.min(7000,3000+t.length*60))}
 function gainExp(n){
   if(fx('sun'))n*=2;
   if(S.talent==='power')n=Math.round(n*(1+.2*trank()));
@@ -5461,7 +5464,7 @@ const catOpen=()=>!!(S.catUnl||(S.fixed[2]&&S.visited)||tvCount()||tvAct()||(S.c
 function catUnlockCheck(){
   if(S.catUnl||S.intro||!catOpen())return;
   S.catUnl=1;save();
-  setTimeout(()=>{catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)},1200);
+  const go=()=>{if($('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1000);return}catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)};setTimeout(go,1200);
 }
 function catInit(){
   const d=fresh();
