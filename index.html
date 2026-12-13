@@ -1172,7 +1172,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.33'};
+const BUILD={devAllowed:true,ver:'v0.65.34'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6757,6 +6757,10 @@ function openMusicPick(){const sc=MUSIC.scenes,st=MUSIC.themes;MUSIC.unlock();
     b.parentNode.querySelectorAll('.mpc').forEach(x=>x.classList.toggle('on',x===b));MUSIC.preview=v;MUSIC.pick();toast(`試聽：${MUSIC.themes[v].n}`)});
   const ob=$('sheet');const watch=setInterval(()=>{if(!ob.classList.contains('on')||!$('mpx')){clearInterval(watch);stop()}},800)}
 /* 首頁功能圖示：美術到了就把 key 加進 UI_HAVE（檔名 assets/ui_<key>.webp，1024² 透明背景水彩），沒有的先用 emoji */
+/* v0.65.34 圖片載入失敗時自動重試（網頁版換版時，手機可能暫存到「找不到圖」的結果，會顯示問號） */
+document.addEventListener('error',e=>{const t=e.target;if(!t||!t.tagName)return;const tg=t.tagName.toLowerCase();if(tg!=='img'&&tg!=='image')return;
+  const n=+(t.dataset.rt||0);if(n>=3)return;t.dataset.rt=n+1;const a=tg==='img'?'src':(t.hasAttribute('href')?'href':'xlink:href');const u=(t.getAttribute(a)||'').replace(/[?&]r=\d+/,'');if(!u||u.startsWith('data:'))return;
+  setTimeout(()=>{const q=u.includes('?')?'&':'?';if(a==='xlink:href')t.setAttributeNS('http://www.w3.org/1999/xlink','href',u+q+'r='+Date.now());else t.setAttribute(a,u+q+'r='+Date.now())},600*(n+1))},true);
 const UI_HAVE=['lab','garden','fate','door','out','bag','journal','sleep','gold','gem','sun','moon','gear','home','map','lock','letter','craft','music','bug','hint'];
 const gI=n=>USE_ART?`<span class="cur"><img class="uism" src="assets/ui_gold.webp" alt="金幣">${n}</span>`:`${n} G`;
 const mI=n=>USE_ART?`<span class="cur"><img class="uism" src="assets/ui_gem.webp" alt="魔晶石">${n}</span>`:`◆ ${n}`;
