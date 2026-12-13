@@ -877,7 +877,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.35.0'};
+const BUILD={devAllowed:true,ver:'v0.35.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2675,7 +2675,7 @@ const CS={live:false,
 /* 第 10 關首次通關：蘑菇長老的劇情（使用者 16:41 的五幕；台詞沿用既有故事＋使用者新增） */
 function elderScene(onEnd){const cn=catNm(),EL={id:'elder',emoji:'🍄',side:'l'},CT='assets/';
   CS.play([
-    {bg:CT+'pc_forest_first.webp',origin:[0,12],cam:{s:2.3},to:{s:2.5,t:16000},parts:'motes',sfx:'wind'},
+    {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.12},to:{s:1.02,t:16000},parts:'motes',sfx:'wind'},
     {fade:'clear',t:1200},
     {ch:EL},{wait:500},
     {speak:'elder',say:'蘑菇長老',t:'呵呵……原來是你。好久不見了。'},
@@ -2688,26 +2688,27 @@ function elderScene(onEnd){const cn=catNm(),EL={id:'elder',emoji:'🍄',side:'l'
     {speak:'',wait:1800},
     {float:'長老沒有回答，只是微微笑著。',ms:2600},
     {speak:'elder',say:'蘑菇長老',t:'有些事情，還是讓你們自己慢慢想起來吧。'},
+    {speak:'',fade:'black',t:500},{bg:CT+'story_bead_dark.webp',origin:[50,40],cam:{s:1.04},to:{s:1.1,t:6000}},{fade:'clear',t:700},
     {speak:'',bead:1,sfx:'glass',wait:2200},
     {fade:'white',t:1400},
     {hide:'elder'},{hide:'cat'},
-    {bg:CT+'pc_forest_friend.webp',blur:1,cam:{s:1.35,x:2},to:{s:1.25,x:-2,t:14000},parts:'mem'},
+    {bg:CT+'story_memory_path.webp',blur:0,origin:[50,50],cam:{s:1.1},to:{s:1.0,t:14000},parts:'mem'},
     {fade:'clear',t:1600},
     {narr:'一片熟悉的森林。'},
     {narr:'有人在笑，而牠正追逐著那個人的腳步。'},
     {narr:'可是，怎麼也看不清那個人的臉。'},
     {sfx:'glass',badge:{h:'記憶琉璃珠・01',t:'似曾相識的森林',s:'已收錄至記憶琉璃珠'}},
     {fade:'black',t:1200},
-    {bg:CT+'pc_forest_first.webp',origin:[0,12],cam:{s:2.4},parts:'motes'},
+    {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.05},parts:'motes'},
     {ch:EL},{fade:'clear',t:1000},
     {speak:'elder',say:'蘑菇長老',t:'看到那座塔了嗎？你們叫它遺忘之塔。'},
     {hide:'elder',fade:'black',t:900},
-    {bg:CT+'story_tower_tmp.webp',origin:[50,20],cam:{s:1.15},to:{s:1.02,t:7000},parts:'',blur:0},
+    {bg:CT+'story_tower_far.webp',origin:[75,25],cam:{s:1.15},to:{s:1.0,t:7000},parts:'',blur:0},
     {fade:'clear',t:1400},{wait:2600},
     {say:'蘑菇長老',t:'被這個世界忘掉的東西，最後都會到那裡去。'},
     {say:'蘑菇長老',t:'上一個走進去的人……我已經想不起她的名字了。'},
     {fade:'black',t:1000},
-    {bg:CT+'pc_forest_first.webp',origin:[0,12],cam:{s:2.4},parts:'motes'},
+    {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.05},parts:'motes'},
     {ch:{id:'cat',img:CT+'cat_sit.webp',side:'c',anim:'breathe'},speak:''},{fade:'clear',t:1200},
     {float:'牠沒有再說話。',ms:2800},
     {float:'只是望著遠方，將尾巴捲得緊緊的。',ms:3400},
