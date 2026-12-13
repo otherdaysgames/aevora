@@ -399,6 +399,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sys.on{display:block;animation:pop .35s ease-out}
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
+.mset{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 12px;background:#fdf8ee;border:1px solid #eadcc2;border-radius:12px;padding:10px 14px;margin:6px 0 12px}.mset small{grid-column:1/-1;color:var(--soft);font-size:12px}.msw{display:flex;align-items:center;gap:6px}.msw input{width:20px;height:20px;accent-color:#8a6a4a}.mset input[type=range]{width:100%;accent-color:#b0864f}
 @keyframes clopen{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 #clbox{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;animation:clopen .45s ease-out;cursor:pointer}
 #clbox .clenv{position:absolute;left:3.3%;top:5.5%;width:63%;z-index:2;transition:all .8s cubic-bezier(.3,.8,.3,1)}
@@ -1062,7 +1063,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.53.1'};
+const BUILD={devAllowed:true,ver:'v0.54.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1392,7 +1393,7 @@ function sceneSVG(){
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
-  ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>${slotItem('cloth')&&FURN[slotItem('cloth')].a2?'<g data-sl="cloth">'+a2Img(FURN[slotItem('cloth')].a2,SPOS.cloth[0],SPOS.cloth[1],SPOS.cloth[2],SPOS.cloth[3])+'</g>':''}`:''}
+  ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>${slotItem('cloth')&&FURN[slotItem('cloth')].a2?'<g data-sl="cloth">'+clothSVG(FURN[slotItem('cloth')].a2)+'</g>':''}`:''}
   <g class="hot" data-h="book">${f[0]?`<circle cx="172" cy="172" r="24" fill="#ffe9a8" opacity=".22"/><image href="${ART.obj.book[1]}" x="152" y="144" width="40" height="48"/>`:`<image href="${ART.obj.book[0]}" x="150" y="150" width="40" height="43"/>`}${spark(196,152,canFix[0])}<rect class="hl" x="146" y="142" width="52" height="52" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2])}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant">${f[1]?`${glow?'<circle cx="67" cy="214" r="36" fill="#ffe9a8" opacity=".14"/>':''}<g data-sl="floorpot">${slotItem('floorpot')&&FURN[slotItem('floorpot')].a2?`<ellipse cx="67" cy="255" rx="20" ry="2.5" fill="#3a281b" opacity=".22"/>`+a2Img(a2Key(slotItem('floorpot')),67,257,56):`<image href="${ART.obj.plant[1]}" x="44" y="188" width="46" height="68"/>`}</g>`:`<image href="${ART.obj.plant[0]}" x="44" y="186" width="46" height="70"/>`}<g transform="translate(0 14)" style="display:none"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}</g>${spark(90,184,canFix[1])}<rect class="hl" x="40" y="172" width="56" height="84" rx="6" fill="#fff"/></g>
@@ -1426,6 +1427,13 @@ const RMETA={"pl_sage_day":[0.25, 21.27, 359.49, 194.94],"pl_sage_night":[0.25, 
 function roomLayers(v){if(!USE_ART)return '';return ['floor','wallpaper'].map(sl=>{const k=slotItem(sl);if(!k||!FURN[k].room)return '';const m=RMETA[FURN[k].room+'_'+v];return m?`<image href="assets/room_${FURN[k].room}_${v}.webp" x="${m[0]}" y="${m[1]}" width="${m[2]}" height="${m[3]}" preserveAspectRatio="none"/>`:''}).join('')}
 const FA={cloth:0.682,clothR:1.626,rug_rose:0.624,curtain2:0.95,curtainA:1.286,vase_glow:1.99,openbook:0.688,inkquill:1.575,armillary:1.283,frame_oval:1.611,catbed2:0.692,rug_star:0.521,rug_flower:0.403,hlamp:1.346,curtainC:1.237,glasswin:2.852,napmat:0.361,tlamp_glass:1.404,tlamp_classic:1.578,tlamp_lantern:1.548,table_plain:0.836,shelf0:1.182,shelf1:1.176,shelf2:1.162,vase_clay:1.388,vase_paint:1.344,vase_glass:1.198,pot_hydra:1.095,fl_daisy:1.442,fl_hydra:1.095,fl_lav:1.878,painting:1.041,wreath:1.047,candle:1.482,book1:1.257,book2:1.347,book3:1.36,book4:1.36,book5:1.432,book6:1.417};
 /* 家具在畫面裡的位置（360x280 座標）：[中心 x, 底部 y, 寬, 垂直壓縮] */
+/* 桌巾：上段平鋪在桌面（依桌面透視壓扁），下段從桌子前緣垂下來 */
+function clothSVG(key){const iw=99,ih=161,cut=40,cx=206,w=64,top=188.6,edge=201.4,drop=31,u=`assets/furn2_${key}.webp`,x=cx-w/2;
+  const im=`<image href="${u}" x="0" y="0" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
+  return `<svg x="${x+1.2}" y="${top}" width="${w-2.4}" height="${edge-top}" viewBox="0 0 ${iw} ${cut}" preserveAspectRatio="none" overflow="hidden">${im}</svg>
+  <ellipse cx="${cx}" cy="${edge+drop}" rx="${w*.42}" ry="1.6" fill="#0002"/>
+  <svg x="${x}" y="${edge-.4}" width="${w}" height="${drop}" viewBox="0 ${cut} ${iw} ${ih-cut}" preserveAspectRatio="none" overflow="hidden">${im}<rect x="0" y="${cut}" width="${iw}" height="${ih-cut}" fill="#5a3a20" opacity=".07"/></svg>
+  <path d="M${x+.6} ${edge} H${x+w-.6}" stroke="#8a6a4a" stroke-width=".5" opacity=".35"/>`}
 const SPOS={cloth:[206,224,72,.5],cushion:[292,268,70],desk:[206,201,20],rug:[190,268,150,.55],hlamp:[194,80,36],curtain:[92,124,62],glasswin:[131,112,12],napmat:[96,163,106,.74],tlamp:[266,198,20],sidetable:[27,278,46],shelf:[37,234,76],vase:[128,158,15],wall:[197,138,28],candle:[248,198,10]};
 const a2Key=k=>{const f=FURN[k];return f.a2==='shelf'?'shelf'+bookShelfLv():f.a2};
 function a2Img(key,cx,by,w,sy,mir){sy=sy||1;const h=w*(FA[key]||1)*sy,im=`<image href="assets/furn2_${key}.webp" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;return mir?`<g transform="translate(${2*cx} 0) scale(-1 1)">${im}</g>`:im}
@@ -2739,7 +2747,7 @@ function openProfile(){
 }
 function openSettings(){
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  openSheet(`<h2>設定與存檔</h2><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
+  openSheet(`<h2>設定與存檔</h2><div class="mset"><b>🎵 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><small id="mnow">${MUSIC.cur&&MUSIC.set.on?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
   <textarea id="code" rows="3" readonly>${code}</textarea>
   <div class="row" style="margin:8px 0 16px"><button class="btn" id="cp">複製存檔碼</button></div>
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
@@ -2751,11 +2759,74 @@ function openSettings(){
     let c='';try{c=await devCode(cl.user.uid)}catch(e){}
     if(DEV_IDS.length&&!DEV_IDS.includes(c)){v.innerHTML='這個帳號還沒有開發者權限。<br>開發者代碼：<b>'+c+'</b><br>把這組代碼傳給管理者，加入名單後就能進入。';return}
     v.innerHTML='要切換到 Other Days 開發者模式嗎？開發存檔和正式存檔完全分開，不會互相影響。 <button class="btn" id="todev">切換</button>';$('todev').onclick=()=>{try{localStorage.setItem('aevora-mode','dev')}catch(e){}window.__noSave=1;location.reload()}};const od=$('opdev');if(od)od.onclick=()=>openDev();const tr=$('toreal');if(tr)tr.onclick=()=>{try{localStorage.removeItem('aevora-mode')}catch(e){}location.reload()}}
+  $('mon').onchange=e=>{MUSIC.toggle(e.target.checked);$('mvol').disabled=!e.target.checked;e.target.nextElementSibling.textContent=e.target.checked?'開':'關';setTimeout(()=>{const n=$('mnow');if(n)n.textContent=MUSIC.set.on&&MUSIC.cur?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'音樂已關閉'},1200)};
+  $('mvol').oninput=e=>{MUSIC.set.vol=e.target.value/100;MUSIC.save();MUSIC.applyVol()};
   clBoxRefresh();if(clOn()&&!cl.api)clLoad().then(clBoxRefresh,()=>{cl.msg='雲端功能載入失敗，請檢查網路。';clBoxRefresh()});
   $('cp').onclick=()=>{navigator.clipboard?.writeText(code).then(()=>$('msg').textContent='已複製。',()=>{$('code').select();$('msg').textContent='請長按上面的文字手動複製。'})};
   $('im').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);save();closeSheet();toast('匯入成功')}catch(e){$('msg').textContent='存檔碼好像不太對，請確認有完整貼上。'}};
   let armed=false;$('rs').onclick=()=>{if(!armed){armed=true;$('rs').textContent='再按一次確認重新開始';return}S=fresh();save();closeSheet();startIntro()};
 }
+
+/* ---------- 背景音樂（程式即時生成，沒有音檔、沒有版權問題） ---------- */
+const MUSIC={
+  set:(()=>{try{return Object.assign({on:true,vol:.5},JSON.parse(localStorage.getItem('aevora-music')||'{}'))}catch(e){return {on:true,vol:.5}}})(),
+  themes:{
+    day:{n:'小屋・白天',bpm:72,beats:8,prog:[[53,57,60],[50,53,57],[46,50,53],[48,52,55]],scale:[0,2,4,5,7,9,11],root:65,mel:'box',dens:.42,oct:[72,91],pad:.05,bass:'soft',hold:2},
+    night:{n:'小屋・夜晚',bpm:54,beats:8,prog:[[50,53,57,60],[46,50,53,57],[41,45,48,52],[48,52,55,59]],scale:[0,2,3,5,7,9,10],root:62,mel:'cel',dens:.24,oct:[69,88],pad:.07,bass:'soft',hold:3},
+    rain:{n:'雨天',bpm:58,beats:8,prog:[[45,48,52],[41,45,48],[48,52,55],[43,47,50]],scale:[0,2,3,5,7,8,10],root:57,mel:'piano',dens:.3,oct:[64,84],pad:.05,bass:'soft',rain:1,hold:3},
+    town:{n:'晨霧小鎮',bpm:104,beats:6,waltz:1,prog:[[43,47,50],[38,42,45],[40,43,47],[36,40,43]],scale:[0,2,4,5,7,9,11],root:67,mel:'pluck',dens:.55,oct:[67,86],pad:0,bass:'pluck',hold:1},
+    forest:{n:'低語森林',bpm:62,beats:8,prog:[[40,47,52,55],[38,45,50,54],[40,47,52,55],[45,52,57,60]],scale:[0,2,3,5,7,9,10],root:64,mel:'flute',dens:.28,oct:[64,83],pad:.07,bass:'drone',hold:3},
+    story:{n:'劇情',bpm:48,beats:8,prog:[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]],scale:[0,2,4,5,7,9,11],root:60,mel:'cel',dens:.14,oct:[72,88],pad:.09,bass:'soft',hold:4}
+  },
+  cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
+  save(){try{localStorage.setItem('aevora-music',JSON.stringify(this.set))}catch(e){}},
+  ctx(){if(this.ac)return this.ac;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;const a=this.ac=new AC();
+    this.master=a.createGain();this.master.gain.value=0;const comp=a.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;
+    this.rev=a.createConvolver();const len=a.sampleRate*2.6,ir=a.createBuffer(2,len,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}this.rev.buffer=ir;
+    this.revG=a.createGain();this.revG.gain.value=.32;this.rev.connect(this.revG);this.revG.connect(comp);
+    this.dry=a.createGain();this.dry.connect(comp);comp.connect(this.master);this.master.connect(a.destination);
+    setInterval(()=>this.tick(),60);setInterval(()=>this.pick(),900);
+    document.addEventListener('visibilitychange',()=>{if(!this.ac)return;document.hidden?this.ac.suspend():(this.set.on&&this.ac.resume())});
+    return a},
+  unlock(){if(!this.set.on)return;const a=this.ctx();if(!a)return;if(a.state!=='running')a.resume();this.applyVol();this.pick()},
+  applyVol(){if(!this.ac)return;const v=this.set.on?Math.pow(this.set.vol,1.3)*2:0;this.master.gain.setTargetAtTime(v,this.ac.currentTime,.4)},
+  toggle(on){this.set.on=on;this.save();if(on){this.unlock()}else this.applyVol()},
+  themeNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro)return 'story';if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(S.run)return 'forest';
+    if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
+  pick(){if(!this.ac||this.ac.state!=='running')return;const w=this.themeNow();if(w===this.cur)return;const a=this.ac,t=a.currentTime;
+    if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}
+    const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(1,t+.3,1.2);g.connect(this.dry);const rs=a.createGain();rs.gain.value=1;g.connect(rs);rs.connect(this.rev);
+    this.bus={g};this.cur=w;this.step=0;this.bar=0;this.next=t+.4;this.last=null;const T=this.themes[w];
+    if(T.rain){const n=a.createBufferSource(),len=a.sampleRate*3,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*4}
+      n.buffer=b;n.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const rg=a.createGain();rg.gain.value=.16;n.connect(f);f.connect(rg);rg.connect(g);n.start();this.bus.rainSrc=n}},
+  hz:m=>440*Math.pow(2,(m-69)/12),
+  env(g,t,a,peak,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+a,dec/4)},
+  voice(kind,m,t,dur,vel){const a=this.ac,out=this.bus.g,f=this.hz(m),g=a.createGain();g.connect(out);vel=vel||1;const o=[];const add=(type,fr,amp,det)=>{const x=a.createOscillator();x.type=type;x.frequency.value=fr;if(det)x.detune.value=det;const gg=a.createGain();gg.gain.value=amp;x.connect(gg);o.push([x,gg]);return gg};
+    let end=t+3;
+    if(kind==='box'){add('sine',f,.5).connect(g);add('sine',f*4,.08).connect(g);add('sine',f*2.01,.06).connect(g);this.env(g,t,.004,.22*vel,1.5);end=t+2.2}
+    else if(kind==='cel'){add('sine',f,.5).connect(g);add('sine',f*2,.15).connect(g);add('triangle',f*3,.03).connect(g);this.env(g,t,.008,.2*vel,2.4);end=t+3.2}
+    else if(kind==='piano'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.connect(g);add('triangle',f,.5).connect(lp);add('sine',f*2,.12).connect(lp);add('sine',f*.5,.06).connect(lp);this.env(g,t,.006,.24*vel,2.6);end=t+3.4}
+    else if(kind==='pluck'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(500,t+.35);lp.connect(g);add('sawtooth',f,.22).connect(lp);add('triangle',f,.4).connect(lp);this.env(g,t,.003,.2*vel,.55);end=t+1}
+    else if(kind==='flute'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(g);const x=add('sine',f,.55);x.connect(lp);add('triangle',f*2,.05).connect(lp);
+      const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=4.8;lg.gain.value=f*.006;lfo.connect(lg);o.forEach(([osc])=>lg.connect(osc.frequency));lfo.start(t);lfo.stop(t+dur+1);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17*vel,t+.14);g.gain.setValueAtTime(.17*vel,t+Math.max(.15,dur-.1));g.gain.setTargetAtTime(0,t+Math.max(.15,dur-.1),.12);end=t+dur+.8}
+    else if(kind==='pad'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(g);add('triangle',f,.5,-7).connect(lp);add('triangle',f,.5,7).connect(lp);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+dur*.35);g.gain.setValueAtTime(vel,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur+.6);end=t+dur+.8}
+    else if(kind==='soft'||kind==='drone'){add('sine',f,.6).connect(g);add('sine',f*2,.08).connect(g);this.env(g,t,kind==='drone'?.4:.02,(kind==='drone'?.12:.16)*vel,kind==='drone'?4:1.4);end=t+(kind==='drone'?5:2)}
+    o.forEach(([x])=>{x.start(t);x.stop(end)});setTimeout(()=>{try{g.disconnect()}catch(e){}},(end-a.currentTime+1)*1000)},
+  tick(){const a=this.ac;if(!a||a.state!=='running'||!this.bus||!this.cur)return;const T=this.themes[this.cur],sd=60/T.bpm/2;
+    while(this.next<a.currentTime+.25){const t=this.next,s=this.step%T.beats,ch=T.prog[this.bar%T.prog.length];
+      if(s===0){if(T.pad)ch.forEach(m=>this.voice('pad',m+12,t,sd*T.beats,T.pad));this.voice(T.bass,ch[0]-12,t,sd*T.beats,1)}
+      if(T.waltz&&(s===2||s===4))ch.slice(1).forEach(m=>this.voice('pluck',m+12,t,sd,.45));
+      if(!T.waltz&&T.bass==='soft'&&s===4)this.voice('soft',ch[0]-12+7,t,sd*4,.6);
+      if(Math.random()<T.dens*(s%2?.6:1.2)){const tones=[];for(let m=T.oct[0];m<=T.oct[1];m++){const pc=(m-T.root+120)%12;if(T.scale.includes(pc))tones.push(m)}
+        const chordPc=ch.map(m=>m%12);let cand=tones;if(this.last!=null)cand=tones.filter(m=>Math.abs(m-this.last)<=7);if(!cand.length)cand=tones;
+        const w=cand.map(m=>(chordPc.includes(m%12)?3:1)*(this.last==null?1:1/(1+Math.abs(m-this.last)*.25)));let r=Math.random()*w.reduce((x,y)=>x+y,0),pick=cand[0];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){pick=cand[i];break}}
+        this.last=pick;const len=sd*(T.hold+Math.floor(Math.random()*2));this.voice(T.mel,pick,t,len,.7+Math.random()*.3)}
+      this.next+=sd*(T.waltz?1:(s%2?.92:1.08));this.step++;if(this.step%T.beats===0)this.bar++}}
+};
+window.MUSIC=MUSIC;
+['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>MUSIC.unlock(),{passive:true}));
 
 /* ---------- 圖示 ---------- */
 const PLANT_IMG={kaku:'assets/plant6_kaku.webp',cloud:'assets/plant6_cloud.webp',star:'assets/plant6_star.webp',bell:'assets/plant6_bell.webp',cat:'assets/plant6_cat.webp',moon:'assets/plant6_moon.webp'};  /* 角角菇：等美術 */
