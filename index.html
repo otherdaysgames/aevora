@@ -911,7 +911,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.38.0'};
+const BUILD={devAllowed:true,ver:'v0.38.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2225,7 +2225,7 @@ function openSettings(){
 }
 
 /* ---------- 圖示 ---------- */
-const PLANT_IMG={cloud:'assets/plant_cloud.webp',star:'assets/plant_star.webp',bell:'assets/plant_bell.webp',cat:'assets/plant_cat.webp'};  /* 角角菇、月蘿蔔：等美術 */
+const PLANT_IMG={cloud:'assets/plant6_cloud.webp',star:'assets/plant6_star.webp',bell:'assets/plant6_bell.webp',cat:'assets/plant6_cat.webp',moon:'assets/plant6_moon.webp'};  /* 角角菇：等美術 */
 function plantIcon(k,s){
   if(USE_ART&&PLANT_IMG[k])return `<img class="plicon" src="${PLANT_IMG[k]}" width="${s}" height="${s}" alt="">`;
   if(TRMAT[k])return `<span class="tricon" style="font-size:${s*.7}px">${TRMAT[k].i}</span>`;
@@ -2914,7 +2914,7 @@ function curDef(f){
 }
 /* 貓咪專屬材料：兩種屬性 */
 const MATS={
-  catnip:{n:'夜光貓薄荷',a:['heal','myst'],c:'#9fd4b8',d:'只有貓鼻子聞得到的薄荷，晚上會微微發光。',img:'assets/mat_catnip.webp',i:'🌿'},
+  catnip:{n:'夜光貓薄荷',a:['heal','myst'],c:'#9fd4b8',d:'只有貓鼻子聞得到的薄荷，晚上會微微發光。',img:'assets/plant6_catnip.webp',i:'🌿'},
   scale:{n:'銀鱗',a:['calm','lure'],c:'#cfdbe8',d:'河裡的魚影留下的鱗片，會映出彩虹。',img:'assets/mat_scale.webp',i:'🐟'}
 };
 const ING=k=>PLANTS[k]||MATS[k]||PL(k);
