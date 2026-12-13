@@ -1074,7 +1074,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.56.0'};
+const BUILD={devAllowed:true,ver:'v0.56.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2752,8 +2752,8 @@ function openProfile(){
   ${rk<3?`<p class="sub" style="margin:8px 0 0">下次覺醒：Lv.${rk===1?4:7}</p>`:''}</div>`:''}
   <p class="sub" style="margin-top:14px">名字</p><div class="row"><input id="rn" maxlength="10" value="${esc(S.name)}" style="flex:1"><button class="btn ghost" id="rnb">改名</button></div>
   <div class="item" style="display:block;margin-top:10px"><b>🌱 植物學 Lv${skLv('bot')}　⚗️ 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}${(S.mindTier||0)>=5?'・稱號：魔藥大師':''}</small> <button class="btn ghost sm" id="tonote2">📓 實驗筆記</button></div>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" id="tobd">記憶琉璃珠</button><button class="btn ghost" id="toset">⚙ 設定與存檔</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
-  $('toset').onclick=openSettings;$('tobd').onclick=()=>openBeads(openProfile);$('tonote2').onclick=()=>openNote(openProfile);
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="tobd">記憶琉璃珠</button><button class="btn ghost" id="tomus">🎵 音樂</button><button class="btn ghost" id="toset">⚙ 設定與存檔</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
+  $('toset').onclick=openSettings;$('tomus').onclick=openMusicPick;$('tobd').onclick=()=>openBeads(openProfile);$('tonote2').onclick=()=>openNote(openProfile);
   $('rnb').onclick=()=>{const v=$('rn').value.trim();if(!v)return;S.name=v;save();render();toast('名字改好了');openProfile()};
 }
 function openSettings(){
@@ -2795,9 +2795,10 @@ const MUSIC={
     garden:{n:'花園小調',bpm:108,beats:8,prog:[[55,59,62],[52,55,59],[48,52,55],[50,54,57]],scale:[0,2,4,7,9],root:67,mel:'box',dens:.6,oct:[76,95],pad:0,bass:'soft',hold:1,bounce:1,swing:.18},
     swing:{n:'麵包店搖擺',bpm:112,beats:8,prog:[[53,57,60,64],[50,53,57,60],[46,50,53,57],[48,52,55,58]],scale:[0,2,4,7,9],root:65,mel:'piano',dens:.55,oct:[70,88],pad:0,bass:'pluck',hold:1,bounce:1,swing:.26},
     travel:{n:'旅行口哨',bpm:104,beats:8,prog:[[50,54,57],[55,59,62],[47,50,54],[52,55,59]],scale:[0,2,4,7,9],root:62,mel:'flute',dens:.45,oct:[74,90],pad:.03,bass:'pluck',hold:2,bounce:1,swing:.14},
+    stroll:{n:'貓咪散步',bpm:96,beats:8,prog:[[52,56,59],[49,52,56],[45,49,52],[47,51,54]],scale:[0,2,4,7,9],root:64,mel:'mar',dens:.55,oct:[76,93],pad:0,bass:'pluck',hold:1,bounce:1,swing:.2},
     story:{n:'夢幻長音',bpm:48,beats:8,prog:[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]],scale:[0,2,4,5,7,9,11],root:60,mel:'cel',dens:.14,oct:[72,88],pad:.09,bass:'soft',hold:4}
   },
-  scenes:{day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  scenes:{day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],walk:['白貓散步區','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
   hint:null,preview:null,
   styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
@@ -2856,7 +2857,7 @@ const MUSIC={
 };
 
 /* 音樂場景：打開這些畫面時換成對應的音樂（關掉畫面就回到小屋/小鎮的音樂） */
-[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['travel','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
+[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['walk','runCatGame',()=>runCatGame,f=>runCatGame=f],['travel','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
 window.MUSIC=MUSIC;
 /* 按鈕的小「啾」：像小貓短短的一聲，音高每次稍微不同 */
 function tapChirp(){const st=MUSIC.set;if(st.sfx===false)return;const a=MUSIC.ctx();if(!a||a.state!=='running')return;const t=a.currentTime;if(tapChirp.lt&&t-tapChirp.lt<.06)return;tapChirp.lt=t;
