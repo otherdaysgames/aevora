@@ -217,6 +217,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .resfoot{margin-top:6px;padding:6px 10px;border-radius:12px;background:#3f2e220a;font-size:13px}.resfoot .ana{margin:0 0 4px}.resfoot p{margin:3px 0}
 .jtag{position:absolute;top:3px;left:5px;font-style:normal;font-size:9.5px;padding:0 4px;border-radius:5px;color:#fff;line-height:1.5}.jar.mat .jtag{background:#9b7fd0}.jar.trj .jtag{background:#d08aac}.jar.mut .jtag{background:#c9a04a}
 .jar.mat{background:linear-gradient(#e3d8f4aa,#fbf6ec 45%)}
+.techic{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto}.labc .fire span{height:30px}.jai{display:inline-flex;align-items:center;gap:1px;font:700 10.5px system-ui;color:var(--soft)}.jat{gap:2px 4px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -917,7 +918,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.38.3'};
+const BUILD={devAllowed:true,ver:'v0.39.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -950,6 +951,7 @@ const PLANTS={
   bell:{n:'鈴鈴草',a:'lure',at:{lure:3,myst:1},c:'#b7d98b',d:'小鈴鐺般的花，風吹會響'},
   cat:{n:'貓尾香草',a:'heal',at:{heal:3,calm:1},c:'#e9d3a8',d:'毛茸茸像貓尾巴'}
 };
+const METHOD_IMG={moon:'assets/tech_moon.webp',fire:'assets/tech_fire.webp',star:'assets/tech_star.webp',mist:'assets/tech_mist.webp',rev:null};
 const ATTR={myst:'神祕',dream:'夢境',calm:'平靜',vigor:'活力',lure:'吸引',heal:'療癒'};
 const METHODS={
   moon:{n:'月光冷萃',up:['dream','calm'],fx:{calm:2,dream:1},i:'🌙'},
@@ -1338,10 +1340,10 @@ function drawLab(){
     <button class="kettle ${justAdded?'splash':''} ${sel.some(isRare)?'rare':''}" id="pot" aria-label="攪拌鍋子" ${ready?'':'disabled'}>${cauldronSVG(pv?attrCol(pv):mixCol(sel),sel)}</button>
   </div>
   ${sel.length?`<div class="potin">${sel.map((k,i)=>`<button class="pchip" data-rm="${i}">${plantIcon(k,20)}${ING(k).n}<i>✕</i></button>`).join('')}</div>`:''}
-  <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
+  <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
   <div class="pvw rad">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>
   ${catLabHint()}
-  <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,40)}<b>${p.n}</b><small class="jat">${aL>=2?ingAttrIc(k):ingA(k).map(a=>asym(a,12)).join('')}</small></button>`}).join('')}</div>
+  <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,40)}<b>${p.n}</b><small class="jat">${aL>=2?ingAttrIc(k):ingA(k).map(a=>asym(a,20)).join('')}</small></button>`}).join('')}</div>
   ${sel.length?'':labUpHTML()}</div>`);
   justAdded=false;{const j=$('jars');if(j&&drawLab.sx)j.scrollLeft=drawLab.sx;if(j)j.onscroll=()=>drawLab.sx=j.scrollLeft}
   $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(labBusy||sel.length>=maxSlots())return;labBusy=true;const k=b.dataset.p;
@@ -1395,16 +1397,16 @@ function qScore(v,m,id,list,ctx){const Q=QUAL,o=ordV(v);if(!o.length)return null
   return {score,stars,parts,sp,why,tp,T,sh,ideal,main,sec,variant:stars===3&&sp>=Q.variant.spec,raw:{str,har,pur,tech}}}
 try{const o=JSON.parse(localStorage.getItem('aevora-qual')||'null');if(o){for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))Object.assign(QUAL[k],o[k]);else QUAL[k]=o[k]}}}catch(e){}
 /* 六種屬性的專屬符號（正式美術到了，在 ATTR_IMG 填檔名就會換上） */
-const ATTR_IMG={calm:null,heal:null,vigor:null,lure:null,myst:null,dream:null};
+const ATTR_IMG={calm:'assets/attr_calm.webp',heal:'assets/attr_heal.webp',vigor:'assets/attr_vigor.webp',lure:'assets/attr_lure.webp',myst:'assets/attr_myst.webp',dream:'assets/attr_dream.webp'};  /* 18px 以上用水彩，太小時用線條符號 */
 const ASYM_P={calm:'<path d="M2 8 q2.5 -3 5 0 t5 0 t5 0 M2 13 q2.5 -3 5 0 t5 0 t5 0" fill="none" stroke="C" stroke-width="1.8" stroke-linecap="round"/>',
   heal:'<path d="M10 18 V9" stroke="C" stroke-width="1.8" stroke-linecap="round"/><path d="M10 11 q-6 0 -7 -6 q6 0 7 6z M10 9 q5 -1 7 -6 q-6 0 -7 6z" fill="C"/>',
   vigor:'<circle cx="10" cy="10" r="4" fill="C"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2 2M14 14l2 2M4 16l2-2M14 6l2-2" stroke="C" stroke-width="1.6" stroke-linecap="round"/>',
   lure:'<g fill="C"><circle cx="10" cy="5" r="3.2"/><circle cx="14.8" cy="8.5" r="3.2"/><circle cx="13" cy="14.2" r="3.2"/><circle cx="7" cy="14.2" r="3.2"/><circle cx="5.2" cy="8.5" r="3.2"/></g><circle cx="10" cy="10" r="2.2" fill="#fbf6ec"/>',
   myst:'<path d="M10 1.5 L15.5 8 L10 18.5 L4.5 8z" fill="C"/><path d="M4.5 8 H15.5 M10 1.5 L8 8 L10 18.5 L12 8z" fill="none" stroke="#fbf6ec" stroke-width=".9" opacity=".8"/>',
   dream:'<path d="M13 2.5 a7.5 7.5 0 1 0 4.5 12.5 a6 6 0 1 1 -4.5 -12.5z" fill="C"/>'};
-const asym=(a,s)=>{s=s||14;if(USE_ART&&ATTR_IMG[a])return `<img class="asym" src="${ATTR_IMG[a]}" width="${s}" height="${s}" alt="">`;return `<svg class="asym" width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true">${ASYM_P[a].replace(/"C"/g,`"${ACOL[a]}"`)}</svg>`};
+const asym=(a,s)=>{s=s||14;if(USE_ART&&ATTR_IMG[a]&&s>=18)return `<img class="asym" src="${ATTR_IMG[a]}" width="${s}" height="${s}" alt="">`;return `<svg class="asym" width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true">${ASYM_P[a].replace(/"C"/g,`"${ACOL[a]}"`)}</svg>`};
 const aTag=(a,n)=>`<span class="atag" style="color:${ACOL[a]}">${asym(a,13)}${ATTR[a]}${n!=null?' '+n:''}</span>`;
-const ingAttrIc=k=>{const v=ingV(k);return ordV(v).map(a=>`${asym(a,11)}${v[a]}`).join(' ')};
+const ingAttrIc=k=>{const v=ingV(k);return ordV(v).map(a=>`<span class="jai">${asym(a,20)}${v[a]}</span>`).join('')};
 /* 判定配方會煉出什麼（不會消耗材料，實驗桌預覽和煉製共用） */
 function brewResult(list,m){const use={};list.forEach(k=>use[k]=(use[k]||0)+1);
   const vec=brewVec(list,m),ord=ordV(vec).map(a=>[a,vec[a]]),top=ord[0]?ord[0][0]:null,sec=ord[1]?ord[1][0]:null;let res=null,id=null;
@@ -2241,9 +2243,10 @@ function openSettings(){
 }
 
 /* ---------- 圖示 ---------- */
-const PLANT_IMG={cloud:'assets/plant6_cloud.webp',star:'assets/plant6_star.webp',bell:'assets/plant6_bell.webp',cat:'assets/plant6_cat.webp',moon:'assets/plant6_moon.webp'};  /* 角角菇：等美術 */
+const PLANT_IMG={kaku:'assets/plant6_kaku.webp',cloud:'assets/plant6_cloud.webp',star:'assets/plant6_star.webp',bell:'assets/plant6_bell.webp',cat:'assets/plant6_cat.webp',moon:'assets/plant6_moon.webp'};  /* 角角菇：等美術 */
 function plantIcon(k,s){
   if(USE_ART&&PLANT_IMG[k])return `<img class="plicon" src="${PLANT_IMG[k]}" width="${s}" height="${s}" alt="">`;
+  if(TRMAT[k]&&USE_ART&&TRMAT[k].img)return `<img class="plicon" src="${TRMAT[k].img}" width="${s}" height="${s}" alt="">`;
   if(TRMAT[k])return `<span class="tricon" style="font-size:${s*.7}px">${TRMAT[k].i}</span>`;
   if(!PLANTS[k]&&!MATS[k]){const q=PL(k);if(!q)return '';return `<span class="mutic ${q.vari?'vari':''}" style="width:${s}px;height:${s}px">${plantIcon(q.base,s)}<i>${q.vari?'🌟':'✦'}</i></span>`}
   if(MATS[k])return USE_ART&&MATS[k].img?`<img class="maticon" src="${MATS[k].img}" width="${s}" height="${s}" alt="">`:`<span style="font-size:${s*.7}px">${MATS[k].i}</span>`;
@@ -2931,7 +2934,7 @@ function curDef(f){
 /* 貓咪專屬材料：兩種屬性 */
 const MATS={
   catnip:{n:'夜光貓薄荷',a:['heal','myst'],c:'#9fd4b8',d:'只有貓鼻子聞得到的薄荷，晚上會微微發光。',img:'assets/plant6_catnip.webp',i:'🌿'},
-  scale:{n:'銀鱗',a:['calm','lure'],c:'#cfdbe8',d:'河裡的魚影留下的鱗片，會映出彩虹。',img:'assets/mat_scale.webp',i:'🐟'}
+  scale:{n:'銀鱗',a:['calm','lure'],c:'#cfdbe8',d:'河裡的魚影留下的鱗片，會映出彩虹。',img:'assets/mat_scale2.webp',i:'🐟'}
 };
 const ING=k=>PLANTS[k]||MATS[k]||PL(k);
 const ingA=k=>ordV(ingV(k));
@@ -5126,10 +5129,12 @@ const TRMAT={
   tr_dew:{n:'蘑菇露珠',i:'💧',c:'#c9d8e8',at:{myst:2,heal:1},d:'蘑菇傘下接到的露水。'},
   tr_wist:{n:'紫藤花瓣',i:'🪻',c:'#c7b2e6',at:{lure:2,dream:1},d:'聞起來甜甜的花瓣。'},
   tr_bfly:{n:'蝶光粉末',i:'✨',c:'#f2e3a6',at:{lure:3,dream:2},d:'蝴蝶翅膀上掉下來的光。'},
-  tr_rain:{n:'彩虹露珠',i:'🌈',c:'#e8c8e0',at:{myst:1,dream:1,calm:1,vigor:1,lure:1,heal:1},d:'六種屬性都有一點點。聽說和另外兩種不同的材料一起煮，會出現彩虹。'},
+  tr_rain:{n:'彩虹露珠',i:'🌈',img:'assets/tr_rain.webp',c:'#e8c8e0',at:{myst:1,dream:1,calm:1,vigor:1,lure:1,heal:1},d:'六種屬性都有一點點。聽說和另外兩種不同的材料一起煮，會出現彩虹。'},
   tr_star:{n:'微光星屑',i:'⭐',c:'#f3e2a8',at:{vigor:2,myst:2},d:'摸起來暖暖的星星碎片。'},
-  tr_moon:{n:'月色水珠',i:'🌙',c:'#d8e4f0',at:{dream:3,calm:2},d:'聽說和月蘿蔔一起放在月光下，會長成珍珠。'},
+  tr_moon:{n:'月色水珠',i:'🌙',img:'assets/tr_moon.webp',c:'#d8e4f0',at:{dream:3,calm:2},d:'聽說和月蘿蔔一起放在月光下，會長成珍珠。'},
   tr_spore:{n:'發光的蘑菇孢子',i:'🍄',c:'#c9b8ec',at:{myst:3,dream:2},d:'一閃一閃的孢子。'}};
+const TRIMG={'神祕漂流瓶':'assets/tr_bottle.webp'};
+const trIc=(n,sz)=>{const k=TRMK[n],im=TRIMG[n]||(k&&TRMAT[k].img);return USE_ART&&im?`<img src="${im}" width="${sz}" height="${sz}" alt="" style="object-fit:contain;vertical-align:middle">`:TREASURE[n].i};
 const TRMK=Object.fromEntries(Object.entries(TRMAT).map(([k,t])=>[t.n,k]));
 const invN=k=>TRMAT[k]?(S.souv[TRMAT[k].n]||0):(S.inv[k]||0);
 const invDec=k=>{if(TRMAT[k])S.souv[TRMAT[k].n]=Math.max(0,(S.souv[TRMAT[k].n]||0)-1);else S.inv[k]--};
@@ -5192,7 +5197,7 @@ const TRDESC={col:'收在寶物集裡，偶爾拿出來看看。',furn:'之後�
 const TRSAY={'遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰一直在找它。','生鏽的小鑰匙':'不知道能打開哪一扇門。','神祕漂流瓶':'瓶子裡的紙條，畫著一片很藍的海。','會唱歌的橡實':'放在耳邊，會聽到很小很小的歌聲。'};
 function openTreasure(back){const all=Object.keys(TREASURE).sort((x,y)=>(S.souv[y]?1:0)-(S.souv[x]?1:0)),got=all.filter(n=>S.souv[n]);
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · TREASURES</div><h2>${catNm()}的旅行寶物集</h2><p class="sub">找到的寶物 <b>${got.length} / ${all.length}</b></p></div>
-  <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${T.i}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
+  <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${trIc(n,30)}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
   <p class="sub" style="margin-top:8px;font-size:12px">點寶物看它能做什麼：做成小屋擺設、做成貓咪玩具、丟進實驗桌研究魔藥、或是觸發故事。</p>
   <div class="row"><button class="btn" id="trcraft">🛠 手作工坊</button><button class="btn ghost" id="trb">返回</button></div>`);
   $('trcraft').onclick=()=>openCraft(()=>openTreasure(back));
