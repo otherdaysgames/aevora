@@ -1167,7 +1167,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.11'};
+const BUILD={devAllowed:true,ver:'v0.65.12'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3336,7 +3336,7 @@ function plantIcon(k,s){
   }[k];
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
 }
-const POT_IMG={dreamcloud:'assets/pot_dreamcloud.webp'};
+const POT_IMG={dreamcloud:'assets/pot_dreamcloud.webp',mushhat:'assets/pot_mushhat.webp'};
 const BOTTLE_IMG={calm:'assets/bottle_calm.webp',heal:'assets/bottle_heal.webp',vigor:'assets/bottle_vigor.webp',lure:'assets/bottle_lure.webp',myst:'assets/bottle_myst.webp',dream:'assets/bottle_dream.webp'};
 function potIcon(id,s){
   if(USE_ART&&POT_IMG[id])return `<img class="poticon" src="${POT_IMG[id]}" width="${s}" height="${s}" alt="">`;
@@ -6302,7 +6302,7 @@ function packBind(re){$('panel').querySelectorAll('[data-sn]').forEach(b=>b.oncl
 const FRCFG={pts:[1,2,4,6,9],letter:[3,4],visit:4,card:5,visitChance:.35};
 const FRLAD=['','初次認識','成為玩伴','寄來第一封信和小禮物','來小屋拜訪、第二封信（一起旅行之後開放）','一起旅行的明信片（專屬故事之後開放）'];
 const FRIENDS={
-  frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',img:'assets/fr_frog.webp',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
+  frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',img:'assets/fr_frog_face.webp',pic:'assets/fr_frog.webp',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
     meet:'在小溪邊，一隻青蛙跳出來：「你就是那隻白貓？來比誰跳得遠！」白貓輸了一次，又贏了一次。',
     letters:['（一片荷葉，上面用泥巴寫著）<br>下次再來比。這次是我讓你的。<br>──呱呱','（荷葉信）<br>溪邊開了白色的小花。不是要給你看的，只是剛好開了。<br>──呱呱'],
     visit:'呱呱跳上窗台，敲了敲玻璃：「白貓在嗎？出來比賽！」',gift:'cloud',lg:'幸運四葉草',clue:'小屋附近，有水聲的地方。',
@@ -6312,7 +6312,7 @@ const FRIENDS={
     letters:['（紙袋上蓋著一個大大的腳印）<br>今天的奶油麵包，烤得特別香。我留了一塊。<br>──奶油','（紙袋信）<br>下雨天，小鎮很安靜。我在門口等你們。<br>──奶油'],
     visit:'奶油搖著尾巴走到門口，嘴裡叼著一個小紙袋。',gift:'bell',lg:'遺失的小鈴鐺',clue:'小鎮裡，飄著麵包香氣的地方。',
     tales:['「奶油一直想跟我玩。其實我也有一點想。」','「奶油分了我半塊餅乾。牠吃得比我慢，所以我等牠。」','「我們在麵包店門口曬太陽。誰也沒說話，可是很好。」','「奶油說牠以前也去過很遠的地方。我不太相信，可是聽得很認真。」']},
-  squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
+  squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',img:'assets/fr_squirrel_face.webp',pic:'assets/fr_squirrel.webp',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
     meet:'一顆橡實從樹上掉下來，砸在白貓頭上。上面探出一隻松鼠：「那是我的！……不過你可以看一下。」',
     letters:['（樹葉包著一顆亮晶晶的石頭）<br>這是我收藏裡第二漂亮的。第一漂亮的不能給。<br>──栗栗','（樹葉信）<br>我找到一個新的樹洞，裡面有好多好多東西！下次帶你去看。<br>──栗栗'],
     visit:'栗栗從窗縫鑽進來，在桌上放了一顆橡實就跑了。',gift:'kaku',lg:'松鼠的橡果',clue:'森林裡，最高的那棵樹上。',
