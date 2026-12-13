@@ -677,7 +677,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .bigstars span.on{color:var(--gold);text-shadow:0 0 14px #d9b778aa;animation:starin .5s backwards cubic-bezier(.3,1.7,.5,1)}
 @keyframes starin{from{transform:scale(0) rotate(-90deg);opacity:0}}
 .tf{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.tf i{font-style:normal;font-size:7px;color:var(--gold);letter-spacing:-1px}
+.tf i{font-style:normal;font-size:7px;color:var(--gold);letter-spacing:-1px}.tf .roomic{display:block;margin-bottom:1px}.tf.lock .roomic{filter:grayscale(1)}
 .beads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
 .beadslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .beadslot small{font-size:12px;color:var(--soft)}
@@ -1172,7 +1172,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.30'};
+const BUILD={devAllowed:true,ver:'v0.65.31'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2798,12 +2798,14 @@ function dreamOutcome(d){
   if(d.type==='energy'){if(S.dreamAE!==today()){S.dreamAE=today();r.energy=1;r.txt='白貓在夢裡長出翅膀，載著你飛過小鎮。醒來覺得精神特別好。（冒險力 +1）'}else{r.rw={gold:20};r.txt='白貓在夢裡長出翅膀，載著你飛過小鎮。牠在屋頂上撿到幾枚亮晶晶的金幣。'}}
   return r;
 }
+const DREAMIMG={door:1,moongarden:1,glasssea:1,library:1,cloudbakery:1,starpot:1,flycat:1,oldhouse:1};
+const drIc=(d,s)=>USE_ART&&DREAMIMG[d.k]?`<img src="assets/dream_${d.k}.webp" width="${s}" height="${s}" alt="" style="object-fit:contain">`:d.i;
 function sleep(early,ptSkip){
   if(S.run){toast(S.run.enc?'白貓奇遇還沒結束':'還在地下城裡');return}
   if(!ptSkip&&ptRemind(()=>sleep(early,1)))return;
   const pool=shuf(DREAMS.slice()).slice(0,3);if(pbOn('dream'))pool.push({k:'potdream',n:'魔藥帶來的夢',i:'💫',type:'potion'});
   openSheet(`<h2>今晚，你會夢見什麼？</h2><p class="sub">${early?'你提早上床，眼皮越來越重……':'夜深了，你不知不覺在椅子上睡著。白貓幫你蓋了條毯子。'}<br>選擇一個夢境，進入今晚的故事。</p>
-  <div class="bubbles">${pool.map((d,i)=>`<button class="bub" data-d="${i}"><span>${d.i}</span><b>${d.n}</b></button>`).join('')}</div>`);
+  <div class="bubbles">${pool.map((d,i)=>`<button class="bub" data-d="${i}"><span>${drIc(d,56)}</span><b>${d.n}</b></button>`).join('')}</div>`);
   $('panel').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
     $('panel').querySelectorAll('[data-d]').forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity='.2'});
     b.classList.add('pop');
@@ -2812,7 +2814,7 @@ function sleep(early,ptSkip){
       const r=dreamOutcome(d);
       const has=Object.keys(r.rw).length;if(has)giveReward(r.rw,'dream');
       save();
-      openSheet(`<h2>${d.i} ${d.n}</h2><p>${r.txt}</p>${r.mem?`<p class="dreammem">✦ 記憶碎片<br>${r.mem}</p>`:''}${r.hint?`<p class="dreammem">✦ 夢裡的線索<br>「${r.hint}」<br><small>已記進魔法書</small></p>`:''}${has?lootHtml(r.rw):''}${r.energy?`<p class="sub">✦ 明天體力 +${r.energy}</p>`:''}<p style="margin-top:14px"><button class="btn" id="wake">醒來</button></p>`);
+      openSheet(`${USE_ART&&DREAMIMG[d.k]?`<p style="text-align:center;margin:4px 0 0">${drIc(d,110)}</p>`:''}<h2>${USE_ART&&DREAMIMG[d.k]?'':d.i+' '}${d.n}</h2><p>${r.txt}</p>${r.mem?`<p class="dreammem">✦ 記憶碎片<br>${r.mem}</p>`:''}${r.hint?`<p class="dreammem">✦ 夢裡的線索<br>「${r.hint}」<br><small>已記進魔法書</small></p>`:''}${has?lootHtml(r.rw):''}${r.energy?`<p class="sub">✦ 明天體力 +${r.energy}</p>`:''}<p style="margin-top:14px"><button class="btn" id="wake">醒來</button></p>`);
       $('wake').onclick=()=>wake(early,r.energy);
     },600);
   });
@@ -3565,12 +3567,14 @@ const zoneOf=f=>ZONES[Math.floor((f-1)/10)];
 const CAT_MEMS={10:'蘑菇長老瞇起眼睛，望著你身旁的白貓。<br><br>長老：「呵呵……原來是你。好久不見了。」<br>白貓歪了歪頭：「你認識我？」<br>長老：「怎麼，連我也忘了？」<br><br>白貓沉默了一會兒，仔細打量著長老：「不知道……但你的聲音，好像在哪裡聽過。」<br><br>長老望向你，神情有些意外：「原來如此……這一次，你們又一起來了。」<br>白貓：「又？」<br><br>長老沒有回答，只是微微笑著，從菌褶間取出一顆散發微光的記憶琉璃珠：「有些事情，還是讓你們自己慢慢想起來吧。」<br><br>白貓凝視著琉璃珠，腦海中突然閃過一個模糊的畫面：一片熟悉的森林，有人在笑，而自己正追逐著那個人的腳步。<br>可是，牠怎麼也看不清那個人的臉。'};
 /* 記憶原則（2026-12-11 定案）：白貓忘記事情，沒有忘記感情。蘑菇長老記得玩家與白貓曾經來過森林。
    之後白貓記憶恢復，再見到長老時台詞要跟著變（第一次「你認識我？」→「我好像想起了一點事情。」→「老頭子，你還是跟以前一樣囉唆。」）。 */
+const ROOMIMG={match:'door',potion:'potion',frog:'frog',spore:'spore',simon:'simon',river:'river',chest:'chest',rest:'rest'};
+const roomIc=(mod,s)=>USE_ART&&ROOMIMG[mod]?`<img class="roomic" src="assets/room_${ROOMIMG[mod]}.webp" width="${s}" height="${s}" alt="">`:'';
 function openTower(sel){
   S.tower=S.tower||{best:0};dgInit();const best=towerBest(),dk=S.dgDiff||'normal',D=dgRec(dk);
   const firstOpen=Array.from({length:OPEN_FLOORS},(_,i)=>i+1).find(f=>!D.clr[f]&&f<=best+1)||Math.min(best+1,OPEN_FLOORS);
   const pick_=Math.min(sel||firstOpen,OPEN_FLOORS);
   const z=zoneOf(pick_),canGo=pick_<=best+1;
-  const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=D.clr[f]?'done':f<=best+1?'here':'lock';const st=starsOfFloor(f,dk);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
+  const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=D.clr[f]?'done':f<=best+1?'here':'lock';const st=starsOfFloor(f,dk);const ri=roomIc(floorDef(f).mod,18);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${ri}${f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
   const fd=floorDef(pick_),ch=CH[fd.mod==='boss'?'tof':fd.mod]||{};
   const info=`第 ${pick_} 關｜${fd.pool?'隨機關卡（'+POOLS[fd.pool].map(x=>(CH[x.mod]||{}).n).filter((v,i,a)=>v&&a.indexOf(v)===i).join('／')+'）':FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}<br><small>${D.clr[pick_]?`${DIFF[dk].n}已通過・最佳 ${starTxt(starsOfFloor(pick_,dk))}`:canGo?(pick_>best?'還沒去過的新樓層。':'這個難度還沒通過。'):'要先通過前面的關卡。'}${ch.fail&&!fd.pool?`<br>輸的條件：${ch.fail}${ch.luck?'（有運氣成分，輸了不扣冒險力）':''}`:''}</small>`;
   const cleared=!!((S.tower.boss||{})[10]);
@@ -3825,7 +3829,7 @@ function floorIntro(){
     if(!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新樓層，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
     r.paid[f]=1}
   save();
-  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
+  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':roomIc(fd.mod,54)||f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
