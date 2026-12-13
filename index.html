@@ -230,11 +230,11 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes stamp{to{opacity:1;transform:rotate(-12deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.popb.cer,.rhs.seq i,.newstamp{animation:none;opacity:1;transform:none}}
 #townv{position:absolute;inset:0;z-index:5;display:none;background:#2a2018;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#townv.on{display:block}
-.tvback{position:absolute;inset:0;background:#fce1c8;transition:background 1.5s}
+.tvback{position:absolute;inset:0;background:#e9dcc4;overflow:hidden}.tvback img{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(16px) brightness(.9);transition:filter 1.5s}
 .tvvp{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none}
 .tvin{position:absolute;left:0;top:0;transform-origin:0 0}.tvin img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tvhit{position:absolute;background:none;border:0;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent;cursor:pointer}.tvhit:active{background:#fff2}
-.tvtint{position:absolute;inset:0;pointer-events:none;transition:background 1.5s}#townv.eve .tvtint{background:#ffb46a22;mix-blend-mode:multiply}#townv.night .tvtint{background:#2a2f6acc;mix-blend-mode:multiply}#townv.night .tvback{background:#534e6a}#townv.night .tvttl{color:#f7f1e8}#townv.eve .tvback{background:#fcd8b9}#townv.rain .tvback{background:#d0bfaf}#townv.rain .tvtint{background:#7a8aa055;mix-blend-mode:multiply}
+.tvtint{position:absolute;inset:0;pointer-events:none;transition:background 1.5s}#townv.eve .tvtint{background:#ffb46a22;mix-blend-mode:multiply}#townv.night .tvtint{background:#2a2f6acc;mix-blend-mode:multiply}#townv.night .tvback img{filter:blur(16px) brightness(.35) saturate(.7) hue-rotate(20deg)}#townv.night .tvttl{color:#f7f1e8}#townv.eve .tvback img{filter:blur(16px) brightness(.85) sepia(.2)}#townv.rain .tvback img{filter:blur(16px) brightness(.7) saturate(.6)}#townv.rain .tvtint{background:#7a8aa055;mix-blend-mode:multiply}
 .tvsmoke{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);animation:tvsm 4.4s linear infinite;pointer-events:none}
 @keyframes tvsm{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:.8}100%{transform:translate(28px,-70px) scale(2.2);opacity:0}}
 .tvfount{position:absolute;width:0;height:0;pointer-events:none}.tvfount b{position:absolute;width:5px;height:9px;border-radius:50%;background:#e8f8ff;opacity:0;animation:tvdrop 1.4s ease-in infinite}
@@ -248,13 +248,13 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes tvbird{0%{transform:translate(0,0)}100%{transform:translate(1300%,-30%)}}
 .tvrain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,#fff0 0 14px,#ffffff55 14px 15px);background-size:200px 200px;animation:tvrn .6s linear infinite;pointer-events:none;opacity:.5}@keyframes tvrn{to{background-position:-40px 200px}}
 .tvlbls{position:absolute;inset:0;pointer-events:none}
-.tvlbl{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:0 5px 1px;border-radius:4px;border:1px solid #9a734d99;background:#f7efdcb8;color:#4a3524;font:700 10.5px/1.3 inherit;white-space:nowrap;box-shadow:0 1px 3px #3a281b40;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.tvlbl::before,.tvlbl::after{content:'';position:absolute;top:-6px;width:1px;height:6px;background:#9a734d}.tvlbl::before{left:25%}.tvlbl::after{right:25%}
-.tvlbl small{font-size:9.5px;font-weight:400;color:#7a5c44}.tvlbl.lock{background:#e9dfcab0;color:#7a6650}.tvlbl.new{border-color:#d9a838;animation:tnew 1.6s ease-in-out infinite}.tvlbl.new small{color:#b07a32;font-weight:700}
+.tvlbl{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;flex-direction:column;align-items:center;padding:0 5px;border-radius:3px;border:0;background:#f7efdc8c;color:#4a3524;font:600 10px/1.35 inherit;letter-spacing:.04em;white-space:nowrap;-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+
+.tvlbl small{font-size:8.5px;font-weight:400;color:#7a5c44}.tvlbl.lock{background:#e9dfca80;color:#7a6650}.tvlbl.new{box-shadow:0 0 0 1px #d9a838}.tvlbl.new small{color:#b07a32;font-weight:700}
 .tvlbl .tbadge{top:-8px;right:-8px}
 .tvtop{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:10px}
 .tvbtn{width:42px;height:42px;border-radius:50%;border:1px solid #f3e9d655;background:#3a281bcc;color:#fff;font-size:20px;display:grid;place-items:center}
-.tvttl{flex:1;text-align:center;color:#4a3524;display:flex;flex-direction:column;line-height:1.2}.tvttl b{font-size:18px;letter-spacing:.1em}.tvttl small{font:10px Georgia,serif;letter-spacing:.25em;opacity:.75}
+.tvttl{flex:1;text-align:center;color:#fff;text-shadow:0 1px 4px #0008;display:flex;flex-direction:column;line-height:1.2}.tvttl b{font-size:18px;letter-spacing:.1em}.tvttl small{font:10px Georgia,serif;letter-spacing:.25em;opacity:.75}
 .tvhint{position:absolute;left:50%;bottom:calc(18% + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:#3a281bdd;color:#f7f1e8;text-align:center;font-size:14px;pointer-events:none;transition:opacity .8s}.tvhint small{opacity:.8}.tvhint.bye{opacity:0}
 @media (prefers-reduced-motion:reduce){.tvsmoke,.tvfount b,.tvbirds,.tvrain,.tvglow{animation:none}}
 .tmapA{position:relative;height:min(46vh,320px);border-radius:16px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);margin:4px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tmapA::-webkit-scrollbar{display:none}
@@ -1015,7 +1015,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.51.2'};
+const BUILD={devAllowed:true,ver:'v0.52.0'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2041,7 +2041,7 @@ const TOWN={
     hi:()=>pick(['「今天的風，往你家的方向吹喔。」','「每一封信，都會找到它要去的地方。只是有時候比較慢。」','「咕咕。啊，失禮了。」'])},
   moon:{n:'月影奇物店',sn:'奇物店',sg:'🌙',own:'戴兜帽的旅人',oi:'🧙',x:50,y:12,lv:6,col:'#7a6ea8',prep:1}
 };
-const TOWNA={"bakery": [28, 28, 20, 30], "seeds": [50, 20, 20, 26], "oak": [77, 26, 20, 28], "books": [13, 40, 17, 34], "paw": [85, 46, 18, 26], "moon": [27, 63, 16, 30], "post": [74, 67, 22, 26], "plaza": [50, 44, 14, 20]};  /* 地圖美術上的位置 [x%,y%,w%,h%]（town_map.webp 1671×941，v2） */
+const TOWNA={"bakery": [29, 28, 28, 14], "seeds": [52, 25, 26, 13], "oak": [84, 29, 30, 14], "books": [10, 38, 20, 18], "paw": [87, 43, 26, 15], "moon": [22, 60, 30, 20], "post": [83, 63, 34, 16], "plaza": [50, 41, 28, 12]};  /* 地圖美術上的位置 [x%,y%,w%,h%]（town_map.webp 1671×941，v2） */
 const BREADS=['月蘿蔔麵包','雲高麗鹹派','星星番茄小圓餅','鈴鈴草蜂蜜捲','貓尾香草司康','角角菇鄉村麵包'];
 function townOpen(k){const t=TOWN[k];if(!t)return false;if((S.lv||1)>=t.lv)return true;if(t.old&&S.townOld)return true;if(t.cat&&S.catUnl)return true;return false}
 function townNeed(k){const t=TOWN[k];return t.cat?`Lv${t.lv} 或白貓能出門時`:`Lv${t.lv}`}
@@ -2064,9 +2064,9 @@ function openTownSheet(){townInit();if(!S.townSeen){S.townSeen={};for(const k in
   $('panel').querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{const k=b.dataset.ts;if(!townOpen(k)){toast(`${TOWN[k].n}還沒開張（${townNeed(k)}）`);return}S.townSeen[k]=1;openShop(k)});
 }
 /* 晨霧小鎮全頁場景（使用者 19:44）：完整顯示整張小鎮，雙指縮放／拖曳，點建築進店；標籤是螢幕座標的小木牌，不跟著放大 */
-const TV={W:1672,H:941,s:1,s0:1,tx:0,ty:0,pts:new Map(),moved:0};
-const TVFX={smoke:[[425,68],[1410,108],[180,192],[495,438]],glow:[[452,258,60],[830,205,90],[1262,282,60],[176,357,40],[282,445,50],[470,662,55],[1432,452,50],[1312,662,45],[1168,690,25]],
-  lamp:[[1047,212],[355,405],[612,625],[1040,547],[740,615],[925,615]],fount:[835,350]};
+const TV={W:941,H:1672,s:1,s0:1,tx:0,ty:0,pts:new Map(),moved:0};
+const TVFX={smoke:[[195,312],[880,342],[35,462],[245,792]],glow:[[225,495,50],[490,430,80],[770,500,60],[110,710,45],[210,1055,55],[870,722,40],[760,742,30],[850,1035,40],[715,1062,25]],
+  lamp:[[215,665],[632,455],[605,880],[390,955],[352,1010]],fount:[470,612]};
 function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
   if(!USE_ART){openTownSheet();return}
   closeSheet();let v=$('townv');if(!v){v=document.createElement('div');v.id='townv';$('sheet').parentNode.insertBefore(v,$('sheet'))}
@@ -2080,8 +2080,8 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
     <svg class="tvbirds" viewBox="0 0 100 20"><g><path d="M0 5q2-2 4 0q2-2 4 0" /><path d="M7 1q1.5-1.5 3 0q1.5-1.5 3 0"/><path d="M-4 9q1.5-1.5 3 0q1.5-1.5 3 0"/></g></svg>
     ${S.rain?'<div class="tvrain"></div>':''}`;
   v.className=`on ${night?'night':eve?'eve':''} ${S.rain?'rain':''}`;
-  v.innerHTML=`<div class="tvback"></div>
-    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map3.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:43%;top:56%;width:14%;height:20%" aria-label="委託告示板"></button></div></div>
+  v.innerHTML=`<div class="tvback"><img src="assets/town_map4.webp" alt=""></div>
+    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
     <div class="tvlbls" id="tvlbls">${ks.map(k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k];
       return `<button class="tvlbl ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" data-k="${k}">${t.sn||t.n}${!o?`<small>籌備中・${townNeed(k)}</small>`:t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`}).join('')}</div>
     <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">🗺️</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">🏠</button></div>
@@ -2100,7 +2100,7 @@ function tvClamp(){const vp=$('tvvp');const W=vp.clientWidth,H=vp.clientHeight,m
   TV.tx=mw<=W?(W-mw)/2:Math.min(0,Math.max(W-mw,TV.tx));TV.ty=mh<=H?(H-mh)/2:Math.min(0,Math.max(H-mh,TV.ty))}
 function tvApply(){const el=$('tvin');if(!el)return;tvClamp();el.style.width=TV.W+'px';el.style.height=TV.H+'px';el.style.transform=`translate(${TV.tx}px,${TV.ty}px) scale(${TV.s})`;
   const L=$('tvlbls');if(!L)return;const vp=$('tvvp'),o=vp.offsetTop;L.querySelectorAll('[data-k]').forEach(b=>{const [x,y,w,h]=TOWNA[b.dataset.k];
-    b.style.left=(TV.tx+x/100*TV.W*TV.s)+'px';b.style.top=(o+TV.ty+(y+h*.42)/100*TV.H*TV.s)+'px'})}
+    b.style.left=(TV.tx+x/100*TV.W*TV.s)+'px';b.style.top=(o+TV.ty+(y+h*.45)/100*TV.H*TV.s)+'px'})}
 function tvZoom(f,cx,cy){const ns=Math.max(TV.s0,Math.min(TV.s0*4,TV.s*f)),k=ns/TV.s;TV.tx=cx-(cx-TV.tx)*k;TV.ty=cy-(cy-TV.ty)*k;TV.s=ns;tvApply()}
 function tvBind(){const vp=$('tvvp');let last=null,dist=0,down=0;
   const mid=()=>{const a=[...TV.pts.values()];return a.length>1?[(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]:[a[0].x,a[0].y,0]};
