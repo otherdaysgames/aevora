@@ -332,6 +332,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .sys.on{display:block;animation:pop .35s ease-out}
 .sys h3{margin:0 0 6px;font:700 15px system-ui;letter-spacing:.1em;color:var(--glass)}
 .sys p{margin:0 0 12px}
+@keyframes clopen{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:14px;z-index:10;display:none;white-space:nowrap}
 .toast.on{display:block}
@@ -928,7 +929,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.47.0'};
+const BUILD={devAllowed:true,ver:'v0.47.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1130,8 +1131,10 @@ function catLetterTxt(){const a=S.travel&&S.travel.active;if(!a)return '';const 
 const catBackTxt=()=>{const a=S.travel&&S.travel.active;return a?`大概 ${durTxt(Math.max(1,Math.ceil((a.end-now())/60000)))}後回來`:''};
 const catLetterSign=()=>`—— ${catNm()}，這間小屋真正的主人。 🐾`;
 function openCatLetter(){if(!tvAway())return openTravel();
-  openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div><div id="clbox" style="text-align:center;cursor:pointer"><img src="assets/cat_letter.webp" alt="" style="width:78%;max-width:300px;filter:drop-shadow(0 4px 8px #0003);transition:transform .35s,opacity .35s"><p class="sub">點一下拆開</p></div>`);
-  $('clx').onclick=closeSheet;$('clbox').onclick=()=>{const im=$('clbox').querySelector('img');im.style.transform='scale(.85) translateY(-10px)';im.style.opacity='.0';setTimeout(()=>{$('clbox').onclick=null;$('clbox').innerHTML=`<div style="background:#fbf6ec;border:1px solid #d9c3a0;border-radius:10px;padding:18px 16px;margin:4px 6px;text-align:left;box-shadow:0 3px 10px #0002;line-height:1.9;font-size:16px;color:#4a3626">「${catLetterTxt()}」<div style="text-align:right;margin-top:10px;color:#8a6a4a;font-size:14px">${catLetterSign()}</div></div><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div></div><div class="row" style="margin-top:12px"><button class="btn" id="cltv">看看${catNm()}的旅行</button></div>`;$('cltv').onclick=openTravel},300)}}
+  /* 信紙圖上的字都擦掉了，留言由程式寫在信紙上 */
+  openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div><div id="clbox" style="position:relative;width:100%;max-width:420px;margin:0 auto;animation:clopen .45s ease-out"><img src="assets/cat_letter_open.webp" alt="" style="width:100%;display:block;filter:drop-shadow(0 4px 8px #0002)"><div id="cltxt" style="position:absolute;left:39.5%;top:47%;width:52%;height:33%;display:flex;flex-direction:column;justify-content:center;color:#4a3626;line-height:1.7;transform:rotate(2deg)"><div>${catLetterTxt()}</div><div style="text-align:right;margin-top:.5em;color:#8a6a4a;font-size:.7em;line-height:1.4;white-space:nowrap">${catLetterSign()}</div></div></div><p class="sub" style="text-align:center;margin-top:6px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button></div>`);
+  const fit=()=>{const b=$('clbox');if(b)$('cltxt').style.fontSize=(b.clientWidth*0.04)+'px'};fit();setTimeout(fit,50);
+  $('clx').onclick=closeSheet;$('cltv').onclick=openTravel}
 function say(who,text,hint){
   // 白貓出門旅行時不在家：牠的台詞改成窗台上留下的紙條（提示類的話寫在紙條背面）
   if(who==='白貓'&&S&&S.travel&&S.travel.active&&Date.now()<S.travel.active.end&&!S.intro){
