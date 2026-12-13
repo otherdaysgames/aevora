@@ -880,7 +880,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.35.6'};
+const BUILD={devAllowed:true,ver:'v0.35.7'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2696,7 +2696,7 @@ function elderScene(onEnd){const cn=catNm(),CT='assets/',EL={id:'elder',img:CT+'
     {speak:'',bead:1,sfx:'glass',wait:2200},
     {fade:'white',t:1400},
     {hide:'elder'},{hide:'cat'},
-    {bg:CT+'story_memory_path.webp',blur:0,light:1,origin:[50,50],cam:{s:1.1},to:{s:1.0,t:14000},parts:'mem'},
+    {bg:CT+'story_memory_path_v2.webp',blur:0,light:1,origin:[50,50],cam:{s:1.1},to:{s:1.0,t:14000},parts:'mem'},
     {fade:'clear',t:1600},
     {narr:'一片熟悉的森林。'},
     {narr:'有人在笑，而牠正追逐著那個人的腳步。'},
