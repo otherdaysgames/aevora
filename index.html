@@ -952,7 +952,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.48.0'};
+const BUILD={devAllowed:true,ver:'v0.48.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1184,10 +1184,10 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={elder:'assets/elder_knowing.webp',bg:{day:'assets/cottage_bg2_day.webp',night:'assets/cottage_bg2_night.webp',rain:'assets/cottage_bg2_rain.webp'},
-  cat:{story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
+  cat:{travel:'assets/cat_travel_back.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
   obj:{table:['assets/obj_table_plain.webp','assets/obj_table_full.webp'],collar:['assets/obj_collar_broken.webp','assets/obj_collar_fixed.webp'],bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
-  exterior:'assets/cottage_exterior.webp',story:'assets/cottage_exterior_story.webp'};
+  exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
 const USE_ART=true;
 if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,...ART.obj.bottle,...ART.obj.collar,ART.obj.table[0],'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
 const TBL={x:109,y:157,w:170},CLR={x:111,b:158,w:37};
@@ -2574,7 +2574,7 @@ function lootHtml(rw){
   if(rw.gold)it.push(`<span class="coin"></span><b>${rw.gold}</b><small>金幣</small>`);
   if(rw.gems)it.push(`<span class="gem"></span><b>${rw.gems}</b><small>魔晶石</small>`);
   if(rw.card)it.push(`<span style="font-size:26px">💌</span><b>${rw.card}</b><small>明信片</small>`);
-  if(rw.paw)it.push(`<span style="font-size:26px">🐾</span><b>${rw.paw}</b><small>貓咪幣</small>`);
+  if(rw.paw)it.push(`${USE_ART&&ART.paw?`<img src="${ART.paw}" alt="" style="width:30px;height:30px;object-fit:contain">`:'<span style="font-size:26px">🐾</span>'}<b>${rw.paw}</b><small>貓咪幣</small>`);
   for(const [k,n] of Object.entries(rw.food||{}))it.push(`<span style="font-size:26px">${CATFOOD[k].i}</span><b>${n}</b><small>${CATFOOD[k].n}</small>`);
   for(const [k,n] of Object.entries(rw.inv||{}))it.push(`${plantIcon(k,34)}<b>${n}</b><small>${ING(k).n}</small>`);
   for(const [k,n] of Object.entries(rw.seeds||{}))it.push(`<span class="seed"></span><b>${n}</b><small>${PLANTS[k].n}種子</small>`);
@@ -4349,15 +4349,15 @@ const CATFOOD={
 };
 /* 旅行地點：first = 第一次去的條件，again = 之後再去的條件 */
 const TRAVEL={
-  home:{n:'小屋附近',en:'A Little Garden Walk',stamp:'🌼',bg:'linear-gradient(160deg,#f6ecd2,#cfe0b8 60%,#9cbf8a)',deco:'🌼 🌿 🦋',
+  home:{n:'小屋附近',en:'A Little Garden Walk',scene:'assets/tv_scene_home.webp',stamp:'🌼',bg:'linear-gradient(160deg,#f6ecd2,#cfe0b8 60%,#9cbf8a)',deco:'🌼 🌿 🦋',
     say:'「我想去花園外面看看。不會走太遠的。」',unlock:()=>true,ul:'一開始就能去',
     first:{enc:1,food:{fish:1},min:5,tut:1},again:{enc:2,food:{fish:1},min:30},
     rw:()=>({paw:2+rnd(3),inv:{[randPlant()]:1+rnd(2)}}),souv:['野花書籤','葉子做的小船','一根漂亮的羽毛'],stat:'curio'},
-  town:{n:'晨霧小鎮',en:'A Little Town Morning',stamp:'🥐',bg:'linear-gradient(160deg,#f7e6d0,#e8b9a0 60%,#b97a62)',deco:'🏘️ 🥐 ☕',
+  town:{n:'晨霧小鎮',en:'A Little Town Morning',scene:'assets/tv_scene_town.webp',stamp:'🥐',bg:'linear-gradient(160deg,#f7e6d0,#e8b9a0 60%,#b97a62)',deco:'🏘️ 🥐 ☕',
     say:'「聽說小鎮的麵包店有新口味。我去幫你試吃。」',unlock:()=>tvCount()>=1,ul:'完成第一次旅行後開放',
     first:{enc:4,food:{bento:1},min:60},again:{enc:2,food:{bento:1},min:60},
     rw:()=>({paw:4+rnd(3),gold:20,seeds:{[randPlant()]:1}}),souv:['麵包店的小紙袋','古董鈕扣','市集的緞帶'],stat:'social'},
-  forest:{n:'蘑菇森林',en:'A Little Forest Journey',stamp:'🍄',bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',deco:'🍄 🌲 ✨',
+  forest:{n:'蘑菇森林',en:'A Little Forest Journey',scene:'assets/tv_scene_forest.webp',stamp:'🍄',bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',deco:'🍄 🌲 ✨',
     say:'「聽說森林裡有好多奇怪的蘑菇，我想去看看。」',unlock:()=>towerBest()>=10||tvCount()>=3,ul:'通過低語森林第 10 關，或完成 3 次旅行',
     first:{enc:6,inv:{kaku:5},food:{forest:1},min:120},again:{enc:3,inv:{kaku:3},food:{forest:1},min:120},
     rw:()=>{const a=randPlant(),b=randPlant();return {paw:6+rnd(3),seeds:a===b?{[a]:2}:{[a]:1,[b]:1},inv:{kaku:2}}},souv:['發光的蘑菇孢子','蘑菇小帽','會唱歌的橡實'],stat:'magic'},
@@ -5149,7 +5149,7 @@ function openReturn(){
   const nightT=(a.pm||'').includes('夜晚'),TV=TVSCENE[a.k]||TVSCENE.home,heroSt=t.scene&&USE_ART?`background-image:url(${t.scene})`:USE_ART?`background-image:url(${nightT&&TV[0].includes('map_life')?'assets/map_life_night.webp':TV[0]});background-position:${TV[1]};background-size:${TV[2]}`:`background:${t.bg}`;
   const catPic=USE_ART?`<img class="tvdcat" src="${ART.cat.travel||ART.cat.happy}" alt="">`:'';
   const gifts=[];const G=(ic,n,cnt,cls)=>gifts.push(`<div class="tvg ${cls||''}"><i>${ic}</i><span>${n}${cnt?`<b>×${cnt}</b>`:''}</span></div>`);
-  G(c.img&&USE_ART?`<img class="tvpc" src="${c.img}" alt="">`:'💌',isNew?'新明信片':`明信片（第 ${S.cards[a.card].n} 次）`,0,isNew?'newpc':'');
+  G(USE_ART?`<img class="tvpc" src="${c.img||'assets/icon_postcard.webp'}" alt="">`:'💌',isNew?'新明信片':`明信片（第 ${S.cards[a.card].n} 次）`,0,isNew?'newpc':'');
   if(rw.paw)G(ART.paw?`<img src="${ART.paw}" alt="">`:'<em class="pawc">🐾</em>','貓咪幣',rw.paw);
   if(rw.gold)G('<span class="coin"></span>','金幣',rw.gold);if(rw.gems)G('<span class="gem"></span>','魔晶石',rw.gems);
   for(const [k,n] of Object.entries(rw.inv||{}))G(plantIcon(k,30),ING(k).n,n);
@@ -5283,7 +5283,7 @@ function packBind(re){$('panel').querySelectorAll('[data-sn]').forEach(b=>b.oncl
 const FRCFG={pts:[1,2,4,6,9],letter:[3,4],visit:4,card:5,visitChance:.35};
 const FRLAD=['','初次認識','成為玩伴','寄來第一封信和小禮物','來小屋拜訪、第二封信（一起旅行之後開放）','一起旅行的明信片（專屬故事之後開放）'];
 const FRIENDS={
-  frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
+  frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',img:'assets/fr_frog.webp',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
     meet:'在小溪邊，一隻青蛙跳出來：「你就是那隻白貓？來比誰跳得遠！」白貓輸了一次，又贏了一次。',
     letters:['（一片荷葉，上面用泥巴寫著）<br>下次再來比。這次是我讓你的。<br>──呱呱','（荷葉信）<br>溪邊開了白色的小花。不是要給你看的，只是剛好開了。<br>──呱呱'],
     visit:'呱呱跳上窗台，敲了敲玻璃：「白貓在嗎？出來比賽！」',gift:'cloud',lg:'幸運四葉草',clue:'小屋附近，有水聲的地方。',
