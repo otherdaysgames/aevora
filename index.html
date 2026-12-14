@@ -1130,6 +1130,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .bjtable{background:radial-gradient(ellipse at 50% 40%,#4f7a5a,#2f4f3a);border:3px solid #8a6a44;border-radius:18px;padding:10px 12px;color:#fbf3df;margin:8px 0}
 .bjrow{margin:4px 0 8px}.bjrow small{font-size:13px}.bjrow small b{color:#ffe9a8}
 .pcards{display:flex;gap:6px;margin-top:4px;min-height:74px;flex-wrap:wrap}
+.pcards:has(.bjc:nth-child(7)){flex-wrap:nowrap}.pcards:has(.bjc:nth-child(7)) .bjc+.bjc{margin-left:-22px}.pcards:has(.bjc:nth-child(9)) .bjc+.bjc{margin-left:-32px}
 .bjc{position:relative;width:52px;height:74px;border-radius:7px;background:#fbf6ec;color:#2f2a3a;box-shadow:0 2px 5px #0005;display:flex;align-items:center;justify-content:center;animation:deal .35s ease-out both;animation-delay:var(--d)}
 .bjc.red{color:#b8433f}
 .bjc span{font-size:26px}
@@ -1212,7 +1213,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.67'};
+const BUILD={devAllowed:true,ver:'v0.65.68'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -4830,14 +4831,14 @@ function bjEnd(res){
 }
 /* ===== 命運之桌 Table of Fate（v1 第一階段：一對一，蘑菇長老）=====
    規則（暫定，數字都在 TOF 裡調）：
-   牌：−1、+1 各 7 張，2～7 各 4 張（共 38 張），每局重洗。目標 21。
+   牌：−1、+1 各 7 張，2:6 3:5 4:4 5:3 6:2 7:1（共 35 張），每局重洗。目標 21。
    每局先各投入底注；發牌：一張暗牌（只有自己看得到）＋一張明牌。
    流程：第一輪下注 → 你抽牌/停牌 → 長老抽牌/停牌 → 第二輪下注 → 開牌。
    爆牌自救：剛好超過 1 點（22）時，可以冒險再抽一張（抽到 −1 就回到 21）。
    爆牌不會自動公開：暗牌在你手上，你可以虛張聲勢，也可以棄牌保住籌碼。
    籌碼只在牌桌上用，跟金幣、道具完全無關。輸了可以免費再挑戰，不扣冒險力。 */
 const TOF={chips:10,ante:1,raise:1,maxRaise:2,maxHands:5,honest:.85,target:21,   // 命運石：雙方各 10 顆、最多 8 手（2026-12-12 使用者決定）
-  vals:[-1,1,2,3,4,5,6,7],copies:4,copiesOf:{'-1':7,'1':7},   // 使用者 2026-12-14：−1、+1 各 7 張，其他各 4 張（共 38 張）
+  vals:[-1,1,2,3,4,5,6,7],copies:4,copiesOf:{'-1':7,'1':7,'2':6,'3':5,'4':4,'5':3,'6':2,'7':1},   // 使用者 2026-12-14：越大的牌越少（7 只有 1 張），共 35 張
   elder:{easy:{stand:16,bluff:.08,chips:10},normal:{stand:17,bluff:.15,chips:10},hard:{stand:18,bluff:.22,chips:10}},
   stars:(pc,ec)=>ec<=0||pc>=14?3:pc>=12?2:1};   // 5 手版（使用者 2026-12-12 13:32：8 手太多）
 let tof=null;
