@@ -1379,7 +1379,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.31'};
+const BUILD={devAllowed:true,ver:'v0.66.32'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6304,7 +6304,7 @@ function cgYarn(k){
 /* ---------- 05 屋頂散步 ----------
    白貓自己往前走，點一下跳、按住跳更高。撿星星。掉下去不算失敗，白貓會爬回屋頂。
    隱藏事件：流星（點它許願）、神祕的窗（點亮著的窗）、旅行線索（看到遠方的燈塔光）。 */
-const ROOFCFG={ridge:8,time:28,speed:118,g:1500,jump:500,hold:.32,holdG:.38,catX:92,floor:430,
+const ROOFCFG={ridge:8,time:28,speed:118,g:1500,jump:440,hold:.22,holdG:.5,catX:92,floor:430,
   /* 使用者的水彩建築：r = 屋脊在圖中的高度比例，a = 高/寬，w = 機率；同一種不會連續三棟 */
   houses:{moon:{w:45,r:.034,a:.738},herb:{w:40,r:.128,a:.850},magic:{w:15,r:.046,a:.667}},span:.84};
 const RFSP=(c,r)=>`background-position:${c*100/3}% ${r*25}%`;
@@ -6315,7 +6315,7 @@ CGEV.beacon={i:'🔦',n:'遠方的光',t:'地平線那頭，有一道光一閃�
 const RFX={
   kinds:{gold:{c:0,p:1},spark:{c:1,p:3,n:'閃爍星星 +3'},moon:{c:0,r:2,n:'小月亮：身體變輕了',big:1},blue:{c:2,p:1,n:'藍色星星：多 3 秒'},rainbow:{c:3,p:1,n:'彩虹星星：星星之路！'}},
   odds:{spark:.08,moon:.035,blue:.035,rainbow:.015},
-  combo:{spark:3,glow:5,dust:8,walk:10},walkT:5,walkY:200,lowT:5,lowG:.62,chimLift:640,cloudStand:1.3,
+  combo:{spark:3,glow:5,dust:8,walk:10},walkT:5,walkY:200,lowT:5,lowG:.62,chimLift:560,cloudStand:1.3,
   nights:[{k:'normal',w:46},{k:'full',w:12,n:'滿月之夜',t:'「今晚的月亮好圓……身體好輕。」',jump:1.1},{k:'meteor',w:12,n:'流星雨之夜',t:'「你看，星星一直掉下來！」',more:1},
     {k:'aurora',w:10,n:'極光之夜',t:'「天空在發光……說不定會有彩色的星星。」',rainbow:.07},{k:'mist',w:12,n:'薄霧之夜',t:'「霧好濃……雲好像可以踩。」',cloud:.55},{k:'petal',w:8,n:'花瓣之夜',t:'「是花瓣……還會發光。」'}],
   fall:['「……我有算好。」','「剛剛下面有東西。」','「不准笑。」','「屋頂自己跑掉了。」'],
@@ -6346,7 +6346,7 @@ function cgRoof(k){
     if(kind!=='herb'&&w>150&&Math.random()<.45){const cx=x+w*(.45+Math.random()*.3),ch=document.createElement('img');ch.className='rfchim';ch.src='assets/rf_chim'+(Math.random()<.4?'_glow':'')+'.webp';wrap.appendChild(ch);p.chim={x:cx,w:22,h:44,el:ch}}
     if(!winDone&&Math.random()<.3){const wn=document.createElement('i');wn.className='rfwin';wrap.appendChild(wn);p.win={x:x+w*.5,y:ptop+ih*.6,el:wn}}
     // 長屋頂：一段原地跳的弧線；短屋頂：1–2 顆
-    if(w>170&&Math.random()<.4)arc(x+w*.3,x+w*.3+80,top,top,62,3);
+    if(w>170&&Math.random()<.4)arc(x+w*.3,x+w*.3+70,top,top,52,3);
     else{const n=1+rnd(2)+(NT.more?1:0);for(let i=0;i<n;i++)addStar(x+w*(.2+.6*i/Math.max(1,n-1)),top-50-Math.random()*40)}
   }
   function addCloud(x,w,top){
@@ -6365,7 +6365,7 @@ function cgRoof(k){
     const top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
     const x=nextX+gap;
     if(cloudy){const cw=60,cl=addCloud(nextX+gap/2-cw/2,cw,Math.min(prev.top,top)-40)}
-    else if(gap>40)arc(nextX-20,x+20,prev.top,top,gap>70?92:72,gap>70?4:3);
+    else if(gap>40)arc(nextX-20,x+20,prev.top,top,gap>70?80:60,gap>70?4:3);
     addPlat(x,w,top);nextX=x+w}}
   function fx(cls,x,yy,ms,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;wrap.appendChild(d);cgPos(d,x,yy);setTimeout(()=>d.remove(),ms||900);return d}
   function dust(g){const d=document.createElement('div');d.className='rfdust';d.innerHTML='<i></i>'.repeat(9);wrap.appendChild(d);
