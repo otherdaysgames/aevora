@@ -1213,7 +1213,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.68'};
+const BUILD={devAllowed:true,ver:'v0.65.69'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -4854,7 +4854,7 @@ const TOFL={
   draw:['「再一張。」','「嗯……再來。」'],stand:['「老頭子停。」','「夠了。」'],save:'「剛好多一點……老頭子冒個險，再抽！」'
 };
 function tofRules(next){openSheet(`<div class="dh">TABLE OF FATE · 怎麼玩</div><h3 style="margin:4px 0 8px">命運之桌的規則</h3>
-  <div class="tofrule"><b>① 目標：21 點</b>手上牌加起來越接近 21 越好，<b>超過 21 就爆了</b>（輸）。牌只有 −1、+1、2～7，所以要抽好幾張。</div>
+  <div class="tofrule"><b>① 目標：21 點</b>手上牌加起來越接近 21 越好，<b>超過 21 就爆了</b>（輸）。牌只有 −1、+1、2～7，所以要抽好幾張。<b>點數一樣時，牌比較多的人贏</b>；牌數也一樣才算平手。</div>
   <div class="tofrule"><b>② 暗牌</b>每人第一張牌是蓋著的。你看得到自己的暗牌，長老看不到；長老的暗牌你也看不到，只能看他的表情猜。</div>
   <div class="tofrule"><b>③ 命運石 ◆</b>一人 10 顆，只在這張桌子上用，帶不走也買不到。每手先各押 1 顆到中間，<b>這手贏的人拿走中間全部</b>。最多 5 手，最後石頭多的人贏。</div>
   <div class="tofrule"><b>④ 押石按鈕</b><b>不加</b>＝不多押石頭。<b>接受</b>＝長老挑戰了，你押一樣多才能繼續。<b>挑戰</b>＝多押一顆，覺得自己牌好或想嚇長老。<b>收手</b>＝這手放棄，中間的石頭給長老。</div>
@@ -4916,8 +4916,8 @@ function tofPStand(){const T=tof;if(T.phase==='save')return;T.phase='edraw';T.bu
     T.line=pick(TOFL.stand);T.busy=false;T.phase='bet2';tofTell(false);tofBetStart()};
   setTimeout(step,800)}
 function tofShow(){const T=tof;const pv=tofSum(T.p),ev=tofSum(T.e),pOk=pv<=TOF.target,eOk=ev<=TOF.target;
-  let w;if(pOk&&eOk)w=pv>ev?'p':ev>pv?'e':'t';else if(pOk)w='p';else if(eOk)w='e';else w='t';
-  T.line=w==='p'?(eOk?`「你 ${pv}，我 ${ev}。這一手是你的。」`:`「${ev} 點……老頭子爆了。」`):w==='e'?(pOk?`「我 ${ev}，你 ${pv}。呵呵。」`:`「${pv} 點？你剛剛是在嚇老頭子啊。」`):'「一樣大。石頭分一分。」';
+  let w,tb=0;if(pOk&&eOk){w=pv>ev?'p':ev>pv?'e':T.p.length>T.e.length?'p':T.e.length>T.p.length?'e':'t';tb=pv===ev&&w!=='t'}else if(pOk)w='p';else if(eOk)w='e';else w='t';
+  T.line=tb?(w==='p'?`「都是 ${pv}……你的牌比較多，這一手算你的。」`:`「都是 ${ev}，可是老頭子的牌比較多。呵呵。」`):w==='p'?(eOk?`「你 ${pv}，我 ${ev}。這一手是你的。」`:`「${ev} 點……老頭子爆了。」`):w==='e'?(pOk?`「我 ${ev}，你 ${pv}。呵呵。」`:`「${pv} 點？你剛剛是在嚇老頭子啊。」`):'「一樣大。石頭分一分。」';
   T.mood=w==='p'?'sad':w==='e'?'laugh':'think';tofSettle(w,'show')}
 function tofSettle(w,how){const T=tof;
   if(w==='p')T.pc+=T.pot;else if(w==='e')T.ec+=T.pot;else{const h=Math.floor(T.pot/2);T.pc+=h;T.ec+=T.pot-h}
@@ -4968,7 +4968,7 @@ let md=null;
 const MDL={hello:'「今天不用石頭。我們用魔力比一比。」',
   back:'長老輕輕一彈指，最後那張牌飛回牌堆裡：「呵呵，這張不算。」'};
 function mdRules(next){openSheet(`<div class="dh">TABLE OF FATE · 魔力對決</div><h3 style="margin:4px 0 8px">魔力對決的規則</h3>
-  <div class="tofrule"><b>① 目標：21 點</b>和命運石版一樣：牌加起來越接近 21 越好，<b>超過 21 就爆了</b>。每人第一張是暗牌。</div>
+  <div class="tofrule"><b>① 目標：21 點</b>和命運石版一樣：牌加起來越接近 21 越好，<b>超過 21 就爆了</b>。每人第一張是暗牌。<b>點數一樣時，牌比較多的人贏</b>；牌數也一樣才算平手。</div>
   <div class="tofrule"><b>② 護盾 🛡</b>一人 ${MD.shield} 點。每回合開牌，<b>贏的人打掉對方 ${MD.dmg} 點護盾</b>（剛好 21 點打 ${MD.dmg21}）。平手不扣。</div>
   <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>窺心</b>（3）翻開長老的暗牌<br><b>每種魔法整場只能用 1 次。</b>長老的退回也只有 1 次。</div>
   <div class="tofrule"><b>④ 怎麼贏</b>打光長老的護盾，或 ${MD.rounds} 回合後護盾比長老多。沒有押注，也不用石頭。長老也會用魔法喔。</div>
@@ -4995,10 +4995,10 @@ function mdStand(){const T=md;if(T.phase!=='draw'||T.busy)return;T.phase='edraw'
     if(et<c.stand){T.e.push(T.deck.pop());T.line=pick(TOFL.draw);T.tell='';T.mood=tof.mood='think';mdDraw();setTimeout(step,900);return}
     T.line=pick(TOFL.stand);T.busy=false;mdShow()};setTimeout(step,800)}
 function mdShow(){const T=md;const pv=tofSum(T.p),ev=tofSum(T.e),pOk=pv<=TOF.target,eOk=ev<=TOF.target;
-  let w;if(pOk&&eOk)w=pv>ev?'p':ev>pv?'e':'t';else if(pOk)w='p';else if(eOk)w='e';else w='t';
+  let w,tb=0;if(pOk&&eOk){w=pv>ev?'p':ev>pv?'e':T.p.length>T.e.length?'p':T.e.length>T.p.length?'e':'t';tb=pv===ev&&w!=='t'}else if(pOk)w='p';else if(eOk)w='e';else w='t';
   const dmg=w==='p'?(pv===TOF.target?MD.dmg21:MD.dmg):w==='e'?(ev===TOF.target?MD.dmg21:MD.dmg):0;
   if(w==='p')T.es=Math.max(0,T.es-dmg);if(w==='e')T.ps=Math.max(0,T.ps-dmg);
-  T.line=w==='p'?(eOk?`「你 ${pv}，我 ${ev}……老頭子的護盾裂了。」`:`「${ev} 點……老頭子爆了。」`):w==='e'?(pOk?`「我 ${ev}，你 ${pv}。呵呵。」`:`「${pv} 點……你爆了。」`):'「一樣。這回合不算。」';
+  T.line=tb?(w==='p'?`「都是 ${pv}……你的牌比較多，算你的。」`:`「都是 ${ev}，可是老頭子的牌比較多。呵呵。」`):w==='p'?(eOk?`「你 ${pv}，我 ${ev}……老頭子的護盾裂了。」`:`「${ev} 點……老頭子爆了。」`):w==='e'?(pOk?`「我 ${ev}，你 ${pv}。呵呵。」`:`「${pv} 點……你爆了。」`):'「一樣。這回合不算。」';
   T.mood=tof.mood=w==='p'?'sad':w==='e'?'laugh':'think';T.res={w,dmg};T.phase='over';T.tell='';mdDraw()}
 const mdBar=(n,max,ic)=>`<span class="mdbar">${Array.from({length:max},(_,i)=>`<i class="${i<n?'on':''}">${ic}</i>`).join('')}</span>`;
 function mdDraw(){const T=md;const reveal=T.phase==='over';const pv=tofSum(T.p);
