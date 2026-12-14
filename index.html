@@ -579,6 +579,12 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 .enter{display:flex;flex-direction:column;align-items:center;padding:20px 0}
 .bigdoor{position:relative;width:150px;height:200px;border-radius:75px 75px 8px 8px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#ffe9a8,#ADDDE5 40%,#302A48 75%);perspective:400px}
 .bigdoor>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px}
+.bigdoor.art{width:190px;height:205px;border-radius:0;overflow:visible;background:none;margin:0 auto}
+.bigdoor.art .bdglow{position:absolute;left:26%;right:26%;top:11%;bottom:6%;border-radius:999px 999px 6px 6px;background:radial-gradient(circle at 50% 42%,#fff3c4,#ADDDE5 38%,#302A48 82%)}
+.bigdoor.art>span{inset:auto;left:50%;top:47.3%;transform:translate(-50%,-50%);z-index:1;font-size:30px;transition:transform 1s ease-in}
+.bigdoor.art .bdimg{position:absolute;inset:0;width:100%;height:100%;z-index:2;transition:opacity .9s ease-in,transform 1s ease-in;filter:drop-shadow(0 4px 8px #0003)}
+.enter.opening .bigdoor.art .bdimg{opacity:0;transform:scale(1.12);transition-delay:.6s}.enter.opening .bigdoor.art>span{transition-delay:.6s}.enter.opening .bigdoor.art>span{transform:translate(-50%,-50%) scale(1.7)}
+.lcstage.art{height:212px;background:url(assets/bg_lostcard.webp) center/cover,#a0714b}.lcstage.art::before{display:none}
 .bigdoor .leaf{z-index:1;position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(#6b5040,#45332a);border:2px solid #2f2218;transition:transform 1s ease-in}
 .bigdoor .leaf.l{left:0;transform-origin:left;border-radius:75px 0 0 8px}
 .bigdoor .leaf.r{right:0;transform-origin:right;border-radius:0 75px 8px 0}
@@ -1230,7 +1236,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.86'};
+const BUILD={devAllowed:true,ver:'v0.65.87'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3130,7 +3136,7 @@ function lcPlay(){
   const j=S.journal;const d=j.lc||(j.lc={cat:rnd(3)});d.pos=[0,1,2];d.busy=true;
   const art=USE_ART;
   openSheet(`<h2>🃏 消失的命運牌</h2><p class="sub" id="lcm">白貓叼著你的命運牌跑過來……</p>
-  <div class="lcstage" id="lcst">${[0,1,2].map(i=>`<button class="lcc" data-pl="${i}" style="left:${4+d.pos[i]*32}%"><div class="lcin" id="lcin${i}"></div>${lcCushion()}</button>`).join('')}
+  <div class="lcstage${USE_ART?' art':''}" id="lcst">${[0,1,2].map(i=>`<button class="lcc" data-pl="${i}" style="left:${4+d.pos[i]*32}%"><div class="lcin" id="lcin${i}"></div>${lcCushion()}</button>`).join('')}
   <div class="lccat" id="lccat">${art?`<img src="${ART.cat.walk||'assets/cat_walk.webp'}" alt=""><img class="lccard" src="assets/fate_back.webp" alt="">`:'🐈🃏'}</div></div>
   <p><button class="btn ghost" id="lcq">算了</button></p>`);
   $('lcq').onclick=()=>{RULESNOW=null;window.__close()};
@@ -3986,7 +3992,7 @@ function floorIntro(){
     if(!runFree()&&!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新樓層，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><p class="sub">小鎮麵包店的${AE.food.n}，吃一個冒險力 +1。</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
     r.paid[f]=1}
   save();
-  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
+  openSheet(`<div class="enter">${USE_ART?`<div class="bigdoor art"><div class="bdglow"></div><span>${roomIc(fd.mod,42)||(fd.mod==='boss'?'🍄':f)}</span><img class="bdimg" src="assets/forest_door.webp" alt=""></div>`:`<div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div>`}<p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
