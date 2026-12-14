@@ -400,6 +400,15 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .lgift .lenv::after{content:'✦';position:absolute;right:6px;top:-10px;color:#e8c66b;font-size:20px;animation:twk 1s ease-in-out infinite alternate}
 .lgift .bkletter{transform-origin:50% 0;animation:lunfold .7s ease-out 1.7s both}
 .lgift.done .lenv{display:none}.lgift.done .bkletter{animation:none}
+.zmv{position:fixed;inset:0;z-index:300;background:#1d1610f0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;animation:zmin .2s ease-out}
+.zmv .zmi{display:flex;min-width:100%;min-height:100%;box-sizing:border-box;padding:56px 14px 40px;align-items:center;justify-content:center}
+.zmv .zmi>*{flex:none;margin:auto!important;cursor:zoom-in}
+.zmv .clpaper{position:relative;left:auto;top:auto;transform:none;opacity:1;filter:drop-shadow(0 6px 14px #0006)}.zmv .cltxt{opacity:1}
+.zmv .bkletter{animation:none}.zmv .clpaper img{width:100%;display:block}
+.zmx{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:301;width:40px;height:40px;border-radius:50%;border:0;background:#fbf6ec;color:#3a281b;font-size:20px;box-shadow:0 2px 8px #0005}
+.zmh{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:301;text-align:center;color:#fbf6eccc;font-size:12.5px;pointer-events:none;transition:opacity .6s}
+.zmtip{display:block;text-align:center;color:var(--soft);font-size:12px;margin:4px 0 0}
+@keyframes zmin{from{opacity:0}}
 @keyframes envpop{0%{opacity:0;transform:translateY(60px) scale(.2) rotate(-20deg)}60%{opacity:1;transform:translateY(-8px) scale(1.12) rotate(4deg)}80%{transform:scale(.96) rotate(-2deg)}100%{opacity:1;transform:none}}
 @keyframes envout{to{opacity:0;transform:translateY(-30px) scale(.7)}}
 @keyframes lunfold{0%{opacity:0;transform:perspective(600px) rotateX(-80deg) rotate(-.5deg)}100%{opacity:1;transform:rotate(-.5deg)}}
@@ -1301,7 +1310,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.3'};
+const BUILD={devAllowed:true,ver:'v0.66.4'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1551,7 +1560,7 @@ function openCatLetter(){if(!tvAway())return openTravel();
   openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div>
   <div id="clbox" class="${first?'s0':'s2 done'}"><div class="clenv"><img src="assets/cat_letter.webp" alt=""><i class="clseal"></i></div>${letterPaper(catLetterTxt(),catLetterSign())}${first?'<p class="cltap">輕點信封，拆開封蠟</p>':''}</div>
   <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
-  <p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
+  <small class="zmtip">點信紙可以放大</small><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
   const box=$('clbox'),fit=()=>{if(!box)return;let f=box.clientWidth*0.052;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i)return;let n=0;while(n++<30&&f>6&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
     box.classList.add('s1');try{CS.sfx('page')}catch(e){}
@@ -1559,6 +1568,7 @@ function openCatLetter(){if(!tvAway())return openTravel();
     setTimeout(()=>box.classList.add('top'),1100);
     setTimeout(()=>{box.classList.add('done');const c=$('clcap');if(c)c.classList.add('on')},1500)};
   if(first){box.onclick=open;setTimeout(open,1800)}else{letterKeep();box.classList.add('top')}
+  const pp=box&&box.querySelector('.clpaper');if(pp)pp.addEventListener('click',e=>{if(box.classList.contains('done')){e.stopPropagation();zoomLetter(pp)}});
   $('clx').onclick=closeSheet;$('cltv').onclick=openTravel;const bk=$('clbk');if(bk)bk.onclick=()=>openLetterBook(openCatLetter)}
 function openLetterBook(back){const L=(S.catLetters||[]).slice().reverse(),SL={morn:'早上',day:'白天',eve:'傍晚',night:'夜晚',rain:'雨天'};
   openSheet(`<div class="labhd"><h2>留下的信</h2><button class="btn ghost sm" id="lbx">返回</button></div>
@@ -2911,8 +2921,23 @@ function keepArt(id,sz){sz=sz||56;if(USE_ART&&['leaf','stamp','pcat','letter'].i
   pcat:`<img src="${ART.cat.sit}" width="${sz}" height="${sz}" style="filter:grayscale(1) brightness(1.15) contrast(.9);object-fit:contain" alt="">`,
   letter:`<svg viewBox="0 0 80 60" width="${sz}" height="${sz*.75}"><rect x="4" y="6" width="72" height="48" rx="3" fill="#f3e6c8" stroke="#b89a6a"/><path d="M4 8 L40 34 L76 8" fill="none" stroke="#b89a6a"/><circle cx="40" cy="36" r="5" fill="#b8594a"/></svg>`};return `<span class="kart">${A[id]||'📎'}</span>`}
 const LGIFT_SEEN={};
+function zoomLetter(src){if(!src)return;const w=src.offsetWidth,fs=getComputedStyle(src).fontSize,c=src.cloneNode(true);c.removeAttribute('id');c.style.width=w+'px';c.style.fontSize=fs;
+  const v=document.createElement('div');v.className='zmv';v.innerHTML='<div class="zmi"></div>';v.firstChild.appendChild(c);
+  const x=document.createElement('button');x.className='zmx';x.textContent='✕';const h=document.createElement('div');h.className='zmh';h.textContent='兩指可以放大縮小・點兩下放大';
+  document.body.append(v,x,h);setTimeout(()=>h.style.opacity=0,2600);
+  const hh=c.offsetHeight||w,fit=Math.min((innerWidth-28)/w,(innerHeight-100)/hh),mn=fit*.8,mx=fit*4;let z=fit;
+  const set=(nz,mx0,my0)=>{nz=Math.max(mn,Math.min(mx,nz));const r=v.getBoundingClientRect(),px=(v.scrollLeft+mx0)/z,py=(v.scrollTop+my0)/z;z=nz;c.style.zoom=z;v.scrollLeft=px*z-mx0;v.scrollTop=py*z-my0};
+  c.style.zoom=z;
+  const close=()=>{v.remove();x.remove();h.remove()};x.onclick=close;
+  let d0=0,z0=1,moved=0,lt=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  v.addEventListener('touchstart',e=>{moved=0;if(e.touches.length==2){d0=dist(e.touches);z0=z;e.preventDefault()}},{passive:false});
+  v.addEventListener('touchmove',e=>{moved=1;if(e.touches.length==2&&d0){e.preventDefault();const t=e.touches;set(z0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)}},{passive:false});
+  v.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
+  v.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();set(z*(1-e.deltaY*.01),e.clientX,e.clientY)}},{passive:false});
+  v.addEventListener('click',e=>{if(moved)return;const n=Date.now();if(c.contains(e.target)){if(n-lt<350){set(z>fit*1.4?fit:fit*2.2,e.clientX,e.clientY);lt=0}else lt=n}else close()})}
+function lgTap(el,e){const t=+el.dataset.t||0;if(!el.classList.contains('done')&&(Date.now()-t<2500||e.target.closest('.lenv'))){el.classList.add('done');return}el.classList.add('done');zoomLetter(el.querySelector('.bkletter'))}
 function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=1;if(play){CS.sfx&&setTimeout(()=>CS.sfx('page'),1700)}
-  return `<div class="lgift ${play?'':'done'}" onclick="this.classList.add('done')">${play?'<div class="lenv"><img src="assets/keep_letter.webp" alt=""></div>':''}<div class="bkletter paper">${html}</div></div>`}
+  return `<div class="lgift ${play?'':'done'}" data-t="${play?Date.now():0}" onclick="lgTap(this,event)">${play?'<div class="lenv"><img src="assets/keep_letter.webp" alt=""></div>':''}<div class="bkletter paper">${html}</div></div>`}
 function parcelPop(rw){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
   sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">包裹上沒有署名，只畫了一個小小的貓爪印。</p>`)}
 function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
@@ -2924,7 +2949,7 @@ function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.l
   <div class="bkpage ${P.blank?'blank':''}">${pg===0?`<img src="${b.cov||`assets/furn2_${b.img}.webp`}" alt="" class="bkcov ${b.cov?'wide':''}"><small class="bktag">${b.tag||''}</small>`:''}
     ${P.h?`<h3>${P.h}</h3>`:''}${P.sk?`<div class="bksk"><span>✎</span><small>（一幅鉛筆速寫）<br>${P.sk}</small></div>`:''}${P.blank?'<p class="bkempty">（這一頁是空白的）</p>':`<p>${P.t}</p>`}
     ${P.mn?`<p class="bkmn">${P.mn}</p>`:''}${P.note?`<p class="bknote">${P.note}<small>—— 用爪子歪歪寫上的字</small></p>`:''}
-    ${P.letter?letterGift(P.letter,"bk"+k+pg):''}
+    ${P.letter?letterGift(P.letter,"bk"+k+pg)+'<small class="zmtip">點信紙可以放大</small>':''}
     ${P.rec?`<div class="bkrec"><img class="uism" src="assets/ui_scroll.webp" alt=""> 已記下配方：<b>${FUNPOT[P.rec].n}</b><small>${FUNPOT[P.rec].hint}</small></div>`:''}
     ${kp?`<div class="bkkeep">${keepArt(P.keep,64)}<div><b>${had?'✓ ':''}${kp.n}</b><small>${had?`第 ${had.day} 天收進收藏`:'書頁之間夾著東西。'}</small>${had?'':'<button class="btn sm" id="bkk">收下</button>'}</div></div>`:''}
     <div class="bkpn">${pg+1} / ${N}</div></div>
@@ -2935,7 +2960,7 @@ function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.l
   {const kk=$('bkk');if(kk)kk.onclick=()=>{if(bookKeep(P.keep)){CS.sfx&&CS.sfx('page');toast(`收下了「${kp.n}」`)}readBook(k,back,pg)}}}
 function keepListHTML(){const own=S.bookKeep||{},ks=Object.keys(BOOKKEEP);return `<h3 style="margin:14px 0 4px">📎 夾在書裡的東西（${ks.filter(x=>own[x]).length}/${ks.length}）</h3><div class="kgrid">${ks.map(x=>own[x]?`<button class="kit" data-kp="${x}">${keepArt(x,44)}<small>${BOOKKEEP[x].n}</small></button>`:`<div class="kit off"><span class="kart">？</span><small>還沒發現</small></div>`).join('')}</div>`}
 function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const x=b.dataset.kp,K=BOOKKEEP[x],L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'';
-  openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter paper">${L}</div>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>`);$('kx').onclick=re})}
+  openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>`);$('kx').onclick=re})}
 
 /* ---------- 夜晚：夢境 ---------- */
 const DREAMS=[
