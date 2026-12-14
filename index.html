@@ -197,11 +197,25 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .cgstage.roof.n-petal .rfnight i{width:7px;height:5px;border-radius:60% 10%;background:#ffd3e6;box-shadow:0 0 6px #ffb3d4;top:-5%;animation:rfpt 7s linear infinite}
 .cgstage.roof.n-petal .rfnight i:nth-child(odd){animation-duration:9s}.cgstage.roof.n-petal .rfnight i:nth-child(3n){animation-delay:-3s}.cgstage.roof.n-petal .rfnight i:nth-child(4n){animation-delay:-5s}
 @keyframes rfpt{to{transform:translate(-120px,480px) rotate(540deg)}}
-.cgstage.roof.n-meteor .rfnight i,.cgstage.roof.swalk .rfnight::before{width:70px;height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;transform:rotate(-30deg);top:-10%;animation:rfmt 2.6s linear infinite;opacity:.8}
+.cgstage.roof.xx-old .rfnight i{width:70px;height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;transform:rotate(-30deg);top:-10%;animation:rfmt 2.6s linear infinite;opacity:.8}
 @keyframes rfmt{0%{translate:0 0;opacity:0}10%{opacity:.9}60%,100%{translate:-260px 160px;opacity:0}}
 .cgstage.roof .rfnight i:nth-child(1){left:4%;animation-delay:-0.00s}.cgstage.roof .rfnight i:nth-child(2){left:41%;animation-delay:-0.73s}.cgstage.roof .rfnight i:nth-child(3){left:78%;animation-delay:-1.46s}.cgstage.roof .rfnight i:nth-child(4){left:15%;animation-delay:-2.19s}.cgstage.roof .rfnight i:nth-child(5){left:52%;animation-delay:-0.32s}.cgstage.roof .rfnight i:nth-child(6){left:89%;animation-delay:-1.05s}.cgstage.roof .rfnight i:nth-child(7){left:26%;animation-delay:-1.78s}.cgstage.roof .rfnight i:nth-child(8){left:63%;animation-delay:-2.51s}.cgstage.roof .rfnight i:nth-child(9){left:100%;animation-delay:-0.64s}.cgstage.roof .rfnight i:nth-child(10){left:37%;animation-delay:-1.37s}.cgstage.roof .rfnight i:nth-child(11){left:74%;animation-delay:-2.10s}.cgstage.roof .rfnight i:nth-child(12){left:11%;animation-delay:-0.23s}.cgstage.roof .rfnight i:nth-child(13){left:48%;animation-delay:-0.96s}.cgstage.roof .rfnight i:nth-child(14){left:85%;animation-delay:-1.69s}
 .cgstage.roof.n-petal .rfnight i:nth-child(n){animation-name:rfpt}
-.cgstage.roof.swalk .rfsky{filter:brightness(1.15) saturate(1.15)}.cgstage.roof.swalk .rfwrap::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(150deg,transparent 0 46px,#fff6 47px,transparent 49px 120px);animation:rfrain .6s linear infinite;opacity:.5}@keyframes rfrain{to{background-position:-60px 104px}}
+.cgstage.roof.swalk .rfsky{filter:brightness(1.04) saturate(1.12)}
+/* v0.66.60 流星雨（雲朵上／流星雨之夜）：水彩感的漸細光尾、亮頭、偶爾一顆大的帶星塵，加上閃爍的星空和淡淡的夜色 */
+.rfshow{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 1s ease;overflow:hidden;background:radial-gradient(120% 70% at 72% -6%,#a9b8ff40,#a9b8ff00 62%),radial-gradient(80% 50% at 15% 10%,#f3c9ff26,#f3c9ff00 70%),linear-gradient(180deg,#232a66aa 0,#3a3a8a55 38%,#6a5aa018 62%,transparent 78%)}
+.cgstage.roof.swalk .rfshow{opacity:1}.cgstage.roof.n-meteor .rfshow{opacity:.72}
+.rfshow .tw{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fffaf0;box-shadow:0 0 3px #fff,0 0 7px #c9d6ff;animation:rftw var(--d) var(--dl) ease-in-out infinite alternate}
+.rfshow .tw.x{background:none;box-shadow:none;width:calc(var(--s)*3);height:calc(var(--s)*3)}.rfshow .tw.x::before,.rfshow .tw.x::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff,#fff0)}.rfshow .tw.x::after{transform:translate(-50%,-50%) rotate(90deg)}
+@keyframes rftw{from{opacity:.12;transform:scale(.55)}to{opacity:.95;transform:scale(1)}}
+.rfshow .mt{position:absolute;left:var(--x);top:var(--y);width:var(--len);height:var(--w);transform-origin:0 50%;rotate:var(--ang);opacity:0;animation:rfmt2 var(--d) var(--dl) cubic-bezier(.35,.1,.6,1) infinite;filter:blur(.3px)}
+.rfshow .mt::before{content:'';position:absolute;inset:0;border-radius:999px;background:linear-gradient(90deg,#fff 0,#fff8e4 5%,#ffe3b8c0 18%,#f6c9e888 42%,#b8b6ff33 72%,#b8b6ff00);clip-path:polygon(0 50%,4% 0,100% 44%,100% 56%,4% 100%)}
+.rfshow .mt::after{content:'';position:absolute;left:calc(var(--w)*-1.2);top:50%;width:calc(var(--w)*3.4);height:calc(var(--w)*3.4);transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,#fffbe8 30%,#ffe9b880 55%,#ffe9b800 72%);box-shadow:0 0 calc(var(--w)*4) calc(var(--w)*1.2) #fff3d066}
+.rfshow .mt.big::before{background:linear-gradient(90deg,#fff 0,#fffbe6 4%,#ffd9a0d0 16%,#ffb8d8a0 38%,#a8b4ff55 66%,#a8b4ff00);box-shadow:0 0 10px #ffe7b866}
+.rfshow .mt.big .ds{position:absolute;inset:-6px 0;background:radial-gradient(circle,#fff 0 1px,#fff0 1.6px) 14% 20%/22px 9px,radial-gradient(circle,#ffe8b0 0 1.2px,#fff0 1.8px) 30% 85%/31px 11px,radial-gradient(circle,#fff 0 .8px,#fff0 1.4px) 55% 30%/27px 13px;background-repeat:repeat-x;-webkit-mask:linear-gradient(90deg,#000 10%,#0000 85%);mask:linear-gradient(90deg,#000 10%,#0000 85%);animation:rfds .35s steps(2) infinite}
+@keyframes rfds{50%{opacity:.4}}
+@keyframes rfmt2{0%{translate:0 0;opacity:0;scale:.4 1}9%{opacity:1;scale:1 1}62%{opacity:.95}78%,100%{translate:var(--tx) var(--ty);opacity:0;scale:.7 1}}
+.cgstage.roof.xx-old .rfwrap::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(150deg,transparent 0 46px,#fff6 47px,transparent 49px 120px);animation:rfrain .6s linear infinite;opacity:.5}@keyframes rfrain{to{background-position:-60px 104px}}
 .cgstage.roof .cgcat.rbow .rfwalk{animation:rfrbw 1.2s linear infinite}@keyframes rfrbw{from{filter:hue-rotate(0) saturate(2.2) drop-shadow(0 0 6px #fff)}to{filter:hue-rotate(360deg) saturate(2.2) drop-shadow(0 0 6px #fff)}}
 .rfrb{position:absolute;width:26px;height:5px;border-radius:3px;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:linear-gradient(180deg,#ff8a8a,#ffd36b,#9be37a,#7ac8ff,#c49bff);opacity:.85;animation:rfrbf .9s ease-out forwards}@keyframes rfrbf{to{opacity:0}}
 .cgstage.roof .cgcat{height:15%;z-index:5}.cgstage.roof .cgcat.air img{height:62%}
@@ -1404,7 +1418,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.59'};
+const BUILD={devAllowed:true,ver:'v0.66.60'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6437,8 +6451,13 @@ const RFX={
 CGEV.moonday={i:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙',n:'離月亮最近的那一天',t:'一場散步裡乘著雲飛了三次。Donut 坐在最高的鐘樓上，小手剛好碰到月亮。（限定明信片「離月亮最近的那一天」）'};
 POSTCARDS.roof_moon={r:'roof',rn:'屋頂散步',place:'鐘樓頂端',n:'離月亮最近的那一天',type:'fantasy',mood:'浪漫、得意',rare:'special',souv:'一點點月光',img:'assets/pc_roof_moon.webp',ar:'3/2',hint:'屋頂散步的隱藏成就',
   get t(){return `今天的月亮，好像伸手就摸得到了。<br><br>……我有碰到喔。<br><br>— ${catNm()} 🐾`},ph:{}};
+function rfShower(el){if(!el)return;const R=(a,b)=>a+Math.random()*(b-a);let h='';
+  for(let i=0;i<30;i++)h+=`<b class="tw${i%7===0?' x':''}" style="left:${R(2,98).toFixed(1)}%;top:${R(2,58).toFixed(1)}%;--s:${R(1.2,2.8).toFixed(1)}px;--d:${R(1.4,3.4).toFixed(2)}s;--dl:${R(-3,0).toFixed(2)}s"></b>`;
+  for(let i=0;i<11;i++){const big=i%5===0,ang=R(-38,-24),len=big?R(120,170):R(50,110),dist=big?R(230,300):R(140,240),a=ang*Math.PI/180,d=big?R(2.6,3.2):R(1.6,2.8),gap=R(.6,3);
+    h+=`<i class="mt${big?' big':''}" style="--x:${R(25,115).toFixed(0)}%;--y:${R(-8,34).toFixed(0)}%;--len:${len.toFixed(0)}px;--w:${(big?R(2.6,3.4):R(1.2,2.2)).toFixed(1)}px;--ang:${ang.toFixed(1)}deg;--tx:${(-Math.cos(a)*dist).toFixed(0)}px;--ty:${(-Math.sin(a)*dist).toFixed(0)}px;--d:${(d+gap).toFixed(2)}s;--dl:${R(-(d+gap),0).toFixed(2)}s">${big?'<span class="ds"></span>':''}</i>`}
+  el.innerHTML=h}
 function cgRoof(k){
-  const c=cgOpen(k,'<div class="rfsky"></div><div class="rfnight"></div><div class="rffar"></div><div class="rffar2"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfcb" style="color:#c08a1e;font-weight:700"></span><span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
+  const c=cgOpen(k,'<div class="rfsky"></div><div class="rfshow" id="rfshow"></div><div class="rfnight"></div><div class="rffar"></div><div class="rffar2"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfcb" style="color:#c08a1e;font-weight:700"></span><span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
   c.idle='walk_01';const catEl=$('cgcat'),img=catEl.querySelector('img'),wrap=$('rfw'),far=c.stage.querySelector('.rffar'),far2=c.stage.querySelector('.rffar2');
   const walkEl=document.createElement('i');walkEl.className='rfwalk';catEl.appendChild(walkEl);let lastK=[];
   const C=ROOFCFG,X=RFX,ridge=S.catUnl&&cstLv('agile')>=3;let TT=C.time+(ridge?ROOFCFG.ridge:0);let inR=false;let t0=performance.now(),last=t0,scroll=0,vy=0,y=300,air=false,hold=false,holdT=0,stars=0,falls=0,wf=0,ended=false,nextX=0,winDone=false,shootAt=8+Math.random()*20,shootDone=false,offT=0,jumped=false;
@@ -6446,7 +6465,8 @@ function cgRoof(k){
   // 今晚是什麼夜晚
   const NT=(()=>{let r=Math.random()*X.nights.reduce((a,n)=>a+n.w,0);for(const n of X.nights){r-=n.w;if(r<=0)return n}return X.nights[0]})();
   c.stage.classList.add('n-'+NT.k);
-  if(NT.k==='petal'||NT.k==='meteor'){const nl=c.stage.querySelector('.rfnight');nl.innerHTML='<i></i>'.repeat(NT.k==='petal'?14:7)}
+  if(NT.k==='petal'){const nl=c.stage.querySelector('.rfnight');nl.innerHTML='<i></i>'.repeat(14)}
+  rfShower($('rfshow'));
   const plats=[],items=[];
   function pickHouse(){const H=ROOFCFG.houses;let ks=Object.keys(H);if(lastK.length>=2&&lastK[0]===lastK[1])ks=ks.filter(x=>x!==lastK[0]);
     let r=Math.random()*ks.reduce((a,x)=>a+H[x].w,0);for(const x of ks){r-=H[x].w;if(r<=0)return x}return ks[0]}
