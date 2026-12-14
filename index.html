@@ -1026,6 +1026,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 /* v0.6 白貓奇遇與旅行 */
 .pawic{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.28em}
 #toast .tsic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
+.mspr{display:block;width:52px;height:52px;background:url(assets/mush_v1.webp) 0 0/200% 500% no-repeat}
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
 .encart{position:relative;height:120px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--line)}
@@ -1319,7 +1320,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.14'};
+const BUILD={devAllowed:true,ver:'v0.66.15'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5563,6 +5564,7 @@ function makeSpot(p){
   if(p.theme==='cat'){const n=12,odd=rnd(n),kind=pick(['green','noEar','noNose']);
     const items=Array.from({length:n},(_,i)=>{const o={};if(Math.random()<.25)o.bow=1;if(i===odd)o[kind]=1;return o});
     return {n,odd,items,cols:4,cat:1,ask:'一排白貓裡混進了一隻假貓。牠哪裡不一樣？'}}
+  if(p.theme==='mush'&&USE_ART){const n=12,odd=rnd(n),c=rnd(5);return {n,odd,cols:4,items:Array.from({length:n},(_,i)=>({mart:c,three:i===odd?1:0})),ask:'這群蘑菇裡，有一株和大家不一樣。'}}
   if(p.theme==='mush'){const n=12,odd=rnd(n),kind=pick(['color','spot','eye','horn']);
     const items=Array.from({length:n},(_,i)=>{const o={col:'#c9b8ec',horns:2};if(i===odd){if(kind==='color')o.col='#b3a3e0';if(kind==='spot')o.spot=1;if(kind==='eye')o.oneEye=1;if(kind==='horn')o.horns=1}return o});
     return {n,odd,items,cols:4,ask:'這群蘑菇裡，有一株和大家不一樣。'}}
@@ -5579,7 +5581,7 @@ function roomSpot(p){
   const r=S.run;
   if(!r.data){r.data={miss:0,q:makeSpot(p||{})}}
   const d=r.data,q=d.q;
-  openSheet(`<h2>${r.boss?'長老的孩子們':'觀察力挑戰'}</h2><p class="sub">${q.ask}沒有時間限制，慢慢看。${p.maxMiss!=null?`<b>還可以錯 ${Math.max(0,p.maxMiss-d.miss)} 次</b>。`:''}${d.miss?`<br>（再看仔細一點${r.boss?'……長老在旁邊偷笑':''}）`:''}</p><div class="grid" style="grid-template-columns:repeat(${q.cols},minmax(0,1fr))">${q.items.map((o,i)=>`<button class="tile" data-m="${i}" style="min-height:58px;justify-content:center${q.cat?';background:#a9bd9a;border-color:#8ea57f':''}">${q.cat?catSVG(o):mushSVG(o)}</button>`).join('')}</div>`);
+  openSheet(`<h2>${r.boss?'長老的孩子們':'觀察力挑戰'}</h2><p class="sub">${q.ask}沒有時間限制，慢慢看。${p.maxMiss!=null?`<b>還可以錯 ${Math.max(0,p.maxMiss-d.miss)} 次</b>。`:''}${d.miss?`<br>（再看仔細一點${r.boss?'……長老在旁邊偷笑':''}）`:''}</p><div class="grid" style="grid-template-columns:repeat(${q.cols},minmax(0,1fr))">${q.items.map((o,i)=>`<button class="tile" data-m="${i}" style="min-height:58px;justify-content:center${q.cat?';background:#a9bd9a;border-color:#8ea57f':''}">${q.cat?catSVG(o):o.mart!=null?`<span class="mspr" style="background-position:${o.three?100:0}% ${o.mart*25}%"></span>`:mushSVG(o)}</button>`).join('')}</div>`);
   $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
     if(+b.dataset.m!==q.odd){d.miss++;b.classList.add('shake');save();if(p.maxMiss!=null&&d.miss>p.maxMiss){setTimeout(()=>roomFail('<p>點錯太多次了，那個不一樣的傢伙趁機溜走了。</p>'),450);return}setTimeout(()=>roomSpot(p),450);return}
     b.classList.add('got');
