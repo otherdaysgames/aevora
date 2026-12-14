@@ -272,7 +272,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cfcc,#ffd97a88 55%,#ffd97a00);box-shadow:0 0 0 3px #f2b93bcc,0 0 18px 4px #ffd36b88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
 .wart.gglow{position:absolute}
 @media (prefers-reduced-motion:reduce){.gglow,.gglowE,.hot.gbob,.acts .act.pulse,.acts .act.pulse::after{animation:none!important}.gglow{filter:drop-shadow(0 0 6px #ffd97a)}}
-.labc.tutm .pvw,.labc.tutm .reqgap{display:none}
+.labc.tutm .pvw,.labc.tutm .reqgap{display:none}.gpaper.tutg .skbar,.gpaper.tutg .gtabs{display:none}
 .marys{margin:6px 0 8px;padding:10px 14px;border-radius:14px;background:#fff8e6;border:1px solid #e6cf9a}.marys b{color:#6a4a2a}.marys ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}.marys li.done{color:#7a9a5a}.marys li b{color:#8a5a1e}
 .bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
@@ -1404,7 +1404,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.55'};
+const BUILD={devAllowed:true,ver:'v0.66.56'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1913,6 +1913,7 @@ function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().i
   const g=document.createElementNS(NS,'g');g.setAttribute('class','gglowE');g.style.pointerEvents='none';const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,r=Math.max(bb.width,bb.height)*1.15;
   g.innerHTML=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.9}" fill="url(#gglowG)"/><ellipse class="gglowR" cx="${cx}" cy="${cy}" rx="${r*.62}" ry="${r*.56}" fill="none" stroke="#f2b93b" stroke-width="3"/>`;e.insertBefore(g,e.firstChild);e.classList.add('gbob')}
 function gardenGuide(){if(!guideOn()&&S.day>5)return;const ms=[...$('panel').querySelectorAll('.mound')];if(!ms.length)return;const P=m=>S.plots[+m.dataset.i];
+  if(goal().id==='g3b'){if(!gSeed){const t=$('panel').querySelector('#tools .tool');if(t){t.classList.add('gglow');setTimeout(()=>{const g=$('ghint');(g||t).scrollIntoView({block:'center',behavior:'smooth'})},250)}}else{const e=ms.find(m=>!P(m));if(e){e.classList.add('gglow');setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),150)}}return}
   let t=ms.filter(m=>{const p=P(m);return p&&p.age>=1});if(!t.length)t=ms.filter(m=>{const p=P(m);return p&&p.age<1&&!p.w});
   if(!t.length&&Object.values(S.seeds).some(n=>n>0)){const e=ms.find(m=>!P(m));if(e)t=[e];if(e&&!gSeed){const tl=$('tools');if(tl)tl.classList.add('gglow')}}
   t.forEach(m=>m.classList.add('gglow'))}
@@ -2683,7 +2684,7 @@ function openGarden(){if(S.fixed[1]&&!Object.keys(S.plantSeen||{}).length&&!Obje
   const hint0=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PL(gSeed).n}種子，點一塊空的泥土種下去。`:'先在下面選一包種子，再點空的泥土。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
   const hint=msg?`<b style="color:var(--gold)">✦ ${msg}</b>`:learn||!seeds.length?hint0:'';
   const tabs=[['plant',USE_ART?'<img class="uism" src="assets/garden_sprout.webp" alt="">':'🌱','種植'],['cross','<img class="uism" src="assets/ui_cross.webp" alt="">','雜交'],['raise','<img class="uism" src="assets/ui_nurture.webp" alt="">','培育']];
-  openSheet(`<div class="gpaper"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()"><img class="uism" src="assets/ui_home.webp" alt=""> 回到小屋</button></div>
+  openSheet(`<div class="gpaper ${goal().id==='g3b'?'tutg':''}"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()"><img class="uism" src="assets/ui_home.webp" alt=""> 回到小屋</button></div>
   ${skBar('bot')}
   <div class="gtabs">${tabs.map(([k,i,n])=>`<button data-gt="${k}" class="${gTab===k?'on':''}">${i} ${n}</button>`).join('')}</div>
   ${gTab==='cross'?gardenCross():gTab==='raise'?gardenRaise():gardenPlant(seeds,hint)}</div>`);
@@ -2705,7 +2706,7 @@ function gardenTap(i,el){
   if(gBusy)return;const p=S.plots[i];
   const slow=matchMedia('(prefers-reduced-motion:reduce)').matches?60:1;
   if(!p){
-    if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去小鎮的四季種子屋買。';return}
+    if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');t.scrollIntoView({block:'center',behavior:'smooth'});const t1=t.querySelector('.tool');if(t1&&goal().id==='g3b')t1.classList.add('gglow');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去小鎮的四季種子屋買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
     setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant+(nk&&S.skBF2?SKILL.bot.xp.newKind:0);const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
