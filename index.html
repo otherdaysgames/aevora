@@ -1180,7 +1180,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.39'};
+const BUILD={devAllowed:true,ver:'v0.65.41'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1615,8 +1615,8 @@ function hLongBind(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(
   svg.addEventListener('contextmenu',e=>e.preventDefault())}
 function openSlotPick(sl){const own=S.furn||{},cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
   const opts=alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-pk="${k}">${furnThumb(k,48)}<small>${FURN[k].n}</small></button>`).join('')+(alts.length?`<button class="hopt ${cur?'':'on'}" data-pk="">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button>`:'');
-  openSheet(`<div class="labhd"><h2>換${FSLOT[sl]||'家具'}</h2><button class="btn ghost sm" id="spx">關閉</button></div>${alts.length?`<div class="hopts" style="flex-wrap:wrap">${opts}</div>`:`<p class="sub">還沒有這一類的家具。</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" id="spshop">去家具目錄看看</button>${sl==='shelf'?'<button class="btn ghost" id="spbk">📚 書架上的書</button>':''}</div>`);
-  $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');if(sl==='shelf'){const r=$('spx').closest('.labhd');r.insertAdjacentHTML('afterend','<button class="btn sm" id="spsh" style="margin:4px 6px 8px 0">🧪 魔藥展示架</button><button class="btn ghost sm" id="spst" style="margin:4px 0 8px">📖 讀一則書架上的小故事</button>');$('spsh').onclick=()=>openShowcase(closeSheet);$('spst').onclick=()=>{window.__shelfStory=1;hot('shelf')}}
+  openSheet(`<div class="labhd"><h2>換${FSLOT[sl]||'家具'}</h2><button class="btn ghost sm" id="spx">關閉</button></div>${alts.length?`<div class="hopts" style="flex-wrap:wrap">${opts}</div>`:`<p class="sub">還沒有這一類的家具。</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" id="spshop">去家具目錄看看</button>${sl==='shelf'?'<button class="btn ghost" id="spbk"><img class="uism" src="assets/ui_books.webp" alt=""> 書架上的書</button>':''}</div>`);
+  $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');if(sl==='shelf'){const r=$('spx').closest('.labhd');r.insertAdjacentHTML('afterend','<button class="btn sm" id="spsh" style="margin:4px 6px 8px 0"><img class="uism" src="assets/ui_showcase.webp" alt=""> 魔藥展示架</button><button class="btn ghost sm" id="spst" style="margin:4px 0 8px">📖 讀一則書架上的小故事</button>');$('spsh').onclick=()=>openShowcase(closeSheet);$('spst').onclick=()=>{window.__shelfStory=1;hot('shelf')}}
   $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{roomSet('home')[sl]=b.dataset.pk||null;save();render();openSlotPick(sl)})}
 /* 自由擺放：每個位置記住位移 S.rooms.home.pos[slot]=[dx,dy] */
 const HBASE={rug:[190,268],sidetable:[27,278],cushion:[292,271],stool:[180,262],chest:[325,239],tlamp:[266,198],vase:[128,158],wall:[197,138],desk:[206,201],candle:[248,198]};
@@ -1781,7 +1781,7 @@ function drawLab(){
   const cnt=k=>sel.filter(x=>x===k).length,full=sel.length>=maxSlots();
   const ready=sel.length>0;
   const aL=skLv('alc'),pv=sel.length?brewVec(sel,meth):null;
-  openSheet(`<div class="labc"><div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" id="tonote">📓 筆記</button><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
+  openSheet(`<div class="labc"><div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" id="tonote"><img class="uism" src="assets/ui_note.webp" alt=""> 筆記</button><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
   ${skBar('alc')}${labReqHTML()}
   ${S.brewed<2?`<p class="sub labtip">${ready?`選好火候，<b>點鍋子攪拌 3 下</b>就會煉成。`:`沒有標準答案，任何組合都會煉出東西。`}</p>`:''}
   <div class="labscene m-${meth} ${USE_ART?'art':''}" id="lsc"><i class="shelfl"></i><i class="shelfr"></i>
@@ -1941,11 +1941,11 @@ function brew(){
   openSheet(`<h2 class="resh">${hd}</h2>${isVar?`<p class="sub varline">在${q.why.join('、')}之下產生了異變。</p>`:''}<div class="reshero"><div class="popb ${!res.fail&&(stars>=3||isNew||nt.isNew)?'burst':''} ${cer?'cer':''} ${tq===100?'pglow':''}" style="--gl:${attrCol(vec)}">${potIcon(id,96)}${cer?'<b class="newstamp">新收錄</b>':''}</div><div class="rhx"><b class="rhn">${res.n}</b>${res.fail?'<span class="rhq">不穩定魔藥</span>':`<span class="rhs ${cer?'seq':''}">${[0,1,2].map(i=>`<i>${i<stars?'★':'☆'}</i>`).join('')}</span><span class="rhq">品質 <b>${q.score}</b> 分・<em class="qtt">${qTitle(q.score)}</em></span>`}${!res.fail&&top?`<span class="rht">${adv?'<i class="advt">進階</i> ':''}${asym(top,12)}${ATTR[top]}系</span>`:''}<small>${res.d}</small></div></div>
   <div class="item" style="display:none">${potIcon(id,52)}<div class="t"><b>${res.n}</b><small>${res.d}</small></div>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`}</div>
   <div class="rstat">${res.fail?'':`<div><b>${pp}%</b><i><s style="width:${pp}%"></s></i><small>研究進度${pp>=100?'・完成':''}</small></div>`}<div><b>+${axp}</b><small>魔藥學經驗</small></div></div>
-  ${ms.length?`<div class="prms">${ms.map(x=>`<div>${x.p>=100?'<span class="prmast">精通</span>':'🔓'} 研究 ${x.p}%：${x.n}</div>`).join('')}</div>`:''}
-  ${pf&&pf.newStamp?`<div class="perfban ${pf.type}"><b>${PERFCFG.stamp[pf.type][0]} ${pf.type==='nat'?'自然完美':'魔法完美'}・獲得${PERFCFG.stamp[pf.type][1]}</b><small>${PERFCFG.stamp[pf.type][2]}。${pf.first?`研究進度 +${PERFCFG.firstPct}%、魔藥學經驗 +${PERFCFG.firstXp}。`:''}賣給客人多 ${PERFCFG.prem[100]*100}%。</small>${pf.title?`<small class="ptitle">🏆 解鎖稱號「${pf.title}」（完美魔藥 ${perfN()} 種）</small>`:''}</div>`:tq?`<p class="sub ptier">✦ ${PERFCFG.tierN[tq]}：賣給客人時多 ${Math.round(PERFCFG.prem[tq]*100)}%</p>`:''}
+  ${ms.length?`<div class="prms">${ms.map(x=>`<div>${x.p>=100?'<span class="prmast">精通</span>':'<img class="uism" src="assets/ui_unlock.webp" alt="">'} 研究 ${x.p}%：${x.n}</div>`).join('')}</div>`:''}
+  ${pf&&pf.newStamp?`<div class="perfban ${pf.type}"><b>${PERFCFG.stamp[pf.type][0]} ${pf.type==='nat'?'自然完美':'魔法完美'}・獲得${PERFCFG.stamp[pf.type][1]}</b><small>${PERFCFG.stamp[pf.type][2]}。${pf.first?`研究進度 +${PERFCFG.firstPct}%、魔藥學經驗 +${PERFCFG.firstXp}。`:''}賣給客人多 ${PERFCFG.prem[100]*100}%。</small>${pf.title?`<small class="ptitle"><img class="uism" src="assets/ui_trophy.webp" alt=""> 解鎖稱號「${pf.title}」（完美魔藥 ${perfN()} 種）</small>`:''}</div>`:tq?`<p class="sub ptier">✦ ${PERFCFG.tierN[tq]}：賣給客人時多 ${Math.round(PERFCFG.prem[tq]*100)}%</p>`:''}
   ${tip1?`<div class="rtip"><small>✧ 下次可以試試</small>${tip1}</div>`:''}
   <details class="rdet"><summary>查看五項品質分析</summary><div class="pvw res">${vecBars(vec)}${res.fail?'':qualHTML(q,B,sel,meth,'rows')}</div>${tl.filter(t=>t!==tm[0]||adv).length?`<div class="ana">${tl.filter(t=>t!==tm[0]||adv).map(t=>`<div class="q">◇ ${t}</div>`).join('')}</div>`:''}</details>
-  <details class="rdet"><summary>配方詳情與研究紀錄</summary><p class="sub">配方：${sel.map(k=>ING(k).n).join('＋')}・${METHODS[meth].n}</p>${res.fail?'':prLine(id)+prKnow(id)}${U?`<p class="sub">${puIc(U)} 用途：${U.n}（在背包裡使用，或交給客人）</p>`:''}<p class="sub">📓 這個配方做過 ${nt.n||1} 次。</p></details>
+  <details class="rdet"><summary>配方詳情與研究紀錄</summary><p class="sub">配方：${sel.map(k=>ING(k).n).join('＋')}・${METHODS[meth].n}</p>${res.fail?'':prLine(id)+prKnow(id)}${U?`<p class="sub">${puIc(U)} 用途：${U.n}（在背包裡使用，或交給客人）</p>`:''}<p class="sub"><img class="uism" src="assets/ui_note.webp" alt=""> 這個配方做過 ${nt.n||1} 次。</p></details>
   ${got.length?`<p class="rgot">✓ ${got.join('、')}已收藏</p>`:''}
   <p class="sub rcat">${catNm()}：「${cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
   <div class="resgap"></div>${S.labFor&&labReqHTML()?`<button class="btn" id="toCust2" style="width:100%;margin-bottom:8px">🚪 回到${S.labFor}</button>`:''}<div class="row resbtns"><button class="btn${S.labFor?' ghost':''}" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
@@ -1957,13 +1957,13 @@ function brew(){
 /* ---------- 魔法書（圖鑑）---------- */
 function openBook(){setTimeout(()=>bindRbb($('panel')),0);
   const hint=fx('priest')?`<div class="priest"><b>🌙 月之祭司的低語</b>「把三份同樣的植物，交給最適合它的火或月光。」<small>今天的命運牌給的隱藏配方線索</small></div>`:'';
-  openSheet(`<h2>魔法書・配方圖鑑</h2>${perfN()?`<p class="sub perfsum">🏅 完美魔藥 ${perfN()} 種${perfTitle()?`・稱號「${perfTitle()}」`:''}<br><small>完美魔藥之後可以放上小屋的傑作展示架（之後開放）</small></p>`:''}<p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
+  openSheet(`<h2>魔法書・配方圖鑑</h2>${perfN()?`<p class="sub perfsum"><img class="uism" src="assets/ui_medal.webp" alt=""> 完美魔藥 ${perfN()} 種${perfTitle()?`・稱號「${perfTitle()}」`:''}<br><small>完美魔藥之後可以放上小屋的傑作展示架（之後開放）</small></p>`:''}<p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
   <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
-  ${S.mems.length||Object.keys(S.hints).length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px">📜</span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
-  <p style="margin-top:12px"><button class="btn ghost" id="tnote">📓 實驗筆記</button> <button class="btn ghost" id="fbook">🐾 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
+  ${S.mems.length||Object.keys(S.hints).length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
+  <p style="margin-top:12px"><button class="btn ghost" id="tnote"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button> <button class="btn ghost" id="fbook"><img class="uism" src="assets/ui_formbook.webp" alt=""> 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
 }
 
@@ -1998,7 +1998,7 @@ const potDef=id=>POTIONS[id]||HIDDEN[id]||FUNPOT[id]||(S.my&&S.my[id])||famDef(i
 function potName(key){if(key==='fail')return '失敗作';const [id]=key.split(':'),t=potTier(key);return potDef(id).n+(t?`（${PERFCFG.tierN[t]}）`:'')}
 function openBag(){
   const pots=Object.entries(S.pots).filter(([,n])=>n>0);
-  openSheet(`<div class="labhd"><h2>背包</h2><span><button class="btn ghost sm" id="toshow">🧪 展示架</button> <button class="btn ghost sm" id="homeset">🪑 小屋擺設</button></span></div><p class="sub">${S.gold} 金幣・${Object.keys(PLANTS).reduce((a,k)=>a+(S.inv[k]||0),0)} 份植物</p>
+  openSheet(`<div class="labhd"><h2>背包</h2><span><button class="btn ghost sm" id="toshow"><img class="uism" src="assets/ui_showcase.webp" alt=""> 展示架</button> <button class="btn ghost sm" id="homeset"><img class="uism" src="assets/ui_furn.webp" alt=""> 小屋擺設</button></span></div><p class="sub">${S.gold} 金幣・${Object.keys(PLANTS).reduce((a,k)=>a+(S.inv[k]||0),0)} 份植物</p>
   <div class="grid">${Object.entries(PLANTS).map(([k,p])=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${p.n}</b><small>種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>
   ${extraIng().length||Object.keys(S.seeds).some(k=>!PLANTS[k]&&S.seeds[k]>0)?`<h2 style="margin-top:16px;font-size:20px">變異植物和新品種</h2><div class="grid">${[...new Set([...extraIng(),...Object.keys(S.seeds).filter(k=>!PLANTS[k]&&S.seeds[k]>0)])].map(k=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${PL(k).n}</b><small>${ingAttr(k,1)}・種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>`:''}
   ${Object.keys(MATS).some(k=>S.inv[k])?`<h2 style="margin-top:16px;font-size:20px">變身材料</h2><div class="grid">${Object.entries(MATS).filter(([k])=>S.inv[k]).map(([k,m])=>`<div class="tile"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${m.n}</b><small>${ingAttr(k)}</small></div>`).join('')}</div>`:''}
@@ -2076,7 +2076,7 @@ const ptCount=(day,A)=>PTQ[day].filter(q=>ptAns(q,A[q.k])).length;
 const ptMiss=(day,A)=>PTQ[day].filter(q=>q.ty!=='t'&&!ptAns(q,A[q.k])).length;
 function openPtForm(day,then){const P=ptState();if(!P)return;P.draft=P.draft||{};const A=P.draft[day]=P.draft[day]||{};const N=PTQ[day].length,T=PLAYTEST.tabs[day-1];
   const prog=()=>{const n=ptCount(day,A);const e=$('ptprog');if(e)e.innerHTML=`<span>已回答 ${n} / ${N}</span><i><b style="width:${n/N*100}%"></b></i>`};
-  const draw=()=>{const pn=$('panel'),sc=pn?pn.scrollTop:0;openSheet(`<div class="ptbook"><div class="labhd"><div><small class="ptk">DAY ${day}・${T[1]}</small><h2>📜 今日的試玩手札</h2></div><button class="btn ghost sm" id="ptfx">晚點再填</button></div>
+  const draw=()=>{const pn=$('panel'),sc=pn?pn.scrollTop:0;openSheet(`<div class="ptbook"><div class="labhd"><div><small class="ptk">DAY ${day}・${T[1]}</small><h2><img class="uism" src="assets/ui_scroll.webp" alt=""> 今日的試玩手札</h2></div><button class="btn ghost sm" id="ptfx">晚點再填</button></div>
     <div class="ptprog" id="ptprog"></div><p class="sub">點一下就能選，文字題可以不填。答案會先暫存，晚點回來還在。</p>${ptQHTML(day,A)}
     <button class="btn" id="ptsend" style="width:100%">送出今天的手札</button><p class="sub" id="ptmsg">會一起附上匿名編號、遊戲版本、裝置類型和遊戲進度，不含名字或 Email。</p></div>`);$('panel').scrollTop=sc;prog();bind()};
   const bind=()=>{const pn=$('panel');
@@ -2204,13 +2204,13 @@ const repPts=()=>{S.rep=S.rep||{p:0};if(S.rep.init==null){S.rep.init=1;const v=O
 const repLv=()=>{const p=repPts();let l=1;REPCFG.need.forEach((n,i)=>{if(p>=n&&i<REPCFG.max)l=i+1});return l};
 function repGain(n,why){if(!n)return;const l0=repLv();S.rep.p+=n;const l1=repLv();
   setTimeout(()=>toast(`🏠 商店聲望 +${n}${why?`（${why}）`:''}`),1300);
-  if(l1>l0)setTimeout(()=>sys('商店聲望提升',`<div class="lvup"><b>🏠</b><p>你的小屋現在是「<b>${REPCFG.t[l1-1]}</b>」（Lv${l1}）。</p><p class="sub">${REPCFG.unl[l1-1]}</p></div>`),1800)}
+  if(l1>l0)setTimeout(()=>sys('商店聲望提升',`<div class="lvup"><b><img src="assets/ui_rep.webp" alt="" style="width:56px;height:56px;object-fit:contain"></b><p>你的小屋現在是「<b>${REPCFG.t[l1-1]}</b>」（Lv${l1}）。</p><p class="sub">${REPCFG.unl[l1-1]}</p></div>`),1800)}
 function repBar(){const l=repLv(),p=repPts(),lo=REPCFG.need[l-1],hi=REPCFG.need[l];
-  return `<button class="repbar" id="repb"><b>🏠 ${REPCFG.t[l-1]}</b><small>商店聲望 Lv${l}${hi!=null&&l<REPCFG.max?`・還差 ${hi-p}`:''}</small><i><s style="width:${hi!=null&&l<REPCFG.max?Math.min(100,(p-lo)/(hi-lo)*100):100}%"></s></i></button>`}
+  return `<button class="repbar" id="repb"><b><img class="uism" src="assets/ui_rep.webp" alt=""> ${REPCFG.t[l-1]}</b><small>商店聲望 Lv${l}${hi!=null&&l<REPCFG.max?`・還差 ${hi-p}`:''}</small><i><s style="width:${hi!=null&&l<REPCFG.max?Math.min(100,(p-lo)/(hi-lo)*100):100}%"></s></i></button>`}
 function openRep(back){const l=repLv();
-  openSheet(`<div class="labhd"><h2>🏠 商店聲望</h2><button class="btn ghost sm" id="rpx">返回</button></div><p class="sub">聲望代表你的職人名氣，不是賺了多少錢。不會因為沒上線而減少。</p>
+  openSheet(`<div class="labhd"><h2><img class="uism" src="assets/ui_rep.webp" alt=""> 商店聲望</h2><button class="btn ghost sm" id="rpx">返回</button></div><p class="sub">聲望代表你的職人名氣，不是賺了多少錢。不會因為沒上線而減少。</p>
   <p class="sub">怎麼累積：${REPCFG.how}</p><div class="list">${REPCFG.t.map((t,i)=>`<div class="item" style="opacity:${i<l?1:.6}"><span style="font-size:20px">${i<l?'✦':'○'}</span><div class="t"><b>Lv${i+1}・${t}</b><small>${REPCFG.unl[i]}${i>=REPCFG.max?'':i>0?`・需要聲望 ${REPCFG.need[i]}`:''}</small></div></div>`).join('')}</div>
-  ${l>=2?`<h3 style="margin:14px 0 4px">📒 熟客名冊</h3>${regBook()}`:`<p class="sub" style="margin-top:12px">📒 熟客名冊：聲望 Lv2 開放</p>`}`);
+  ${l>=2?`<h3 style="margin:14px 0 4px"><img class="uism" src="assets/ui_regbook.webp" alt=""> 熟客名冊</h3>${regBook()}`:`<p class="sub" style="margin-top:12px"><img class="uism" src="assets/ui_regbook.webp" alt=""> 熟客名冊：聲望 Lv2 開放</p>`}`);
   $('rpx').onclick=back||closeSheet}
 function regBook(){const e=Object.entries(S.custN||{}).filter(([n])=>n!=='常客').sort((a,b)=>b[1]-a[1]);
   return e.length?`<div class="list">${e.map(([n,v])=>{const c=custOf(n);const h=Math.min(5,Math.ceil(v/2));return `<div class="item"><span style="font-size:22px">${v>=3?'💛':'🤍'}</span><div class="t"><b>${n}</b><small><span class="hearts">${'♥'.repeat(h)}${'♡'.repeat(5-h)}</span>　來過 ${v} 次${c&&c.h?`・常常${c.h}`:''}</small></div></div>`}).join('')}</div>`:'<p class="sub">還沒有客人。</p>'}
@@ -2225,7 +2225,7 @@ function showBottle(e,i){const [id,st]=e.key.split(':'),t=potTier(e.key),pf=(S.p
   return `<button class="shb ${cls}" data-shi="${i}">${potIcon(id,46)}${cls==='mag'?'<i class="shst">✦</i><i class="shst b">✧</i>':''}<small>${potDef(id).n}</small></button>`}
 function openShowcase(back){S.show=S.show||[];const n=showSlots(),sh=S.show;
   const cand=Object.entries(S.pots).filter(([k,v])=>v>0&&k!=='fail'&&!(POTIONS[k.split(':')[0]]||{}).ae).sort((a,b)=>(potTier(b[0])-potTier(a[0]))||(+b[0].split(':')[1]-+a[0].split(':')[1]));
-  openSheet(`<div class="labhd"><h2>🧪 魔藥展示架</h2><button class="btn ghost sm" id="shx">返回</button></div><p class="sub">挑幾瓶最得意的作品放上來。放在架上的魔藥不會被賣掉或用掉，隨時可以免費換。</p>
+  openSheet(`<div class="labhd"><h2><img class="uism" src="assets/ui_showcase.webp" alt=""> 魔藥展示架</h2><button class="btn ghost sm" id="shx">返回</button></div><p class="sub">挑幾瓶最得意的作品放上來。放在架上的魔藥不會被賣掉或用掉，隨時可以免費換。</p>
   <div class="shelfv">${[0,1].map(r=>`<div class="shrow">${Array.from({length:Math.ceil(n/2)},(_,j)=>{const i=r*Math.ceil(n/2)+j;if(i>=n)return '';return sh[i]?showBottle(sh[i],i):'<span class="shb empty">＋</span>'}).join('')}</div>`).join('')}</div>
   <p class="sub" style="text-align:center">${sh.length} / ${n} 格${repLv()<2?'・商店聲望 Lv2 多 2 格':''}</p>
   <h3 style="margin:12px 0 4px">放上展示架</h3><div class="list">${cand.length?cand.map(([k,v])=>`<button class="item" data-shp="${k}" style="text-align:left;color:inherit"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],34)}</span><div class="t"><b>${potName(k)} ×${v}</b><small>${'★'.repeat(+k.split(':')[1])}${perfStamps(k.split(':')[0])}</small></div><span class="btn ghost sm">放上去</span></button>`).join(''):'<p class="sub">背包裡沒有可以展示的魔藥。</p>'}</div>`);
@@ -2370,7 +2370,7 @@ function openGarden(){
   const learn=(S.gPlant??(S.day>1?3:0))<3,msg=gMsg;gMsg='';
   const hint0=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PL(gSeed).n}種子，點一塊空的泥土種下去。`:'先在下面選一包種子，再點空的泥土。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
   const hint=msg?`<b style="color:var(--gold)">✦ ${msg}</b>`:learn||!seeds.length?hint0:'';
-  const tabs=[['plant','🌱','種植'],['cross','🔗','雜交'],['raise','✨','培育']];
+  const tabs=[['plant','🌱','種植'],['cross','<img class="uism" src="assets/ui_cross.webp" alt="">','雜交'],['raise','<img class="uism" src="assets/ui_nurture.webp" alt="">','培育']];
   openSheet(`<div class="gpaper"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()">🏠 回到小屋</button></div>
   ${skBar('bot')}
   <div class="gtabs">${tabs.map(([k,i,n])=>`<button data-gt="${k}" class="${gTab===k?'on':''}">${i} ${n}</button>`).join('')}</div>
@@ -2672,7 +2672,7 @@ const NPCIMG={bakery:'mary',seeds:'yaya',oak:'barton',books:'ed',paw:'coco',post
 function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}">${USE_ART&&NPCIMG[k]?'':`<span class="tsign big">${t.sg}</span>`}<div><h2>${t.n}</h2>${t.own?`<p class="shown">${USE_ART&&NPCIMG[k]?`<img class="shav pic" src="assets/npc_${NPCIMG[k]}.webp" alt="">`:`<span class="shav">${t.oi}</span>`}<b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
 const shopFoot=`<div class="row shfoot"><button class="btn ghost" id="totown">← 回到小鎮</button><button class="btn ghost" id="tohome">回到小屋</button></div>`;
 /* v0.65.38 「之後開放」項目：有插圖就用插圖 */
-const SOONIMG={'🍱':'food_bento','🎒':'gear_backpack','🍪':'food_treat','🧶':'yn_red','🎀':'gear_bow','💌':'ui_letter','🎁':'gift_closed','🛏️':'furn2_catbed2','💎':'ui_gem','🗝️':'tr_key','🪣':'garden_can','✨':'garden_seedbag','📮':'icon_postcard','🧺':'garden_basket2'};
+const SOONIMG={'🌿':'shop_herbbook','⚗️':'shop_alchnote','🧪':'shop_flask','🔮':'shop_crystal','🎪':'shop_fair','🗣️':'shop_chat','🍰':'shop_cake','🌷':'shop_flowers','🛠️':'shop_tools','🏡':'shop_extend','🍱':'food_bento','🎒':'gear_backpack','🍪':'food_treat','🧶':'yn_red','🎀':'gear_bow','💌':'ui_letter','🎁':'gift_closed','🛏️':'furn2_catbed2','💎':'ui_gem','🗝️':'tr_key','🪣':'garden_can','✨':'garden_seedbag','📮':'icon_postcard','🧺':'garden_basket2'};
 const artIc=(ic,px)=>USE_ART&&SOONIMG[ic]?`<img src="assets/${SOONIMG[ic]}.webp" alt="" style="width:${px}px;height:${px}px;object-fit:contain">`:ic;
 const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${artIc(ic,36)}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
 function openShop(k,keepSay){townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
@@ -2723,7 +2723,7 @@ function buyFurn(k){const f=FURN[k];if((S.furn||{})[k]||(f.gift&&!f.g)||!furnNee
   S.gold-=f.g;S.gems-=(f.m||0);glOut('furn',f.g);if(f.m)glOut('furn',f.m,1);fst('furn',{k,n:f.n});track('furnbuy');S.furn=S.furn||{};S.furn[k]=true;roomSet('home')[f.slot]=k;save();render();refreshBar();return true}
 function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   const rooms=`<div class="hroom">${Object.entries(SPACES).map(([k,r])=>`<span class="${r.open?'on':'lock'}">${r.open?'🏠':'🔒'} ${r.n}${r.open?'':'<small>之後開放</small>'}</span>`).join('')}</div>`;
-  const tabs=`<div class="htabs"><button class="${tab==='place'?'on':''}" data-ht="place">擺設</button><button class="${tab==='shop'?'on':''}" data-ht="shop">家具目錄</button><button class="${tab==='books'?'on':''}" data-ht="books">📚 書架</button></div>`;
+  const tabs=`<div class="htabs"><button class="${tab==='place'?'on':''}" data-ht="place">擺設</button><button class="${tab==='shop'?'on':''}" data-ht="shop">家具目錄</button><button class="${tab==='books'?'on':''}" data-ht="books"><img class="uism" src="assets/ui_books.webp" alt=""> 書架</button></div>`;
   let body='';
   if(tab==='place'){const slots=Object.keys(FSLOT).filter(sl=>Object.keys(FURN).some(k=>FURN[k].slot===sl&&own[k]));
     body=slots.length?slots.map(sl=>{const cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
@@ -2758,7 +2758,7 @@ function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.l
     ${P.h?`<h3>${P.h}</h3>`:''}${P.sk?`<div class="bksk"><span>✎</span><small>（一幅鉛筆速寫）<br>${P.sk}</small></div>`:''}${P.blank?'<p class="bkempty">（這一頁是空白的）</p>':`<p>${P.t}</p>`}
     ${P.mn?`<p class="bkmn">${P.mn}</p>`:''}${P.note?`<p class="bknote">${P.note}<small>—— 用爪子歪歪寫上的字</small></p>`:''}
     ${P.letter?`<div class="bkletter">${P.letter}</div>`:''}
-    ${P.rec?`<div class="bkrec">📜 已記下配方：<b>${FUNPOT[P.rec].n}</b><small>${FUNPOT[P.rec].hint}</small></div>`:''}
+    ${P.rec?`<div class="bkrec"><img class="uism" src="assets/ui_scroll.webp" alt=""> 已記下配方：<b>${FUNPOT[P.rec].n}</b><small>${FUNPOT[P.rec].hint}</small></div>`:''}
     ${kp?`<div class="bkkeep">${keepArt(P.keep,64)}<div><b>${had?'✓ ':''}${kp.n}</b><small>${had?`第 ${had.day} 天收進收藏`:'書頁之間夾著東西。'}</small>${had?'':'<button class="btn sm" id="bkk">收下</button>'}</div></div>`:''}
     <div class="bkpn">${pg+1} / ${N}</div></div>
   <div class="row bknav"><button class="btn ghost" id="bkp" ${pg?'':'disabled'}>‹ 上一頁</button><button class="btn ${last?'ghost':''}" id="bkn">${last?'讀完了':'下一頁 ›'}</button></div>`);
@@ -3000,7 +3000,7 @@ function openJournal(){
   ${j.tasks.map((x,i)=>{const t=TASKS[x.k],ok=x.p>=t.need;return `<div class="jt ${ok?'ok':''}"><i>${ok?'✓':''}</i><div class="t">${t.t}${t.need>1&&!ok?`<small>（${x.p}/${t.need}）</small>`:''}</div>${x.c?`<em class="paid">+${gI(t.g)} ✓</em>`:`<em>+${gI(t.g)}</em>`}</div>`}).join('')}
   <div class="jsum"><span>今日進度 <b>${jDone()} / ${j.tasks.length}</b></span><span>已獲得金幣 <b>${gI(got)}</b></span></div>
   <p class="sub" style="color:#6b5a8a;margin:6px 0 0">每完成一項，金幣會自動放進錢包。任選完成 ${jGoal()} 項，就能拿到今日小禮物。沒做完也沒關係。</p>
-  ${j.gift?'<p style="margin:6px 0 0">🎁 今天的小禮物已經收下了。</p>':`<button class="btn" id="gift" style="margin-top:8px" ${jDone()>=jGoal()?'':'disabled'}>🎁 領取今日小禮物</button>`}
+  ${j.gift?'<p style="margin:6px 0 0"><img class="uism" src="assets/ui_gift.webp" alt=""> 今天的小禮物已經收下了。</p>':`<button class="btn" id="gift" style="margin-top:8px" ${jDone()>=jGoal()?'':'disabled'}><img class="uism" src="assets/ui_gift.webp" alt=""> 領取今日小禮物</button>`}
   </div>
   ${rare?`<div class="item rare" style="display:block;margin-top:12px"><b>✦ 稀有任務・${rare.n}</b><p style="margin:4px 0">${rare.d}</p><small>獎勵：${rare.r}・${j.rareDone?'已完成':rare.how}</small></div>`:''}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">闔上手札</button></p>`);
@@ -3211,7 +3211,7 @@ function openProfile(){
   <div class="list" style="margin-top:8px">${t.e.map((e,i)=>`<div style="opacity:${i<rk?1:.45}">${i<rk?'✦':'○'} 第 ${i+1} 階${i===0?'':`（Lv.${i===1?4:7}）`}：${e}</div>`).join('')}</div>
   ${rk<3?`<p class="sub" style="margin:8px 0 0">下次覺醒：Lv.${rk===1?4:7}</p>`:''}</div>`:''}
   <p class="sub" style="margin-top:14px">名字</p><div class="row"><input id="rn" maxlength="10" value="${esc(S.name)}" style="flex:1"><button class="btn ghost" id="rnb">改名</button></div>
-  <div class="item" style="display:block;margin-top:10px"><b>${skIc(SKILL.bot)} 植物學 Lv${skLv('bot')}　${skIc(SKILL.alc)} 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}${(S.mindTier||0)>=5?'・稱號：魔藥大師':''}</small> <button class="btn ghost sm" id="tonote2">📓 實驗筆記</button></div>
+  <div class="item" style="display:block;margin-top:10px"><b>${skIc(SKILL.bot)} 植物學 Lv${skLv('bot')}　${skIc(SKILL.alc)} 魔藥學 Lv${skLv('alc')}</b><br><small>專長：${specialty().t}${(S.mindTier||0)>=5?'・稱號：魔藥大師':''}</small> <button class="btn ghost sm" id="tonote2"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button></div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="tobd">記憶琉璃珠</button><button class="btn ghost" id="tomus">${uiSm('music','🎵')} 音樂</button><button class="btn ghost" id="toset">⚙ 設定與存檔</button><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);
   $('toset').onclick=openSettings;$('tomus').onclick=openMusicPick;$('tobd').onclick=()=>openBeads(openProfile);$('tonote2').onclick=()=>openNote(openProfile);
   $('rnb').onclick=()=>{const v=$('rn').value.trim();if(!v)return;S.name=v;save();render();toast('名字改好了');openProfile()};
@@ -3219,7 +3219,7 @@ function openProfile(){
 function openSettings(){
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
   openSheet(`<h2>設定與存檔</h2><div class="mset"><b>${uiSm('music','🎵')} 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><b>🐾 按鈕音效</b><label class="msw"><input type="checkbox" id="son" ${MUSIC.set.sfx!==false?'checked':''}><span>${MUSIC.set.sfx!==false?'開':'關'}</span></label><input type="range" id="svol" min="0" max="100" value="${Math.round((MUSIC.set.sfxVol==null?.6:MUSIC.set.sfxVol)*100)}"><button class="btn ghost sm" id="mpick" style="grid-column:1/-1">🎼 選擇各地的音樂</button><small id="mnow">${MUSIC.cur&&MUSIC.set.on?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
-  ${ptState()?'<div class="row" style="margin:4px 0 12px"><button class="btn" id="topt">📜 異世界的三日手札</button><button class="btn ghost" id="tobug">🐞 回報問題</button></div>':'<div class="row" style="margin:4px 0 12px"><button class="btn ghost" id="tobug">🐞 回報問題</button></div>'}<textarea id="code" rows="3" readonly>${code}</textarea>
+  ${ptState()?'<div class="row" style="margin:4px 0 12px"><button class="btn" id="topt"><img class="uism" src="assets/ui_scroll.webp" alt=""> 異世界的三日手札</button><button class="btn ghost" id="tobug">🐞 回報問題</button></div>':'<div class="row" style="margin:4px 0 12px"><button class="btn ghost" id="tobug">🐞 回報問題</button></div>'}<textarea id="code" rows="3" readonly>${code}</textarea>
   <div class="row" style="margin:8px 0 16px"><button class="btn" id="cp">複製存檔碼</button></div>
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
   <textarea id="imp" rows="3" placeholder="把存檔碼貼在這裡"></textarea>
@@ -4115,7 +4115,7 @@ function bossClear(){
   else html+='<p>「常來玩。」</p>';
   gainExp(20);
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
-  const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px">🃏</span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px">🔷</span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">🍄</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
+  const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px"><img src="assets/loot_eldercards.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px"><img src="assets/loot_shard.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">🍄</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
   const show=()=>roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);
   if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();elderScene(show);return}
   show();
@@ -4453,9 +4453,9 @@ function perfRecord(id,q){if(!q||q.score<100)return null;const base=Object.value
 const QTITLE=[[100,'完美之作'],[95,'近乎完美'],[90,'職人傑作'],[80,'優秀之作'],[50,'精心調製'],[0,'普通之作']];
 const qTitle=sc=>QTITLE.find(x=>sc>=x[0])[1];
 function prKnow(id){const p=(S.pr||{})[id];if(!p)return '';const pc=prPct(id),o=[],d=potDef(id)||{};
-  if(pc>=25){const k=d.k||p.a||[];o.push(`🔓 基本知識：${k.length?k.map(a=>asym(a,11)+ATTR[a]).join(' + ')+' 為主':'屬性組合很特別'}${PUSE[potTop(id)]?'・用途 '+PUSE[potTop(id)].n:''}`)}
-  if(pc>=50&&p.T)o.push(`🔓 理想比例：${p.T.n} ${p.T.r.join(':')}`);
-  if(pc>=75)o.push(`🔓 進階提示：${QADV[id]?advShort(id):p.best?'目前最高分的技法是「'+METHODS[p.best.m].n+'」':'多試幾種技法'}`);
+  if(pc>=25){const k=d.k||p.a||[];o.push(`<img class="uism" src="assets/ui_unlock.webp" alt=""> 基本知識：${k.length?k.map(a=>asym(a,11)+ATTR[a]).join(' + ')+' 為主':'屬性組合很特別'}${PUSE[potTop(id)]?'・用途 '+PUSE[potTop(id)].n:''}`)}
+  if(pc>=50&&p.T)o.push(`<img class="uism" src="assets/ui_unlock.webp" alt=""> 理想比例：${p.T.n} ${p.T.r.join(':')}`);
+  if(pc>=75)o.push(`<img class="uism" src="assets/ui_unlock.webp" alt=""> 進階提示：${QADV[id]?advShort(id):p.best?'目前最高分的技法是「'+METHODS[p.best.m].n+'」':'多試幾種技法'}`);
   if(pc>=100&&p.best)o.push(`<span class="prmast">精通</span> 最佳紀錄 ${p.best.sc} 分・${p.best.use.map(k=>ING(k).n).join('＋')}・${METHODS[p.best.m].n} <button class="btn ghost sm" data-rbb="${id}">快速重做</button>`);
   return o.length?`<div class="prk">${o.map(x=>`<div>${x}</div>`).join('')}</div>`:''}
 function rebrewBest(id){const b=((S.pr||{})[id]||{}).best;if(!b)return;const need={};b.use.forEach(k=>need[k]=(need[k]||0)+1);
@@ -4564,8 +4564,8 @@ function nameRecipe(pk,back){const e=S.note[pk];
 /* ---- 客人：送禮與招牌 ---- */
 function myCust(){const m=S.my[S.myWant]||{n:'招牌魔藥'};return {n:'常客',want:S.myWant,my:1,h:'想要你的招牌',say:`聽說${call()}有一種叫「${m.n}」的魔藥？朋友喝過以後一直在講，我也想要一瓶。`}}
 function giftHTML(){if(skLv('alc')<4)return '';const g=Object.entries(S.pots).filter(([k,n])=>n>0&&k.split(':')[1]==='3'&&!(POTIONS[k.split(':')[0]]||{}).form);
-  if(!g.length)return `<p class="sub" style="margin-top:8px;opacity:.7">🎁 魔藥學 Lv4：有 3★ 魔藥的話，可以直接送給客人當禮物。</p>`;
-  return `<p class="sub" style="margin-top:10px">🎁 或者，送一瓶 3★ 魔藥當禮物（不收錢，對方會回禮）：</p><div class="row">${g.map(([k,n])=>`<button class="btn ghost sm" data-gift="${k}">${potIcon(k.split(':')[0],20)} ${potName(k)} ×${n}</button>`).join('')}</div>`}
+  if(!g.length)return `<p class="sub" style="margin-top:8px;opacity:.7"><img class="uism" src="assets/ui_gift.webp" alt=""> 魔藥學 Lv4：有 3★ 魔藥的話，可以直接送給客人當禮物。</p>`;
+  return `<p class="sub" style="margin-top:10px"><img class="uism" src="assets/ui_gift.webp" alt=""> 或者，送一瓶 3★ 魔藥當禮物（不收錢，對方會回禮）：</p><div class="row">${g.map(([k,n])=>`<button class="btn ghost sm" data-gift="${k}">${potIcon(k.split(':')[0],20)} ${potName(k)} ×${n}</button>`).join('')}</div>`}
 function giftPot(c,key){if(!(S.pots[key]>0))return;S.pots[key]--;S.cust.shift();passTime(15);
   const m=randMut(),n=Math.random()<.35?2:1;S.seeds[m]=(S.seeds[m]||0)+n;track('gift');fst('gift',{n:c.n,pot:potName(key)});
   skGain('alc',SKILL.alc.xp.gift);repGain(REPCFG.gain.gift,'送禮');save();closeSheet();
@@ -4971,7 +4971,7 @@ function mindTierUp(tries){const t=S.mindTier||0,T=MTIER[t],d=S.dgDiff||'normal'
   if(t===2){const a=randMut(),b=randMut();S.seeds[a]=(S.seeds[a]||0)+1;S.seeds[b]=(S.seeds[b]||0)+1;x=`得到 ${PL(a).n}種子、${PL(b).n}種子。`}
   if(t===3){S.revUnl=1;x='學會「🌀 逆流萃取」：最強的屬性 −1、第二強 +1。實驗桌可以用了。'}
   if(t===4){S.collect=S.collect||{};S.collect.mindPaper=1;x='得到稱號「魔藥大師」和魔藥師的金色試紙。'}
-  save();return `<p class="sub" style="margin-top:8px">🏅 <b style="color:var(--gold)">魔藥師的挑戰：${T.n}</b><br>${x}</p>`}
+  save();return `<p class="sub" style="margin-top:8px"><img class="uism" src="assets/ui_medal.webp" alt=""> <b style="color:var(--gold)">魔藥師的挑戰：${T.n}</b><br>${x}</p>`}
 function mindDraw(){const M=mind;
   const slots=(arr,sel,lk)=>`<div class="mrow cur">${Array.from({length:MIND.slots},(_,i)=>`<div class="mscol"><button class="mslot big${sel===i?' sel':''}${lk&&M.lock[i]?' lk':''}" data-ms="${i}">${mindIcon(arr[i],30)}${lk&&M.lock[i]?'<i class="mlk">🔒</i>':''}</button>${lk?`<button class="mlock${M.lock[i]?' on':''}" data-lk="${i}" ${arr[i]?'':'disabled'}>${M.lock[i]?'🔒 已鎖定':'待確認'}</button>`:''}</div>`).join('')}</div>`;
   const help=!(S.mindPlays>0);
@@ -4980,7 +4980,7 @@ function mindDraw(){const M=mind;
   if(M.stage==='set'){
     const nx=mindNext();
     openSheet(`<h2>🧪 魔藥推理</h2><div class="mtop">${avatar}<div class="mbub">${M.line}</div></div>
-    ${S.mindTier?`<p class="sub mtier">🏅 魔藥師的挑戰 ${S.mindTier}/${MTIER.length}${nx?`・下一階「${nx.n}」：${nx.c} → ${nx.rw}`:'・全部完成'}</p>`:''}
+    ${S.mindTier?`<p class="sub mtier"><img class="uism" src="assets/ui_medal.webp" alt=""> 魔藥師的挑戰 ${S.mindTier}/${MTIER.length}${nx?`・下一階「${nx.n}」：${nx.c} → ${nx.rw}`:'・全部完成'}</p>`:''}
     <p class="sub">先藏好<b>你的祕密配方</b>：6 種植物選 4 種、不重複，順序有關。</p>${slots(M.mine,M.sel)}${pal(M.mine,false)}
     <div class="row"><button class="btn" id="mok" ${M.mine.filter(Boolean).length<MIND.slots?'disabled':''}>藏好了</button><button class="btn ghost" id="mrnd">隨便選</button></div>`);
     mindBind(M.mine);$('mrnd').onclick=()=>{M.mine=shuf(MIND.keys.slice()).slice(0,MIND.slots);M.sel=-1;mindDraw()};
@@ -5725,12 +5725,12 @@ function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
 function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
   S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]&&!always){RULESNOW=id;start();return}
-  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2>📜 ${RULES_MORE[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
+  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
   $('rulok').onclick=()=>{S.rulesSeen2[id]=1;save();RULESNOW=id;start()}}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
   const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
 window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
-  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px">📜 ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
+  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);
@@ -6774,7 +6774,7 @@ function openMusicPick(){const sc=MUSIC.scenes,st=MUSIC.themes;MUSIC.unlock();
 document.addEventListener('error',e=>{const t=e.target;if(!t||!t.tagName)return;const tg=t.tagName.toLowerCase();if(tg!=='img'&&tg!=='image')return;
   const n=+(t.dataset.rt||0);if(n>=3)return;t.dataset.rt=n+1;const a=tg==='img'?'src':(t.hasAttribute('href')?'href':'xlink:href');const u=(t.getAttribute(a)||'').replace(/[?&]r=\d+/,'');if(!u||u.startsWith('data:'))return;
   setTimeout(()=>{const q=u.includes('?')?'&':'?';if(a==='xlink:href')t.setAttributeNS('http://www.w3.org/1999/xlink','href',u+q+'r='+Date.now());else t.setAttribute(a,u+q+'r='+Date.now())},600*(n+1))},true);
-const UI_HAVE=['lab','garden','fate','door','out','bag','journal','sleep','gold','gem','sun','moon','gear','home','map','lock','letter','craft','music','bug','hint'];
+const UI_HAVE=['lab','garden','fate','door','out','bag','journal','sleep','gold','gem','sun','moon','gear','home','map','lock','letter','craft','music','bug','hint','note','showcase','books','furn','rep','regbook','medal','scroll','unlock','trophy','formbook','gift'];
 const gI=n=>USE_ART?`<span class="cur"><img class="uism" src="assets/ui_gold.webp" alt="金幣">${n}</span>`:`${n} G`;
 const mI=n=>USE_ART?`<span class="cur"><img class="uism" src="assets/ui_gem.webp" alt="魔晶石">${n}</span>`:`◆ ${n}`;
 const uiSm=(k,e,c)=>USE_ART&&UI_HAVE.includes(k)?`<img class="uism ${c||''}" src="assets/ui_${k}.webp" alt="">`:e;
