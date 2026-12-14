@@ -1379,7 +1379,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.35'};
+const BUILD={devAllowed:true,ver:'v0.66.36'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6400,7 +6400,7 @@ function cgRoof(k){
     if(it.kind==='spark')pop('+3',sx,it.y-24);
     else if(it.kind==='moon'){lowUntil=elapsed+X.lowT;pop(K.n,sx,it.y-26);catEl.classList.add('low')}
     else if(it.kind==='blue'){if(blueAdd<9){TT+=3;blueAdd+=3;pop('+3 秒',sx,it.y-24)}else pop('+1',sx,it.y-24)}
-    else if(it.kind==='rainbow'){pop(K.n,sx,it.y-26);const nx_=plats.find(p=>!p.cloud&&p.x>cx+40);if(nx_)arc(cx+60,cx+200,nx_.top,nx_.top,70,5)}
+    else if(it.kind==='rainbow'){const cx=scroll+C.catX;pop('彩虹星星：前面出現星星之路！',sx,it.y-30);cgSay('「彩虹色的……前面多了一條星星路！」',1600);const nx_=plats.find(p=>!p.cloud&&p.x+p.w>cx+120)||plats[plats.length-1];for(let i=0;i<6;i++){const u=i/5;addStar(cx+70+i*34,nx_.top-40-Math.sin(u*Math.PI)*60,i===5?'spark':'gold')}}
     if(!ride)setCombo(combo+1);
     if(!ride){if(combo===X.combo.spark)fx('rfburst',C.catX+6,y-4,700,'<i></i>'.repeat(8));
     if(combo>=X.combo.walk&&!air)startRide();else if(combo>=X.combo.walk)ride0=1}
@@ -6472,6 +6472,7 @@ function cgRoof(k){
     if(left<=0){finish();return}
     cg.raf=requestAnimationFrame(loop);
   }
+  const loop0=loop;loop=t=>{try{loop0(t)}catch(e){console.error(e);if(cgAlive()&&!ended)cg.raf=requestAnimationFrame(loop)}};
   cg.raf=requestAnimationFrame(loop);
   function finish(){ended=true;catEl.classList.remove('walk','tglow','dusty','low');c.stage.classList.remove('swalk');
     if(stars>=25&&Math.random()<.25)cgEvent('beacon');
