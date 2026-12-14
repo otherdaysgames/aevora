@@ -159,9 +159,10 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .cgstage.hide{background:url(assets/bg_cg_hide.webp) center/cover,#cfe2ad}.cgstage.fly{background:url(assets/bg_cg_fly.webp) center bottom/cover,#cfe8f0}.cgstage.yarn{background:url(assets/bg_cg_yarn.webp) center/cover,#e3cfae}.cgstage.fish{background:url(assets/bg_cg_fish.webp) center/cover,#8cc5c9}.cgstage.yarn .rug,.cgstage.fish .fpad,.cgstage.fish .freed{display:none}.cgstage.fish .fbank{background:linear-gradient(#eef2d6ee,#cfdfa9aa 70%,#cfdfa900);border:0;box-shadow:none;height:22%}
 .cgstage.roof .rfsky{inset:0;background:url(assets/bg_cg_roof.webp) center top/cover}
 .cgstage.roof .rffar{left:0;right:0;top:54%;height:14%;background:url(assets/rf_far.webp) 0 100%/auto 100% repeat-x;opacity:.9}
+.cgstage.roof .rffar2{left:0;right:0;top:61%;height:22%;background:url(assets/rf_far.webp) 0 0/auto 64% repeat-x,linear-gradient(180deg,transparent 0 50%,#2d3a6a 64%,#26315c);filter:brightness(.72) saturate(.9);opacity:.95}
 .cgstage.roof .rfwrap{inset:0;overflow:hidden}
-.rfplat{position:absolute;z-index:2}.rfplat i{position:absolute;left:0;top:0;width:100%;background:center top/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0005)}.rfplat b{position:absolute;left:0;right:0;bottom:0;background:center bottom/100% 4000% no-repeat}
-.cgstage.roof .rfmist{left:0;right:0;bottom:0;height:24%;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,#3a4a7a66 45%,#2b3866cc)}
+.rfplat{position:absolute;z-index:2}.rfplat i{position:absolute;left:0;top:0;width:100%;background:center top/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#000 72%,transparent 98%);mask-image:linear-gradient(#000 72%,transparent 98%)}.rfplat b{display:none}
+.cgstage.roof .rfmist{left:0;right:0;bottom:0;height:30%;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,#3a4a7a55 35%,#2b3866bb 70%,#26315cee)}
 .rfdust{position:absolute;width:22%;height:6%;z-index:4;pointer-events:none;transform:translateY(-100%)}.rfdust i{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:#ffe9a6;box-shadow:0 0 6px #ffd76a;animation:rfdust .8s ease-out forwards}
 .rfdust i:nth-child(1){left:5%}.rfdust i:nth-child(2){left:16%;animation-delay:.05s}.rfdust i:nth-child(3){left:28%;animation-delay:.1s}.rfdust i:nth-child(4){left:40%}.rfdust i:nth-child(5){left:52%;animation-delay:.08s}.rfdust i:nth-child(6){left:63%;animation-delay:.12s}.rfdust i:nth-child(7){left:74%}.rfdust i:nth-child(8){left:85%;animation-delay:.06s}.rfdust i:nth-child(9){left:95%;animation-delay:.1s}
 @keyframes rfdust{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(.5)}}
@@ -1378,7 +1379,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.29'};
+const BUILD={devAllowed:true,ver:'v0.66.30'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6322,8 +6323,8 @@ const RFX={
 };
 CGEV.moonday={i:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙',n:'離月亮最近的那一天',t:'一場散步裡踩著星星跑了三次。Donut 坐在最高的屋頂上，尾巴垂在屋簷下，望著好大好大的月亮。「今天的月亮，好像伸手就摸得到了。」'};
 function cgRoof(k){
-  const c=cgOpen(k,'<div class="rfsky"></div><div class="rfnight"></div><div class="rffar"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfcb" style="color:#c08a1e;font-weight:700"></span><span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
-  c.idle='walk_01';const catEl=$('cgcat'),img=catEl.querySelector('img'),wrap=$('rfw'),far=c.stage.querySelector('.rffar');
+  const c=cgOpen(k,'<div class="rfsky"></div><div class="rfnight"></div><div class="rffar"></div><div class="rffar2"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfcb" style="color:#c08a1e;font-weight:700"></span><span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
+  c.idle='walk_01';const catEl=$('cgcat'),img=catEl.querySelector('img'),wrap=$('rfw'),far=c.stage.querySelector('.rffar'),far2=c.stage.querySelector('.rffar2');
   const walkEl=document.createElement('i');walkEl.className='rfwalk';catEl.appendChild(walkEl);let lastK=[];
   const C=ROOFCFG,X=RFX,ridge=S.catUnl&&cstLv('agile')>=3;let TT=C.time+(ridge?ROOFCFG.ridge:0);let inR=false;let t0=performance.now(),last=t0,scroll=0,vy=0,y=300,air=false,hold=false,holdT=0,stars=0,falls=0,wf=0,ended=false,nextX=0,winDone=false,shootAt=8+Math.random()*20,shootDone=false,offT=0,jumped=false;
   let lickDone=false,blueAdd=0,combo=0,miss=0,best=0,walkN=0,swUntil=0,lowUntil=0,lastStar=0,dustT=0,pendLick=false,elapsed=0;
@@ -6445,7 +6446,7 @@ function cgRoof(k){
     for(const it of items)if(!it.shoot)cgPos(it.el,it.x-scroll,it.y);
     while(plats.length&&plats[0].x+plats[0].w<scroll-60){const p=plats.shift();p.el.remove();if(p.chim)p.chim.el.remove();if(p.win)p.win.el.remove()}
     for(let i=items.length-1;i>=0;i--)if(!items[i].shoot&&items[i].x<scroll-40){items[i].el.remove();items.splice(i,1)}
-    far.style.backgroundPositionX=(-scroll*.25)+'px';
+    far.style.backgroundPositionX=(-scroll*.25)+'px';far2.style.backgroundPositionX=(-scroll*.4-90)+'px, 0px';
     const walking=!air||swUntil;
     if(walking){wf+=dt*(swUntil?12:9);walkEl.style.cssText=RFSP((wf|0)%4,0)}else img.src=ART.cat.leap;catEl.classList.toggle('air',!walking);catEl.classList.toggle('walk',!!walking&&!ended);
     cgPos(catEl,C.catX,y+3);
