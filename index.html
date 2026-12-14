@@ -36,7 +36,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .fbank{left:0;top:0;width:100%;height:27%;background:radial-gradient(120% 90% at 50% 0,#eef2d6,#cfdfa9 60%,#a9c98a);border-bottom:3px solid #e9e1c6;border-radius:0 0 40% 30%/0 0 14% 10%;box-shadow:0 6px 10px #3f7f9633}
 .freed{right:2%;top:12%;width:16%;height:30%;background:repeating-linear-gradient(80deg,transparent 0 7px,#7fa36a 7px 9px);opacity:.55;border-radius:40% 40% 0 0;pointer-events:none}
 .fpad{width:20%;aspect-ratio:1.4;border-radius:50%;background:radial-gradient(circle at 40% 40%,#b8d98f,#7fae68);opacity:.8;clip-path:polygon(50% 50%,100% 35%,100% 0,0 0,0 100%,100% 100%,100% 60%);pointer-events:none}.fpad.s{width:13%}
-.fsh{transform:translate(-50%,-50%);pointer-events:none;opacity:.42;z-index:2}.fsh svg{width:100%;display:block;fill:#173a4d}.fsh.blob{opacity:.34}.fsh.art{opacity:.95}.fsh.art.deep{opacity:.5;filter:blur(1.3px) saturate(.7)}.fspr{display:block;width:100%;aspect-ratio:2/1;background:url(assets/fish_v1.webp) 0 0/100% 600% no-repeat}.fspr.fic{display:inline-block;width:56px;height:28px;vertical-align:middle}.fpop .fspr{width:64px;height:32px}
+.fsh{transform:translate(-50%,-50%);pointer-events:none;opacity:.42;z-index:2}.fsh svg{width:100%;display:block;fill:#173a4d}.fsh.blob{opacity:.34}.fsh.art{opacity:.62}.fsh.art.deep{opacity:.36;filter:blur(1.4px)}.fshd{display:block;width:100%;aspect-ratio:2/1;background:url(assets/shadow_v1.webp) 0 0/100% 300% no-repeat}.fspr{display:block;width:100%;aspect-ratio:2/1;background:url(assets/fish_v1.webp) 0 0/100% 600% no-repeat}.fspr.fic{display:inline-block;width:56px;height:28px;vertical-align:middle}.fpop .fspr{width:64px;height:32px}
 .fpaw{width:13%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;filter:drop-shadow(0 2px 3px #0003)}.fpaw svg{width:100%;display:block}
 .fsplash{width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #ffffffcc;animation:fspl .7s ease-out forwards;pointer-events:none;z-index:3}
 @keyframes fspl{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
@@ -1320,7 +1320,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.18'};
+const BUILD={devAllowed:true,ver:'v0.66.19'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6300,7 +6300,7 @@ function cgFish(k){
     const y=FISHCFG.top+Math.random()*(FISHCFG.bot-FISHCFG.top);
     const s={id,v,dir,x:dir>0?-40:CG.W+40,y,y0:y,ph:Math.random()*6,sp:v.sp[0]+Math.random()*(v.sp[1]-v.sp[0])};
     const fv=USE_ART&&fishVar(id);s.fv=fv;
-    if(fv){s.el=cgEl('fsh art'+(Math.random()<.45?' deep':''),fishSp(fv[0]));s.el.style.width=(v.sz*1.35/CG.W*100)+'%';s.el.style.transform=`translate(-50%,-50%) scaleX(${-dir})`}
+    if(USE_ART){const si=v.shape==='blob'?2:id==='big'?0:1;s.el=cgEl('fsh art'+(Math.random()<.45?' deep':''),`<span class="fshd" style="background-position:0 ${si*50}%"></span>`);s.el.style.width=(v.sz*(si===2?1.6:1.4)/CG.W*100)+'%';s.el.style.transform=`translate(-50%,-50%) scaleX(${-dir})`}
     else{s.el=cgEl('fsh '+v.shape,SHADOW[v.shape]);s.el.style.width=(v.sz/CG.W*100)+'%';s.el.style.transform=`translate(-50%,-50%) scaleX(${dir})`;if(Math.random()<.5){s.el.style.opacity=.5;s.el.style.filter='blur(1.2px)'}}
     sh.push(s);
   }
