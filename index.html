@@ -1402,7 +1402,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.52'};
+const BUILD={devAllowed:true,ver:'v0.66.53'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2662,7 +2662,7 @@ function gardenRaise(){const ms=Object.entries(S.seeds).filter(([k,n])=>n>0&&PL(
   return `<div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_nurture.webp" alt="">':'🪴'} 育苗床</b><p>${nb?'育苗床上的變異植物收成後會自動重新發芽，不用再花種子。':'花圃擴建之後會多一塊育苗床，用來穩定培育變異植物。'}</p>${nb?`<p class="sub">目前：${S.plots[S.nurse]?PL(S.plots[S.nurse].k).n:'空著'}</p>`:''}</div>
   <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/garden_seedbag.webp" alt="">':'✨'} 手上的變異種子</b>${ms.length?`<div class="tools">${ms.map(([k,n])=>`<div class="tool"><span class="n">${n}</span>${plantIcon(k,40)}<small>${PL(k).n}</small><i class="sat">${ingAttr(k)}</i></div>`).join('')}</div>`:'<p class="sub">還沒有變異種子。</p>'}</div>
   <div class="gbox dim"><b>${USE_ART?'<img class="gbic" src="assets/shop_flask.webp" alt="">':'🧪'} 肥料與特殊培育</b><p class="sub">植物學 Lv6 之後開放</p></div>`}
-function openGarden(){
+function openGarden(){if(S.fixed[1]&&!Object.keys(S.plantSeen||{}).length&&!Object.values(S.seeds||{}).some(n=>n>0)){S.seeds.cloud=(S.seeds.cloud||0)+2;setTimeout(()=>toast('白貓叼來了一小包雲高麗種子'),500)}
   S.newBtn.garden=false;
   const seeds=Object.entries(S.seeds).filter(([,n])=>n>0);
   if(gSeed&&!(S.seeds[gSeed]>0))gSeed=null;
@@ -3734,6 +3734,7 @@ function goal(){
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
+  if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」選一包種子，種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
   if(!f[2]&&S.sold<TUTN){
     if(todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
     return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
