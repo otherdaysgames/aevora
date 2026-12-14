@@ -1310,7 +1310,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.7'};
+const BUILD={devAllowed:true,ver:'v0.66.8'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3752,7 +3752,7 @@ const BOOKS={
     {h:'路上遇見的人',t:'旅途上遇見最多的，是正在等待的人。等船的、等信的、等一個說好要回來的人。<br><br>我問一位等了很久的老婦人，不會累嗎？<br>她說：「等待也是一種生活。只要記得，替自己泡一杯茶。」'},
     {h:'沒有寫完的一頁',t:'明天就要離開小鎮了。<br><br>還有一件事情想告訴她，希望我有足夠的勇氣……'},
     {blank:1,t:''},
-    {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻玻璃貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的玻璃貓，尾巴缺了一角，對著光會映出淡淡的彩虹。',keep:'pcat'}]},
+    {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻陶瓷貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的白瓷貓，尾巴缺了一角。',keep:'pcat'}]},
   b5:{n:'古老魔藥師的筆記',img:'book5',cov:'assets/bookcov_b5.webp',g:1200,tag:'魔藥學・隱藏配方',pg:[
     {t:'一位魔藥師的研究筆記。字很潦草，有好幾頁沾著來路不明的紫色污漬。'},
     {h:'研究心得',t:'好的魔藥沒有唯一的答案。同樣是療癒，可以溫柔，也可以明亮。<br><br>主屬性決定它是什麼，副屬性決定它像誰。<br><br>另外，把月蘿蔔泡在牛奶裡一晚，第二天會變成藍色。',mn:'這段根本不是真的。我試過了。—— 某位不願具名的魔藥師'},
@@ -3773,7 +3773,7 @@ const BOOKS={
 const BOOKKEEP={
   leaf:{n:'森林拾葉書籤',b:'b1',d:'夾在《低語森林植物誌》的最後一頁。葉子壓得很平，葉脈像一張小小的地圖。背面用很小的字寫著日期，數字已經看不清楚了。'},
   stamp:{n:'昔日月夜祭郵票',b:'b2',d:'印著河上漂滿燈籠的滿月，面額寫著「滿月祭紀念」。這種郵票已經沒有人在印了。不知道最後一封貼著它的信，寄到了哪裡。'},
-  pcat:{n:'遠方的玻璃小貓',b:'b4',d:'從《異世界旅行手札》的舊紙袋裡掉出來。尾巴缺了一角，表情卻很得意，放在手心涼涼的、剛剛好。拿到窗邊，會在桌上落下一小片彩虹。不知道為什麼，牠讓你想起某隻貓。'},
+  pcat:{n:'遠方的白瓷小貓',b:'b4',d:'從《異世界旅行手札》的舊紙袋裡掉出來。尾巴缺了一角，表情卻很得意，放在手心剛剛好。不知道為什麼，牠讓你想起某隻貓。'},
   letter:{n:'未曾寄出的信',b:'b6',d:'夾在《寫給異世界的詩》最後一頁。沒有署名，沒有郵票，也沒有地址。'}};
 const bookN=()=>Object.keys(S.books||{}).length;
 const bookShelfLv=()=>{const n=bookN();return n<=1?0:n<=4?1:2};
