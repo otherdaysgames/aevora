@@ -769,7 +769,11 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene .sun{position:absolute;right:26px;top:14px;width:30px;height:30px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 24px #ffe9a8}
 .gscene.night .sun{background:#f7f1e8;box-shadow:0 0 20px #addde5;width:22px;height:22px}
 .gscene.rainy .sun{display:none}
-.gscene .rainl{position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 14px,#dfefff55 14px 15px);animation:fallr .5s linear infinite}
+.gscene .rainl{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:130;background:linear-gradient(#dfe8f01f,transparent 55%)}
+.gscene .rainl i{position:absolute;top:-30px;width:1.3px;height:var(--l);border-radius:1px;background:linear-gradient(#eef6ff00,#eef6ffd9);opacity:var(--o);transform:rotate(11deg);animation:rdrop linear infinite}
+@keyframes rdrop{to{transform:translate(-78px,420px) rotate(11deg)}}
+.gscene .rainl b{position:absolute;width:16px;height:5px;margin-left:-8px;border:1.3px solid #f4f9ffcc;border-radius:50%;opacity:0;animation:rrip 1.7s ease-out infinite}
+@keyframes rrip{0%{transform:scale(.2);opacity:.85}100%{transform:scale(1.7);opacity:0}}
 @keyframes fallr{to{background-position:0 30px}}
 .beds{position:absolute;left:10px;right:58px;bottom:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
 .mscol{display:flex;flex-direction:column;align-items:center;gap:3px}.mslot.lk{border-color:var(--gold)!important;box-shadow:0 0 0 2px #d9b77866}.mslot .mlk{position:absolute;top:-6px;right:-6px;font-size:12px;font-style:normal}.mslot{position:relative}
@@ -1186,7 +1190,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.50'};
+const BUILD={devAllowed:true,ver:'v0.65.51'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2350,7 +2354,7 @@ function gardenCatHTML(){const st=catState(),cn=catNm();
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
   const catIn=catState()==='home'&&!S.rain;
   return `<div class="gtip"><span>🌱 ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
-  <div class="gscene ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?'<span class="rainl"></span>':''}
+  <div class="gscene ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?rainHTML():''}
     ${catIn?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
     <div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>
     <div class="basket" id="basket">${USE_ART?'<img src="assets/garden_basket2.webp" alt="" style="width:100%;height:100%;object-fit:contain">':BASKET_SVG}</div>
@@ -2392,6 +2396,10 @@ function openGarden(){
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
   const gu=$('gardup');if(gu)gu.onclick=()=>buyUp('garden',openGarden);skBind(openGarden);
 }
+function rainHTML(){const R=(a,b)=>a+Math.random()*(b-a);let o='';
+  for(let i=0;i<72;i++)o+=`<i style="left:${R(0,118).toFixed(1)}%;--l:${R(9,22).toFixed(0)}px;--o:${R(.35,.8).toFixed(2)};animation-duration:${R(.6,1).toFixed(2)}s;animation-delay:-${R(0,1).toFixed(2)}s"></i>`;
+  for(let i=0;i<10;i++)o+=`<b style="left:${R(8,92).toFixed(1)}%;top:${R(52,94).toFixed(1)}%;animation-delay:-${R(0,1.7).toFixed(2)}s;animation-duration:${R(1.4,2.1).toFixed(2)}s"></b>`;
+  return `<span class="rainl" aria-hidden="true">${o}</span>`}
 let gBusy=false,gMsg='';
 function gardenTap(i,el){
   if(gBusy)return;const p=S.plots[i];
