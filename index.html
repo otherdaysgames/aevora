@@ -764,6 +764,20 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.art{background:url(assets/garden_bg.webp) center top/cover}
 .gscene.art.night{background:linear-gradient(#120e2ccc,#1a1a3ab3),url(assets/garden_bg.webp) center top/cover}
 .gscene.art.rainy{background:linear-gradient(#4c5a7399,#5e6f8a80),url(assets/garden_bg.webp) center top/cover}
+.gscene.kh{height:auto;aspect-ratio:1000/880}
+.gscene.kh .khwrap{position:absolute;left:3%;right:3%;bottom:3%;aspect-ratio:900/612}
+.gscene.kh .khbed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 4px 4px #0003)}
+.gscene.kh .mound{position:absolute;width:62px;height:72px;margin:-50px 0 0 -31px}
+.gscene.kh .mound .soil{left:14%;right:14%;bottom:15px;height:16px;border:0;box-shadow:none;background:radial-gradient(ellipse,#3b2618aa,#3b261800 70%)}
+.gscene.kh .mound.wet .soil{background:radial-gradient(ellipse,#1f130bdd,#1f130b00 72%)}
+.gscene.kh .mound .pl{bottom:22px}.gscene.kh .mound .pl img,.gscene.kh .mound .pl svg{max-height:44px;max-width:46px;width:auto}
+.gscene.kh .mound small{font-size:10px;padding:0 5px;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.gscene.kh .basket{z-index:120}
+.gscene.kh .khcat{position:absolute;width:58px;margin:-44px 0 0 -29px;z-index:60;transition:left 2.5s linear,top 2.5s linear;pointer-events:none;transform:scaleX(var(--fl,1))}
+.gscene.kh .khcat img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}
+.gscene.kh .khcat.walking img{animation:snwalk .35s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.gscene.kh .khcat{transition:none}}
+
 .gscene .fence{position:absolute;left:0;right:0;top:28%;height:30px;background:repeating-linear-gradient(90deg,#c9a77a 0 7px,transparent 7px 24px);opacity:.85}
 .gscene .fence::before{content:'';position:absolute;left:0;right:0;top:8px;height:4px;background:#b8946a}
 .gscene .sun{position:absolute;right:26px;top:14px;width:30px;height:30px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 24px #ffe9a8}
@@ -2333,16 +2347,30 @@ let gSeed=null;
 const CAN_SVG='<svg viewBox="0 0 40 32" width="40" height="32"><path d="M8 12 h20 v16 h-20z" fill="#8aa4c8" stroke="#2f2540" stroke-width="1.5"/><path d="M28 16 l10 -8" stroke="#8aa4c8" stroke-width="4" stroke-linecap="round"/><path d="M10 12 q8 -10 16 0" stroke="#2f2540" stroke-width="2" fill="none"/></svg>';
 const BASKET_SVG='<svg viewBox="0 0 48 42" width="48" height="42"><path d="M8 18 q16 -22 32 0" stroke="#a07850" stroke-width="3" fill="none"/><path d="M4 18 h40 l-5 20 h-30z" fill="#c49a6c" stroke="#8a6446" stroke-width="2"/><path d="M8 24 h32 M10 31 h28" stroke="#8a6446"/></svg>';
 const sproutSVG=k=>`<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 46 V24" stroke="#6fae7a" stroke-width="3"/><path d="M24 32 q-13 -2 -15 -13 q13 0 15 13z" fill="#86c08b"/><path d="M24 27 q11 -4 15 -15 q-13 2 -15 15z" fill="#9fd4a8"/><circle cx="24" cy="22" r="3.5" fill="${PL(k).c}"/></svg>`;
-function moundHTML(p,i){
+function moundHTML(p,i,sty){
   const st=!p?'empty':p.age>=1?'ripe':p.w?'sprout':'seed';
   const n=p?PL(p.k).n:'',nur=i===S.nurse;
   const inner=st==='empty'?'':st==='seed'?(USE_ART?'<img class="gspr" src="assets/garden_seed.webp" alt="">':'<i class="seedbump"></i>'):st==='sprout'?(USE_ART?'<img class="gspr" src="assets/garden_sprout.webp" alt="">':sproutSVG(p.k)):plantIcon(p.k,54);
   const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`✦ ${n}`;
-  return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" aria-label="${n&&st!=='ripe'?n+'・':''}${st==='ripe'?n+'・可採收':lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
+  return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''}" data-i="${i}" ${sty?`style="${sty}"`:''} aria-label="${n&&st!=='ripe'?n+'・':''}${st==='ripe'?n+'・可採收':lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span><small>${lab}</small></button>`;
 }
 /* v0.61 花園改版：羊皮紙框、種植/雜交/培育分頁、石圈地塊、Donut 狀態、種子背包篩選。
    G_ART：拿到水彩花園背景/地塊美術後改成 true（檔名見 art-handoff/花園美術規格_v1.0.md） */
-const G_ART={bg:true,plot:true};
+const G_ART={bg:true,plot:true,kh:true};
+/* v0.66 鑰匙孔花圃（樸門，使用者 12-14 試做）：地塊沿圓環排列，缺口（小路）在下方；Donut 在花圃裡走動。
+   數值、相鄰判定（adjPlots）不變，只改畫面排列。KH 的數字 = bed_keyhole.webp 上的百分比。 */
+const KH={cx:49.5,cy:45,rx:35,ry:33,a0:132,span:276,
+  spots:[[48,47,'lie'],[50,86,'sit'],[47,44,'sleep'],[3,-6,'look'],[95,-8,'sit'],[50,58,'loaf']]};
+function khPos(i,n){const a=(KH.a0+(n>1?KH.span*i/(n-1):0))*Math.PI/180;return [KH.cx+KH.rx*Math.cos(a),KH.cy+KH.ry*Math.sin(a)]}
+function khBeds(cat){const n=S.plots.length;return `<div class="khwrap"><img class="khbed" src="assets/bed_keyhole.webp" alt="">${S.plots.map((p,i)=>{const [x,y]=khPos(i,n);return moundHTML(p,i,`left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;z-index:${Math.round(y)}`)}).join('')}${cat||''}</div>`}
+let khT=0;
+function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S.phase>=2;let at=0;
+  const go=()=>{const el=$('khcat');if(!el||!document.body.contains(el)){khT=0;return}
+    const pool=night?[0,2,5]:[0,1,3,4,5,2],nx=pool[(pool.indexOf(at)+1+Math.floor(Math.random()*(pool.length-1)))%pool.length],[x,y,pose]=KH.spots[nx],[ox]=KH.spots[at];
+    const img=el.querySelector('img');el.classList.add('walking');el.style.setProperty('--fl',x<ox?-1:1);img.src=catImg('walk');
+    el.style.left=x+'%';el.style.top=y+'%';at=nx;
+    khT=setTimeout(()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.querySelector('img').src=catImg(pose);khT=setTimeout(go,6000+Math.random()*5000)},2600)};
+  khT=setTimeout(go,5000)}
 let gTab='plant',gFilt='';
 function gardenCatHTML(){const st=catState(),cn=catNm();
   const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:S.rain?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:S.phase>=2?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:S.plots.some(p=>p&&p.age>=1)?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:pick([`${cn}跑去聞花，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印。`]);
@@ -2350,9 +2378,9 @@ function gardenCatHTML(){const st=catState(),cn=catNm();
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
   const catIn=catState()==='home'&&!S.rain;
   return `<div class="gtip"><span>🌱 ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
-  <div class="gscene ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?'<span class="rainl"></span>':''}
-    ${catIn?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
-    <div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>
+  <div class="gscene ${KHON()?'kh':''} ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?'<span class="rainl"></span>':''}
+    ${catIn&&!KHON()?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
+    ${KHON()?khBeds(catIn?`<span class="khcat" id="khcat" style="left:${KH.spots[0][0]}%;top:${KH.spots[0][1]}%"><img src="${catImg(S.phase>=2?'sleep':'lie')}" alt=""></span>`:''):`<div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>`}
     <div class="basket" id="basket">${USE_ART?'<img src="assets/garden_basket2.webp" alt="" style="width:100%;height:100%;object-fit:contain">':BASKET_SVG}</div>
   </div>
   ${gardenCatHTML()}
@@ -2391,7 +2419,9 @@ function openGarden(){
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
   const gu=$('gardup');if(gu)gu.onclick=()=>buyUp('garden',openGarden);skBind(openGarden);
+  if(KHON())khCat();
 }
+function KHON(){return G_ART.kh&&USE_ART&&G_ART.bg}
 let gBusy=false,gMsg='';
 function gardenTap(i,el){
   if(gBusy)return;const p=S.plots[i];
