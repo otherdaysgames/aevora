@@ -1214,7 +1214,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.75'};
+const BUILD={devAllowed:true,ver:'v0.65.76'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1501,7 +1501,8 @@ function gainExp(n){
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
 }
-const UIEMO={'🔒':'lock','⚙':'gear','🏠':'home','🎒':'bag','🐞':'bug','🎼':'music','🎵':'music','🎁':'gift','💌':'letter','✉':'letter','🗺':'map','☀':'sun','🛏':'sleep','🏆':'trophy','🏅':'medal','💡':'hint','📜':'scroll','🚪':'door','🪑':'furn','🧺':'treasure','💎':'gem','📖':'journal','📚':'books','⚗':'lab','🛠':'craft'};
+const REGIMG={home:'reg_home',town:'reg_town',forest:'reg_forest',coast:'reg_coast'};
+const UIEMO={'🐾':'paw','🔒':'lock','⚙':'gear','🏠':'home','🎒':'bag','🐞':'bug','🎼':'music','🎵':'music','🎁':'gift','💌':'letter','✉':'letter','🗺':'map','☀':'sun','🛏':'sleep','🏆':'trophy','🏅':'medal','💡':'hint','📜':'scroll','🚪':'door','🪑':'furn','🧺':'treasure','💎':'gem','📖':'journal','📚':'books','⚗':'lab','🛠':'craft'};
 const UIEMO_RE=new RegExp('>(\\s*)('+Object.keys(UIEMO).join('|')+')\uFE0F?','gu');
 const uiEmo=h=>USE_ART&&typeof h==='string'?h.replace(UIEMO_RE,(m,sp,e)=>`>${sp}<img class="ie" src="assets/ui_${UIEMO[e]}.webp" alt="">`):h;
 function openSheet(html){html=uiEmo(catTx(html));$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
@@ -6361,7 +6362,7 @@ function openAlbum(){
   const all=Object.keys(POSTCARDS).filter(id=>regs.includes(POSTCARDS[id].r)),got=all.filter(id=>S.cards[id]).length;
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · MEMORIES</div><h2>白貓的旅行紀念冊</h2><p class="sub">已收藏的回憶 <b>${got} / ${all.length}</b></p></div>
   ${(()=>{const fv=all.filter(id=>(S.cards[id]||{}).fav);return fv.length?`<h3 class="albh">★ 最喜歡的明信片</h3><div class="albg">${fv.map(id=>`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`).join('')}</div>`:''})()}
-  ${regs.map(r=>{const ids=all.filter(id=>POSTCARDS[id].r===r);return `<h3 class="albh">${TRAVEL[r].stamp} ${TRAVEL[r].n} <small>${ids.filter(id=>S.cards[id]).length}/${ids.length}</small></h3>
+  ${regs.map(r=>{const ids=all.filter(id=>POSTCARDS[id].r===r);return `<h3 class="albh">${USE_ART&&REGIMG[r]?`<img class="ie" src="assets/${REGIMG[r]}.webp" alt="">`:TRAVEL[r].stamp} ${TRAVEL[r].n} <small>${ids.filter(id=>S.cards[id]).length}/${ids.length}</small></h3>
   <div class="albg">${ids.map(id=>S.cards[id]?`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`:`<div class="albc none"><div class="pcard"><div class="pcart"><span>？</span></div><div class="pctxt"><b>尚未發現的回憶</b><small>「${POSTCARDS[id].hint}」</small></div></div></div>`).join('')}</div>`}).join('')}
   <div class="row"><button class="btn" id="trs">🧺 旅行寶物集</button><button class="btn ghost" id="tv">旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
   $('panel').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openCard(b.dataset.pc));
