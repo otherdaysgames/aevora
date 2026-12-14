@@ -1404,7 +1404,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.58'};
+const BUILD={devAllowed:true,ver:'v0.66.59'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1501,8 +1501,40 @@ const CUST=[
   {n:'占卜攤老闆',want:'dream',h:'想做預知夢',say:'我幫別人看了一輩子未來，想看看自己的。'},
   {n:'吵架的姐姐',want:'smile',h:'想和好',say:'跟妹妹吵架三天了，想和好又說不出口。'}
 ];
-const TRAVELER={n:'無名旅人',want:'hidden',h:'想要沒人喝過的藥',say:'雨天總讓人想起被忘掉的事。有沒有一瓶……從來沒有人喝過的藥？'};
-const custOf=n=>n===LURECUST.n?LURECUST:COMBO.find(x=>x.n===n)?COMBO.find(x=>x.n===n):n==='無名旅人'?TRAVELER:n==='午夜的客人'?MIDNIGHT:n==='常客'?myCust():CUST.find(x=>x.n===n);
+/* 無名旅人（命運之輪）v0.66.59 使用者 12-14：「讓命運之輪帶來奇遇，而不是考試」。
+   需求依魔藥學等級：Lv1–3 指定主屬性＋明確配方提示；Lv4–5 主副屬性；Lv6–9 指定魔藥＋至少 ★★；Lv10+ 隱藏配方。
+   謝禮 = 一般客人 ×1.8（有保底、不受每日收入遞減），再一定送一份小禮物（配方線索／稀有材料／小收藏），偶爾說一段旅途的故事。不算每日客人名額，拒絕不扣任何東西。 */
+const TRAV={mult:1.8,min:[0,60,90,130,200],lore:.45,
+  t1:{calm:{say:'走了好遠的路呢……有沒有一瓶能讓人稍微放鬆的藥？',hint:'平靜屬性的魔藥應該就可以了。這個人身上有種奇怪的味道……<br>像<b>安眠藥水</b>就行：月蘿蔔＋雲高麗，火候選月光冷萃。',pl:'cloud'},
+      heal:{say:'路上被荊棘勾了一下，不要緊……有沒有能擦一擦的藥？',hint:'療癒屬性的就可以了。放<b>貓尾香草</b>，隨便選一種火候攪一攪就好。',pl:'cat'},
+      vigor:{say:'還有好長的路要走呢。有沒有一瓶，能讓腳步輕一點的藥？',hint:'活力屬性的就可以了。放<b>星星番茄</b>，火候選龍焰加熱。',pl:'star'}},
+  t2ids:['sleep','energy','brave','dream','smile'],
+  say:{2:'旅途還很長。有沒有一瓶……同時有兩種感覺的藥？',3:'我只在路過的時候，喝做得最好的藥。麻煩你做得仔細一點。',4:'雨天總讓人想起被忘掉的事。有沒有一瓶……從來沒有人喝過的藥？'},
+  thanks:'謝謝你。對了，這個是我在旅途中發現的，也許你用得上。',
+  lore:['這間小屋以前也有人住過。那個人調的藥，聞起來跟你的有一點像。','我走過很多地方。有些村莊的名字，我寫在本子上，隔天就讀不出來了。','窗邊那隻白貓……我好像在很久以前的哪裡見過。','路上有一間麵包店，聞起來很香，可是我怎麼樣都走不到門口。','我也忘了自己叫什麼名字。不過沒關係，路還記得我。'],
+  mats:['tr_dew','tr_wist','tr_moon','tr_star','tr_bfly','tr_spore']};
+function travTier(){const l=skLv('alc');return l>=10?4:l>=6?3:l>=4?2:1}
+function travCust(){
+  if(!S.trav||S.trav.day!==S.day){const tier=travTier(),t={day:S.day,tier};
+    if(tier===1){const has=a=>Object.entries(S.pots||{}).some(([k,n])=>n>0&&potAttrs(k.split(':')[0])[0]===a),inv=a=>(S.inv[TRAV.t1[a].pl]||0)>0;
+      const ks=Object.keys(TRAV.t1);t.main=ks.find(has)||ks.find(inv)||'calm'}
+    else if(tier<4)t.id=pick(TRAV.t2ids);
+    S.trav=t}
+  const t=S.trav,b={n:'無名旅人',trv:t.tier};
+  if(t.tier===1){const d=TRAV.t1[t.main];return Object.assign(b,{want:'attr',main:t.main,h:`想要${ATTR[t.main]}的藥`,say:d.say,hint:d.hint})}
+  if(t.tier===2){const p=POTIONS[t.id];return Object.assign(b,{want:'combo',main:p.k[0],sub:p.k[1],h:`${ATTR[p.k[0]]}＋${ATTR[p.k[1]]}`,say:TRAV.say[2],hint:`主屬性${ATTR[p.k[0]]}、副屬性${ATTR[p.k[1]]}。像「${p.n}」就剛好。`})}
+  if(t.tier===3){const p=POTIONS[t.id];return Object.assign(b,{want:t.id,minSt:2,h:`要${p.n}（★★ 以上）`,say:TRAV.say[3],hint:`他要「${p.n}」，而且至少要 ★★。`})}
+  return Object.assign(b,{want:'hidden',h:'想要沒人喝過的藥',say:TRAV.say[4],hint:'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。'});
+}
+/* 旅人的謝禮：一定有一份（配方線索優先），回傳說明文字 */
+function travGift(){
+  const hk=Object.keys(HINTS).find(k=>!S.found[k]&&!S.hints[k]);
+  const cols=Object.keys(TREASURE).filter(n=>TREASURE[n].u==='col'&&!S.souv[n]);
+  const r=Math.random();
+  if(hk&&r<.5){S.hints[hk]=1;return `✧ 額外獲得一份魔藥配方線索：「${HINTS[hk]}」<br><small>（記在魔法書的「夢與記憶」）</small>`}
+  if(cols.length&&r>.8){const n=pick(cols);S.souv[n]=(S.souv[n]||0)+1;return `✧ 額外獲得一件異世界的小收藏：${trIc(n,22)} ${n}<br><small>（放進旅行寶物集了）</small>`}
+  const k=pick(TRAV.mats),m=TRMAT[k];S.souv[m.n]=(S.souv[m.n]||0)+1;return `✧ 額外獲得稀有材料：${trIc(m.n,22)} ${m.n}<br><small>（可以放進實驗桌）</small>`}
+const custOf=n=>n===LURECUST.n?LURECUST:COMBO.find(x=>x.n===n)?COMBO.find(x=>x.n===n):n==='無名旅人'?travCust():n==='午夜的客人'?MIDNIGHT:n==='常客'?myCust():CUST.find(x=>x.n===n);
 /* 複合屬性需求（user 2026-12-13 第二階段第一步）：主屬性＋副屬性，任何主副屬性對的魔藥都可以（命名、分支、自創）。 */
 const COMBOCFG={chance:.5,minBrew:5,bonus:1.2,near:.7};
 const COMBO=[
@@ -2553,11 +2585,11 @@ function todaysCustomers(){
 /* ---------- v0.60 接待客人：推薦魔藥優先、其他收合、選好再交付 ---------- */
 function doorList(){const list=todaysCustomers();if(rareOn('midnight')&&S.phase===2&&!list.includes('午夜的客人'))list.unshift('午夜的客人');return list}
 function custFit(c,key){const [id]=key.split(':');if(tutHeal(c,id))return 'right';const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
-  const right=cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
+  const right=c.want==='attr'?pa[0]===c.main&&!!pa[0]:c.minSt&&+key.split(':')[1]<c.minSt?false:cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&(cNear||(wk&&fd&&fd.top===wk[0]));return right?'right':near?'near':''}
-function custReq(c){if(c.want==='combo')return [c.main,c.sub];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
+function custReq(c){if(c.want==='combo')return [c.main,c.sub];if(c.want==='attr')return [c.main,null];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
 function reqChips(c){const r=custReq(c);return r?`<div class="reqc"><span>${asym(r[0],18)}<b>${ATTR[r[0]]}</b><small>主屬性</small></span>${r[1]?`<span>${asym(r[1],18)}<b>${ATTR[r[1]]}</b><small>副屬性</small></span>`:''}</div>`:''}
-function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，火候選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '這次你自己試試看。放<b>貓尾香草</b>（療癒的植物），隨便選一種火候攪拌就好，只要有療癒的感覺，他就會收下。';return c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
+function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，火候選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '這次你自己試試看。放<b>貓尾香草</b>（療癒的植物），隨便選一種火候攪拌就好，只要有療癒的感覺，他就會收下。';return c.trv?c.hint:c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
 function openDoor(){
   if(!S.fixed[0]){say('白貓','「先別急著開店，你連一瓶魔藥都還沒有。」');return}
   const list=doorList();
@@ -2571,7 +2603,7 @@ function openDoor(){
   let pickK=rec.length?rec[0][0]:null,showO=!!openDoor.showO;openDoor.showO=false;
   const row=([k,n])=>{const st=+k.split(':')[1],f=custFit(c,k),t=potTier(k);return `<button class="item dpot ${k===pickK?'on':''}" data-pk="${k}">${potIcon(k.split(':')[0],38)}<div class="t"><b>${potName(k)} ×${n}</b>${f==='right'?`<small class="cfit">✓ ${c.want==='combo'?'主副屬性皆符合':c.want==='any'?'都可以':'正是他要的'}</small>`:f==='near'?'<small class="cnear">主屬性對了・謝禮少一點</small>':''}</div><span class="stars">${'★'.repeat(st)}</span></button>`};
   const tm=tutOn();
-  openSheet(`${tm?'':repBar()}<h2>${c.n}</h2><p>${line}</p>
+  openSheet(`${tm?'':repBar()}${c.trv?'<p class="sub" style="margin:6px 0 -6px;letter-spacing:2px">✦ 神祕訪客・命運之輪</p>':''}<h2>${c.n}</h2><p>${line}</p>
   <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${tm&&c.n==='瑪莉奶奶'?'':reqChips(c)}<p>「${custHint(c)}」</p></div>
   ${rec.length?`<h3 class="dh">適合這位客人的魔藥 <small>${rec.length} 種符合</small></h3><div class="list">${rec.map(row).join('')}</div>`:
    `<div class="dnone"><b>${cn} 想了一下……</b><p>「你的背包裡好像沒有適合的魔藥。要不要先去做一瓶？」</p><button class="btn" id="tolab">前往實驗桌</button><small>客人會在這裡等你。</small></div>`}
@@ -2595,26 +2627,28 @@ function labReqBind(){const b=$('toCust');if(b)b.onclick=()=>{openDoor()}}
 function give(c,key){
   const [id,st]=key.split(':');const stars=+st;
   const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
-  const right=tutHeal(c,id)||(cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want);
+  if(c.minSt&&stars<c.minSt&&id===c.want){say(c.n,`「藥是對的……不過我想要做得更好一點的，至少 ${'★'.repeat(c.minSt)}。」`);return}
+  const right=tutHeal(c,id)||(c.want==='attr'?pa[0]===c.main&&!!pa[0]:cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want);
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=cNear||(!right&&wk&&fd&&fd.top===wk[0]);
   if(!right&&!near){say(c.n,'「嗯……好像不是我需要的。」');toast('對方搖了搖頭');return}
   const base=potDef(id).p;
   let pay=Math.round(base*(1+.5*(stars-1))*2*(near?(cmb?COMBOCFG.near:.7):1)*(cExact?COMBOCFG.bonus:1));
   const prem=PERFCFG.prem[potTier(key)]||0;if(prem)pay=Math.round(pay*(1+prem));
   if(cExact){track('combo');fst('combo',{n:c.n,pot:potName(key)})}
-  if(c.want==='hidden')pay=200;
+  if(c.trv)pay=Math.max(TRAV.min[c.trv]||60,Math.round(pay*TRAV.mult));
   if(c.want==='midnight')pay=150;
   if(fx('whitecat'))pay=Math.round(pay*1.3);
   if(fx('hermit'))pay=Math.round(pay*1.5);
-  const fullPay=pay,capped=(econDay().earn||0)>=ECON.softCap;pay=econCust(pay);const late=pay<fullPay?(capped?2:1):0;
+  const fullPay=pay,capped=(econDay().earn||0)>=ECON.softCap;if(!c.trv)pay=econCust(pay);const late=pay<fullPay?(capped?2:1):0;
   if(S.my&&S.my[id])S.my[id].sold=(S.my[id].sold||0)+1;
   S.labFor=null;S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
-  {const G=REPCFG.gain,tr=potTier(key);let rp=right?G.right:G.near,why=[];if(cExact){rp+=G.combo;why.push('主副屬性都對')}if(tr&&right){rp+=G.tier[tr];why.push(PERFCFG.tierN[tr])}if(c.want==='hidden'||c.want==='midnight'){rp+=G.rare;why.push('特別的客人')}if(S.custN[c.n]===3){rp+=G.regular;why.push(c.n+'成了熟客')}repGain(rp,why.join('、'))}
+  {const G=REPCFG.gain,tr=potTier(key);let rp=right?G.right:G.near,why=[];if(cExact){rp+=G.combo;why.push('主副屬性都對')}if(tr&&right){rp+=G.tier[tr];why.push(PERFCFG.tierN[tr])}if(c.trv||c.want==='midnight'){rp+=G.rare;why.push('特別的客人')}if(S.custN[c.n]===3){rp+=G.regular;why.push(c.n+'成了熟客')}repGain(rp,why.join('、'))}
   if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>toast(`收藏家多送了 ◆ ${g} 魔晶石當謝禮`),800)}
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
+  const tg=c.trv?travGift():'',tl=c.trv&&Math.random()<TRAV.lore?pick(TRAV.lore):'';if(c.trv)skGain('alc',10);
   gainExp(12);save();closeSheet();
-  if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
+  if(c.trv)say(c.n,`「${TRAV.thanks}」<br>得到 <b class="gold">${pay} 金幣</b>。<br>${tg}${tl?`<br><br><i>臨走前，旅人回頭說：「${tl}」</i>`:''}`);else if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
   if(S.fixed[1]&&!S.fixed[2]&&S.sold>=TUTN)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
 }
 
