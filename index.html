@@ -1214,7 +1214,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.79'};
+const BUILD={devAllowed:true,ver:'v0.65.80'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3087,11 +3087,11 @@ function rareDone(){S.journal.rareDone=true;gainExp(20);save()}
 /* 稀有任務：逃跑的角角菇 */
 function openRunaway(){
   const j=S.journal;if(!j.run)j.run={target:rnd(9),tried:[]};const d=j.run;
-  const spots=[['🌳','大樹下'],['🪣','水桶旁'],['⛲','噴水池'],['🧺','籃子裡'],['🏮','燈籠下'],['🌼','花叢'],['📮','郵筒後'],['🪵','柴堆'],['🚲','腳踏車邊']];
+  const spots=[['🌳','大樹下','tree'],['🪣','水桶旁','bucket'],['⛲','噴水池','fountain'],['🧺','籃子裡','basket'],['🏮','燈籠下','lantern'],['🌼','花叢','flowers'],['📮','郵筒後','postbox'],['🪵','柴堆','woodpile'],['🚲','腳踏車邊','bicycle']];
   const last=d.tried[d.tried.length-1];
   let hint='小鎮好熱鬧。角角菇會躲在哪裡呢？';
   if(last!=null){const dx=d.target%3-last%3,dy=((d.target/3)|0)-((last/3)|0);hint=`那裡沒有……地上有小小的腳印，往${(dx<0?'左':dx>0?'右':'')+(dy<0?'上':dy>0?'下':'')}邊去了。`}
-  openSheet(`<h2>逃跑的角角菇</h2><p class="sub">${hint}</p><div class="grid">${spots.map(([e,n],i)=>`<button class="tile" data-sp="${i}" ${d.tried.includes(i)?'disabled':''} style="min-height:80px;justify-content:center"><span style="font-size:30px">${e}</span><small>${n}</small></button>`).join('')}</div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">先回家</button></p>`);
+  openSheet(`<h2>逃跑的角角菇</h2><p class="sub">${hint}</p><div class="grid">${spots.map(([e,n,k],i)=>`<button class="tile" data-sp="${i}" ${d.tried.includes(i)?'disabled':''} style="min-height:80px;justify-content:center"><span style="font-size:30px">${ic2(k,48)||e}</span><small>${n}</small></button>`).join('')}</div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">先回家</button></p>`);
   $('panel').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sp;
     if(i===d.target){b.classList.add('got');b.innerHTML=`<span style="font-size:30px">${USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🍄'}</span><small>找到了！</small>`;rareDone();const rw={seeds:{kaku:3},gems:1};giveReward(rw);save();
       setTimeout(()=>openSheet(`<h2>找到了！</h2><p>角角菇被你抓到的時候，還在原地踏步。回到花園後，牠抖了抖菇傘，留下幾包會發光的種子，就安心地睡著了。</p>${lootHtml(rw)}<p style="margin-top:14px"><button class="btn" onclick="window.__close()">回家</button></p>`),500)}
@@ -4453,7 +4453,7 @@ const SKILL={
     unl:['','自由研究：每種新組合都寫進實驗筆記','放材料時可以預覽鍋子裡的屬性','實驗桌升級：多 1 格材料和「雲霧蒸餾」','3★ 魔藥可以送給客人，換稀有種子','替沒有名字的配方取名，變成你的招牌','進階萃取技法','材料屬性轉化','特殊條件魔藥','傳說配方研究','自創專屬魔藥技法']},
   tiers:[[1,'學徒階段','學習基礎操作，累積經驗就能升級'],[4,'職人階段','開始研究、創造與培育'],[7,'專家階段','進階工具、特殊空間、稀有材料'],[10,'大師階段','完成大師作品，取得稱號與證書']],
   trial:[5,10],
-  future:[['經營學','🏪','交易、委託','店面擴建與熟客'],['冒險學','🧭','探索、挑戰','新區域與探索能力'],['星象學','🔭','觀測、研究','天象預測'],['調香學','🌸','香氣創作','香水工坊'],['琉璃工藝','🔮','藝術製作','琉璃工坊']],
+  future:[['經營學','s_shop','交易、委託','店面擴建與熟客'],['冒險學','s_adventure','探索、挑戰','新區域與探索能力'],['星象學','s_astro','觀測、研究','天象預測'],['調香學','s_scent','香氣創作','香水工坊'],['琉璃工藝','s_glass','藝術製作','琉璃工坊']],
   up:{garden:{n:'花圃擴建',sk:'bot',lv:3,g:1500,d:'+2 格花圃，和 1 個育苗床（變異植物種在這裡，收成後會自己再長一次）'},
       lab:{n:'實驗桌升級',sk:'alc',lv:3,g:2000,d:'鍋子多 1 格材料，多一種手法「雲霧蒸餾」（每種屬性 −1）'}},
   mutChance:[0,0,.12,.15,.18,.2],         /* 依植物學等級，每次採收 */
@@ -4644,9 +4644,9 @@ function openGrowth(s,back){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp;
   openSheet(`<div class="labhd"><h2>${skIc(d)} ${d.n}・成長手札</h2><button class="btn ghost sm" id="gback">返回</button></div>
   <p class="sub">現在：<b style="color:var(--gold)">Lv${l}「${d.t[l]}」</b>・經驗 ${x}<br>怎麼練：${d.how}</p>
   <div class="grw">${d.t.slice(1).map((t,i)=>{const lv=i+1,st=lv<=l?'on':lv<=SKILL.max?'next':'fut',tr=SKILL.tiers.find(x=>x[0]===lv);
-    return `${tr?`<div class="gtier"><b>${tr[1]}</b><small>${tr[2]}</small></div>`:''}<div class="gl ${st}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${d.unl[lv]}${SKILL.trial.includes(lv)?'<br>🎓 之後會加入專業試煉'+(lv===10?'，通過可得大師證書':''):''}${Object.entries(SKILL.up).filter(([k,u])=>u.sk===s&&u.lv===lv).map(([k,u])=>`（${u.g.toLocaleString()} G${hasUp(k)?'・已完成':''}）`).join('')}</small></div><em>${lv<=l?'✦':st==='next'?`${SKILL.need[i]} EXP`:'之後開放'}</em></div>`}).join('')}</div>
+    return `${tr?`<div class="gtier"><b>${tr[1]}</b><small>${tr[2]}</small></div>`:''}<div class="gl ${st}"><span class="gn">Lv${lv}</span><div><b>${t}</b><small>${d.unl[lv]}${SKILL.trial.includes(lv)?'<br>'+(ic2('s_trial',18)||'🎓')+' 之後會加入專業試煉'+(lv===10?'，通過可得大師證書':''):''}${Object.entries(SKILL.up).filter(([k,u])=>u.sk===s&&u.lv===lv).map(([k,u])=>`（${u.g.toLocaleString()} G${hasUp(k)?'・已完成':''}）`).join('')}</small></div><em>${lv<=l?'✦':st==='next'?`${SKILL.need[i]} EXP`:'之後開放'}</em></div>`}).join('')}</div>
   <h2 style="margin-top:14px;font-size:18px">其他專業</h2><div class="grw">${[s==='bot'?'alc':'bot'].map(o=>`<button class="gl on" data-go="${o}" style="width:100%;text-align:left;color:inherit;background:none"><span class="gn">${skIc(SKILL[o])}</span><div><b>${SKILL[o].n} Lv${skLv(o)}</b><small>${SKILL[o].t[skLv(o)]}</small></div><em>›</em></button>`).join('')}
-  ${SKILL.future.map(f=>`<div class="gl fut"><span class="gn">${f[1]}</span><div><b>${f[0]}</b><small>${f[2]} → ${f[3]}</small></div><em>之後開放</em></div>`).join('')}</div>`);
+  ${SKILL.future.map(f=>`<div class="gl fut"><span class="gn">${ic2(f[1],30)||({s_shop:'🏪',s_adventure:'🧭',s_astro:'🔭',s_scent:'🌸',s_glass:'🔮'})[f[1]]}</span><div><b>${f[0]}</b><small>${f[2]} → ${f[3]}</small></div><em>之後開放</em></div>`).join('')}</div>`);
   $('gback').onclick=()=>back?back():closeSheet();$('panel').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.go,back))}
 function buyUp(k,back){const u=SKILL.up[k];if(hasUp(k)||skLv(u.sk)<u.lv||S.gold<u.g)return;
   S.gold-=u.g;glOut('upgrade',u.g);
@@ -5854,6 +5854,8 @@ const RULES={
 let RULESNOW=null,rulesShowing=false;
 const RULE_SP='tap match memory look glow reverse steps turn reach seal herb mush_good mush_bad secret taketurns diagonal paint bigjump wave grow sink careful sniff hot noback hold release alert thorn ears yarn butterfly hide shuffle fish chase goal win lose nofail'.split(' ');
 const RULE_IMG={'👆':'tap','✅':'match','🧠':'memory','👀':'look','✨':'glow','🔄':'reverse','🔢':'steps','➡️':'turn','➡':'turn','💡':'reach','📜':'seal','🌿':'herb','🍄':'mush_good','☠️':'mush_bad','☠':'mush_bad','🤫':'secret','🔁':'taketurns','↗️':'diagonal','↗':'diagonal','🎨':'paint','⤴️':'bigjump','⤴':'bigjump','🌊':'wave','🌱':'grow','🫧':'sink','🍃':'careful','👃':'sniff','🔥':'hot','🚫':'noback','✋':'hold','👇':'release','❗':'alert','🌵':'thorn','👂':'ears','🧶':'yarn','🦋':'butterfly','🐈':'hide','🔀':'shuffle','🐟':'fish','🐱':'chase','🎯':'goal','🏆':'win','💔':'lose','🌼':'nofail'};
+const IC2='tree bucket fountain basket lantern flowers postbox woodpile bicycle s_shop s_adventure s_astro s_scent s_glass s_trial'.split(' ');
+const ic2=(k,z)=>{const n=IC2.indexOf(k);if(!USE_ART||n<0)return null;z=z||28;return `<i class="ic2" style="display:inline-block;vertical-align:middle;width:${z}px;height:${z}px;background:url(assets/icons2_v1.webp) no-repeat;background-size:${z*6}px auto;background-position:${-(n%6)*z}px ${-Math.floor(n/6)*z}px"></i>`};
 const ruleIc=(i,sz)=>{const k=USE_ART&&RULE_IMG[i];if(!k)return i;const n=RULE_SP.indexOf(k),z=sz||28;return `<i class="rimg" style="width:${z}px;height:${z}px;background-size:${z*6}px auto;background-position:${-(n%6)*z}px ${-Math.floor(n/6)*z}px"></i>`};
 function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]&&!CH[id].noFail&&!CH[id].luck;
   return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
