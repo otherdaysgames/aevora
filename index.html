@@ -1180,7 +1180,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.42'};
+const BUILD={devAllowed:true,ver:'v0.65.43'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2375,7 +2375,7 @@ function openGarden(){
   const hint0=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PL(gSeed).n}種子，點一塊空的泥土種下去。`:'先在下面選一包種子，再點空的泥土。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
   const hint=msg?`<b style="color:var(--gold)">✦ ${msg}</b>`:learn||!seeds.length?hint0:'';
   const tabs=[['plant','🌱','種植'],['cross','<img class="uism" src="assets/ui_cross.webp" alt="">','雜交'],['raise','<img class="uism" src="assets/ui_nurture.webp" alt="">','培育']];
-  openSheet(`<div class="gpaper"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()">🏠 回到小屋</button></div>
+  openSheet(`<div class="gpaper"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()"><img class="uism" src="assets/ui_home.webp" alt=""> 回到小屋</button></div>
   ${skBar('bot')}
   <div class="gtabs">${tabs.map(([k,i,n])=>`<button data-gt="${k}" class="${gTab===k?'on':''}">${i} ${n}</button>`).join('')}</div>
   ${gTab==='cross'?gardenCross():gTab==='raise'?gardenRaise():gardenPlant(seeds,hint)}</div>`);
