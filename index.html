@@ -1381,7 +1381,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.39'};
+const BUILD={devAllowed:true,ver:'v0.66.40'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6748,11 +6748,13 @@ function openCard(id,fromReturn){
 }
 function openAlbum(){
   const regs=Object.keys(TRAVEL).filter(r=>!TRAVEL[r].lock&&(!TRAVEL[r].hide||TRAVEL[r].unlock()));
-  const all=Object.keys(POSTCARDS).filter(id=>regs.includes(POSTCARDS[id].r)),got=all.filter(id=>S.cards[id]).length;
+  const spc=Object.keys(POSTCARDS).filter(id=>!TRAVEL[POSTCARDS[id].r]); // 旅行以外拿到的明信片（屋頂散步…）
+  const all=Object.keys(POSTCARDS).filter(id=>regs.includes(POSTCARDS[id].r)||spc.includes(id)),got=all.filter(id=>S.cards[id]).length;
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · MEMORIES</div><h2>白貓的旅行紀念冊</h2><p class="sub">已收藏的回憶 <b>${got} / ${all.length}</b></p></div>
   ${(()=>{const fv=all.filter(id=>(S.cards[id]||{}).fav);return fv.length?`<h3 class="albh">★ 最喜歡的明信片</h3><div class="albg">${fv.map(id=>`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`).join('')}</div>`:''})()}
   ${regs.map(r=>{const ids=all.filter(id=>POSTCARDS[id].r===r);return `<h3 class="albh">${USE_ART&&REGIMG[r]?`<img class="ie" src="assets/${REGIMG[r]}.webp" alt="">`:TRAVEL[r].stamp} ${TRAVEL[r].n} <small>${ids.filter(id=>S.cards[id]).length}/${ids.length}</small></h3>
   <div class="albg">${ids.map(id=>S.cards[id]?`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`:`<div class="albc none"><div class="pcard"><div class="pcart"><span>？</span></div><div class="pctxt"><b>尚未發現的回憶</b><small>「${POSTCARDS[id].hint}」</small></div></div></div>`).join('')}</div>`}).join('')}
+  ${spc.length?`<h3 class="albh">✦ 特別的回憶 <small>${spc.filter(id=>S.cards[id]).length}/${spc.length}</small></h3><div class="albg">${spc.map(id=>S.cards[id]?`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`:`<div class="albc none"><div class="pcard"><div class="pcart"><span>？</span></div><div class="pctxt"><b>尚未發現的回憶</b><small>「${POSTCARDS[id].hint}」</small></div></div></div>`).join('')}</div>`:''}
   <div class="row"><button class="btn" id="trs">🧺 旅行寶物集</button><button class="btn ghost" id="tv">旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
   $('panel').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openCard(b.dataset.pc));
   $('tv').onclick=openTravel;$('trs').onclick=()=>openTreasure(openAlbum);
