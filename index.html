@@ -1079,11 +1079,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 #toast .tsic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
 .mspr{display:block;width:52px;height:52px;background:url(assets/mush_v1.webp) 0 0/200% 500% no-repeat}
 .dreamv{position:relative;height:260px;margin:0 -6px 6px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#fffdf8 0,#efe4f7 38%,#e2d6f0 62%,#f5efe4 100%)}
-.dreamv .dimg{position:absolute;left:50%;top:50%;width:230px;height:230px;object-fit:contain;margin:-115px 0 0 -115px;filter:drop-shadow(0 8px 18px #6a5a8a33);animation:dreamin 1.6s ease-out both,dfloat 5s ease-in-out 1.6s infinite alternate}
-.dmist{position:absolute;left:-30%;top:60%;width:90%;height:45%;border-radius:50%;background:radial-gradient(#ffffffd0,#fff0 70%);filter:blur(6px);animation:dmist 9s ease-in-out infinite alternate;z-index:2;pointer-events:none}
+.dreamv .dimg{position:absolute;left:50%;top:50%;width:230px;height:230px;object-fit:contain;margin:-115px 0 0 -115px;z-index:2;filter:blur(0) drop-shadow(0 8px 18px #6a5a8a33);animation:dreamin .9s ease-out both,dfloat 5s ease-in-out .9s infinite alternate}
+.dmist{position:absolute;left:-30%;top:60%;width:90%;height:45%;border-radius:50%;background:radial-gradient(#ffffffd0,#fff0 70%);filter:blur(6px);animation:dmist 9s ease-in-out infinite alternate;z-index:1;pointer-events:none}
 .dmist.b{left:40%;top:-8%;width:80%;height:40%;opacity:.8;animation-duration:11s;animation-direction:alternate-reverse}
 .dspk{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #f3e6ffcc;opacity:0;animation:dspk 2.4s ease-in-out infinite;z-index:3}
-@keyframes dreamin{0%{opacity:0;filter:blur(10px);transform:scale(.88)}100%{opacity:1;transform:none}}
+@keyframes dreamin{0%{opacity:0;filter:blur(8px) drop-shadow(0 8px 18px #6a5a8a33);transform:scale(.9)}100%{opacity:1;filter:blur(0) drop-shadow(0 8px 18px #6a5a8a33);transform:none}}
 @keyframes dfloat{from{transform:translateY(4px)}to{transform:translateY(-8px) rotate(.6deg)}}
 @keyframes dmist{from{transform:translateX(0)}to{transform:translateX(30%)}}
 @keyframes dspk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}
@@ -1389,7 +1389,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.43'};
+const BUILD={devAllowed:true,ver:'v0.66.44'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
