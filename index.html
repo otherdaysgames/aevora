@@ -1404,7 +1404,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.56'};
+const BUILD={devAllowed:true,ver:'v0.66.57'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2541,11 +2541,13 @@ function todaysCustomers(){
     // 每天第一位一定是簡單的委託（就算是魔藥大師，也可以只是順手調一瓶）
     {const ez=pool.filter(c=>CUSTCAP.easy.includes(c.want));const f=pick(ez);pool.splice(pool.indexOf(f),1);list.push(f.n)}
     for(let i=1;i<n;i++)list.push(pool.splice(rnd(pool.length),1)[0].n);
-    if(fx('wheel'))list.push('無名旅人');
+    if(fx('wheel')){list.push('無名旅人');S.wheelDay=S.day}
     if(n>=2&&S.brewed>=COMBOCFG.minBrew&&S.fixed[2]&&Math.random()<COMBOCFG.chance)list.splice(1+rnd(list.length),0,pick(COMBO).n);
     const myk=Object.keys(S.my||{});if(skLv('alc')>=5&&myk.length&&Math.random()<SKILL.myCust){S.myWant=pick(myk);list.push('常客')}
     S.cust=list;S.custDay=S.day;
   }
+  // 當天稍後才抽到命運之輪（例如新手教學剛結束）：神祕客人也要來
+  if(fx('wheel')&&S.wheelDay!==S.day&&!S.cust.includes('無名旅人')){S.cust.push('無名旅人');S.wheelDay=S.day}
   return S.cust;
 }
 /* ---------- v0.60 接待客人：推薦魔藥優先、其他收合、選好再交付 ---------- */
