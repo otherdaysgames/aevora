@@ -1074,7 +1074,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .tofsteps{display:flex;justify-content:center;gap:3px;font-size:10.5px;color:#cbb79a;margin-bottom:4px}.tofsteps span{padding:1px 5px;border-radius:8px}.tofsteps span.on{background:#D9B778;color:#3f2e22;font-weight:700}
 .rulesq{float:right;margin:-4px 0 4px 8px;padding:2px 10px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c;font-family:inherit}
 .rgoal{font-size:19px;font-weight:700;text-align:center;margin:6px 0 10px;color:#3f2e22}
-.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}.rturn .rimg{display:inline-block;vertical-align:-4px;margin:0 3px 0 0}.rimg{display:block;margin:0 auto;background:url(assets/rules_v2.webp) no-repeat;font-style:normal}.rchip{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.3}.rchip span{display:block;font-size:24px;margin-bottom:2px}
+.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}.rturn .rimg,.rgoal .rimg,.rwl .rimg{display:inline-block;vertical-align:-4px;margin:0 3px 0 0}.rimg{display:block;margin:0 auto;background:url(assets/rules_v3.webp) no-repeat;font-style:normal}.rchip{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.3}.rchip span{display:block;font-size:24px;margin-bottom:2px}
 .rturn{text-align:center;font-size:13px;background:#efe3c8;border-radius:10px;padding:5px 8px;margin:-4px 0 8px}.rchip b{display:block;font-size:13px}.rchip small{display:block;font-size:11px;color:#6b5440;margin-top:2px;line-height:1.35}.rtip{font-size:12.5px;background:#fff7df;border:1px dashed #d9b778;border-radius:10px;padding:6px 8px;margin-top:8px}
 .btn.autogo{position:relative;overflow:hidden}.btn.autogo::after{content:'';position:absolute;left:0;bottom:0;height:3px;background:#fff8;animation:autogo 1.5s linear forwards}@keyframes autogo{from{width:0}to{width:100%}}
 .rwl{display:flex;gap:6px;margin:10px 0}.rwl span{flex:1;background:#fbf6ec;border-radius:10px;padding:6px;text-align:center;font-size:13px}
@@ -1214,7 +1214,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.78'};
+const BUILD={devAllowed:true,ver:'v0.65.79'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2436,7 +2436,7 @@ function openGarden(){
   const learn=(S.gPlant??(S.day>1?3:0))<3,msg=gMsg;gMsg='';
   const hint0=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PL(gSeed).n}種子，點一塊空的泥土種下去。`:'先在下面選一包種子，再點空的泥土。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
   const hint=msg?`<b style="color:var(--gold)">✦ ${msg}</b>`:learn||!seeds.length?hint0:'';
-  const tabs=[['plant','🌱','種植'],['cross','<img class="uism" src="assets/ui_cross.webp" alt="">','雜交'],['raise','<img class="uism" src="assets/ui_nurture.webp" alt="">','培育']];
+  const tabs=[['plant',USE_ART?'<img class="uism" src="assets/garden_sprout.webp" alt="">':'🌱','種植'],['cross','<img class="uism" src="assets/ui_cross.webp" alt="">','雜交'],['raise','<img class="uism" src="assets/ui_nurture.webp" alt="">','培育']];
   openSheet(`<div class="gpaper"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()"><img class="uism" src="assets/ui_home.webp" alt=""> 回到小屋</button></div>
   ${skBar('bot')}
   <div class="gtabs">${tabs.map(([k,i,n])=>`<button data-gt="${k}" class="${gTab===k?'on':''}">${i} ${n}</button>`).join('')}</div>
@@ -5852,12 +5852,12 @@ const RULES={
   fish:{g:"陪白貓撈魚",k:[["👆", "點水面"], ["🐟", "影子大有料"]],w:"撈越多越好",l:""}
 };
 let RULESNOW=null,rulesShowing=false;
-const RULE_SP='tap match memory look glow reverse steps turn reach seal herb mush_good mush_bad secret taketurns diagonal paint bigjump wave grow sink careful sniff hot noback hold release alert thorn ears yarn butterfly hide shuffle fish chase'.split(' ');
-const RULE_IMG={'👆':'tap','✅':'match','🧠':'memory','👀':'look','✨':'glow','🔄':'reverse','🔢':'steps','➡️':'turn','➡':'turn','💡':'reach','📜':'seal','🌿':'herb','🍄':'mush_good','☠️':'mush_bad','☠':'mush_bad','🤫':'secret','🔁':'taketurns','↗️':'diagonal','↗':'diagonal','🎨':'paint','⤴️':'bigjump','⤴':'bigjump','🌊':'wave','🌱':'grow','🫧':'sink','🍃':'careful','👃':'sniff','🔥':'hot','🚫':'noback','✋':'hold','👇':'release','❗':'alert','🌵':'thorn','👂':'ears','🧶':'yarn','🦋':'butterfly','🐈':'hide','🔀':'shuffle','🐟':'fish','🐱':'chase'};
+const RULE_SP='tap match memory look glow reverse steps turn reach seal herb mush_good mush_bad secret taketurns diagonal paint bigjump wave grow sink careful sniff hot noback hold release alert thorn ears yarn butterfly hide shuffle fish chase goal win lose nofail'.split(' ');
+const RULE_IMG={'👆':'tap','✅':'match','🧠':'memory','👀':'look','✨':'glow','🔄':'reverse','🔢':'steps','➡️':'turn','➡':'turn','💡':'reach','📜':'seal','🌿':'herb','🍄':'mush_good','☠️':'mush_bad','☠':'mush_bad','🤫':'secret','🔁':'taketurns','↗️':'diagonal','↗':'diagonal','🎨':'paint','⤴️':'bigjump','⤴':'bigjump','🌊':'wave','🌱':'grow','🫧':'sink','🍃':'careful','👃':'sniff','🔥':'hot','🚫':'noback','✋':'hold','👇':'release','❗':'alert','🌵':'thorn','👂':'ears','🧶':'yarn','🦋':'butterfly','🐈':'hide','🔀':'shuffle','🐟':'fish','🐱':'chase','🎯':'goal','🏆':'win','💔':'lose','🌼':'nofail'};
 const ruleIc=(i,sz)=>{const k=USE_ART&&RULE_IMG[i];if(!k)return i;const n=RULE_SP.indexOf(k),z=sz||28;return `<i class="rimg" style="width:${z}px;height:${z}px;background-size:${z*6}px auto;background-position:${-(n%6)*z}px ${-Math.floor(n/6)*z}px"></i>`};
 function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]&&!CH[id].noFail&&!CH[id].luck;
-  return `<div class="rgoal">🎯 ${R.g}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
-  <div class="rwl"><span>🏆 ${R.w}</span>${R.l?`<span>💔 ${R.l}${cost?'（−1 冒險力）':''}</span>`:'<span>🌼 不會失敗</span>'}</div>
+  return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
+  <div class="rwl"><span>${ruleIc('🏆',20)} ${R.w}</span>${R.l?`<span>${ruleIc('💔',20)} ${R.l}${cost?'（−1 冒險力）':''}</span>`:`<span>${ruleIc('🌼',20)} 不會失敗</span>`}</div>
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
 function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
   S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]&&!always){RULESNOW=id;start();return}
@@ -6543,7 +6543,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   if(catTab==='album')body=`<p class="sub">牠旅行帶回來的明信片和寶物，都收在這裡。</p><div class="list"><button class="item" id="alb" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_album.webp" width="40" height="40" alt="">':'📮'}</span><div class="t"><b>旅行紀念冊</b><small>明信片 ${Object.keys(S.cards).length} 張</small></div></button>
     <button class="item" id="trs" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>旅行寶物集</b><small>寶物 ${Object.keys(TREASURE).filter(n=>S.souv[n]).length} / ${Object.keys(TREASURE).length}</small></div></button></div>`;
   openSheet(`<div class="chead"><button class="cclose" onclick="window.__close()" aria-label="關閉">✕</button><div class="catcard"><img src="${catImg(pose)}" alt=""><div><h2>${catNm()} <button class="btn ghost sm" id="cnre" style="vertical-align:middle">✎</button></h2>
-    <p class="sub">${catMood()}</p><p class="hearts">${heartTxt(hearts)} <small>親密度 Lv${bl}・🐾 ${S.paw}</small></p></div></div>
+    <p class="sub">${catMood()}</p><p class="hearts">${heartTxt(hearts)} <small>親密度 Lv${bl}・${USE_ART?'<img src="assets/ui_paw.webp" width="16" height="16" alt="" style="vertical-align:-3px">':'🐾'} ${S.paw}</small></p></div></div>
   <div class="ctabs">${Object.entries(T).map(([k,n])=>`<button class="${catTab===k?'on':''}" data-ct="${k}">${n}</button>`).join('')}</div></div><div class="cbody">${body}</div>
   ${DEV?'<p><button class="btn ghost" id="devres">［開發］加白貓資源</button></p>':''}`);
   $('panel').classList.add('catp');
