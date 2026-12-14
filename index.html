@@ -17,7 +17,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .cgtip{font-size:13px;color:var(--soft);margin:8px 2px 0;text-align:center}
 .cgstage.hide{background:radial-gradient(120% 60% at 50% 0,#fdf6dc 0,#e6efc6 40%,transparent 70%),linear-gradient(180deg,#eaf1d2 0,#cfe2ad 30%,#a9cf8c 60%,#8dbd76)}
 .hsground{inset:0;background:radial-gradient(60% 8% at 30% 92%,#0001,transparent),radial-gradient(50% 7% at 75% 70%,#0001,transparent)}
-.hspot{width:26%;transform:translate(-50%,-70%);cursor:pointer;display:flex;justify-content:center}.hspot .hsimg{width:100%;display:block;filter:drop-shadow(0 3px 3px #0002);transition:transform .2s}
+.hspot{width:34%;transform:translate(-50%,-70%);cursor:pointer;display:flex;justify-content:center}.hspot .hsimg{width:100%;display:block;filter:drop-shadow(0 3px 3px #0002);transition:transform .2s}
 .hspot.peeked .hsimg{opacity:.75;transform:scale(.94)}.hspot.rustle .hsimg{animation:hsr .45s}
 @keyframes hsr{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateX(-2px)}50%{transform:rotate(5deg) translateX(2px)}80%{transform:rotate(-3deg)}}
 .hsclue{position:absolute;left:0;top:-8%;width:100%;animation:cgin .25s;pointer-events:none}
@@ -1037,6 +1037,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes dmist{from{transform:translateX(0)}to{transform:translateX(30%)}}
 @keyframes dspk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.dreamv .dimg,.dmist,.dspk{animation:none;opacity:1}}
+.wrain line{animation:wrf .75s linear infinite}
+@keyframes wrf{from{transform:translateY(-34px)}to{transform:translateY(46px)}}
+.wdrop{animation:wdrop 9s ease-in infinite}
+@keyframes wdrop{0%{transform:translateY(-6px);opacity:0}12%{opacity:1}70%{transform:translateY(10px);opacity:1}100%{transform:translateY(26px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wrain line,.wdrop{animation:none}}
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
 .encart{position:relative;height:120px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--line)}
@@ -1330,7 +1335,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.23'};
+const BUILD={devAllowed:true,ver:'v0.66.25'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1643,6 +1648,10 @@ const ART={cardBack:'assets/card_back.webp',elder:'assets/elder_knowing.webp',bg
 const USE_ART=true;
 if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,...ART.obj.bottle,...ART.obj.collar,ART.obj.table[0],'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
 const TBL={x:109,y:157,w:170},CLR={x:111,b:158,w:37};
+function winRain(){const R=(a,b)=>a+Math.random()*(b-a);let st='',dr='';
+  for(let i=0;i<38;i++){const x=R(46,146),y=R(40,150),l=R(5,13),w=R(.35,.8).toFixed(2);st+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-l*.18).toFixed(1)}" y2="${(y+l).toFixed(1)}" stroke="#eef6ff" stroke-width="${w}" stroke-linecap="round" opacity="${R(.22,.6).toFixed(2)}" style="animation-duration:${R(.55,.95).toFixed(2)}s;animation-delay:${-R(0,1).toFixed(2)}s"/>`}
+  for(let i=0;i<8;i++){const x=R(56,134),y=R(66,128),r=R(.8,1.7);dr+=`<g class="wdrop" style="animation-duration:${R(7,13).toFixed(1)}s;animation-delay:${-R(0,10).toFixed(1)}s"><line x1="${x.toFixed(1)}" y1="${(y-r*5).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ffffff" stroke-width="${(r*.7).toFixed(2)}" stroke-linecap="round" opacity=".18"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#dfeefc" fill-opacity=".55" stroke="#ffffff" stroke-opacity=".7" stroke-width=".3"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.3).toFixed(2)}" fill="#fff" opacity=".85"/></g>`}
+  return `<defs><clipPath id="winclip"><circle cx="94" cy="104" r="47"/></clipPath></defs><g clip-path="url(#winclip)"><circle cx="94" cy="104" r="47" fill="#e6eef5" opacity=".1"/><g class="wrain">${st}</g>${dr}</g>`}
 function sceneSVG(){
   const night=S.phase>=2, f=S.fixed;
   const sky=night?['#141029','#2b2150']:S.rain?['#4c5a73','#7b88a3']:['#9fc6dc','#f3dfd2'];
@@ -1678,7 +1687,7 @@ function sceneSVG(){
   <image href="${bg}" x="0" y="0" width="360" height="280" preserveAspectRatio="none"/>
   ${roomLayers(night?'night':S.rain?'rain':'day')}
   ${furnBackSVG()}
-  ${S.rain&&!night?`<defs><clipPath id="winclip"><circle cx="90" cy="100" r="44"/></clipPath></defs><g class="rain" clip-path="url(#winclip)">${rain.replace(/x1="(\d+(\.\d+)?)" y1="(\d+)"/g,(m,x,_,y)=>`x1="${+x+10}" y1="${+y+36}"`).replace(/y2="(\d+)"/g,(m,y)=>`y2="${+y+36}"`)}</g>`:''}
+  ${S.rain&&!night?winRain():''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
   ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+22-319} ${shelfRow(2)-165})"><circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text><rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
   <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
@@ -4936,7 +4945,7 @@ const ELDER_ART={calm:'smile',laugh:'smile',smug:'smile',think:'knowing',tense:'
 const elderMood=()=>typeof tof!=='undefined'&&tof&&tof.live?tof.mood:typeof md!=='undefined'&&md&&md.live?md.mood:bj&&bj.mood;
 const elderPic=()=>{const mm=elderMood();if(USE_ART&&ART.elder)return `<div class="elderpic"><img src="${mm&&ELDER_ART[mm]?`assets/elder_${ELDER_ART[mm]}.webp`:ART.elder}" alt="蘑菇長老"></div>`;return `<div class="elderpic"><span>🍄</span><i>🃏</i>${mm?`<em class="emood">${ELDER_FACE[mm]||''}</em>`:''}</div>`};
 const SPK=k=>{if(!USE_ART)return {elder:'🍄',cat:'🐈',guard:'🍄',frog:'🐸'}[k]||'';if(k==='elder'){const mm=elderMood();return `<img class="spk" src="assets/spk_elder_${ELDER_ART[mm]||'smile'}.webp" alt="">`}if(k==='frog')return '<img class="spk" src="assets/fr_frog_face.webp" alt="">';return `<img class="spk" src="assets/spk_${k}.webp" alt="">`};
-const GROVE_IMG=['tr_acorn','hs_bush1','hs_mush1','tr_pebble','garden_sprout','fi_leaf','tr_clover','tr_daisy'];
+const GROVE_IMG=['tr_acorn','hs2_bush1','hs2_mush1','tr_pebble','garden_sprout','fi_leaf','tr_clover','tr_daisy'];
 const BJL={
   hitLow:['「再一張？嗯，合理。」','「慢慢來，牌不會跑。」','「嗯哼。」'],
   hitHigh:v=>[`「${v} 點還要？呵呵，老頭子欣賞你的膽子。」`,`「${v} 點……你確定？蘑菇都替你緊張了。」`],
@@ -6021,7 +6030,7 @@ sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
    點錯的地方有時會跑出青蛙、蝸牛，很少見的會是戴帽子的蘑菇獸（隱藏事件）。 */
 const HIDECFG={rounds:[{spots:5,clue:'ears',every:2400,show:1300},{spots:6,clue:'tail',every:2800,show:800},{spots:7,clue:'rustle',every:2600,show:450}],tries:3,
-  spotImg:['hs_bush1','hs_bush2','hs_bush3','hs_mush1','hs_mush2','hs_mush3'],critter:{frog:.3,snail:.3,beast:.08}};
+  spotImg:['hs2_bush1','hs2_bush2','hs2_bush3','hs2_mush1','hs2_mush2','hs2_mush3'],critter:{frog:.3,snail:.3,beast:.08}};
 const HIDEK={frog:{n:'青蛙',t:['「呱。」青蛙跳走了。','一隻青蛙瞪著你看。']},snail:{n:'蝸牛',t:['蝸牛慢慢縮回殼裡。','是一隻在睡午覺的蝸牛。']},beast:{n:'戴帽子的蘑菇獸',t:['一隻戴著花帽子的蘑菇獸，害羞地看著你！']}};
 CGEV.beast={i:USE_ART?'<img class="fic" src="assets/hs_beast.webp" alt="">':'🍄',n:'戴帽子的蘑菇獸',t:'牠從草叢裡探出頭，塞給你兩顆角角菇，然後一溜煙跑走了。（角角菇 +2）'};
 function cgHide(k){
@@ -6031,9 +6040,9 @@ function cgHide(k){
   cgSay('「我躲起來囉！數到三……」',1800);
   cgLater(()=>{catEl.style.opacity=0;cgLater(startRound,500)},1900);
   function layout(n){
-    const cols=n<=5?3:n<=6?3:4,pts=[];
+    const cols=3,pts=[];
     for(let i=0;i<n;i++){const r=(i/cols)|0,cI=i%cols,rowN=Math.min(cols,n-r*cols);
-      const x=(cI+.5)*(CG.W/rowN)+(Math.random()-.5)*18,y=170+r*(n>6?78:100)+(Math.random()-.5)*14;pts.push({x,y})}
+      const x=(cI+.5)*(CG.W/rowN)+(Math.random()-.5)*18,y=165+r*(n>6?82:105)+(Math.random()-.5)*14;pts.push({x,y})}
     return pts;
   }
   function startRound(){
@@ -6047,7 +6056,7 @@ function cgHide(k){
     if(critK){do{crit=(Math.random()*R.spots)|0}while(crit===catAt)}
     const bag=[];while(bag.length<pts.length)bag.push(...shuf(HIDECFG.spotImg.slice()));
     spots=pts.map((pt,i)=>{const img=bag[i];
-      const el=cgEl('hspot',`<img class="hsimg" src="assets/${img}.webp" alt="">`,pt.x,pt.y);el.style.width=(26*(.9+Math.random()*.2)).toFixed(1)+'%';el.style.zIndex=10+Math.round(pt.y/10);
+      const el=cgEl('hspot',`<img class="hsimg" src="assets/${img}.webp" alt="">`,pt.x,pt.y);el.style.width=(34*(.9+Math.random()*.2)).toFixed(1)+'%';el.style.zIndex=10+Math.round(pt.y/10);
       const sp={el,i,x:pt.x,y:pt.y,open:false,crit:i===crit?critK:null};el.onclick=e=>{e.stopPropagation();tap(sp)};return sp});
     busy=false;clue();
   }
@@ -6072,7 +6081,7 @@ function cgHide(k){
     catEl.style.transition='none';cgPos(catEl,sp.x,sp.y+10);catEl.style.zIndex=50;catEl.style.opacity=1;
     cgCat(ok?'laugh':'playful');
     cgSay(ok?pick(['「被你找到了！」','「哼，運氣不錯嘛。」','「你怎麼知道是這裡？」']):pick(['「我在這裡啦！」','「嘿嘿，找不到吧。」','「我躲得太好了。」']),1500);
-    if(ok)got.push({id:'kaku',n:'角角菇',ic:'<img class="fic" src="assets/hs_mush1.webp" alt="">'});
+    if(ok)got.push({id:'kaku',n:'角角菇',ic:'<img class="fic" src="assets/hs2_mush1.webp" alt="">'});
     cgLater(()=>{round++;if(round>=3){endHide();return}catEl.style.opacity=0;cgLater(startRound,450)},1700);
   }
   function endHide(){
