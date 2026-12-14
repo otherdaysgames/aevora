@@ -98,7 +98,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes formin{0%{transform:scale(.2) rotate(-40deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.12) rotate(6deg);opacity:1;filter:brightness(1.6)}100%{transform:none;filter:none}}
 @keyframes formbob{50%{transform:translateY(-6px)}}
 .formbadge{display:inline-block;margin:6px auto 0;padding:2px 12px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:13px;color:#5a3f2c}
-.runform{float:right;margin:-4px 0 4px 8px;padding:1px 10px;border-radius:10px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c}
+.runform img.rfi{height:20px;vertical-align:-5px;margin-right:3px}.runform{float:right;margin:-4px 0 4px 8px;padding:1px 10px;border-radius:10px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c}
 .formperk{color:#8a6a2a!important}
 .lampglow{animation:lampg 5s ease-in-out infinite}@keyframes lampg{50%{opacity:.75}}.lampmote{opacity:0;animation:fxmote 4s ease-in-out infinite}
 .wfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
@@ -672,7 +672,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 @keyframes bob{50%{transform:scaleY(.93)}}
 @media (prefers-reduced-motion:reduce){.tf.here,.bob{animation:none}}
 .bosstalk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:14px;background:#fffaf0;color:#3f2e22;border:1px solid var(--line)}
-.bosstalk span{font-size:30px;line-height:1}.bosstalk p{margin:0}
+.bosstalk span{font-size:30px;line-height:1}.bosstalk>span{flex:none}.bosstalk span img.spk{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#f3ead8;border:1px solid #e2d3b6;display:block}.gspot img.gsi{width:70%;height:70%;object-fit:contain;pointer-events:none}.bosstalk p{margin:0}
 .bigstars{text-align:center;margin:4px 0 8px;font-size:40px;letter-spacing:6px;line-height:1}
 .bigstars span{color:#d6bf9a;display:inline-block}
 .bigstars span.on{color:var(--gold);text-shadow:0 0 14px #d9b778aa;animation:starin .5s backwards cubic-bezier(.3,1.7,.5,1)}
@@ -1104,7 +1104,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .spc.op{background:#D9B778}.spc.oe{background:#B9AED9}.spc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.spc.sel{box-shadow:inset 0 0 0 3px #3f2e22}
 .spc.last::after{content:'';position:absolute;inset:3px;border-radius:6px;border:2px dashed rgba(63,46,34,.35)}
 @keyframes sptg{to{box-shadow:inset 0 0 0 3px #fff8d6,0 0 8px #fff3b0}}
-.spe{filter:hue-rotate(220deg) saturate(.8);display:inline-block}.spp,.spe{font-weight:400}
+.ie{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.2em}.bpc{width:80%;height:80%;object-fit:contain;pointer-events:none;vertical-align:middle}.bpc.fro{border-radius:50%}.frcr img{width:16px;height:16px;object-fit:contain}.spe{filter:hue-rotate(220deg) saturate(.8);display:inline-block}.spp,.spe{font-weight:400}
 .spsc{display:flex;justify-content:space-between;align-items:center;max-width:300px;margin:4px auto;font-weight:700}.spsc .op{background:#D9B778;padding:2px 10px;border-radius:10px}.spsc .oe{background:#B9AED9;padding:2px 10px;border-radius:10px}
 .mtop{display:flex;gap:10px;align-items:center;margin:4px 0 6px}.mwiz{flex:0 0 54px;height:54px;border-radius:50%;background:radial-gradient(#5b4a8a,#302A48);display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;box-shadow:0 0 0 2px #D9B778}
 .mwiz.think span{animation:mwz 1s ease-in-out infinite}.mwiz i{position:absolute;right:-6px;top:-4px;background:#fff;border-radius:10px;padding:0 5px;font-style:normal;font-size:12px;animation:mwz 1s infinite}@keyframes mwz{50%{transform:translateY(-3px) rotate(-6deg)}}
@@ -1213,7 +1213,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.69'};
+const BUILD={devAllowed:true,ver:'v0.65.70'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1495,7 +1495,10 @@ function gainExp(n){
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
 }
-function openSheet(html){html=catTx(html);$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
+const UIEMO={'🔒':'lock','⚙':'gear','🏠':'home','🎒':'bag','🐞':'bug','🎼':'music','🎵':'music','🎁':'gift','💌':'letter','✉':'letter','🗺':'map','☀':'sun','🛏':'sleep','🏆':'trophy','🏅':'medal','💡':'hint','📜':'scroll','🚪':'door','🪑':'furn','🧺':'treasure','💎':'gem','📖':'journal','📚':'books','⚗':'lab','🛠':'craft'};
+const UIEMO_RE=new RegExp('>(\\s*)('+Object.keys(UIEMO).join('|')+')\uFE0F?','gu');
+const uiEmo=h=>USE_ART&&typeof h==='string'?h.replace(UIEMO_RE,(m,sp,e)=>`>${sp}<img class="ie" src="assets/ui_${UIEMO[e]}.webp" alt="">`):h;
+function openSheet(html){html=uiEmo(catTx(html));$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
 function closeSheet(){RULESNOW=null;if(window.MUSIC)MUSIC.hint=null;$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
@@ -3076,7 +3079,7 @@ function openRunaway(){
   const last=d.tried[d.tried.length-1];
   let hint='小鎮好熱鬧。角角菇會躲在哪裡呢？';
   if(last!=null){const dx=d.target%3-last%3,dy=((d.target/3)|0)-((last/3)|0);hint=`那裡沒有……地上有小小的腳印，往${(dx<0?'左':dx>0?'右':'')+(dy<0?'上':dy>0?'下':'')}邊去了。`}
-  openSheet(`<h2>🍄 逃跑的角角菇</h2><p class="sub">${hint}</p><div class="grid">${spots.map(([e,n],i)=>`<button class="tile" data-sp="${i}" ${d.tried.includes(i)?'disabled':''} style="min-height:80px;justify-content:center"><span style="font-size:30px">${e}</span><small>${n}</small></button>`).join('')}</div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">先回家</button></p>`);
+  openSheet(`<h2>逃跑的角角菇</h2><p class="sub">${hint}</p><div class="grid">${spots.map(([e,n],i)=>`<button class="tile" data-sp="${i}" ${d.tried.includes(i)?'disabled':''} style="min-height:80px;justify-content:center"><span style="font-size:30px">${e}</span><small>${n}</small></button>`).join('')}</div><p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">先回家</button></p>`);
   $('panel').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sp;
     if(i===d.target){b.classList.add('got');b.innerHTML=`<span style="font-size:30px">${USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🍄'}</span><small>找到了！</small>`;rareDone();const rw={seeds:{kaku:3},gems:1};giveReward(rw);save();
       setTimeout(()=>openSheet(`<h2>找到了！</h2><p>角角菇被你抓到的時候，還在原地踏步。回到花園後，牠抖了抖菇傘，留下幾包會發光的種子，就安心地睡著了。</p>${lootHtml(rw)}<p style="margin-top:14px"><button class="btn" onclick="window.__close()">回家</button></p>`),500)}
@@ -3706,10 +3709,10 @@ function openTower(sel){
 }
 /* 變身：整趟都有看得見的小能力（v0.10.17，玩家回報「喝了變身藥跟沒喝一樣」） */
 const FORMS={
-  catform:{n:'一隻灰色小貓（零零）',badge:'🐱 貓咪形態',pic:()=>USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱',say:()=>`「${S.name||'你'}……變成跟我一樣了。灰灰圓圓的……還挺可愛的。尾巴不要一直甩啦。」`,
+  catform:{n:'一隻灰色小貓（零零）',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cat.webp" alt="">貓咪形態':'🐱 貓咪形態'},pic:()=>USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱',say:()=>`「${S.name||'你'}……變成跟我一樣了。灰灰圓圓的……還挺可愛的。尾巴不要一直甩啦。」`,
     perk:'貓鼻子、貓耳朵：第 1、4、9 關過關後可以聞聞看有沒有祕密；第 6 關聽得懂角角菇獸說話；第 7 關可以溜進牆角的樹洞。（每關也會多聞到一株植物）',
     room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
-  cloudform:{n:'一朵小雲',badge:'☁ 浮雲形態',pic:()=>USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
+  cloudform:{n:'一朵小雲',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cloud.webp" alt="">浮雲形態':'☁ 浮雲形態'},pic:()=>USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
     perk:'會飄：第 3 關封印上方有雲縫；第 4 關可以直接飄過河；第 7 關穿過斷橋；第 8 關從天上看蘑菇洞。下雨天也許會遇到誰。（每關也會撿到 6 金幣）',
     room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
 };
@@ -3731,7 +3734,7 @@ function beginRun(formKey,start){
   S.run={floor:start||1,start:start||1,diff:S.dgDiff||'normal',paid:{},form,secretDone:false,data:null,room:null,gold:0,gems:0,got:{},sec:{},pick:{}};
   save();
   if(form){const F=FORMS[form];openSheet(`<div class="enter formfx ${form}"><div class="formpic">${F.pic()}</div><p class="dh" style="margin-top:10px">TRANSFORM</p><h2 style="margin:0">你變成了${F.n}！</h2></div>
-    <div class="bosstalk"><span>🐈</span><p>${F.say()}</p></div><p class="sub">✦ ${F.perk}</p><button class="btn" id="formgo" style="width:100%">出發</button>`);$('formgo').onclick=floorIntro}
+    <div class="bosstalk"><span>${SPK("cat")}</span><p>${F.say()}</p></div><p class="sub">✦ ${F.perk}</p><button class="btn" id="formgo" style="width:100%">出發</button>`);$('formgo').onclick=floorIntro}
   else floorIntro();
 }
 const nextDoors=floorIntro;
@@ -3781,7 +3784,7 @@ function roomMatch(pairs,title,opt){
   const r=S.run;
   if(!r.data){const sy=['☾','✦','❀','◆','☘','♪'].slice(0,pairs||4);r.data={cards:shuf(sy.concat(sy)),up:[],done:[],flips:0,title:title||'魔法石門'}}
   const d=r.data;const rm=()=>roomMatch(pairs,title,opt);const mx=opt.maxFlips?opt.maxFlips+(opt.sneeze?2:0):0;
-  openSheet(`<h2>${d.title}</h2>${d.note?`<div class="bosstalk"><span>🍄</span><p>${d.note}</p></div>`:''}<p class="sub">把相同的印記找出來，門就會打開。翻牌次數：<b>${d.flips}${mx?` / ${mx}`:''}</b>${mx?'（超過就失敗）':''}</p>
+  openSheet(`<h2>${d.title}</h2>${d.note?`<div class="bosstalk"><span>${SPK("guard")}</span><p>${d.note}</p></div>`:''}<p class="sub">把相同的印記找出來，門就會打開。翻牌次數：<b>${d.flips}${mx?` / ${mx}`:''}</b>${mx?'（超過就失敗）':''}</p>
   <div class="cards c4">${d.cards.map((c,i)=>{const show=d.up.includes(i)||d.done.includes(i);return `<button class="fc ${show?'up':''} ${d.done.includes(i)?'got':''}" data-c="${i}"><b style="font-size:28px">${show?c:'✧'}</b></button>`}).join('')}</div>`);
   $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.c;if(d.up.length>=2||d.up.includes(i)||d.done.includes(i))return;
@@ -3800,7 +3803,7 @@ function roomSimon(p){
   p=p||{};const r=S.run;
   if(!r.data)r.data={seq:Array.from({length:8},()=>rnd(4)),round:0,inp:[],miss:0,busy:false};
   const d=r.data;const len=(p.start||3)+d.round;const rev=p.reverse&&d.round===2;const want=i=>rev?d.seq[len-1-i]:d.seq[i];
-  openSheet(`<h2>${p.reverse?'菇菇守門員的符文':'符文記憶'}</h2>${rev?'<div class="bosstalk"><span>🍄</span><p>「嘿嘿，最後一輪！這次要<b>倒過來</b>點！」</p></div>':''}<p class="sub" id="sm">第 ${d.round+1} / 3 輪：記住石頭發光的順序（${len} 個），然後${rev?'<b>從最後一個倒著</b>':'照順序'}點回去。${p.maxMiss!=null?`　<b>還可以錯 ${Math.max(0,p.maxMiss-d.miss)} 次</b>`:d.miss?`　失誤 ${d.miss} 次`:''}</p>
+  openSheet(`<h2>${p.reverse?'菇菇守門員的符文':'符文記憶'}</h2>${rev?'<div class="bosstalk"><span>'+SPK('guard')+'</span><p>「嘿嘿，最後一輪！這次要<b>倒過來</b>點！」</p></div>':''}<p class="sub" id="sm">第 ${d.round+1} / 3 輪：記住石頭發光的順序（${len} 個），然後${rev?'<b>從最後一個倒著</b>':'照順序'}點回去。${p.maxMiss!=null?`　<b>還可以錯 ${Math.max(0,p.maxMiss-d.miss)} 次</b>`:d.miss?`　失誤 ${d.miss} 次`:''}</p>
   <div class="stones">${SR.map((x,i)=>`<button class="stone" data-s="${i}" style="--c:${x.c}">${x.s}</button>`).join('')}</div>
   <div class="dots">${Array.from({length:len},(_,i)=>`<i class="${i<d.inp.length?'on':''}"></i>`).join('')}</div>
   <p style="margin-top:10px"><button class="btn ghost" id="replay">再看一次</button></p>`);
@@ -4763,7 +4766,11 @@ const cardHtml=(c,hide,i,anim)=>{const st=anim?`style="--d:${i*.12}s"`:'class-st
   if(hide)return `<div class="bjc back${cls}" ${anim?st:''}>${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`;
   const rk=RANKS_[c.r-1];return `<div class="bjc ${c.s==='♥'||c.s==='♦'?'red':''}${cls}${c.flip?' flipin':''}" ${anim?st:''}><b>${rk}</b><span>${FACE[c.r]||c.s}</span>${FACE[c.r]?`<small class="fs">${c.s}</small>`:''}<b class="br">${rk}</b></div>`};
 const ELDER_FACE={calm:'😌',think:'🤔',smug:'😏',shock:'😲',laugh:'😆',sad:'🥲',tense:'😬'};
-const elderPic=()=>`<div class="elderpic">${USE_ART&&ART.elder?`<img src="${ART.elder}" alt="蘑菇長老">`:'<span>🍄</span><i>🃏</i>'}${(()=>{const mm=typeof tof!=='undefined'&&tof&&tof.live?tof.mood:bj&&bj.mood;return mm?`<em class="emood">${ELDER_FACE[mm]||''}</em>`:''})()}</div>`;
+const ELDER_ART={calm:'smile',laugh:'smile',smug:'smile',think:'knowing',tense:'knowing',shock:'serious',sad:'serious'};
+const elderMood=()=>typeof tof!=='undefined'&&tof&&tof.live?tof.mood:typeof md!=='undefined'&&md&&md.live?md.mood:bj&&bj.mood;
+const elderPic=()=>{const mm=elderMood();if(USE_ART&&ART.elder)return `<div class="elderpic"><img src="${mm&&ELDER_ART[mm]?`assets/elder_${ELDER_ART[mm]}.webp`:ART.elder}" alt="蘑菇長老"></div>`;return `<div class="elderpic"><span>🍄</span><i>🃏</i>${mm?`<em class="emood">${ELDER_FACE[mm]||''}</em>`:''}</div>`};
+const SPK=k=>{if(!USE_ART)return {elder:'🍄',cat:'🐈',guard:'🍄',frog:'🐸'}[k]||'';if(k==='elder'){const mm=elderMood();return `<img class="spk" src="assets/spk_elder_${ELDER_ART[mm]||'smile'}.webp" alt="">`}if(k==='frog')return '<img class="spk" src="assets/fr_frog_face.webp" alt="">';return `<img class="spk" src="assets/spk_${k}.webp" alt="">`};
+const GROVE_IMG=['tr_acorn','hs_bush1','hs_mush1','tr_pebble','garden_sprout','fi_leaf','tr_clover','tr_daisy'];
 const BJL={
   hitLow:['「再一張？嗯，合理。」','「慢慢來，牌不會跑。」','「嗯哼。」'],
   hitHigh:v=>[`「${v} 點還要？呵呵，老頭子欣賞你的膽子。」`,`「${v} 點……你確定？蘑菇都替你緊張了。」`],
@@ -4785,11 +4792,11 @@ function bjDeal(line){
 function bjDraw(){
   const ev=bjVal(bj.e),pv=bjVal(bj.p),reveal=bj.over||bj.reveal;
   openSheet(`<div class="dh">MAGIC 21 · ${bj.mode==='boss'?'GUARDIAN':'TEA TIME'}</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>三局兩勝・第 ${bj.round} 局</small><b>${bj.pw} : ${bj.ew}</b><small>你 : 長老</small></div></div>
-  <div class="bosstalk"><span>🍄</span><p>${bj.line||'「慢慢想，老頭子不趕時間。」'}</p></div>
+  <div class="bosstalk"><span>${SPK("elder")}</span><p>${bj.line||'「慢慢想，老頭子不趕時間。」'}</p></div>
   <div class="bjtable ${bj.tense?'tense':''}"><div class="bjrow"><small>長老 ${reveal?`<b>${ev} 點</b>`:`<b>${bjVal([bj.e[0]])} + ?</b>`}</small><div class="pcards">${bj.e.map((c,i)=>cardHtml(c,!reveal&&i===1,i,i>=bj.eAnim)).join('')}</div></div>
   <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} 點</b>${pv>21?'（爆了）':''}</small><div class="pcards">${bj.p.map((c,i)=>cardHtml(c,false,i,i>=bj.anim)).join('')}</div></div>
   ${bj.res!=null&&bj.over?`<div class="bjres r${bj.res}">${bj.res>0?'這局你贏！':bj.res<0?'長老贏了這局':'平手'}</div>`:''}</div>
-  ${bj.peeked?`<div class="bosstalk"><span>🐈</span><p>${bj.peeked}</p></div>`:''}
+  ${bj.peeked?`<div class="bosstalk"><span>${SPK("cat")}</span><p>${bj.peeked}</p></div>`:''}
   <div class="row" id="bjact">${bj.over||bj.busy?'':`<button class="btn" id="bjhit">抽牌</button><button class="btn" id="bjstand">停牌</button>${bj.peek?'<button class="btn ghost" id="bjpeek">🐈 白貓偷看（1 次）</button>':''}`}</div>
   <p class="sub">${bj.over||bj.busy?'':'A 可以當 1 或 11；J、Q、K 都是 10。'}</p>`);
   bj.anim=bj.p.length;bj.eAnim=bj.e.length;bj.e.forEach(c=>c.flip=false);
@@ -4932,7 +4939,7 @@ function tofDraw(){const T=tof;const reveal=T.phase==='over'&&T.res&&T.res.how==
   }
   const res=T.res&&T.phase==='over'?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?'贏得 '+T.res.pot+' 顆命運石':T.res.w==='e'?'長老拿走 '+T.res.pot+' 顆':'平分'}</div>`:'';
   openSheet(`<div class="dh">TABLE OF FATE · ${T.mode==='boss'?'GUARDIAN':'TEA TIME'}</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>第 ${T.hand} / ${TOF.maxHands} 手・<span style="font-weight:700;color:#8a4a2c">目標 21 點</span>　<a id="tfrl" style="text-decoration:underline;cursor:pointer">規則</a></small><b class="tofchips">${T.pc} : ${T.ec}</b><small>你的命運石 : 長老的命運石</small></div></div>
-  <div class="bosstalk"><span>🍄</span><p>${T.line||'「慢慢想。」'}${T.tell&&T.phase!=='over'?`<br><small class="toftell">${T.tell}</small>`:''}</p></div>
+  <div class="bosstalk"><span>${SPK("elder")}</span><p>${T.line||'「慢慢想。」'}${T.tell&&T.phase!=='over'?`<br><small class="toftell">${T.tell}</small>`:''}</p></div>
   <div class="bjtable ${T.phase==='edraw'?'tense':''}"><div class="tofsteps">${['bet1','draw','edraw','bet2','show'].map((k,i)=>`<span class="${(T.phase===k||(k==='draw'&&T.phase==='save')||(k==='show'&&T.phase==='over'))?'on':''}">${['押石','你抽牌','長老抽牌','再押石','開牌'][i]}</span>`).join('›')}</div><div class="toftarget">目標 21 點・超過就爆</div><div class="tofst"><small>長老的命運石 ${T.ec}</small> ${'◆'.repeat(T.ec)}</div><div class="bjrow"><small>長老 <b>${reveal?ev+' 點':(x=>x<0?'？ − '+(-x):'？ + '+x)(tofSum(T.e.slice(1)))}</b>${T.eb?`　押了 ${T.eb}`:''}</small><div class="pcards">${T.e.map((v,i)=>tofCard(v,i===0&&!reveal,false,i,i>=T.eAnim)).join('')}</div></div>
   <div class="tofpot">中間的命運石 ${'◆'.repeat(T.pot)||'—'} <small>（這手贏的人拿走）</small></div>
   <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} / 21 點</b>${pv>TOF.target?'（爆了，長老還不知道）':''}${T.pb?`　押了 ${T.pb}`:''}</small><div class="pcards">${T.p.map((v,i)=>tofCard(v,false,i===0,i,i>=T.pAnim)).join('')}</div></div><div class="tofst"><small>你的命運石 ${T.pc}</small> ${'◆'.repeat(T.pc)}</div>${res}</div>
@@ -5009,7 +5016,7 @@ function mdDraw(){const T=md;const reveal=T.phase==='over';const pv=tofSum(T.p);
   const res=T.res?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?`打掉長老 ${T.res.dmg} 點護盾`:T.res.w==='e'?`你的護盾少了 ${T.res.dmg} 點`:'平手，沒有人受傷'}</div>`:'';
   const eh=T.e.map((v,i)=>tofCard(v,i===0&&!reveal&&!T.mind,false,i,i>=T.eAnim)).join('');
   openSheet(`<div class="dh">TABLE OF FATE · 魔力對決（試玩）</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>第 ${T.round} / ${MD.rounds} 回合・<span style="font-weight:700;color:#8a4a2c">目標 21 點</span>　<a id="mdrl" style="text-decoration:underline;cursor:pointer">規則</a></small><b class="tofchips">🛡 ${T.ps} : ${T.es}</b><small>你的護盾 : 長老的護盾</small></div></div>
-  <div class="bosstalk"><span>🍄</span><p>${T.line||'「慢慢想。」'}${T.tell&&T.phase!=='over'?`<br><small class="toftell">${T.tell}</small>`:''}</p></div>
+  <div class="bosstalk"><span>${SPK("elder")}</span><p>${T.line||'「慢慢想。」'}${T.tell&&T.phase!=='over'?`<br><small class="toftell">${T.tell}</small>`:''}</p></div>
   <div class="bjtable ${T.phase==='edraw'?'tense':''}"><div class="toftarget">目標 21 點・超過就爆</div>
   <div class="mdline"><small>長老</small>${mdBar(T.es,T.c.shield,'🛡')}${mdBar(T.em,T.c.mana,'✦')}</div>
   <div class="bjrow"><small>長老 <b>${reveal||T.mind?tofSum(T.e)+' 點':(x=>x<0?'？ − '+(-x):'？ + '+x)(tofSum(T.e.slice(1)))}</b></small><div class="pcards">${eh}</div></div>
@@ -5218,18 +5225,19 @@ function frDraw(){const B=frog,R=frR(),mode=B.mode;
   const cls=mode==='jump'?'tgj':mode==='big'?'tgb':mode==='grow'?'gr':mode==='wave'?(B.sel?'wvto':'wv'):'sk';
   const arrow=(k)=>{if(mode!=='wave'||!B.sel)return '';const [r,c]=k.split(',').map(Number);const dr=r-B.sel[0],dc=c-B.sel[1];return `<i class="frar">${dr<0?'⬆':dr>0?'⬇':dc<0?'⬅':'➡'}</i>`};
   let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];const lst=B.last&&B.last.some(x=>x.join()===k);
-    const cr=B.cr.has(k)?'<i class="frcr">💎</i>':'';
+    const cr=B.cr.has(k)?(USE_ART?'<i class="frcr"><img src="assets/tr_shinystone.webp" alt=""></i>':'<i class="frcr">💎</i>'):'';
     const sel=B.sel&&B.sel.join()===k;
-    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?'<b class="frp">🧒</b>':B.e.join()===k?'<b>🐸</b>':t==='s'?'🪨':t==='p'?'🍃':''}${cr}${ts.has(k)?arrow(k):''}</button>`}
+    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?'<b class="frp">🧒</b>':B.e.join()===k?(USE_ART?'<img class="bpc fro" src="assets/fr_frog_face.webp" alt="">':'<b>🐸</b>'):t==='s'?(USE_ART?'<img class="bpc" src="assets/tr_pebble.webp" alt="">':'🪨'):t==='p'?(USE_ART?'':'🍃'):''}${cr}${ts.has(k)?arrow(k):''}</button>`}
   const gem=n=>'◆'.repeat(Math.min(n,FROG.need))+'◇'.repeat(Math.max(0,FROG.need-n));
   const abBtn=k=>{const n=k==='jump'?null:B.pab[k];const off=n===0||(!B.over&&!B.busy&&!frTargets(B,'p',k==='wave'?'wave':k).length);return `<button class="btn tofb ${mode===k?'':'ghost'}" data-fm="${k}" ${off?'disabled':''}>${FRAB[k].n}${n!=null?` ×${n}`:''}<small>${FRAB[k].d}</small></button>`};
   const hint=B.over?'':B.busy?'青蛙在想……':mode==='jump'?'點綠光格子：8 個方向（斜的、往後也可以）跳 1 格。':mode==='big'?'點金光格子：直線跳 2 格，中間是水或青蛙都能跨過去。':mode==='wave'?(B.sel?'點箭頭，把荷葉往那個方向推 1 格（水晶會跟著走）。點別處取消。':'先點一片發藍光的荷葉（沒人站的）。'):mode==='grow'?'點發光的水面，長出一片新荷葉。':'點紅框的荷葉讓它沉下去（有人站的不行；水晶會留在水面）。';
-  openSheet(`<h2>🐸 青蛙的水晶之戰</h2><div class="bosstalk"><span>🐸</span><p>${B.line}</p></div>
+const frIc=h=>USE_ART?h.replace(/💎/g,'<img class="ie" src="assets/tr_shinystone.webp" alt="水晶">'):h;
+  openSheet(frIc(`<h2>青蛙的水晶之戰</h2><div class="bosstalk"><span>${SPK("frog")}</span><p>${B.line}</p></div>
   <div class="spsc"><span class="op">你 ${gem(B.pc)}</span><small>${B.turn+1}/${FROG.maxTurns} 回合</small><span class="ofr">青蛙 ${gem(B.ec)}</span></div>
   <div class="frb"><div class="frbank">對岸（帶 3 顆 💎 上岸）</div>${cells}<div class="frbank">出發的岸邊</div></div>
   ${B.over||B.busy?'':`<div class="frabs">${['jump','big','wave','grow','sink'].map(abBtn).join('')}</div>`}
   <p class="sub">${hint}${B.over?'':`<br><small>青蛙剩下：大跳 ${B.eab.big}・水波 ${B.eab.wave}・生長 ${B.eab.grow}・下沉 ${B.eab.sink}</small>`}</p>
-  <div class="row" id="frend"></div>`);
+  <div class="row" id="frend"></div>`));
   if(B.over||B.busy)return;
   $('panel').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{B.mode=b.dataset.fm;B.sel=null;frDraw()});
   if(!frAllActs(B,'p').length){if(frRescue(B,'p')){B.line='你身邊的水面冒出一片小荷葉。（卡住保護）';frDraw();return}B.line='你動不了，這回合只能等。';B.busy=true;setTimeout(frFrog,700);return}
@@ -5277,8 +5285,8 @@ function spDraw(){const B=spore,n=SPORE.n;const pc=spCount(B,'p'),ec=spCount(B,'
   const tg=B.sel>=0?spMoves(B,'p').filter(m=>m.i===B.sel):[];const tset=new Map(tg.map(m=>[m.to.join(),m]));
   const lastSet=new Set((B.last||[]).map(x=>x.join()));
   let cells='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const k=r+','+c,own=B.g[r][c],pi=B.p.findIndex(x=>x.join()===k),ei=B.e.findIndex(x=>x.join()===k);
-    cells+=`<button class="spc ${own?'o'+own:''}${tset.has(k)?' tg':''}${pi>=0&&pi===B.sel?' sel':''}${lastSet.has(k)?' last':''}" data-sp="${k}">${pi>=0?'<b class="spp">🍄</b>':ei>=0?'<b class="spe">🍄</b>':''}</button>`}
-  openSheet(`<h2>🍄 菇菇棋局</h2><div class="bosstalk"><span>🍄</span><p>${B.line}</p></div>
+    cells+=`<button class="spc ${own?'o'+own:''}${tset.has(k)?' tg':''}${pi>=0&&pi===B.sel?' sel':''}${lastSet.has(k)?' last':''}" data-sp="${k}">${pi>=0?(USE_ART?'<img class="bpc" src="assets/tr_mcap.webp" alt="">':'<b class="spp">🍄</b>'):ei>=0?(USE_ART?'<img class="bpc" src="assets/spk_guard.webp" alt="" style="border-radius:50%">':'<b class="spe">🍄</b>'):''}</button>`}
+  openSheet(`<h2>菇菇棋局</h2><div class="bosstalk"><span>${SPK("guard")}</span><p>${B.line}</p></div>
   <div class="spsc"><span class="op">你 ${pc}</span><small>第 ${Math.min(B.turn+1,SPORE.turns)} / ${SPORE.turns} 步</small><span class="oe">${ec} 守門員</span></div>
   <div class="spb">${cells}</div>
   <p class="sub">${B.over?'':B.busy?'守門員在想……':B.sel<0?'點一朵<b>你的蘑菇</b>（金色地盤那邊），再點發亮的格子。直線或斜線走 1～2 格，走過的格子都變成你的地盤，也可以蓋掉守門員的。':'點發亮的格子移動。點別的蘑菇可以換一朵。'}</p>
@@ -5307,16 +5315,16 @@ function roomSecret(){
   if(!r.data||!r.data.grove){const idx=shuf(GROVE.map((_,i)=>i));r.data={grove:1,glow:idx.slice(0,3),cat:r.form==='catform'?idx[3]:-1,got:[],catGot:false,stage:0}}
   const d=r.data;
   if(d.stage===0){
-    openSheet(`<div class="dh">GUARDIAN · 長老的祕密</div><h2>🍄 長老的往事</h2>${elderPic()}
-    <div class="bosstalk"><span>🍄</span><p>「很久很久以前，也有一個人和一隻白貓，坐在這裡陪我打牌。那個人每次輸了都不服氣，非要再來一局。白貓就趴在旁邊打呵欠。」</p></div>
-    <div class="bosstalk"><span>🐈</span><p>「……我才不會在別人打牌的時候打呵欠。」</p></div>
-    <div class="bosstalk"><span>🍄</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是『留給下次回來的自己』。去找找吧，<b>會發光的地方</b>。」</p></div>
+    openSheet(`<div class="dh">GUARDIAN · 長老的祕密</div><h2>長老的往事</h2>${elderPic()}
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「很久很久以前，也有一個人和一隻白色的貓，坐在這裡陪我打牌。那個人每次輸了都不服氣，非要再來一局。那隻貓就趴在旁邊打呵欠。」</p></div>
+    <div class="bosstalk"><span>${SPK("cat")}</span><p>「……我才不會在別人打牌的時候打呵欠。」</p></div>
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是『留給下次回來的自己』。去找找吧，<b>會發光的地方</b>。」</p></div>
     <button class="btn" id="sgo" style="width:100%">走進長老的林地</button>`);
     $('sgo').onclick=()=>{d.stage=1;save();roomSecret()};return}
   if(d.stage===1){
     const all=d.got.length>=3;
     openSheet(`<h2>長老的林地</h2><p class="sub">找出 3 個發光的地方。${r.form==='catform'?'<br>🐾 你的貓鼻子好像還聞到了別的東西……':''}　已找到 ${d.got.length} / 3</p>
-    <div class="grove" id="grv">${GROVE.map((p,i)=>{const gl=d.glow.includes(i),got=d.got.includes(i)||(i===d.cat&&d.catGot);return `<button class="gspot ${gl&&!got?'glow':''} ${i===d.cat&&!d.catGot?'paw':''} ${got?'got':''}" data-g="${i}" style="left:${p.x}%;top:${p.y}%">${got?'✦':['🍂','🌿','🍄','🪨','🌱','🍃','🪵','🌾'][i]}</button>`}).join('')}</div>
+    <div class="grove" id="grv">${GROVE.map((p,i)=>{const gl=d.glow.includes(i),got=d.got.includes(i)||(i===d.cat&&d.catGot);return `<button class="gspot ${gl&&!got?'glow':''} ${i===d.cat&&!d.catGot?'paw':''} ${got?'got':''}" data-g="${i}" style="left:${p.x}%;top:${p.y}%">${got?'✦':(USE_ART?`<img class="gsi" src="assets/${GROVE_IMG[i]}.webp" alt="">`:['🍂','🌿','🍄','🪨','🌱','🍃','🪵','🌾'][i])}</button>`}).join('')}</div>
     <p class="sub" id="gmsg">${all?'都找到了。長老在等你。':'點點看。'}</p>
     <div class="row">${all?'<button class="btn" id="gdone">回到長老身邊</button>':''}</div>`);
     $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
@@ -5329,7 +5337,7 @@ function roomSecret(){
     const dn=$('gdone');if(dn)dn.onclick=()=>{d.stage=2;save();roomSecret()};return}
   if(d.stage===2){
     if(S.elderReply){roomDone('',null);return}
-    openSheet(`<h2>🍄 蘑菇長老</h2>${elderPic()}<div class="bosstalk"><span>🍄</span><p>長老看著你手裡的東西，沉默了一會兒：「……那個人，你覺得還會回來嗎？」</p></div>
+    openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div class="bosstalk"><span>${SPK("elder")}</span><p>長老看著你手裡的東西，沉默了一會兒：「……那個人，你覺得還會回來嗎？」</p></div>
     <div class="list"><button class="item" data-rp="back" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「我想，他已經回來了。」</b></div></button>
     <button class="item" data-rp="wait" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「我會陪你一起等。」</b></div></button></div>`);
     $('panel').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{S.elderReply=b.dataset.rp;save();
@@ -5355,7 +5363,7 @@ function elderGreet(){
 }
 function openElderTea(){
   const daily=S.elderDay!==today();
-  openSheet(`<div class="dh">TEA TIME</div><h2>🍄 找長老打牌</h2>${elderPic()}<div class="bosstalk"><span>🍄</span><p>${elderGreet()}</p></div>
+  openSheet(`<div class="dh">TEA TIME</div><h2>找長老打牌</h2>${elderPic()}<div class="bosstalk"><span>${SPK("elder")}</span><p>${elderGreet()}</p></div>
   <p class="sub">不用冒險力，輸了也不扣任何東西。${daily?'今天第一次贏，長老會送你一點小禮物。':'今天的小禮物已經拿過了，但還是可以一直玩。'}${S.elderRec?`<br>戰績：${S.elderRec.w} 勝 ${S.elderRec.l} 敗`:''}</p>
   <div class="row"><button class="btn" id="tgo">坐下來打牌</button><button class="btn ghost" id="tb">返回</button></div>`);
   $('tb').onclick=()=>openTower();
@@ -5364,7 +5372,7 @@ function openElderTea(){
     if(!(S.collect||{}).elderCards){S.collect=Object.assign({},S.collect,{elderCards:true});rw={inv:{catnip:1,scale:1}};html+='<p>他從菌褶裡拿出一個舊木盒：「這副牌陪了我很多年。以前有個人老是輸給我……送你吧。」</p><p class="sub">✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。</p>'}
     if(S.elderDay!==today()){S.elderDay=today();const k=randPlant();rw=Object.assign({},rw||{});rw.inv=Object.assign({},rw.inv,{[k]:((rw.inv||{})[k]||0)+1});html+='<p class="sub">✦ 今天的小禮物。</p>'}
     if(rw)giveReward(rw,'elder');gainExp(3);save();refreshBar();
-    openSheet(`<h2>🍄 打完牌了</h2>${html}${rw?lootHtml(rw):''}<div class="row"><button class="btn" id="tag">再來一局</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
+    openSheet(`<h2>打完牌了</h2>${html}${rw?lootHtml(rw):''}<div class="row"><button class="btn" id="tag">再來一局</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
     $('tag').onclick=openElderTea;
   },openElderTea);
 }
@@ -5694,7 +5702,7 @@ function walkHit(a){const pad=WALK.hitPad||14;let x0=Math.min(a.x-a.w/2,a.lx-40)
 function encIntro(k){
   const e=ENC[k];
   openSheet(`<div class="enter"><div class="encart" style="background:${TRAVEL.home.bg}"><span>${encIc(e)}</span>${USE_ART?`<img src="${ART.cat[e.game?'crouch':'playful']}" alt="">`:''}</div><p class="dh" style="margin-top:12px">CAT ENCOUNTER</p><h2 style="margin:0">${e.n}</h2></div>
-  <div class="bosstalk"><span>🐈</span><p>${e.say}</p></div><p class="sub">${e.game?'沒有失敗，只有收穫。玩完一定會帶點什麼回來。':'沒有失敗的懲罰。一顆星也會有獎勵。'}</p>
+  <div class="bosstalk"><span>${SPK("cat")}</span><p>${e.say}</p></div><p class="sub">${e.game?'沒有失敗，只有收穫。玩完一定會帶點什麼回來。':'沒有失敗的懲罰。一顆星也會有獎勵。'}</p>
   <div class="row"><button class="btn" id="encgo">開始</button><button class="btn ghost" id="encback">回散步地圖</button></div>`);
   $('encgo').onclick=()=>{S.run={enc:k,floor:0,form:'',data:null,room:e.mod||e.game,gold:0,gems:0};save();if(e.game)runCatGame(k);else runMod(e.mod,e.p)};
   $('encback').onclick=openEnc;
