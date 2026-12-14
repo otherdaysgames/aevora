@@ -260,6 +260,13 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bigcard .bcimg img,.bigcard .bcimg svg{max-width:170px;max-height:170px;width:auto;height:auto}
 .bigcard.fr .bcimg{width:200px;height:200px;background:none}.bigcard.fr .bcimg img{max-width:200px;max-height:200px;border-radius:14px}
 .catp .cbody .wit img,.catp .cbody div.item:not(.fr) img{cursor:zoom-in}
+.acts .act.pulse{position:relative}.acts .act.pulse::after{content:'';position:absolute;inset:-3px;border-radius:16px;box-shadow:0 0 0 2px #f3cf7a,0 0 14px 3px #f3d48a;animation:gring 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes gring{0%,100%{opacity:.25}50%{opacity:1}}
+.gglow{animation:ggl 1.6s ease-in-out infinite!important}
+@keyframes ggl{0%,100%{filter:drop-shadow(0 0 2px #ffe08a66) drop-shadow(0 0 0 #ffd97a00) brightness(1)}50%{filter:drop-shadow(0 0 4px #fff3c4) drop-shadow(0 0 14px #ffd36b) brightness(1.12)}}
+.wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cf99,#ffd97a55 55%,#ffd97a00);box-shadow:0 0 0 2px #ffe08a88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
+.wart.gglow{position:absolute}
+@media (prefers-reduced-motion:reduce){.gglow,.acts .act.pulse::after{animation:none!important}.gglow{filter:drop-shadow(0 0 6px #ffd97a)}}
 .bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
 .frbtn{background:none;border:0;padding:0;cursor:pointer;font-size:30px}
@@ -1390,7 +1397,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.49'};
+const BUILD={devAllowed:true,ver:'v0.66.50'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1889,8 +1896,17 @@ function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!
 window.addEventListener('resize',()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,120)});
 setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayCat)render()}catch(e){}},2000);
 try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
+/* 新手引導：下一步要點的地方會輕輕發光（第一章期間） */
+const guideOn=()=>{try{return goal().id!=='g12'}catch(e){return false}};
+const GOALHOT={g1:'book',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
+function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(e)e.classList.add('gglow')}
+function gardenGuide(){if(!guideOn()&&S.day>5)return;const ms=[...$('panel').querySelectorAll('.mound')];if(!ms.length)return;const P=m=>S.plots[+m.dataset.i];
+  let t=ms.filter(m=>{const p=P(m);return p&&p.age>=1});if(!t.length)t=ms.filter(m=>{const p=P(m);return p&&p.age<1&&!p.w});
+  if(!t.length&&Object.values(S.seeds).some(n=>n>0)){const e=ms.find(m=>!P(m));if(e)t=[e];if(e&&!gSeed){const tl=$('tools');if(tl)tl.classList.add('gglow')}}
+  t.forEach(m=>m.classList.add('gglow'))}
+function labGuide(){if(!guideOn()||goal().b!=='lab')return;const e=sel.length?$('panel').querySelector('.kettle'):$('jars');if(e)e.classList.add('gglow')}
 function bindScene(){
-  hLongBind();sceneFit();
+  hLongBind();sceneFit();setTimeout(homeGuide,0);
   $('scene').classList.toggle('hedit',!!window.HEDIT);if(window.HEDIT)setTimeout(hEditBind,0);
   $('scene').querySelectorAll('.hot').forEach(g=>{g.setAttribute('tabindex','0');g.onclick=()=>{if(g.dataset.h==='cat')catFace(S.catSill?pick(['happy','laugh','playful','surprised','laugh']):'annoyed');hot(g.dataset.h)};g.onkeydown=e=>{if(e.key==='Enter')hot(g.dataset.h)}});
 }
@@ -2042,7 +2058,7 @@ function drawLab(){
   {const ac=$('askcat');if(ac)ac.onclick=catAsk}
   $('panel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(labBusy)return;sel.splice(+b.dataset.rm,1);stir=0;drawLab()});
   {const c=$('clr');if(c)c.onclick=e=>{e.stopPropagation();if(labBusy)return;sel=[];stir=0;drawLab()}}
-  if(labCat)labCatShow(false);$('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
+  if(labCat)labCatShow(false);labGuide();$('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
   const lu=$('labup');if(lu)lu.onclick=()=>buyUp('lab',drawLab);
   potDrag($('pot'));
   $('pot').onclick=()=>{if(labBusy||!sel.length||potDrag.moved){potDrag.moved=false;return}stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');
@@ -2635,7 +2651,7 @@ function openGarden(){
   ${skBar('bot')}
   <div class="gtabs">${tabs.map(([k,i,n])=>`<button data-gt="${k}" class="${gTab===k?'on':''}">${i} ${n}</button>`).join('')}</div>
   ${gTab==='cross'?gardenCross():gTab==='raise'?gardenRaise():gardenPlant(seeds,hint)}</div>`);
-  $('panel').classList.add('gpanel');
+  $('panel').classList.add('gpanel');if(gTab!=='cross'&&gTab!=='raise')gardenGuide();
   $('panel').querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gTab=b.dataset.gt;openGarden()});
   {const f=$('gfilt');if(f)f.onchange=()=>{gFilt=f.value;openGarden()}}
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
@@ -2799,10 +2815,10 @@ function openOut(){
   <div class="wmap ${(fade?!night:night)?'night':''} ${WMAP.bg?'art':''} ${S.rain?'rainy':''}" id="wmap" style="--fog:${mapFog().toFixed(2)}">${WMAP.bg?`<img class="wmbg wday" src="${WMAP.bg}" alt="">${WMAP.bgNight?`<img class="wmbg wnight" src="${WMAP.bgNight}" alt="">`:''}<div class="wtint" id="wtint"></div>${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
-    ${wmapSpot('forest',{cls:open?'':'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
+    ${wmapSpot('forest',{cls:open?(guideOn()&&goal().b==='out'&&!/^g9b_/.test(goal().id)?'gglow':''):'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
     ${wmapSpot('home',{cls:'home',badge:S.sign?'🪧':''})}
     ${wmapSpot('walk',{cls:cat?(left?'glow':''):'lock',d:cat?`今日奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
-    ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:rareOn('runaway')?'glow':''})}
+    ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:(rareOn('runaway')?'glow ':'')+(guideOn()&&/^g9b_/.test(goal().id)?'gglow':'')})}
   </div>
   ${cat?`<button class="tvbar" id="tvbar">${USE_ART?`<img src="${ART.cat[tvAway()?'walk':'sit']||ART.cat.sit}" alt="">`:'<span>🐈</span>'}<div><small>${catNm()}的旅行</small><b>${tvPrepLine().replace(/^🐾\s*/,'')}</b></div><i>›</i></button>`:''}`);
   save();
