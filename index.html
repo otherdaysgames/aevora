@@ -1389,7 +1389,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.45'};
+const BUILD={devAllowed:true,ver:'v0.66.46'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6940,7 +6940,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   if(catTab==='album')body=`<p class="sub">牠旅行帶回來的明信片和寶物，都收在這裡。</p><div class="list"><button class="item" id="alb" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_album.webp" width="40" height="40" alt="">':'📮'}</span><div class="t"><b>旅行紀念冊</b><small>明信片 ${Object.keys(S.cards).length} 張</small></div></button>
     <button class="item" id="trs" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>旅行寶物集</b><small>寶物 ${Object.keys(TREASURE).filter(n=>S.souv[n]).length} / ${Object.keys(TREASURE).length}</small></div></button></div>`;
   openSheet(`<div class="chead"><button class="cclose" onclick="window.__close()" aria-label="關閉">✕</button><div class="catcard"><img src="${catImg(pose)}" alt=""><div><h2>${catNm()} <button class="btn ghost sm" id="cnre" style="vertical-align:middle">✎</button></h2>
-    <p class="sub">${catMood()}</p><p class="hearts">${heartTxt(hearts)} <small>親密度 Lv${bl}・${USE_ART?'<img src="assets/ui_paw.webp" width="16" height="16" alt="" style="vertical-align:-3px">':'🐾'} ${S.paw}</small></p></div></div>
+    <p class="sub">${catMood()}</p><p class="hearts">${heartTxt(hearts)} <small>親密度 Lv${bl}・${USE_ART?'<img src="assets/ui_paw.webp" alt="" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;display:inline-block">':'🐾'} ${S.paw}</small></p></div></div>
   <div class="ctabs">${Object.entries(T).map(([k,n])=>`<button class="${catTab===k?'on':''}" data-ct="${k}">${n}</button>`).join('')}</div></div><div class="cbody">${body}</div>
   ${DEV?'<p><button class="btn ghost" id="devres">［開發］加白貓資源</button></p>':''}`);
   $('panel').classList.add('catp');
