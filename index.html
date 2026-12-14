@@ -1404,7 +1404,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.57'};
+const BUILD={devAllowed:true,ver:'v0.66.58'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2854,9 +2854,9 @@ function openOut(){
   <div class="wmap ${(fade?!night:night)?'night':''} ${WMAP.bg?'art':''} ${S.rain?'rainy':''}" id="wmap" style="--fog:${mapFog().toFixed(2)}">${WMAP.bg?`<img class="wmbg wday" src="${WMAP.bg}" alt="">${WMAP.bgNight?`<img class="wmbg wnight" src="${WMAP.bgNight}" alt="">`:''}<div class="wtint" id="wtint"></div>${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
-    ${wmapSpot('forest',{cls:open?(guideOn()&&goal().b==='out'&&!/^g9b_/.test(goal().id)?'gglow':''):'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
+    ${wmapSpot('forest',{cls:open?(guideOn()&&goal().b==='out'&&!/^(g9b_|genc1)/.test(goal().id)?'gglow':''):'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
     ${wmapSpot('home',{cls:'home',badge:S.sign?'🪧':''})}
-    ${wmapSpot('walk',{cls:cat?(left?'glow':''):'lock',d:cat?`今日奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
+    ${wmapSpot('walk',{cls:cat?(left?'glow':'')+(guideOn()&&goal().id==='genc1'?' gglow':''):'lock',d:cat?`今日奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
     ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:(rareOn('runaway')?'glow ':'')+(guideOn()&&/^g9b_/.test(goal().id)?'gglow':'')})}
   </div>
   ${cat?`<button class="tvbar" id="tvbar">${USE_ART?`<img src="${ART.cat[tvAway()?'walk':'sit']||ART.cat.sit}" alt="">`:'<span>🐈</span>'}<div><small>${catNm()}的旅行</small><b>${tvPrepLine().replace(/^🐾\s*/,'')}</b></div><i>›</i></button>`:''}`);
@@ -3756,6 +3756,7 @@ function goal(){
   if(!f[2])return {id:'g5',t:'翻開桌上的命運牌',cat:'「先歇一下吧。那盒牌裡還有一個空位，你想看看剩下的牌嗎？」'};
   const rest=!aeInf()&&S.energy<1&&!S.run;
   if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」前往低語森林，從第 1 關開始探索':'先按「命運牌」抽今天的牌，再「出門」去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「窗邊那只琉璃瓶少了一塊。要出門的話，我們去低語森林看看？」'};
+  if(S.encGoal===1)return {id:'genc1',t:'白貓想出門了！按「出門」→「白貓散步區」，陪牠玩一次白貓奇遇',b:'out',cat:'「走吧走吧。森林等一下再去，先陪我玩一次。」'};
   if(!S.shard)return {id:'g7',t:`低語森林｜已完成 ${best}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''};
   if(!f[3])return {id:'g8',t:'帶琉璃碎片回小屋，修好架上的香水瓶',cat:''};
   if(!S.secret){
@@ -5909,7 +5910,7 @@ function tvLockHTML(){return `<div class="row"><button class="btn lockbtn" oncli
 const catOpen=()=>!!(S.catUnl||(S.fixed[2]&&S.visited)||tvCount()||tvAct()||(S.cards&&Object.keys(S.cards).length));
 function catUnlockCheck(){
   if(S.catUnl||S.intro||!catOpen())return;
-  S.catUnl=1;save();
+  S.catUnl=1;S.encGoal=1;save();
   const go=()=>{if($('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1000);return}catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)};setTimeout(go,1200);
 }
 function catInit(){
@@ -5947,7 +5948,7 @@ function daily(){
 }
 const encPlays=d=>d.n==null?d.done.length:d.n;
 const encLeft=()=>{const d=daily();return Math.max(0,CATCFG.encDaily+(d.extra||0)-encPlays(d))};
-function encCount(d){d.n=encPlays(d)+1;const g=glDay();g.enc++;}
+function encCount(d){d.n=encPlays(d)+1;if(S.encGoal===1)S.encGoal=2;const g=glDay();g.enc++;}
 function encAfter(){if(!encLeft())glDay().encOut=1}
 /* 白貓的散步地圖（v0.9.6）：五個地點都能去，一天最多玩 3 次，每個地點一天一次。
    座標系 360×400（美術畫布 1440×1600）。 */
@@ -5990,6 +5991,7 @@ function openEnc(){
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="tvgo">旅行計畫</button><button class="btn ghost" id="wback">回到地圖</button></div>`);
   $('panel').querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>{const x=b.dataset.dis;if(x){toast(x==='done'?`${WALK.spots[b.dataset.enc].n}今天玩過了，明天再來`:'今天的奇遇玩完了');return}if(b.disabled)return;encIntro(b.dataset.enc)});
   $('tvgo').onclick=()=>openTravel();$('wback').onclick=openOut;
+  if(guideOn()&&goal().id==='genc1'){const b=$('panel').querySelector('[data-enc]:not([data-dis^="d"]):not([data-dis="none"]):not([disabled])');if(b)b.classList.add('gglow')}
   const dd=$('devday');if(dd)dd.onclick=()=>{S.daily.done=[];S.daily.n=0;S.daily.extra=0;save();openEnc()};
   const ut=$('usetix');if(ut)ut.onclick=()=>{if(!(S.encTix>0))return;S.encTix--;d.extra=(d.extra||0)+1;glDay().tix++;save();toast('🎟 多一次白貓奇遇');openEnc()};
 }
