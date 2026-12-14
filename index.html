@@ -187,7 +187,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .rfstep{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff1b0;box-shadow:0 0 8px #ffd76a;transform:translate(-50%,-50%);z-index:4;pointer-events:none;animation:rfstep .7s ease-out forwards}@keyframes rfstep{to{opacity:0;transform:translate(-120%,20%) scale(.3)}}
 .rfsmoke{position:absolute;width:80px;aspect-ratio:320/226;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:url(assets/rfsp_v4.webp) 66.667% 50%/400% 500%;aspect-ratio:auto;animation:rfsm 1.8s ease-out forwards}@keyframes rfsm{0%{opacity:.85;margin-top:0}100%{opacity:0;margin-top:-38px;margin-left:-14px;scale:1.8}}
 .rfcatch{position:absolute;width:30%;aspect-ratio:320/226;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:url(assets/rfsp_v4.webp) 33.333% 50%/400% 500%;animation:rfct 1.1s ease-out forwards}@keyframes rfct{0%{opacity:0;margin-top:40px}30%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-120px}}
-.cgstage.roof .cgcat.tglow::before{content:'';position:absolute;left:4%;top:4%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff8d0,#ffe48a88 40%,transparent 70%);animation:rftg 1.2s ease-in-out infinite;z-index:2;pointer-events:none}@keyframes rftg{50%{opacity:.45;transform:scale(.8)}}.rfstar.spk{animation:rfspk .4s forwards}@keyframes rfspk{to{transform:translate(-50%,-50%) scale(.2);opacity:0;filter:brightness(2)}}
+.cgstage.roof .cgcat.tglow::before{content:'';position:absolute;left:4%;top:4%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff8d0,#ffe48a88 40%,transparent 70%);animation:rftg 1.2s ease-in-out infinite;z-index:2;pointer-events:none}@keyframes rftg{50%{opacity:.45;transform:scale(.8)}}.rfstar.mag{filter:drop-shadow(0 0 8px #fff3b0) drop-shadow(0 0 14px #ffd76a)}.rfstar.spk{animation:rfspk .4s forwards}@keyframes rfspk{to{transform:translate(-50%,-50%) scale(.2);opacity:0;filter:brightness(2)}}
 .cgstage.roof .cgcat.low{opacity:.95}
 .rfnight{inset:0;pointer-events:none;z-index:1}
 .cgstage.roof.n-aurora .rfnight{background:linear-gradient(170deg,transparent 8%,#5fe3b833 22%,#8a7dff2a 34%,transparent 48%);animation:rfau 6s ease-in-out infinite alternate}@keyframes rfau{to{opacity:.5;transform:translateX(-6%)}}
@@ -1379,7 +1379,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.34'};
+const BUILD={devAllowed:true,ver:'v0.66.35'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6021,7 +6021,7 @@ const RULES_MORE={
   float:{t:'浮雲飄飄',goal:'變成浮雲獸飄過去，順便收集露水。',how:['<b>按住</b>往上飄，<b>放開</b>往下降。','風會把你往上吹，碰到荊棘會被彈開。'],win:'飄到另一邊就完成，收集越多越好。',lose:'不會失敗，只是收集得比較少。'},
   hide:{t:'蘑菇捉迷藏',goal:'找出躲起來的白貓。',how:['仔細看：耳朵、尾巴、粉紅肉球會偷偷露出來，草叢也可能會動。找不到可以搖一次零食袋。','點你覺得白貓躲著的地方。'],win:'找得越快，收穫越好。',lose:'不會失敗，找不到白貓也會自己跑出來。'},
   yarn:{t:'毛線球大冒險',goal:'拿著毛線球陪白貓玩。',how:['拖著毛線球跑，白貓就會追。','動得快牠會撲；放在牠旁邊不動，牠可能會抱住。'],win:'時間到時，玩得越開心收穫越好。',lose:'不會失敗。'},
-  roof:{t:'屋頂散步',goal:'幫白貓在屋頂上跳過空隙。',how:['白貓會自己往前走。','點一下＝跳，按久一點＝跳更高。'],win:'走得越遠，收穫越好。',lose:'掉下去也沒關係，會再爬上來。'},
+  roof:{t:'屋頂散步',goal:'陪 Donut 在屋頂上撿星星。',how:['Donut 會自己往前走。','點一下＝跳，按久一點＝跳更高。','連續收集 10 顆星星，會出現一朵雲，Donut 會乘著雲飛一下，附近的星星會自己飛過來。'],win:'星星越多，收穫越好。',lose:'踩空也沒關係，牠會自己爬上來。'},
   fly:{t:'蝴蝶追逐戰',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
   lostcard:{t:'消失的命運牌',goal:'找出叼著命運牌的白貓。',how:['白貓會鑽進三個坐墊其中一個底下。','坐墊會換來換去，越換越快，眼睛要跟好。','停下來後，點你覺得白貓在的那個。'],win:'猜中就拿回命運牌。',lose:'不會失敗，猜錯可以再來一次。'},
   fish:{t:'午後的小魚池',goal:'陪白貓撈魚。',how:['點水面，白貓就會伸爪去撈。','影子越大，可能越有料。'],win:'撈到越多越好。',lose:'不會失敗。'}
@@ -6043,7 +6043,7 @@ const RULES={
   float:{g:"飄到另一邊",k:[["✋", "按住往上"], ["👇", "放開往下"], ["🌵", "小心荊棘"]],w:"收集露水",l:""},
   hide:{g:"找出躲起來的白貓",k:[["👂", "看耳朵尾巴肉球"], ["👆", "點牠躲的地方"]],w:"越快越好",l:""},
   yarn:{g:"陪白貓玩毛線球",k:[["🧶", "拖著毛線球跑"], ["🐱", "白貓會追"]],w:"玩得越開心越好",l:""},
-  roof:{g:"幫白貓跳過屋頂",k:[["👆", "點一下跳"], ["✋", "按久跳更高"]],w:"走得越遠越好",l:""},
+  roof:{g:"陪 Donut 撿星星",k:[["👆", "點一下跳"], ["✋", "按久跳更高"], ["⭐", "連續 10 顆乘雲"]],w:"星星越多越好",l:""},
   fly:{g:"跟蝴蝶打招呼",k:[["🦋", "點蝴蝶"], ["🐾", "碰到就算"]],w:"碰到越多越好",l:""},
   lostcard:{g:"找出叼走命運牌的白貓",k:[["🐈","白貓鑽進坐墊"],["🔀","坐墊會洗牌"],["👆","點牠躲的那個"]],w:"拿回命運牌",l:""},
   fish:{g:"陪白貓撈魚",k:[["👆", "點水面"], ["🐟", "影子大有料"]],w:"撈越多越好",l:""}
@@ -6317,7 +6317,7 @@ const RFX={
   odds:{spark:.08,moon:.035,blue:.035,rainbow:.015},
   combo:{spark:3,glow:5,dust:8,walk:10},walkT:5,walkY:205,lowT:5,lowFall:.75,chimLift:480,ride:['「這朵可以坐。」','「今天不走了。」','「……好軟。」','「再高一點點。」','「你也想坐嗎？」'],cloudStand:1.3,
   nights:[{k:'normal',w:46},{k:'full',w:12,n:'滿月之夜',t:'「今晚的月亮好圓……身體好輕。」',jump:1.1},{k:'meteor',w:12,n:'流星雨之夜',t:'「你看，星星一直掉下來！」',more:1},
-    {k:'aurora',w:10,n:'極光之夜',t:'「天空在發光……說不定會有彩色的星星。」',rainbow:.07},{k:'mist',w:12,n:'薄霧之夜',t:'「霧好濃……雲好像可以踩。」',cloud:.55},{k:'petal',w:8,n:'花瓣之夜',t:'「是花瓣……還會發光。」'}],
+    {k:'aurora',w:10,n:'極光之夜',t:'「天空在發光……說不定會有彩色的星星。」',rainbow:.07},{k:'mist',w:12,n:'薄霧之夜',t:'「霧好濃……屋頂都變軟了。」'},{k:'petal',w:8,n:'花瓣之夜',t:'「是花瓣……還會發光。」'}],
   fall:['「……我有算好。」','「剛剛下面有東西。」','「不准笑。」','「屋頂自己跑掉了。」'],
   lick:['「……沒事。」','「我只是想洗個手。」','「你剛剛什麼都沒看到。」','「這屋頂有點滑。」','「……走吧。」']
 };
@@ -6362,7 +6362,7 @@ function cgRoof(k){
   function gen(){while(nextX<scroll+CG.W+260){
     const first=!plats.length;const w=first?260:110+Math.random()*130;
     const prev=plats.filter(p=>!p.cloud).pop();
-    const cloudy=!first&&Math.random()<(NT.cloud||.16);
+    const cloudy=false;  // 固定的跳板雲取消：雲朵只在連續 10 顆星星時出現
     let gap=first?0:cloudy?120+Math.random()*30:30+Math.random()*(stars>6?62:42);
     const top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
     const x=nextX+gap;
@@ -6435,7 +6435,7 @@ function cgRoof(k){
     const gm=lowUntil&&vy>0?X.lowFall:1;
     if(air){if(hold&&holdT<C.hold&&vy<0){holdT+=dt;vy+=C.g*C.holdG*dt}else vy+=C.g*gm*dt;
       const ny=y+vy*dt,g=groundAt(cx);
-      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false;if(g.kind==='magic')dust(g);if(g.cloud&&!g.landT){g.landT=elapsed;g.gone=true;g.el.style.opacity=0;startRide({short:1})}
+      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false;if(g.kind==='magic')dust(g);
 }else y=ny}
     else{const g=groundAt(cx);if(!g||g.top>y+2){air=true;vy=0;offT=performance.now()}else if(g.top<y-6){air=true;vy=-420;y=y-2}else y=g.top}
     // 雲朵：站一下就散掉
@@ -6448,7 +6448,9 @@ function cgRoof(k){
     }
     // 星星（星光漫步時會被吸過來）
     for(const it of items){if(it.shoot||it.got)continue;
-      if(ride&&Math.abs(it.x-cx)<46&&Math.abs(it.y-(y-30))<46){getStar(it);it.el.classList.add('spk');continue}
+      if(ride){const dx=it.x-cx,dy=it.y-(y-28),d=Math.hypot(dx,dy);   // 乘雲時：附近的星星會飛向 Donut
+        if(d<150&&dx>-30){const k=Math.min(1,dt*(3+300/Math.max(d,20)));it.x-=dx*k;it.y-=dy*k;it.el.classList.add('mag')}
+        if(d<30){getStar(it);it.el.classList.add('spk')}continue}
       if(Math.abs(it.x-cx)<24&&Math.abs(it.y-(y-30))<34)getStar(it);
       else if(it.x<cx-36&&!it.missed){it.missed=1;if(++miss>=2&&combo){setCombo(0)}}}
     // 流星（一場最多一次）
