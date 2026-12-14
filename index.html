@@ -1180,7 +1180,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.43'};
+const BUILD={devAllowed:true,ver:'v0.65.44'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1351,7 +1351,7 @@ function openAE(back){
   <p class="sub">挑戰地下城關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
-  ${food?`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/tr_crois.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
+  ${food?`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
   ${!pots.length&&!food?'<p class="sub">身上沒有補給品。</p>':''}</div>
   <p class="sub" style="margin-top:10px">怎麼補充：<br>・實驗桌做「晨露魔藥」（角角菇＋鈴鈴草）+1、「星露魔藥」（星星番茄＋月蘿蔔）+2<br>・麵包店的${AE.food.n} +1（每天限量）<br>・冒險者階級提升時，冒險力會完全恢復<br>・之後還會有：森林湧泉、白貓的禮物、冒險補給商店</p>
   <p style="margin-top:12px">${back?'<button class="btn" id="aeback">繼續</button> ':''}<button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
@@ -2682,7 +2682,7 @@ const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${artI
 function openShop(k,keepSay){townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
   if(k==='bakery'){if(!openBakery.on){track('bakery');fst('bakery')}openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
     const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily;
-    b=`<h3 class="shh">今日出爐：${BREADS[S.day%BREADS.length]}</h3><div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/tr_crois.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${gI(AE.food.g)}</button></div>
+    b=`<h3 class="shh">今日出爐：${BREADS[S.day%BREADS.length]}</h3><div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${gI(AE.food.g)}</button></div>
     ${soon('🍱',`${catNm()}的旅行便當`,'現在可以在白貓的「廚房」自己做')}${soon('🍰','季節限定甜點')}${soon('🎒','冒險補給包')}`}
   if(k==='seeds')b=`<h3 class="shh">基本種子・一包 8 G</h3><div class="grid">${Object.entries(PLANTS).map(([p,P])=>`<button class="tile" data-buy="${p}" ${S.gold<8?'disabled':''}><span class="n">${S.seeds[p]||0}</span>${plantIcon(p,36)}<b>${P.n}</b><small>8 G</small></button>`).join('')}</div>
     ${soon('✨','神祕種子','偶爾出現，和天氣、季節有關')}${soon('🌷','季節花卉','種在花園，也能插進花瓶')}${soon('🪣','花園用品','澆水壺、肥料')}`;
