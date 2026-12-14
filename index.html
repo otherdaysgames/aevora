@@ -143,7 +143,8 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .wmap.night .wspot b{background:#2b2333cc;color:#f3e9d6}.wmap.night .wspot small{background:#2b233399;color:#d8cbe9}
 
 .cgstage.roof{background:#1d2a52}
-.cgstage.roof .rfsky{inset:0;background:url(assets/rf_sky.webp) center top/cover}
+.cgstage.hide{background:url(assets/bg_cg_hide.webp) center/cover,#cfe2ad}.cgstage.fly{background:url(assets/bg_cg_fly.webp) center bottom/cover,#cfe8f0}.cgstage.yarn{background:url(assets/bg_cg_yarn.webp) center/cover,#e3cfae}.cgstage.fish{background:url(assets/bg_cg_fish.webp) center/cover,#8cc5c9}.cgstage.yarn .rug,.cgstage.fish .fpad,.cgstage.fish .freed{display:none}.cgstage.fish .fbank{background:linear-gradient(#eef2d6ee,#cfdfa9aa 70%,#cfdfa900);border:0;box-shadow:none;height:22%}
+.cgstage.roof .rfsky{inset:0;background:url(assets/bg_cg_roof.webp) center top/cover}
 .cgstage.roof .rffar{left:0;right:0;top:54%;height:14%;background:url(assets/rf_far.webp) 0 100%/auto 100% repeat-x;opacity:.9}
 .cgstage.roof .rfwrap{inset:0;overflow:hidden}
 .rfplat{position:absolute;bottom:0}
@@ -1229,7 +1230,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.85'};
+const BUILD={devAllowed:true,ver:'v0.65.86'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
