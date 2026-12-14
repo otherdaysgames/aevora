@@ -1212,7 +1212,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.64'};
+const BUILD={devAllowed:true,ver:'v0.65.65'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3278,7 +3278,7 @@ const CH1JUMP=[
   ['① 準備第一次進森林','書、植物、3 位客人、命運牌都完成了',0],
   ['② 第 3 關前','看第 3 關過關後的白貓台詞',2],
   ['③ 第 7 關前','看岔路上「還有一條小路」的台詞',6],
-  ['④ 第 10 關前','看長老劇情、「低語森林・初次通關」字卡、拿碎片',9],
+  ['④ 第 10 關前','看長老劇情、結尾字卡、拿碎片',9],
   ['⑤ 拿到碎片，還沒修瓶','回小屋點架上的香水瓶',10],
   ['⑥ 瓶子修好，缺材料','看目標一步步帶你買種子、種、收成',11],
   ['⑦ 手上有變身藥','喝下變身藥，去第 7 關找隱藏路',12],
@@ -4188,7 +4188,7 @@ function elderScene(onEnd){const cn=catNm(),CT='assets/',EL={id:'elder',img:CT+'
     {float:'牠沒有再說話。',ms:2800},
     {pose:{id:'cat',img:CT+'cat_story2_wistful.webp'},float:'只是望著遠方，將尾巴捲得緊緊的。',ms:3400},
     {sfx:'wind',fade:'black',t:2200},{hide:'cat'},{bg:'',parts:''},{fade:'clear',t:60},{wait:900},
-    {card:{en:'WHISPERING FOREST',t:'低語森林',end:'初次通關'}},
+    {card:{en:'WHISPERING FOREST',t:'低語森林',end:'蘑菇長老的試煉・完成'}},
     {fade:'black',t:600},{wait:1200}
   ],{onEnd});
 }
