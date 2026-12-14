@@ -1549,7 +1549,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.71'};
+const BUILD={devAllowed:true,ver:'v0.66.72'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4865,6 +4865,43 @@ function elderScene(onEnd){const cn=catNm(),CT='assets/',EL={id:'elder',img:CT+'
     {fade:'black',t:600},{wait:1200}
   ],{onEnd});
 }
+/* v0.66.72 三形態第 10 關短劇情（使用者 12-14 草稿）：變身來到長老面前，各看見同一段過去的不同面向。
+   不說出 Elara 的名字；長老只記得氣味和片段（main-story）。每種只播一次，之後在記憶裡重看。 */
+function formScene10(form,onEnd){const cn=catNm(),CT='assets/';
+  if(form==='catform')CS.play([
+    {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.1},to:{s:1.02,t:14000},parts:'motes',sfx:'wind'},
+    {fade:'clear',t:1200},
+    {ch:{id:'elder',img:CT+'elder_smile.webp',side:'l'}},{ch:{id:'cat',img:CT+'cat_sit.webp',side:'r',anim:'breathe'}},{wait:600},
+    {speak:'',narr:'你用小小的貓鼻子嗅了嗅——忽然聞到一股很熟悉的味道。'},
+    {narr:'是小屋的味道。乾燥的花草、舊木頭，還有某個已經離開很久的人。'},
+    {pose:{id:'elder',img:CT+'elder_knowing.webp'},float:'長老低頭看著白貓。',ms:2400},
+    {speak:'elder',say:'蘑菇長老',t:'……原來，你還在等她啊。'},
+    {pose:{id:'cat',img:CT+'cat_story2_wistful.webp'},speak:'',float:'白貓沒有回答，只是輕輕甩了甩尾巴。',ms:3000},
+    {wait:1200},
+    {speak:'cat',say:cn,t:'……我只是喜歡那扇窗戶。'},
+    {pose:{id:'elder',img:CT+'elder_smile.webp'},speak:'',wait:1400},
+    {sfx:'glass',badge:{h:'貓咪看見的記憶',t:'白貓的過去',s:'已收錄至記憶碎片'}},
+    {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd});
+  else CS.play([
+    {bg:CT+'story_elder_glade.webp',origin:[50,12],cam:{s:1.35},to:{s:1.15,t:9000},parts:'motes',sfx:'wind'},
+    {fade:'clear',t:1400},
+    {narr:'你飄到長老那棵大樹的上方。'},
+    {narr:'雲層裡，有一段由光組成的記憶。'},
+    {fade:'white',t:1400},
+    {bg:CT+'story_memory_path_v4.webp',blur:0,light:1,origin:[50,50],cam:{s:1.1},to:{s:1.0,t:16000},parts:'mem'},
+    {fade:'clear',t:1600},
+    {narr:'很久以前，有一個人帶著一隻白貓走進森林。'},
+    {narr:'她停下腳步，抬頭望著天空。'},
+    {narr:'「如果有一天，大家都忘了我……你還會記得嗎？」'},
+    {wait:1400},
+    {narr:'天空沒有回答。'},
+    {narr:'但那天的雲，一直沒有散去。'},
+    {wait:1000},{narr:'直到現在。'},
+    {sfx:'glass',badge:{h:'天空保存的記憶',t:'沒有散去的雲',s:'已收錄至記憶碎片'}},
+    {fade:'black',t:1400},{wait:600}],{onEnd});
+}
+const FORM10={catform:{k:'catpast',mem:'（白貓的過去）長老低頭看著白貓：「原來，你還在等她啊。」白貓甩了甩尾巴：「……我只是喜歡那扇窗戶。」'},
+  cloudform:{k:'skymem',mem:'（天空保存的記憶）很久以前，有一個人帶著白貓走進森林，抬頭問天空：「如果有一天，大家都忘了我……你還會記得嗎？」那天的雲，一直沒有散去。'}};
 /* 樓主連戰 */
 function bossPlay(){
   const r=S.run,b=BOSSES[floorDef(r.floor).boss];
@@ -4890,7 +4927,10 @@ function bossClear(){
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
   const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px"><img src="assets/loot_eldercards.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px"><img src="assets/loot_shard.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">'+(USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🍄')+'</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
   const show=()=>roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);
-  if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();elderScene(show);return}
+  const F10=f===OPEN_FLOORS&&r&&FORM10[r.form];let fs=null;
+  if(F10&&!(S.sceneSeen||{})[F10.k]){fs=()=>{S.sceneSeen=Object.assign({},S.sceneSeen,{[F10.k]:1});S.mems.push(F10.mem);save();formScene10(r.form,show)}}
+  if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();elderScene(fs||show);return}
+  if(fs){fs();return}
   show();
   if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sys('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span><br><br>得到第 1 顆記憶琉璃珠。可以在森林地圖或個人資料裡重看。`),600)}
   if(first&&f===OPEN_FLOORS&&!S.towerClue){const _c=()=>{if($('sys').classList.contains('on'))return setTimeout(_c,400);towerClue()};setTimeout(_c,1400)}
