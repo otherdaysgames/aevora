@@ -632,6 +632,8 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .spb .spc .bpc{width:76%;height:76%}.spc .bpc.spg{filter:hue-rotate(100deg) saturate(.9) brightness(.97)}
 .spsc span.op{background:#D6A092;color:#fff}.spsc span.oe{background:#91AB98;color:#fff}
 .fltic{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.fltic.h{width:34px;height:34px;vertical-align:-7px}.flthud #fltgot{font-weight:400}
+@keyframes etgt0{}.frc.etgt::after{content:'';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#fff url(assets/fr_frog_face.webp) center/cover;box-shadow:0 0 0 2px #2f8a4c;z-index:5}
+.frc.etgt::before{content:'';position:absolute;inset:-1px;border-radius:50%;border:3px dashed #2f8a4c;box-shadow:0 0 6px #2f8a4c99;z-index:4;pointer-events:none;animation:etgt 3s linear infinite}@keyframes etgt{to{transform:rotate(360deg)}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -1547,7 +1549,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.70'};
+const BUILD={devAllowed:true,ver:'v0.66.71'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3270,7 +3272,8 @@ function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=
 function parcelPop(rw){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
   sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">包裹上沒有署名，只畫了一個小小的貓爪印。</p>`);setTimeout(()=>popItems(rwItems(rw),'神祕包裹'),1500)}
 function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
-function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.length,last=pg===N-1;S.bookRead=S.bookRead||{};
+const bookPg=k=>BOOKS[k].pg.filter(p=>!p.hide||S[p.hide]);
+function readBook(k,back,pg){const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
   if(P.rec&&!(S.funRec||{})[P.rec]){S.funRec=Object.assign({},S.funRec,{[P.rec]:1});save();setTimeout(()=>sys('學會了一個小魔法',`<p>你在筆記的最後一頁，記下了「<b>${FUNPOT[P.rec].n}</b>」的做法。</p><p class="sub">${FUNPOT[P.rec].hint}</p>`),400)}
   if(last&&!S.bookRead[k]){S.bookRead[k]=S.day;save()}
@@ -4100,6 +4103,7 @@ const BOOKS={
     {h:'〈溫柔〉',t:'我在陌生的世界種下花朵，<br>並不是為了等待誰歸來，<br>而是希望下一個迷路的人，<br>也能找到一處溫柔。'},
     {h:'〈雨〉',t:'雨落在屋頂上，<br>像有人輕輕敲門，<br>說：我在這裡。'},
     {h:'〈窗〉',t:'我把燈留在窗邊，<br>不是怕黑，<br>是怕有人找不到路。'},
+    {hide:'rainSong',h:'〈雨還記得的歌〉',t:'窗開著的時候，<br>雨會停下來聽。<br>貓的尾巴是拍子，<br>屋頂是小小的鼓。<br><br>如果有一天，窗沒有再打開，<br>雨也會記得——<br>替我把最後一句，<br>唱給下一個打開窗戶的人。',mn:'（這一頁不是印上去的。字跡被雨水暈開過，像是後來才夾進書裡。）'},
     {t:'最後一頁夾著一封信。信封沒有署名，也沒有郵票，好像從來沒有寄出去。',keep:'letter',letter:'如果你讀到這封信，代表小屋又有人住了。<br><br>窗台上那盆植物，記得一週澆兩次水。<br>貓很挑食，但別讓牠騙你說牠還沒吃。<br><br>……我本來還想寫很多。<br>算了，有些話，等見面再說吧。'}]}};
 
 const BOOKKEEP={
@@ -4214,7 +4218,7 @@ const FORMS={
     perk:'貓鼻子、貓耳朵：第 1、4、9 關過關後可以聞聞看有沒有祕密；第 6 關聽得懂角角菇獸說話；第 7 關可以溜進牆角的樹洞。（每關也會多聞到一株植物）變成貓咪的這一趟，不扣冒險力。',
     room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
   cloudform:{n:'一朵小雲',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cloud.webp" alt="">浮雲形態':'☁ 浮雲形態'},pic:()=>USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
-    perk:'會飄：第 3 關封印上方有雲縫；第 4 關可以直接飄過河；第 7 關穿過斷橋；第 8 關從天上看蘑菇洞。下雨天也許會遇到誰。（每關也會撿到 6 金幣）',
+    perk:'會飄：第 3 關封印上方有雲縫；第 4 關從天上看得到青蛙盯上的水晶；第 7 關穿過斷橋；第 8 關從天上看蘑菇洞。下雨天也許會遇到誰。（每關也會撿到 6 金幣）',
     room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
 };
 function enterForest(start){
@@ -4280,11 +4284,11 @@ function roomChoice(){
   openSheet(`<h2>岔路</h2><p class="sub">左邊的小路很安靜；右邊的岔路一閃一閃的，好像放著命運牌寶箱。</p>${!r.form&&!S.secret&&towerBest()<7?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}：「咦，這裡好像還有一條小路。先記住這裡吧。」</p></div>`:''}
   <div class="list"><button class="item" id="safe" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/tr_fern.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🌿'}</span><div class="t"><b>安靜的小路</b><small>穩穩地撿到一些植物和金幣</small></div></button>
   <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/fate_back.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'✨'}</span><div class="t"><b>發光的岔路</b><small>三張命運牌選一張，獎勵有大有小</small></div></button>
-  ${r.form==='cloudform'&&S.rain&&!(S.formSec||{}).rainkid?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span style="font-size:28px">🌧</span><div class="t"><b>岔路邊有一朵小小的雨雲在哭</b><small>只有雲聽得懂它說話</small></div></button>`:''}
+  ${rkShow(r)?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span style="font-size:28px">🌧</span><div class="t"><b>${rkN()?'那朵小雨雲又飄來了':'岔路邊有一朵小小的雨雲在哭'}</b><small>${rkN()?'它好像想起了什麼':'只有雲聽得懂它說話'}</small></div></button>`:''}
   ${sec?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`:''}</div>`);
   $('safe').onclick=()=>{const a=randPlant();roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>',{gold:15,inv:{[a]:2}})};
   $('glow').onclick=roomChest;
-  const rk=$('rainkid');if(rk)rk.onclick=()=>{secMark('rainkid');S.mems.push('（雨雲小孩）'+RAINKID.replace(/<br>/g,' '));save();sys('雨雲小孩',`<span class="mem">${RAINKID}</span><br><br>它在你身邊下了一場很小的雨，然後開心地飄走了。<br>得到記憶碎片（魔法書可以重看）`);roomChoice()};
+  const rk=$('rainkid');if(rk)rk.onclick=()=>rkMeet(r);
   const s=$('secret');if(s)s.onclick=()=>{if(r.form==='catform'&&!r.sneakOK){sneakGame({quit:roomChoice,win:()=>{r.sneakOK=true;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     if(r.form==='cloudform'&&r.floatGot==null){floatGame({title:'斷掉的橋',intro:'斷橋下面的風很亂，還卡著好多荊棘。穿過去，橋的另一邊在發光。',lv:'hard',quit:roomChoice,win:got=>{r.floatGot=got;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     let catBonus=null;if(r.form==='catform'){const dup=secHad('tree');secMark('tree');if(!dup)catBonus=1}
@@ -5076,10 +5080,10 @@ const formCatImg=()=>USE_ART?'<img src="assets/form_cat.webp" alt="變成貓的�
    專屬動作「飄」：按住往上、放開往下，順著氣流收集東西。碰到荊棘只會被彈開、掉一點東西，不會失敗。 */
 const CLOUDSEC2={
   seam:{f:3,n:'封印上方的雲縫',tease:'封印上方有一道雲縫……飄上去看看',hint:'第 3 關：封印上方好像有風吹進來。',found:'飄進封印上方的雲縫，收集雲之露。'},
-  over:{f:4,n:'從河上飄過去',tease:'',hint:'第 4 關：會飄的話，好像不用跳蘑菇。',found:'不用跳蘑菇，順著河風直接飄到對岸。'},
+  over:{f:4,n:'從天上看水晶',tease:'',hint:'第 4 關：從高處往下看，看得出青蛙想去哪裡。',found:'從天上看見青蛙盯上的水晶。'},
   bridge:{f:7,n:'斷掉的橋',tease:'',hint:'第 7 關：橋斷了，只有會飄的東西過得去。',found:'穿過斷橋下的亂流，找到橋另一邊的房間和星屑。'},
   sky:{f:8,n:'從天上看蘑菇洞',tease:'',hint:'第 8 關：從高處往下看，也許看得到更多。',found:'從天上看得到所有洞，金色蘑菇變多了。'},
-  rainkid:{f:7,n:'雨雲小孩',tease:'',hint:'第 7 關：下雨天，岔路上好像有誰在哭。',found:'下雨天遇到迷路的雨雲小孩，聽它說了一個故事。',rain:1}
+  rainkid:{f:7,n:'雨雲小孩',tease:'',hint:'第 7 關：下雨天，岔路上好像有誰在哭。（不只會遇到一次）',found:'下雨天遇到迷路的雨雲小孩，聽它說了一個故事。',rain:1}
 };
 Object.assign(MATS,{
   clouddew:{n:'雲之露',a:['calm','dream'],c:'#d6ecf5',d:'雲縫裡凝結的露水，喝起來像午睡。',img:'assets/mat_clouddew.webp',i:'💧'},
@@ -5418,7 +5422,22 @@ function playCloudSecret(id){
   if(id==='seam')floatGame({title:'封印上方的雲縫',intro:'封印上方有一道細細的雲縫，裡面飄著亮晶晶的露水。',lv:'easy',quit:back,
     win:(got,c)=>cloudSecDone('seam',`<p>你在雲縫裡收集到 ${got} 顆露水，它們在你身體裡凝成一小瓶。白貓抬頭看你：「……你下來的時候，記得不要下雨在我頭上。」</p>`,{inv:{clouddew:floatAmt(got,c)}})});
 }
-const RAINKID='雨雲小孩縮成一團，抽抽噎噎地說：「我在找一個會唱歌的人。她以前每次下雨，都會打開小屋的窗戶，對著我唱歌……後來窗戶再也沒有打開過。」<br>它看見你身邊的白貓，忽然不哭了：「那隻貓！那隻貓以前都趴在窗台上，跟著歌搖尾巴！」';
+/* v0.66.71 雨雲小孩支線（使用者 12-14）：只在下雨天、浮雲形態、第 7 關岔路「有機會」再遇到，共 5 次，每次想起一點。
+   不說出 Elara 的名字（只說「她」）。完成後《寫給異世界的詩》多一頁隱藏頁〈雨還記得的歌〉（S.rainSong），原本的詩不動。 */
+const RAINKID5=[
+  {t:'雨雲小孩縮成一團，抽抽噎噎地說：「我在找一個會唱歌的人。她以前每次下雨，都會打開小屋的窗戶，對著我唱歌……」'},
+  {t:'雨雲小孩一看到你就不哭了：「窗台上總是趴著一隻白貓，尾巴跟著歌一下、一下地搖……咦，就是你旁邊這隻！」',cat:'「……我才沒有搖尾巴。」'},
+  {t:'雨雲小孩飄得很慢：「有一次，她問我：『天空會不會忘記事情？』我說雲會散掉，可是雨會記得自己落在哪裡。」'},
+  {t:'雨雲小孩的聲音變得很小：「後來有一天，小屋的窗戶沒有再打開。我下了好久好久的雨，都沒有人唱歌。」',cat:'（白貓沒有說話，只是往你身邊靠了一點。）'},
+  {t:'雨雲小孩忽然亮了起來：「我想起來了！那首歌最後一句還沒有唱完……她說，要留給下一個打開窗戶的人。」<br>它輕輕地哼了一段旋律，雨滴在你身上排成了幾行字。'}];
+const RAINKID=RAINKID5[0].t;
+const rkN=()=>S.rainKid!=null?S.rainKid:((S.formSec||{}).rainkid?1:0);
+function rkShow(r){if(r.form!=='cloudform'||!S.rain||rkN()>=5||S.rainKidDay===S.day)return false;
+  if(r.rkRoll==null){r.rkRoll=rkN()===0||Math.random()<.6?1:0;save()}return !!r.rkRoll}
+function rkMeet(r){const n=rkN(),L=RAINKID5[n];secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
+  S.mems.push(`（雨雲小孩 ${n+1}/5）`+L.t.replace(/<br>/g,' '));
+  const done=n+1>=5;if(done)S.rainSong=S.day;save();
+  sys('雨雲小孩',`<span class="mem">${L.t}</span>${L.cat?`<br><br>${catNm()}：${L.cat}`:''}<br><br>${done?'它在你頭頂下了一場亮晶晶的小雨，然後慢慢散成了一道很淡的彩虹。<br><b>得到《雨還記得的歌》</b>：它已經夾進了《寫給異世界的詩》裡。':'它在你身邊下了一場很小的雨，然後開心地飄走了。'}<br>得到記憶碎片（魔法書可以重看）`);roomChoice()}
 /* ---------- 魔法 21 點（蘑菇長老的專屬遊戲） ----------
    52 張牌，A=1 或 11，JQK=10。長老不到 17 一定抽。平手重打，三戰兩勝。不下注、不扣任何東西，輸了可以馬上重來。 */
 const BJ={dealer:17,need:2};
@@ -5894,10 +5913,12 @@ function frDraw(){const B=frog,R=frR(),mode=B.mode;
   let tg=[];if(!B.over&&!B.busy){if(mode==='wave'&&B.sel)tg=frWaveTo(B,B.sel);else tg=frTargets(B,'p',mode)}const ts=new Set(tg.map(x=>x.join()));
   const cls=mode==='jump'?'tgj':mode==='big'?'tgb':mode==='grow'?'gr':mode==='wave'?(B.sel?'wvto':'wv'):'sk';
   const arrow=(k)=>{if(mode!=='wave'||!B.sel)return '';const [r,c]=k.split(',').map(Number);const dr=r-B.sel[0],dc=c-B.sel[1];return `<i class="frar">${dr<0?'⬆':dr>0?'⬇':dc<0?'⬅':'➡'}</i>`};
+  /* v0.66.71 浮雲形態：從天上看得見青蛙盯上的那顆水晶（只給線索，不跳過比賽） */
+  const sky=S.run&&S.run.form==='cloudform'&&!B.over;let eT=null;if(sky&&B.cr.size){const dE=frBFS(B,B.e,B.p);let bd=99;B.cr.forEach(k=>{const [a,b2]=k.split(',').map(Number);if(dE[a][b2]<bd){bd=dE[a][b2];eT=k}})}
   let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];const lst=B.last&&B.last.some(x=>x.join()===k);
-    const occ=B.p.join()===k||B.e.join()===k;const cr=B.cr.has(k)?(USE_ART?`<i class="frcr${occ?'':' big'}"><img src="assets/tr_shinystone.webp" alt=""></i>`:'<i class="frcr">💎</i>'):'';
+    const occ=B.p.join()===k||B.e.join()===k;const etg=eT===k;const cr=B.cr.has(k)?(USE_ART?`<i class="frcr${occ?'':' big'}"><img src="assets/tr_shinystone.webp" alt=""></i>`:'<i class="frcr">💎</i>'):'';
     const sel=B.sel&&B.sel.join()===k;
-    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?(USE_ART?'<img class="bpc frme" src="assets/spk_cat.webp" alt="你">':'<b class="frp">🧒</b>'):B.e.join()===k?(USE_ART?'<img class="bpc fro" src="assets/fr_frog_face.webp" alt="">':'<b>🐸</b>'):t==='s'?(USE_ART?'<img class="bpc" src="assets/tr_pebble.webp" alt="">':'🪨'):t==='p'?(USE_ART?'':'🍃'):''}${cr}${ts.has(k)?arrow(k):''}</button>`}
+    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}${etg?' etgt':''}" data-fr="${k}">${B.p.join()===k?(USE_ART?'<img class="bpc frme" src="assets/spk_cat.webp" alt="你">':'<b class="frp">🧒</b>'):B.e.join()===k?(USE_ART?'<img class="bpc fro" src="assets/fr_frog_face.webp" alt="">':'<b>🐸</b>'):t==='s'?(USE_ART?'<img class="bpc" src="assets/tr_pebble.webp" alt="">':'🪨'):t==='p'?(USE_ART?'':'🍃'):''}${cr}${ts.has(k)?arrow(k):''}</button>`}
   const gem=n=>USE_ART?Array.from({length:FROG.need},(_,i)=>`<img class="frgem${i<n?' on':''}" src="assets/tr_shinystone.webp" alt="">`).join(''):'◆'.repeat(Math.min(n,FROG.need))+'◇'.repeat(Math.max(0,FROG.need-n));
   const abBtn=k=>{const n=k==='jump'?null:B.pab[k];const off=n===0||(!B.over&&!B.busy&&!frTargets(B,'p',k==='wave'?'wave':k).length);return `<button class="btn tofb ${mode===k?'':'ghost'}" data-fm="${k}" ${off?'disabled':''}>${FRAB[k].n}${n!=null?` ×${n}`:''}<small>${FRAB[k].d}</small></button>`};
   const hint=B.over?'':B.busy?'青蛙在想……':mode==='jump'?'點綠光格子：8 個方向（斜的、往後也可以）跳 1 格。':mode==='big'?'點金光格子：直線跳 2 格，中間是水或青蛙都能跨過去。':mode==='wave'?(B.sel?'點箭頭，把荷葉往那個方向推 1 格（水晶會跟著走）。點別處取消。':'先點一片發藍光的荷葉（沒人站的）。'):mode==='grow'?'點發光的水面，長出一片新荷葉。':'點紅框的荷葉讓它沉下去（有人站的不行；水晶會留在水面）。';
@@ -5906,7 +5927,7 @@ const frIc=h=>USE_ART?h.replace(/💎/g,'<img class="ie" src="assets/tr_shinysto
   <div class="spsc"><span class="op">你 ${gem(B.pc)}</span><small>${B.turn+1}/${FROG.maxTurns} 回合</small><span class="ofr">青蛙 ${gem(B.ec)}</span></div>
   <div class="frb"><div class="frbank">對岸（帶 3 顆 💎 上岸）</div>${cells}<div class="frbank">出發的岸邊</div></div>
   ${B.over||B.busy?'':`<div class="frabs">${['jump','big','wave','grow','sink'].map(abBtn).join('')}</div>`}
-  <p class="sub">${hint}${B.over?'':`<br><small>青蛙剩下：大跳 ${B.eab.big}・水波 ${B.eab.wave}・生長 ${B.eab.grow}・下沉 ${B.eab.sink}</small>`}</p>
+  <p class="sub">${sky&&eT?'<span class="formperk">☁ 從天上看：青蛙正盯著<b>綠色圈起來</b>的那顆水晶。</span><br>':''}${hint}${B.over?'':`<br><small>青蛙剩下：大跳 ${B.eab.big}・水波 ${B.eab.wave}・生長 ${B.eab.grow}・下沉 ${B.eab.sink}</small>`}</p>
   <div class="row" id="frend"></div>`));
   if(B.over||B.busy)return;
   $('panel').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{B.mode=b.dataset.fm;B.sel=null;frDraw()});
@@ -7414,7 +7435,7 @@ function openCatPath(k){const P=CATLV.path[k],l=cstLv(k),N=cstNeed(k);
   $('cpb').onclick=()=>openCat('grow')}
 /* 自主行為：只是小小的一句話，不打斷玩家 */
 function catAuto(ctx){if(!S.catUnl||tvAct())return;if(ctx==='home')frTick();S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
-  const cn=catNm(),L={garden:[S.plots&&S.plots.some(p=>p)?`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`:`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'look'],rain:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
+  const cn=catNm(),L={garden:[S.plots&&S.plots.some(p=>p)?`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`:`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'look'],rain:S.rainSong&&Math.random()<.4?[`${cn}坐在窗台上，尾巴一下、一下地搖，好像在跟著雨聲哼一首歌。`,'sit']:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
   if(!L||Math.random()>(ctx==='home'?1:.5))return;if(ctx==='lab'){labCat=1;labCatShow(true)}S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
 const DSI_ART={'☀️':'ui_sun','🌱':'garden_sprout','🐾':'ui_paw','🔔':'ui_door','🏘️':'ui_map','✉️':'ui_letter','✨':'ui_fate'};
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
