@@ -20,16 +20,16 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .hspot{width:34%;transform:translate(-50%,-70%);cursor:pointer;display:flex;justify-content:center}.hspot .hsimg{width:100%;display:block;filter:drop-shadow(0 3px 3px #0002);transition:transform .2s}
 .hspot.peeked .hsimg{opacity:.75;transform:scale(.94)}.hspot.rustle .hsimg{animation:hsr .45s}
 @keyframes hsr{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateX(-2px)}50%{transform:rotate(5deg) translateX(2px)}80%{transform:rotate(-3deg)}}
-.hsclue{position:absolute;left:0;top:-8%;width:100%;pointer-events:none;--d:900ms}
-.hsclue.ears{animation:hsup var(--d) ease-in-out both;clip-path:inset(0 0 22% 0)}
-@keyframes hsup{0%{transform:translateY(38%);opacity:0}22%,72%{transform:translateY(0);opacity:1}100%{transform:translateY(38%);opacity:0}}
-.hsclue.tail{left:30%;top:-22%;width:78%;transform-origin:30% 80%;animation:hssway var(--d) ease-in-out both}.hsclue.tail.flip{left:-8%;scale:-1 1}
-@keyframes hssway{0%{opacity:0;transform:rotate(-14deg)}15%{opacity:1}40%{transform:rotate(10deg)}70%{transform:rotate(-8deg);opacity:1}100%{opacity:0;transform:rotate(6deg)}}
-.hspaw{position:absolute;bottom:4%;width:27%;aspect-ratio:1;pointer-events:none;animation:hspaw var(--d,800ms) ease-in-out both;z-index:2}.hspaw.l{left:2%;rotate:-28deg}.hspaw.r{right:2%;rotate:28deg}
+.hsclue{position:absolute;aspect-ratio:400/300;background:url(assets/hsclue_v1.webp) 0 0/100% 300% no-repeat;pointer-events:none;--d:900ms;z-index:0}.hspot .hsimg{position:relative;z-index:1}
+.hsclue.ears{animation:hsup var(--d) ease-in-out both}
+@keyframes hsup{0%{transform:translateY(40%)}25%,70%{transform:translateY(0)}100%{transform:translateY(40%)}}
+.hsclue.tail{background-position:0 50%;transform-origin:40% 95%;animation:hssway var(--d) ease-in-out both}.hsclue.tail.flip{scale:-1 1}
+@keyframes hssway{0%{opacity:0;transform:translateY(25%) rotate(-12deg)}18%{opacity:1;transform:translateY(0) rotate(-6deg)}45%{transform:rotate(9deg)}72%{transform:rotate(-7deg);opacity:1}100%{opacity:0;transform:translateY(25%) rotate(4deg)}}
+.hspaw{position:absolute;bottom:14%;width:21%;aspect-ratio:1;pointer-events:none;animation:hspaw var(--d,800ms) ease-in-out both;z-index:2}.hspaw.l{rotate:-20deg}.hspaw.r{rotate:20deg}
 .hspaw i{position:absolute;background:#f6a9b6;border-radius:50%;box-shadow:0 0 0 2px #fffaf6}.hspaw:before{content:'';position:absolute;inset:8% 4% -6%;background:#fffaf6;border-radius:48% 48% 40% 40%;box-shadow:0 2px 4px #0002}
 .hspaw .pd{left:26%;top:44%;width:48%;height:40%;border-radius:50% 50% 44% 44%}.hspaw .b1{left:8%;top:30%;width:18%;height:22%}.hspaw .b2{left:28%;top:16%;width:19%;height:23%}.hspaw .b3{left:53%;top:16%;width:19%;height:23%}.hspaw .b4{left:74%;top:30%;width:18%;height:22%}
 @keyframes hspaw{0%{transform:translateY(60%);opacity:0}25%,70%{transform:translateY(0);opacity:1}100%{transform:translateY(60%);opacity:0}}
-.hspeek{position:absolute;left:-10%;top:-30%;width:120%;pointer-events:none;animation:hspeek 1.9s ease-in-out both;z-index:3}
+.hsclue.hspeek{background-position:0 100%;animation:hspeek 1.9s ease-in-out both}
 @keyframes hspeek{0%{transform:translateY(30%);opacity:0}20%,75%{transform:translateY(0);opacity:1}100%{transform:translateY(30%);opacity:0}}
 .hsbf{width:9%;transform:translate(-50%,-50%);pointer-events:none;animation:hsbf 1.6s ease-out both}.hsbf img{width:100%}
 @keyframes hsbf{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:var(--dx) -150px;opacity:0}}
@@ -160,13 +160,19 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .cgstage.roof .rfsky{inset:0;background:url(assets/bg_cg_roof.webp) center top/cover}
 .cgstage.roof .rffar{left:0;right:0;top:54%;height:14%;background:url(assets/rf_far.webp) 0 100%/auto 100% repeat-x;opacity:.9}
 .cgstage.roof .rfwrap{inset:0;overflow:hidden}
-.rfplat{position:absolute;bottom:0}
-.rfplat i{position:absolute;left:-3%;right:-3%;top:0;height:46px;background-size:100% 100%;filter:drop-shadow(0 3px 3px #0004)}
-.rfplat::after{content:'';position:absolute;left:3%;right:3%;top:40px;bottom:0;background:radial-gradient(ellipse 5px 7px at 50% 50%,#ffd98ad0 0 70%,#ffd98a33 85%,transparent 100%) 10px 16px/44px 52px,repeating-linear-gradient(180deg,transparent 0 12px,#00000024 12px 13px),linear-gradient(180deg,#46497a,#2a2d55 70%,#1e2046);border-left:2px solid #2a2c4a;border-right:2px solid #2a2c4a;-webkit-mask-image:linear-gradient(#000 45%,transparent 100%);mask-image:linear-gradient(#000 45%,transparent 100%)}
+.rfplat{position:absolute;z-index:2}.rfplat i{position:absolute;left:0;top:0;width:100%;background:center top/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #0005)}.rfplat b{position:absolute;left:0;right:0;bottom:0;background:center bottom/100% 4000% no-repeat}
+.cgstage.roof .rfmist{left:0;right:0;bottom:0;height:24%;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent,#3a4a7a66 45%,#2b3866cc)}
+.rfdust{position:absolute;width:22%;height:6%;z-index:4;pointer-events:none;transform:translateY(-100%)}.rfdust i{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:#ffe9a6;box-shadow:0 0 6px #ffd76a;animation:rfdust .8s ease-out forwards}
+.rfdust i:nth-child(1){left:5%}.rfdust i:nth-child(2){left:16%;animation-delay:.05s}.rfdust i:nth-child(3){left:28%;animation-delay:.1s}.rfdust i:nth-child(4){left:40%}.rfdust i:nth-child(5){left:52%;animation-delay:.08s}.rfdust i:nth-child(6){left:63%;animation-delay:.12s}.rfdust i:nth-child(7){left:74%}.rfdust i:nth-child(8){left:85%;animation-delay:.06s}.rfdust i:nth-child(9){left:95%;animation-delay:.1s}
+@keyframes rfdust{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(.5)}}
+.rfstar,.rfsic,.rfwalk{background-image:url(assets/rfsp_v1.webp);background-size:400% 300%;background-repeat:no-repeat}
+.cgstage.roof .cgcat .rfwalk{display:none;height:100%;aspect-ratio:320/226;filter:drop-shadow(0 3px 3px #0003)}.cgstage.roof .cgcat.walk img{display:none}.cgstage.roof .cgcat.walk .rfwalk{display:block}
+.rfsic{display:inline-block;height:1.6em;aspect-ratio:320/226;vertical-align:middle}
+
 .rfchim{position:absolute;height:12%;transform:translate(-50%,-50%);z-index:3}
-.rfwin{position:absolute;height:9%;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 0 6px #ffd98a)}
-.rfwin.seen{filter:drop-shadow(0 0 14px #fff1b8) brightness(1.3)}
-.rfstar{position:absolute;height:7%;transform:translate(-50%,-50%);z-index:4;animation:rfbob 1.4s ease-in-out infinite}
+.rfwin{position:absolute;width:9%;height:9%;transform:translate(-50%,-50%);z-index:3;border-radius:50%;background:radial-gradient(#fff3c0aa,#ffd98a33 55%,transparent 70%);animation:rfwg 2.4s ease-in-out infinite}@keyframes rfwg{50%{opacity:.35}}
+.rfwin.seen{animation:none;background:radial-gradient(#fff8d8,#ffe7a0aa 50%,transparent 72%)}
+.rfstar{position:absolute;height:12.5%;aspect-ratio:320/226;transform:translate(-50%,-50%);z-index:4;animation:rfbob 1.4s ease-in-out infinite;filter:drop-shadow(0 0 5px #ffd98acc) drop-shadow(0 0 10px #ffe7a055)}
 .rfstar.got{animation:rfgot .5s forwards}
 @keyframes rfbob{50%{margin-top:-4px}}@keyframes rfgot{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
 .rfshoot{position:absolute;height:14%;transform:translate(-50%,-50%);z-index:6}
@@ -1348,7 +1354,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.27'};
+const BUILD={devAllowed:true,ver:'v0.66.28'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1654,7 +1660,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={cardBack:'assets/card_back.webp',elder:'assets/elder_knowing.webp',bg:{day:'assets/cottage_bg2_day.webp',night:'assets/cottage_bg2_night.webp',rain:'assets/cottage_bg2_rain.webp'},
-  cat:{travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',ears_only:'assets/cat_ears_only.webp',tail_tip:'assets/cat_tail_tip.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
+  cat:{travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
   obj:{table:['assets/obj_table_plain.webp','assets/obj_table_full.webp'],collar:['assets/obj_collar_broken.webp','assets/obj_collar_fixed.webp'],bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
@@ -6047,6 +6053,12 @@ const HIDECFG={rounds:[{spots:6,clues:['ears','tail'],every:3000,show:1100,decoy
   spotImg:['hs2_bush1','hs2_bush2','hs2_bush3','hs2_mush1','hs2_mush2','hs2_mush3'],critter:{frog:.3,snail:.3,beast:.08}};
 const HIDEK={frog:{n:'青蛙',t:['「呱。」青蛙跳走了。','一隻青蛙瞪著你看。']},snail:{n:'蝸牛',t:['蝸牛慢慢縮回殼裡。','是一隻在睡午覺的蝸牛。']},beast:{n:'戴帽子的蘑菇獸',t:['一隻戴著花帽子的蘑菇獸，害羞地看著你！']}};
 CGEV.beast={i:USE_ART?'<img class="fic" src="assets/hs_beast.webp" alt="">':'🍄',n:'戴帽子的蘑菇獸',t:'牠從草叢裡探出頭，塞給你兩顆角角菇，然後一溜煙跑走了。（角角菇 +2）'};
+/* 每個躲藏點圖片的可見範圍：a 高/寬，cx 中心，t 中間那一段的頂端（線索從這裡冒出來） */
+const HSMETA={hs2_bush1:{a:.588,cx:.5,t:.11},hs2_bush2:{a:.628,cx:.555,t:.25},hs2_bush3:{a:.491,cx:.484,t:.127},hs2_mush1:{a:.634,cx:.5,t:.03},hs2_mush2:{a:.684,cx:.527,t:.139},hs2_mush3:{a:.5,cx:.461,t:.225}};
+const HSCLUEPOS={ears:{w:.5,d:.14,b:.82},tail:{w:.42,d:.16,b:.9},hspeek:{w:.52,d:.14,b:.84}};
+function hsPlace(el,img,kind){const M=HSMETA[img]||{a:.6,cx:.5,t:.12};
+  if(kind==='paw'){const w=.21,side=el.classList.contains('l')?-1:1;el.style.left=((M.cx+side*.16-w/2)*100).toFixed(1)+'%';el.style.right='auto';el.style.width=w*100+'%';return}
+  const P=HSCLUEPOS[kind];const h=P.w*.75/M.a;el.style.width=P.w*100+'%';el.style.left=((M.cx-P.w/2)*100).toFixed(1)+'%';el.style.top=((M.t+P.d-h*P.b)*100).toFixed(1)+'%'}
 const HSPAW='<div class="hspaw"><i class="pd"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>';
 function cgHide(k){
   const c=cgOpen(k,'<div class="hsground"></div>',`<span id="hsr">第 1 / 3 回合</span><span id="hst">還能找 ${HIDECFG.tries} 次</span>`);
@@ -6074,7 +6086,7 @@ function cgHide(k){
     const bag=[];while(bag.length<pts.length)bag.push(...shuf(HIDECFG.spotImg.slice()));
     spots=pts.map((pt,i)=>{const img=bag[i];
       const el=cgEl('hspot',`<img class="hsimg" src="assets/${img}.webp" alt="">`,pt.x,pt.y);el.style.width=(34*(.9+Math.random()*.2)).toFixed(1)+'%';el.style.zIndex=10+Math.round(pt.y/10);
-      const sp={el,i,x:pt.x,y:pt.y,open:false,crit:i===crit?critK:null};el.onclick=e=>{e.stopPropagation();tap(sp)};return sp});
+      const sp={el,i,img,x:pt.x,y:pt.y,open:false,crit:i===crit?critK:null};el.onclick=e=>{e.stopPropagation();tap(sp)};return sp});
     busy=false;t0=lastAct=performance.now();peeked=false;snackB.disabled=snackUsed;
     clue();idleCheck();
   }
@@ -6083,8 +6095,8 @@ function cgHide(k){
     if(kind==='rustle'){sp.el.classList.remove('rustle');void sp.el.offsetWidth;sp.el.classList.add('rustle');return}
     let el;
     if(kind==='paw'){const w=document.createElement('div');w.innerHTML=HSPAW;el=w.firstChild;el.classList.add(Math.random()<.5?'l':'r')}
-    else{el=document.createElement('img');el.src=ART.cat[kind==='ears'?'ears_only':'tail_tip'];el.className='hsclue '+kind+(kind==='tail'&&Math.random()<.5?' flip':'')}
-    el.style.setProperty('--d',ms+'ms');sp.el.appendChild(el);cgLater(()=>el.remove(),ms);
+    else{el=document.createElement('i');el.className='hsclue '+kind+(kind==='tail'&&Math.random()<.5?' flip':'')}
+    hsPlace(el,sp.img,kind==='paw'?'paw':kind);el.style.setProperty('--d',ms+'ms');if(kind==='paw')sp.el.appendChild(el);else sp.el.insertBefore(el,sp.el.firstChild);cgLater(()=>el.remove(),ms);
   }
   function clue(){
     if(!cgAlive()||busy)return;const R=HIDECFG.rounds[round],sp=spots[catAt];
@@ -6094,7 +6106,7 @@ function cgHide(k){
   }
   /* 找太久：白貓自己探頭（每回合一次） */
   function peekOut(sp,line){
-    const p=document.createElement('img');p.className='hspeek';p.src=ART.cat.peek;sp.el.appendChild(p);cgLater(()=>p.remove(),1900);
+    const p=document.createElement('i');p.className='hsclue hspeek';hsPlace(p,sp.img,'hspeek');sp.el.insertBefore(p,sp.el.firstChild);cgLater(()=>p.remove(),1900);
     if(line)cgSay(line,1800);
   }
   function idleCheck(){
@@ -6267,32 +6279,41 @@ function cgYarn(k){
 /* ---------- 05 屋頂散步 ----------
    白貓自己往前走，點一下跳、按住跳更高。撿星星。掉下去不算失敗，白貓會爬回屋頂。
    隱藏事件：流星（點它許願）、神祕的窗（點亮著的窗）、旅行線索（看到遠方的燈塔光）。 */
-const ROOFCFG={ridge:8,time:28,speed:118,g:1500,jump:500,hold:.32,holdG:.38,catX:92,floor:430};
+const ROOFCFG={ridge:8,time:28,speed:118,g:1500,jump:500,hold:.32,holdG:.38,catX:92,floor:430,
+  /* 使用者的水彩建築：r = 屋脊在圖中的高度比例，a = 高/寬，w = 機率；同一種不會連續三棟 */
+  houses:{moon:{w:45,r:.034,a:.738},herb:{w:40,r:.128,a:.850},magic:{w:15,r:.046,a:.667}},span:.84};
+const RFSP=(c,r)=>`background-position:${c*100/3}% ${r*50}%`;
 CGEV.shoot={i:USE_ART?'<img class="fic" src="assets/rf_shoot.webp" alt="">':'🌠',n:'流星',t:'你們一起對著流星許了願。白貓說牠的願望是祕密。（魔晶石 +1）'};
 CGEV.window={i:USE_ART?'<img class="fic" src="assets/rf_win.webp" alt="">':'🪟',n:'神祕的窗',t:'亮著燈的窗裡，桌上放著一張舊明信片。畫的是一間白色的小屋……白貓看了很久。'};
 CGEV.beacon={i:'🔦',n:'遠方的光',t:'地平線那頭，有一道光一閃一閃。白貓說：「那個方向……好像是海。」'};
 function cgRoof(k){
-  const c=cgOpen(k,'<div class="rfsky"></div><div class="rffar"></div><div class="rfwrap" id="rfw"></div>',`<span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
+  const c=cgOpen(k,'<div class="rfsky"></div><div class="rffar"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
   c.idle='walk_01';const catEl=$('cgcat'),img=catEl.querySelector('img'),wrap=$('rfw'),far=c.stage.querySelector('.rffar');
+  const walkEl=document.createElement('i');walkEl.className='rfwalk';catEl.appendChild(walkEl);let lastK=[];
   const C=ROOFCFG,ridge=S.catUnl&&cstLv('agile')>=3,TT=C.time+(ridge?ROOFCFG.ridge:0);let inR=false;let t0=performance.now(),last=t0,scroll=0,vy=0,y=300,air=false,hold=false,holdT=0,stars=0,falls=0,wf=0,ended=false,nextX=0,winDone=false,shootAt=8+Math.random()*20,shootDone=false,offT=0,jumped=false;
   const plats=[],items=[];
-  const segs=['a','b','c'];
+  function pickHouse(){const H=ROOFCFG.houses;let ks=Object.keys(H);if(lastK.length>=2&&lastK[0]===lastK[1])ks=ks.filter(x=>x!==lastK[0]);
+    let r=Math.random()*ks.reduce((a,x)=>a+H[x].w,0);for(const x of ks){r-=H[x].w;if(r<=0)return x}return ks[0]}
   function addPlat(x,w,top){
-    const kind=pick(segs),el=document.createElement('div');el.className='rfplat';
-    el.innerHTML=`<i style="background-image:url(assets/rf_seg_${kind}.webp)"></i>`;wrap.appendChild(el);
-    const p={x,w,top,el,kind,chim:null,win:null};plats.push(p);
-    el.style.width=(w/CG.W*100)+'%';el.style.top=((top-14)/CG.H*100)+'%';
-    if(w>150&&Math.random()<.45){const cx=x+w*(.45+Math.random()*.3),ch=document.createElement('img');ch.className='rfchim';ch.src='assets/rf_chim'+(Math.random()<.4?'_glow':'')+'.webp';wrap.appendChild(ch);p.chim={x:cx,w:22,h:44,el:ch}}
-    if(kind==='b'&&!winDone&&Math.random()<.5){const wn=document.createElement('img');wn.className='rfwin';wn.src='assets/rf_win.webp';wrap.appendChild(wn);p.win={x:x+w*.5,y:top+34,el:wn}}
-    // 星星：屋頂上方，或跨過空隙的高處
+    const kind=pickHouse();lastK=[kind,lastK[0]];const H=ROOFCFG.houses[kind];
+    const iw=w/ROOFCFG.span,ih=iw*H.a,ptop=top-H.r*ih,ph=CG.H+40-ptop;
+    const el=document.createElement('div');el.className='rfplat';
+    el.innerHTML=`<i style="background-image:url(assets/roof_${kind}.webp)"></i><b style="top:${(ih*.95/ph*100).toFixed(2)}%;background-image:url(assets/roof_${kind}.webp)"></b>`;wrap.appendChild(el);
+    const p={x,w,top,el,kind,chim:null,win:null,iw};plats.push(p);
+    el.style.width=(iw/CG.W*100)+'%';el.style.top=(ptop/CG.H*100)+'%';el.style.height=(ph/CG.H*100)+'%';
+    el.querySelector('i').style.height=(ih/ph*100)+'%';
+    if(kind!=='herb'&&w>150&&Math.random()<.45){const cx=x+w*(.45+Math.random()*.3),ch=document.createElement('img');ch.className='rfchim';ch.src='assets/rf_chim'+(Math.random()<.4?'_glow':'')+'.webp';wrap.appendChild(ch);p.chim={x:cx,w:22,h:44,el:ch}}
+    if(!winDone&&Math.random()<.3){const wn=document.createElement('i');wn.className='rfwin';wrap.appendChild(wn);p.win={x:x+w*.5,y:ptop+ih*.6,el:wn}}
     const n=1+rnd(2);for(let i=0;i<n;i++)addStar(x+w*(.25+.5*i/Math.max(1,n-1||1)),top-50-Math.random()*40);
   }
-  function addStar(x,yy){const el=document.createElement('img');el.className='rfstar';el.src='assets/rf_star.webp';wrap.appendChild(el);items.push({x,y:yy,el,got:false})}
+  function addStar(x,yy){const el=document.createElement('i');el.className='rfstar';el.style.cssText=RFSP(0,1);wrap.appendChild(el);items.push({x,y:yy,el,got:false})}
   function gen(){while(nextX<scroll+CG.W+260){
     const first=!plats.length;const w=first?260:110+Math.random()*130,gap=first?0:30+Math.random()*(stars>6?62:42);
     const prev=plats[plats.length-1],top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
     const x=nextX+gap;if(gap>60)addStar(x-gap/2,top-120-Math.random()*30);
     addPlat(x,w,top);nextX=x+w}}
+  function dust(g){const d=document.createElement('div');d.className='rfdust';d.innerHTML='<i></i>'.repeat(9);wrap.appendChild(d);
+    const x0=g.x-scroll;d.style.left=(Math.max(0,C.catX-40)/CG.W*100)+'%';d.style.top=(g.top/CG.H*100)+'%';setTimeout(()=>d.remove(),900)}
   gen();y=plats[0].top;
   const groundAt=x=>{for(const p of plats)if(x>=p.x&&x<=p.x+p.w)return p;return null};
   function hitTap(ev){const pt=cgPt(ev);
@@ -6312,7 +6333,7 @@ function cgRoof(k){
     // 跳躍物理：按住時重力變小＝跳更高
     if(air){if(hold&&holdT<C.hold&&vy<0){holdT+=dt;vy+=C.g*C.holdG*dt}else vy+=C.g*dt;
       const ny=y+vy*dt,g=groundAt(cx);
-      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false}else y=ny}
+      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false;if(g.kind==='magic')dust(g)}else y=ny}
     else{const g=groundAt(cx);if(!g||g.top>y+2){air=true;vy=0;offT=performance.now()}else if(g.top<y-6){air=true;vy=-420;y=y-2}else y=g.top}
     // 煙囪：撞到側面就自動小跳
     for(const p of plats)if(p.chim){const h=p.chim;if(cx>h.x-h.w/2-8&&cx<h.x+h.w/2&&y>(p.top-h.h)+4&&!h.bump){h.bump=1;air=true;vy=-430;hold=false;cgSay('「咚！」',700)}}
@@ -6331,19 +6352,19 @@ function cgRoof(k){
     while(plats.length&&plats[0].x+plats[0].w<scroll-60){const p=plats.shift();p.el.remove();if(p.chim)p.chim.el.remove();if(p.win)p.win.el.remove()}
     for(let i=items.length-1;i>=0;i--)if(!items[i].shoot&&items[i].x<scroll-40){items[i].el.remove();items.splice(i,1)}
     far.style.backgroundPositionX=(-scroll*.25)+'px';
-    if(!air){wf+=dt*9;img.src=ART.cat['walk_0'+(1+((wf|0)%4))]}else img.src=ART.cat.leap;catEl.classList.toggle('air',air);
-    cgPos(catEl,C.catX,y+4);
+    if(!air){wf+=dt*9;walkEl.style.cssText=RFSP((wf|0)%4,0)}else img.src=ART.cat.leap;catEl.classList.toggle('air',air);catEl.classList.toggle('walk',!air&&!ended);
+    cgPos(catEl,C.catX,y+3);
     if(left<=0){finish();return}
     cg.raf=requestAnimationFrame(loop);
   }
   cg.raf=requestAnimationFrame(loop);
-  function finish(){ended=true;
+  function finish(){ended=true;catEl.classList.remove('walk');
     if(stars>=10&&Math.random()<.25)cgEvent('beacon');
     img.src=ART.cat.sit;cgSay(stars>=10?'「今晚的星星，都被我們撿回家了。」':'「星星好漂亮……下次再多撿一點。」',1600);cgLater(endRoof,1700)}
   function endRoof(){
     const evs=cg.ev.filter(e=>e!=='ridge').length,tier=evs?2:stars>=10?1:0;
     const rw={};const n=Math.min(3,Math.ceil(stars/5));if(n)rw.inv={star:n};if(inR){rw.inv=rw.inv||{};rw.inv.moon=(rw.inv.moon||0)+1}if(cg.ev.includes('shoot'))rw.gems=1;
-    const got=[{n:`星星 ×${stars}`,ic:USE_ART?'<img class="fic" src="assets/rf_star.webp" alt="">':'⭐'}];
+    const got=[{n:`星星 ×${stars}`,ic:USE_ART?`<i class="fic rfsic" style="${RFSP(0,1)}"></i>`:'⭐'}];
     if(falls)got.push({n:`爬回屋頂 ×${falls}`,ic:'🐾'});if(inR)got.push({n:'走到月光屋脊（星星 ×2、月蘿蔔 +1）',ic:'🌙'});
     cgFinish(tier,rw,got,stars?null:'「一顆也沒撿到……不過月亮很圓。」');
   }
