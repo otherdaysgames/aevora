@@ -227,6 +227,10 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 
 .labscene.art{background:radial-gradient(90% 80% at 50% 60%,#2a1d1600 40%,#2a1d1659),url(assets/bg_lab.webp) center 82%/cover no-repeat,#5b4536}
 .labscene.art .shelfl,.labscene.art .shelfr{display:none}
+.labscene .lcat{position:absolute;right:9%;bottom:20%;height:42%;z-index:3;pointer-events:none;filter:drop-shadow(0 4px 4px #2a1d1655)}.labscene .lcat img{height:100%;display:block}
+.labscene .lcat.jump{height:30%;animation:lcjump .65s cubic-bezier(.3,.1,.5,1) both}.labscene .lcat.jump img{transform:scaleX(-1)}
+@keyframes lcjump{0%{transform:translate(140px,10px)}45%{transform:translate(60px,-60px)}100%{transform:translate(0,0)}}
+.labscene .lcat.land{animation:lcland .35s ease-out,lcbr 3.2s ease-in-out .4s infinite}@keyframes lcland{0%{transform:scale(1.08,.88)}100%{transform:none}}@keyframes lcbr{50%{transform:scaleY(1.025)}}.labscene .lcat.land{transform-origin:50% 100%}
 .labscene.art::before{display:none}.labscene.art .fo{opacity:.42;filter:blur(2.6px)}.labscene.art .fm{opacity:.68;filter:blur(.8px) saturate(.7)}.labscene.art .fc{opacity:.75;filter:blur(.6px)}.labscene.art .fglow{opacity:.34;filter:blur(13px)}.labscene.art .fbed{opacity:.55;filter:blur(2.2px)}
 
 /* v0.36 實驗桌：手機一頁看完，材料橫向滑動 */
@@ -1382,7 +1386,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.41'};
+const BUILD={devAllowed:true,ver:'v0.66.42'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2002,7 +2006,12 @@ function flyTo(fromEl,toEl,html,cb){
   an.onfinish=fin;setTimeout(fin,900);
 }
 const stirTxt=n=>`攪拌<span class="stirpips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
-function openLab(){drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>catAuto('lab'),700)}
+let labCat=0;
+/* Donut 跳上實驗桌：從右邊跳進來，坐在鍋子旁邊看（重畫時保持坐著） */
+function labCatShow(anim){const sc=$('lsc');if(!sc||!USE_ART||sc.querySelector('.lcat'))return;const d=document.createElement('div');d.className='lcat'+(anim?' jump':'');
+  d.innerHTML=`<img src="${anim?'assets/cat_leap.webp':'assets/cat_sit_look.webp'}" alt="">`;sc.appendChild(d);
+  if(anim)setTimeout(()=>{d.classList.remove('jump');d.classList.add('land');const i=d.querySelector('img');if(i)i.src='assets/cat_sit_look.webp'},650)}
+function openLab(){labCat=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>catAuto('lab'),700)}
 function drawLab(){
   const cnt=k=>sel.filter(x=>x===k).length,full=sel.length>=maxSlots();
   const ready=sel.length>0;
@@ -2029,7 +2038,7 @@ function drawLab(){
   {const ac=$('askcat');if(ac)ac.onclick=catAsk}
   $('panel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(labBusy)return;sel.splice(+b.dataset.rm,1);stir=0;drawLab()});
   {const c=$('clr');if(c)c.onclick=e=>{e.stopPropagation();if(labBusy)return;sel=[];stir=0;drawLab()}}
-  $('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
+  if(labCat)labCatShow(false);$('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
   const lu=$('labup');if(lu)lu.onclick=()=>buyUp('lab',drawLab);
   potDrag($('pot'));
   $('pot').onclick=()=>{if(labBusy||!sel.length||potDrag.moved){potDrag.moved=false;return}stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');
@@ -6951,8 +6960,8 @@ function openCatPath(k){const P=CATLV.path[k],l=cstLv(k),N=cstNeed(k);
   $('cpb').onclick=()=>openCat('grow')}
 /* 自主行為：只是小小的一句話，不打斷玩家 */
 function catAuto(ctx){if(!S.catUnl||tvAct())return;if(ctx==='home')frTick();S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
-  const cn=catNm(),L={garden:[S.plots&&S.plots.some(p=>p)?`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`:`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'peek'],rain:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
-  if(!L||Math.random()>(ctx==='home'?1:.5))return;S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
+  const cn=catNm(),L={garden:[S.plots&&S.plots.some(p=>p)?`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`:`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'look'],rain:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
+  if(!L||Math.random()>(ctx==='home'?1:.5))return;if(ctx==='lab'){labCat=1;labCatShow(true)}S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
 const DSI_ART={'☀️':'ui_sun','🌱':'garden_sprout','🐾':'ui_paw','🔔':'ui_door','🏘️':'ui_map','✉️':'ui_letter','✨':'ui_fate'};
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
 function catLabHint(){if(cstLv('magic')<3||!sel.length)return '';const sc=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl)).map(m=>{const b=brewResult(sel,m);if(b.res.fail)return [m,0];return [m,qScore(b.vec,m,b.id,sel,qCtx()).score]}).sort((a,b)=>b[1]-a[1]);
