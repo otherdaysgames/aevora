@@ -478,7 +478,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;perspective:800px}
 .fc{aspect-ratio:2/3;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(160deg,#6a4a33,#3a281b);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:6px;text-align:center;transition:transform .5s}
-.fc.up{background:linear-gradient(160deg,#fffaf0,#efe2c8);color:#3f2e22}.cards .fc:not(.up){background:url(assets/card_back.webp) center/100% 100% no-repeat;border:0;color:transparent;box-shadow:0 2px 5px #0004}
+.fc.up{background:linear-gradient(160deg,#fffaf0,#efe2c8);color:#3f2e22}.cards:not(.fate) .fc:not(.up){background:url(assets/card_back.webp) center/100% 100% no-repeat;border:0;color:transparent;box-shadow:0 2px 5px #0004}
 .fc b{font-size:17px}
 .fc small{font-size:13px}
 .overlay{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;justify-content:center;padding:28px 24px;background:linear-gradient(#2a1d16,#4a3628)}
@@ -1165,6 +1165,19 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .gspot.glow{background:radial-gradient(circle,#ffe9a8aa,#ffe9a800 70%);animation:gglow 1.6s ease-in-out infinite}
 .gspot.paw::after{content:'🐾';position:absolute;right:-4px;top:-6px;font-size:13px;opacity:.75}
 .gspot.got{color:#ffe9a8;background:#ffe9a833;font-size:22px}
+.river{background:url(assets/bg_river.webp) center/cover no-repeat,#5f8fa0;box-shadow:0 0 0 4px #8fa77f;padding:8px}
+.holes{background:url(assets/bgsq_v1.webp) 0 0/100% 200% no-repeat;padding:12px;border-radius:16px}
+.hole{border-radius:0;overflow:visible;background:url(assets/rooms_sp1.webp) 100% 0/300% 200% no-repeat}
+.hole span{bottom:30%;opacity:0;transform:translateY(30%) scale(.8);transition:transform .12s,opacity .12s}.hole.up span{opacity:1;transform:none}
+.hole.gold{box-shadow:none}.hole.gold span{filter:drop-shadow(0 0 8px #ffd36b)}
+.spb{background:url(assets/bgsq_v1.webp) 0 100%/100% 200% no-repeat;padding:16px}.spc{background:rgba(255,248,230,.32)}.spc.op{background:rgba(217,183,120,.88)}.spc.oe{background:rgba(185,174,217,.88)}
+.stone{background:url(assets/rooms_sp1.webp) 0 0/300% 200% no-repeat transparent;border:0;border-radius:50%;color:transparent;opacity:.55;filter:saturate(.6)}
+.stone[data-s="1"]{background-position:50% 0}.stone[data-s="2"]{background-position:0 100%}.stone[data-s="3"]{background-position:50% 100%}
+.stone.lit{opacity:1;filter:saturate(1.2) brightness(1.15) drop-shadow(0 0 14px var(--c));box-shadow:none}
+.grove{background:linear-gradient(#0000,#0003),url(assets/bg_grove.webp) center/cover no-repeat}
+.farbg{aspect-ratio:2.4;border-radius:12px;margin:6px 0;background:url(assets/banners_v1.webp) 0 0/100% 200% no-repeat;box-shadow:inset 0 0 0 1px #0002}
+.sealbg{aspect-ratio:2.4;border-radius:12px;margin:6px 0;background:url(assets/banners_v1.webp) 0 100%/100% 200% no-repeat;box-shadow:inset 0 0 0 1px #0002}
+.pawp .pt{background:url(assets/rooms_sp1.webp) 100% 100%/300% 200% no-repeat transparent;border:0;opacity:.8}.pawp .pt.can{opacity:1;box-shadow:none;filter:drop-shadow(0 0 6px #f3d98a)}.pawp .pt.on{background:url(assets/rooms_sp1.webp) 100% 100%/300% 200% no-repeat transparent;filter:sepia(.3) hue-rotate(55deg) saturate(1.5)}.pawp .pt.cur{background:url(assets/rooms_sp1.webp) 100% 100%/300% 200% no-repeat transparent;filter:brightness(1.12) drop-shadow(0 0 8px #ffd36b)}.pawp .pt b{text-shadow:0 0 3px #fff,0 0 6px #fff}.pawp .pr{background:none}
 @keyframes gglow{0%,100%{box-shadow:0 0 6px 2px #ffe9a855}50%{box-shadow:0 0 18px 6px #ffe9a8aa}}
 .catsay{border-color:#b48ae0;background:#f6f0ff}
 .maticon{object-fit:contain}
@@ -1236,7 +1249,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.91'};
+const BUILD={devAllowed:true,ver:'v0.65.92'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2649,7 +2662,7 @@ function openOut(){
 /* 遠方：五大領域只露出名字，其餘都是迷霧；白貓會比玩家先去 */
 function openFar(){
   const n=Object.keys(S.cards||{}).length;
-  openSheet(`<div class="dh">BEYOND THE MIST</div><h2>☁ 遠方的世界</h2>
+  openSheet(`<div class="dh">BEYOND THE MIST</div><h2>${USE_ART?'':'☁ '}遠方的世界</h2>${USE_ART?'<div class="farbg"></div>':''}
   <p>小屋所在的地方叫<b>翡翠森域</b>。迷霧的另一邊，聽說還有會長出玻璃的森林、看得見香氣的水都，和星星會掉下來的草原。</p>
   <p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>${n?`「我去過一些地方喔。明信片你都收好了吧？」`:'「想知道外面長什麼樣子？……我可以先去幫你看看。」'}</p>
   <p class="sub">你現在還不能親自前往。白貓可以先出發，把看到的地方寄成明信片給你。${n?`（已收到 ${n} 張）`:''}</p>
@@ -3915,7 +3928,7 @@ function roomPotion(p){
   p=p||{};const r=S.run;const tries=p.tries||0;
   if(!r.data){const opts=Object.entries(POTIONS).filter(([,p])=>p.k.length===2&&!p.form);const [,p]=pick(opts);r.data={need:p.k,sel:[],meth:'moon',fail:0}}
   const d=r.data;const cnt=k=>d.sel.filter(x=>x===k).length;
-  openSheet(`<h2>封印的房間</h2><p class="sub">封印上寫著：「用<b>${ATTR[d.need[0]]}</b>與<b>${ATTR[d.need[1]]}</b>打開我。」調一份魔藥，讓最強的兩種屬性剛好是這兩種。${tries?`<b>還有 ${tries-d.fail} 次機會</b>。`:''}</p>
+  openSheet(`<h2>封印的房間</h2>${USE_ART?'<div class="sealbg"></div>':''}<p class="sub">封印上寫著：「用<b>${ATTR[d.need[0]]}</b>與<b>${ATTR[d.need[1]]}</b>打開我。」調一份魔藥，讓最強的兩種屬性剛好是這兩種。${tries?`<b>還有 ${tries-d.fail} 次機會</b>。`:''}</p>
   <div class="grid">${Object.entries(PLANTS).map(([k,p])=>{const left=(S.inv[k]||0)-cnt(k);return `<button class="tile" data-p="${k}" ${left<=0?'disabled':''}><span class="n">${left}</span>${plantIcon(k,32)}<b>${p.n}</b><small>${ATTR[p.a]}</small></button>`}).join('')}</div>
   <div class="slots">${[0,1,2].map(i=>`<div class="slot ${d.sel[i]?'f':''}">${d.sel[i]?PLANTS[d.sel[i]].n:'空'}</div>`).join('')}</div>
   <div class="seg">${Object.entries(METHODS).filter(([k,m])=>!m.lab).map(([k,m])=>`<button data-m="${k}" class="${d.meth===k?'on':''}">${m.i} ${m.n}</button>`).join('')}</div>
@@ -4370,8 +4383,8 @@ function pawPath(o){
   const adj=(a,b)=>(Math.abs(a-b)===n)||(Math.abs(a-b)===1&&((a/n)|0)===((b/n)|0));
   const draw=msg=>{const last=d.path[d.path.length-1],done=d.path.length===sol.length;
     openSheet(`<h2>🐾 ${o.title}</h2><p class="sub">${o.intro}</p>
-    <div class="pawp">${Array.from({length:n*n},(_,i)=>{if(!on.has(i))return '<i class="pr">🪨</i>';const k=d.path.indexOf(i);const can=!done&&k<0&&adj(last,i);
-      return `<button class="pt ${k>=0?'on':''} ${i===last?'cur':''} ${can?'can':''}" data-p="${i}">${k>=0?`<b>${k+1}</b>`:'🐾'}</button>`}).join('')}</div>
+    <div class="pawp">${Array.from({length:n*n},(_,i)=>{if(!on.has(i))return `<i class="pr">${USE_ART?'':'🪨'}</i>`;const k=d.path.indexOf(i);const can=!done&&k<0&&adj(last,i);
+      return `<button class="pt ${k>=0?'on':''} ${i===last?'cur':''} ${can?'can':''}" data-p="${i}">${k>=0?`<b>${k+1}</b>`:(USE_ART?'':'🐾')}</button>`}).join('')}</div>
     <p class="sub" id="ppm">${msg||`踩過 ${d.path.length} / ${sol.length} 塊`}</p>
     <div class="row">${d.path.length>1&&!done?'<button class="btn ghost" id="ppu">退一步</button><button class="btn ghost" id="ppr">從頭來</button>':''}<button class="btn ghost" id="ppq">算了</button></div>`);
     $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(done)return;
