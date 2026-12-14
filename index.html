@@ -1249,7 +1249,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.95'};
+const BUILD={devAllowed:true,ver:'v0.65.96'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2459,7 +2459,7 @@ function gardenCross(){const bl=skLv('bot'),on=bl>=5;const pairs=[];
   return `<div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_cross.webp" alt="">':'🔗'} 雜交怎麼做</b><p>把<b>兩種不同的變異植物</b>種在<b>相鄰</b>的地塊。採收時有機會長出全新的品種，由你命名。</p>
   <p class="sub">${on?`✓ 植物學 Lv5 已開放・每次採收約 ${Math.round(SKILL.crossChance*100)}% 機會`:`🔒 植物學 Lv5 開放（目前 Lv${bl}）`}</p></div>
   <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/garden_sprout.webp" alt="">':'🌿'} 花圃上的組合</b>${pairs.length?`<div class="list">${pairs.map(([x,y])=>`<div class="item">${plantIcon(x,30)}<span>×</span>${plantIcon(y,30)}<div class="t"><b>${PL(x).n} × ${PL(y).n}</b><small>${on?'收成時可能雜交':'Lv5 之後才會雜交'}</small></div></div>`).join('')}</div>`:'<p class="sub">現在沒有相鄰的兩種變異植物。變異種子可以從採收、9 樓獎勵或植物學 Lv4 的禮物得到。</p>'}</div>
-  <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_regbook.webp" alt="">':'📗'} 你培育出的新品種（${vs.length}）</b>${vs.length?`<div class="list">${vs.map(([k,v])=>`<div class="item">${plantIcon(k,34)}<div class="t"><b>${v.n}</b><small>${v.d||''}${v.day?`・第 ${v.day} 天`:''}</small></div></div>`).join('')}</div>`:'<p class="sub">還沒有。第一個新品種會記在這裡。</p>'}</div>`}
+  <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_regbook.webp" alt="">':'📗'} 你培育出的新品種（${vs.length}）</b>${vs.length?`<div class="list">${vs.map(([k,v])=>`<div class="item">${plantIcon(k,34)}<div class="t"><b>${v.n}</b><small>${(v.d||'').replace(/。$/,'')}${v.day?`${v.d?'　':''}第 ${v.day} 天`:''}</small></div></div>`).join('')}</div>`:'<p class="sub">還沒有。第一個新品種會記在這裡。</p>'}</div>`}
 function gardenRaise(){const ms=Object.entries(S.seeds).filter(([k,n])=>n>0&&PL(k)&&PL(k).mut),nb=S.nurse!=null&&S.nurse>=0&&S.nurse<S.plots.length;
   return `<div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_nurture.webp" alt="">':'🪴'} 育苗床</b><p>${nb?'育苗床上的變異植物收成後會自動重新發芽，不用再花種子。':'花圃擴建之後會多一塊育苗床，用來穩定培育變異植物。'}</p>${nb?`<p class="sub">目前：${S.plots[S.nurse]?PL(S.plots[S.nurse].k).n:'空著'}</p>`:''}</div>
   <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/garden_seedbag.webp" alt="">':'✨'} 手上的變異種子</b>${ms.length?`<div class="tools">${ms.map(([k,n])=>`<div class="tool"><span class="n">${n}</span>${plantIcon(k,40)}<small>${PL(k).n}</small><i class="sat">${ingAttr(k)}</i></div>`).join('')}</div>`:'<p class="sub">還沒有變異種子。</p>'}</div>
