@@ -200,7 +200,22 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .labc .upcard{padding:6px 10px}.labc .upcard small{font-size:11px;line-height:1.3}.labc .upcard .btn{min-height:36px;padding:4px 10px;font-size:14px}
 @media (max-height:720px){.labc .labscene{height:112px}.labc .labscene .kettle{width:130px;height:104px}.labc .skbar{margin-bottom:4px}}
 .puse{min-height:36px;padding:4px 10px;font-size:13px;white-space:nowrap}.puset{margin:-2px 0 6px 8px;font-size:12px}.pbline{color:var(--gold);margin-top:8px}
-.fric{border-radius:50%;object-fit:cover;vertical-align:middle;box-shadow:0 0 0 2px #fbf6ec,0 1px 4px #0003}.frpic{display:block;width:100%;max-width:300px;margin:0 auto 6px;border-radius:12px}.cbic .fric{width:34px;height:34px}
+.fric{border-radius:50%;object-fit:cover;vertical-align:middle;box-shadow:0 0 0 2px #fbf6ec,0 1px 4px #0003}.shgreet{display:flex;align-items:flex-end;gap:10px;margin:0 0 10px}
+.shbig{width:112px;height:112px;flex:none;object-fit:contain;border-radius:50% 50% 16px 16px;background:radial-gradient(circle at 50% 40%,#fffaf0,#f1e6d0);box-shadow:0 2px 6px #0002,inset 0 0 0 1px #0001;animation:shin .5s ease-out both}
+.shgt{flex:1;min-width:0}.shgt>b{font-size:14px;color:#6b5240}.shgt .shsay{margin:4px 0 0}.shgt .shsay::before{top:auto;bottom:12px;left:-7px;border:7px solid transparent;border-left:0;border-right-color:var(--line)}
+@keyframes shin{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+.bigcard{margin:2px auto 10px;max-width:260px;text-align:center;padding:14px 12px 10px;border-radius:16px;background:linear-gradient(#fffaf0,#f3e8d2);border:1px solid #d9c49a;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #e5d3ab,0 3px 10px #0002;display:flex;flex-direction:column;align-items:center;gap:3px;animation:shin .4s ease-out both}
+.bigcard .bcimg{width:180px;height:180px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff8e8 55%,#fff0 70%)}
+.bigcard .bcimg img,.bigcard .bcimg svg{max-width:170px;max-height:170px;width:auto;height:auto}
+.bigcard.fr .bcimg{width:200px;height:200px;background:none}.bigcard.fr .bcimg img{max-width:200px;max-height:200px;border-radius:14px}
+.bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
+.bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
+.frbtn{background:none;border:0;padding:0;cursor:pointer;font-size:30px}
+.item.pbk{cursor:pointer}
+.celeb>b{position:relative;isolation:isolate;display:inline-grid!important;place-items:center;margin:4px auto}
+.celeb>b::before{content:'';position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(#ffe9a855 0 10deg,#fff0 10deg 22deg);animation:spin 9s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 30%,#0000 70%);mask:radial-gradient(#000 30%,#0000 70%)}
+.celeb>b>*{animation:shin .5s ease-out both}
+.frpic{display:block;width:100%;max-width:300px;margin:0 auto 6px;border-radius:12px}.cbic .fric{width:34px;height:34px}
 .toyrow{display:flex;flex-wrap:wrap;gap:6px}.toyrow .btn{min-height:40px;padding:6px 10px;font-size:14px;display:flex;flex-direction:column;line-height:1.2}.toyrow small{font-size:10px;color:var(--soft)}.jar.trj{border-color:#e8b8d8;background:linear-gradient(#f6d8ea66,#fbf6ec 45%)}.tricon{display:inline-block;line-height:1}
 .plicon{object-fit:contain;display:inline-block;vertical-align:middle}
 .asym{display:inline-block;vertical-align:-2px;margin-right:2px;flex:none}.atag{white-space:nowrap;font-weight:700}
@@ -1214,7 +1229,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.84'};
+const BUILD={devAllowed:true,ver:'v0.65.85'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1970,7 +1985,7 @@ function brew(){
   const key=id==='fail'?'fail':`${id}:${stars}${tq?':'+tq:''}`;
   S.pots[key]=(S.pots[key]||0)+1;
   const isNew=id!=='fail'&&!res.fun&&!S.found[id];
-  if(res.fun&&!(S.wardrobe||{})[id]){S.wardrobe=Object.assign({},S.wardrobe,{[id]:S.day});S.catHat=id;setTimeout(()=>sys('白貓的新造型','<p>你讓白貓聞了聞那瓶魔藥……</p><p>下一秒，牠頭上多了一頂小小的蘑菇帽。牠好像很滿意。</p><p class="sub">在 Donut 的「衣櫥」可以隨時戴上或拿下。不影響旅行、冒險和變身。</p>'),1600)}
+  if(res.fun&&!(S.wardrobe||{})[id]){S.wardrobe=Object.assign({},S.wardrobe,{[id]:S.day});S.catHat=id;setTimeout(()=>sys('白貓的新造型',(USE_ART?'<div class="lvup celeb"><b><img src="assets/cat_mushhat.webp" alt="" style="width:150px;height:166px;object-fit:contain"></b></div>':'')+'<p>你讓白貓聞了聞那瓶魔藥……</p><p>下一秒，牠頭上多了一頂小小的蘑菇帽。牠好像很滿意。</p><p class="sub">在 Donut 的「衣櫥」可以隨時戴上或拿下。不影響旅行、冒險和變身。</p>'),1600)}
   if(id!=='fail'&&!res.fam&&!res.fun)S.found[id]=true;if(id==='dew'&&S.dewTut===1)S.dewTut=2;if(res.fam){S.famFound=S.famFound||{};var famNew=!S.famFound[id];S.famFound[id]=1}
   gainExp(isNew?20:4);if(isNew)track('newrec');
   const nt=noteAdd(pk,vec,id,stars,res.fail?null:res.n);const ms=res.fail?[]:prAdd(id,stars,meth,pk,q,sel);
@@ -2006,13 +2021,14 @@ function brew(){
 function openBook(){setTimeout(()=>bindRbb($('panel')),0);
   const hint=fx('priest')?`<div class="priest"><b>🌙 月之祭司的低語</b>「把三份同樣的植物，交給最適合它的火或月光。」<small>今天的命運牌給的隱藏配方線索</small></div>`:'';
   openSheet(`<h2>魔法書・配方圖鑑</h2>${perfN()?`<p class="sub perfsum"><img class="uism" src="assets/ui_medal.webp" alt=""> 完美魔藥 ${perfN()} 種${perfTitle()?`・稱號「${perfTitle()}」`:''}<br><small>完美魔藥之後可以放上小屋的傑作展示架（之後開放）</small></p>`:''}<p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
-  <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
-  ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
+  <div class="list">${Object.entries(POTIONS).map(([k,p])=>S.found[k]?`<div class="item pbk" data-pbig="${k}">${potIcon(k,40)}<div class="t"><b>${p.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>${p.k.map(a=>ATTR[a]).join(' + ')}・${p.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>${p.hint||(p.form?'需要修好某個容器才能完成。':'線索：'+ATTR[p.k[0]]+'……')}</small></div></div>`).join('')}
+  ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item pbk" data-pbig="${k}">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
   ${S.mems.length||Object.keys(S.hints).length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
   <p style="margin-top:12px"><button class="btn ghost" id="tnote"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button> <button class="btn ghost" id="fbook"><img class="uism" src="assets/ui_formbook.webp" alt=""> 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
+  $('panel').querySelectorAll('[data-pbig]').forEach(b=>b.onclick=e=>{if(e.target.closest('button,[data-rbb]'))return;const k=b.dataset.pbig,P=POTIONS[k]||HIDDEN[k];sys(P.n,`<div class="bigcard bpot"><div class="bcimg">${potIcon(k,170)}</div><span class="stars">${prStars(k)}</span>${perfStamps(k)}<small>${P.k?P.k.map(a=>ATTR[a]).join(' + '):'隱藏配方'}</small></div><p>${P.d}</p>`)});
 }
 
 /* ---------- 背包 ---------- */
@@ -2741,7 +2757,7 @@ function tvBind(){const vp=$('tvvp');let last=null,dist=0,down=0;
   vp.ondblclick=e=>{const r=vp.getBoundingClientRect();if(TV.s>TV.s0*1.2)tvFit();else tvZoom(2.2,e.clientX-r.left,e.clientY-r.top)};
   window.removeEventListener('resize',tvFit);window.addEventListener('resize',()=>{if(townIsOpen())tvFit()})}
 const NPCIMG={bakery:'mary',seeds:'yaya',oak:'barton',books:'ed',paw:'coco',post:'pipi',moon:'hood'};
-function shopHead(k,line){const t=TOWN[k];return `<div class="shhd" style="--c:${t.col}">${USE_ART&&NPCIMG[k]?'':`<span class="tsign big">${t.sg}</span>`}<div><h2>${t.n}</h2>${t.own?`<p class="shown">${USE_ART&&NPCIMG[k]?`<img class="shav pic" src="assets/npc_${NPCIMG[k]}.webp" alt="">`:`<span class="shav">${t.oi}</span>`}<b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
+function shopHead(k,line){const t=TOWN[k];if(USE_ART&&NPCIMG[k]&&t.own)return `<div class="shhd" style="--c:${t.col}"><div><h2>${t.n}</h2></div></div><div class="shgreet"><img class="shbig" src="assets/npc_${NPCIMG[k]}.webp" alt="${t.own}"><div class="shgt"><b>${t.own}</b>${line?`<p class="shsay">${line}</p>`:''}</div></div>`;return `<div class="shhd" style="--c:${t.col}">${USE_ART&&NPCIMG[k]?'':`<span class="tsign big">${t.sg}</span>`}<div><h2>${t.n}</h2>${t.own?`<p class="shown">${USE_ART&&NPCIMG[k]?`<img class="shav pic" src="assets/npc_${NPCIMG[k]}.webp" alt="">`:`<span class="shav">${t.oi}</span>`}<b>${t.own}</b></p>`:''}</div></div>${line?`<p class="shsay">${line}</p>`:''}`}
 const shopFoot=`<div class="row shfoot"><button class="btn ghost" id="totown">← 回到小鎮</button><button class="btn ghost" id="tohome">回到小屋</button></div>`;
 /* v0.65.38 「之後開放」項目：有插圖就用插圖 */
 const SOONIMG={'🌿':'shop_herbbook','⚗️':'shop_alchnote','🧪':'shop_flask','🔮':'shop_crystal','🎪':'shop_fair','🗣️':'shop_chat','🍰':'shop_cake','🌷':'shop_flowers','🛠️':'shop_tools','🏡':'shop_extend','🍱':'food_bento','🎒':'gear_backpack','🍪':'food_treat','🧶':'yn_red','🎀':'gear_bow','💌':'ui_letter','🎁':'gift_closed','🛏️':'furn2_catbed2','💎':'ui_gem','🗝️':'tr_key','🪣':'garden_can','✨':'garden_seedbag','📮':'icon_postcard','🧺':'garden_basket2'};
@@ -2786,7 +2802,8 @@ function furnCatHTML(){const own=S.furn||{};return Object.entries(FCAT).map(([c,
       return `<h3 class="hcat">${cn}</h3>${ks.map(k=>{const f=FURN[k],has=own[k],ok=furnNeedOk(f),can=!has&&!(f.gift&&!f.g)&&ok&&S.gold>=f.g&&(S.gems||0)>=(f.m||0);
         return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${gI(f.g.toLocaleString())}${f.m?` + ${mI(f.m)}`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
 function bookListHTML(){const bs=S.books||{};return Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="${b.cov||`assets/furn2_${b.img}.webp`}" width="${b.cov?52:40}" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?((S.bookRead||{})[k]?'讀完了・可以再翻一次':'已收藏，還沒讀完'):b.tag||'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${gI(b.g)}</button>`}</div>`).join('')}
-function furnCatBind(re){$('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){toast(`${FURN[k].n} 搬進小屋了！`);re()}})}
+const furnCeleb=k=>{const f=FURN[k];sys(`${f.n} 搬進小屋了！`,`<div class="lvup celeb"><b>${furnThumb(k,150)}</b><p>${f.d}</p></div><p class="sub">在「小屋擺設」可以隨時換位置或收起來。</p>`)};
+function furnCatBind(re){$('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){furnCeleb(k);re()}})}
 function bookListBind(re){$('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`);re()});
   $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,re))}
 
@@ -2811,7 +2828,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   $('panel').querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{const [sl,k]=b.dataset.put.split(':');roomSet('home')[sl]=k||null;save();render();openHome('place',back)});
   $('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;const lv0=bookShelfLv();S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`+(bookShelfLv()>lv0&&slotItem('shelf')==='shelf_arch'?'，書架變滿了一點':''));openHome('books',back)});
   $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,()=>openHome('books',back)));keepBind(()=>openHome('books',back));
-  $('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){toast(`${FURN[k].n} 搬進小屋了！`);openHome('shop',back)}});
+  $('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){furnCeleb(k);openHome('shop',back)}});
 }
 
 /* v0.62 書：分頁閱讀、前人批註、Donut 手寫、夾在書裡的紀念品（每件只拿一次） */
@@ -6533,7 +6550,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     body=`<p class="sub">${so?`${catNm()}旅行時，會在各地認識動物朋友。常去同一個地方，就會越來越熟。友好度不會下降。`:`社交力 Lv2 之後，${catNm()}旅行時會開始認識動物朋友。（現在 Lv${cstLv('social')}）`}</p><div class="list">${Object.entries(FRIENDS).map(([k,F])=>{const r=(S.fr||{})[k];
       if(!r)return `<div class="item fr none"><span style="font-size:26px">？</span><div class="t"><b>${F.sp.replace(/^.*的/,'')}・尚未認識</b><small>線索：${F.clue}</small></div></div>`;
       const h=frH(k),nx=FRCFG.pts[h],ml=(r.mail||[]).filter(m=>m.read);
-      return `<div class="item fr"><span style="font-size:30px">${frIc(F,44)}</span><div class="t"><b>${F.n}・${F.sp}</b><small><span class="hearts">${heartTxt(h)}</span>　${FRLAD[h]}</small><small>個性：${F.p}・喜歡：${F.like}</small>
+      return `<div class="item fr"><button class="frbtn" data-frbig="${k}" aria-label="${F.n}">${frIc(F,44)}</button><div class="t"><b>${F.n}・${F.sp}</b><small><span class="hearts">${heartTxt(h)}</span>　${FRLAD[h]}</small><small>個性：${F.p}・喜歡：${F.like}</small>
         <small class="frnext">${nx?`下次解鎖：${FRLAD[h+1]}<br>再去${TRAVEL[F.at].n}旅行 ${nx-r.p} 次`:'已經是最好的朋友了'}</small>
         ${ml.length?`<small>${ml.map(m=>`<button class="btn ghost sm" data-ml="${k}:${m.i}">✉ 第 ${m.i+1} 封信</button>`).join(' ')}</small>`:''}</div></div>`}).join('')}</div>
     <details class="frlad"><summary>友好度會解鎖什麼</summary>${FRLAD.slice(1).map((t,i)=>`<p><span class="hearts">${heartTxt(i+1)}</span> ${t}</p>`).join('')}</details>
@@ -6555,6 +6572,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   $('panel').querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>b.dataset.get==='fish'?openShop('paw'):openCat('kitchen'));
   $('panel').querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>openCatPath(b.dataset.cg));
   $('panel').querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{if(cookFood(b.dataset.cook))openCat()});
+  $('panel').querySelectorAll('[data-frbig]').forEach(b=>b.onclick=()=>{const k=b.dataset.frbig,F=FRIENDS[k],h=frH(k);sys(`${F.n}・${F.sp}`,`<div class="bigcard fr"><div class="bcimg">${USE_ART&&F.pic?`<img src="${F.pic}" alt="">`:`<span style="font-size:90px">${F.i}</span>`}</div><span class="hearts">${heartTxt(h)}</span><small>${FRLAD[h]}</small></div><p class="sub">個性：${F.p}<br>喜歡：${F.like}</p>`)});
   $('panel').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.ml.split(':'),F=FRIENDS[k];sys(`${F.i} ${F.n}的信`,`${frPic(F)}<p class="frletter">${F.letters[+i]}</p>`)});
   const ps=$('cpst');if(ps)ps.onclick=e=>{const im=$('cpimg').getBoundingClientRect(),y=(e.clientY-im.top)/im.height;petReact(y<.4?'head':y<.68?'back':'belly')};
   {const hw=$('hatw');if(hw)hw.onclick=()=>{S.catHat=S.catHat==='mushhat'?null:'mushhat';save();render();openCat('wear')}}const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const ltb=$('ltb');if(ltb)ltb.onclick=()=>openLetterBook();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openTreasure();$('cnre').onclick=()=>openCatName(!!S.catNamed);
@@ -6644,7 +6662,7 @@ function openCraft(back){S.craft=S.craft||{};
   `);
   $('crb').onclick=back||(()=>openTreasure());
   $('panel').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const k=b.dataset.cr,d=TRCRAFT[k];if(!craftOk(k)||S.craft[k])return;craftUse(k);S.craft[k]=1;track('craft');fst('craft',{k,n:d.n});save();render();
-    sys(`${d.n} 做好了！`,`<div class="lvup"><b style="font-size:44px">${crIc(d,96)}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
+    sys(`${d.n} 做好了！`,`<div class="lvup celeb"><b style="font-size:80px">${crIc(d,170)}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
 function toyHTML(){const t=Object.keys(S.craft||{}).filter(k=>TRCRAFT[k]&&TRCRAFT[k].kind==='toy');if(!t.length)return '';S.toyDay=S.toyDay||{};
   return `<h3 style="margin:10px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_toy.webp" alt="">':'🧸'} 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${crIc(TRCRAFT[k],28)} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
 function playToy(k){const d=TRCRAFT[k];S.toyDay=S.toyDay||{};let x='';if(S.toyDay[k]!==S.day){S.toyDay[k]=S.day;catGrow('bond',1);catGrow(d.st,1);x=`（親密度 +1、${STATN[d.st]} +1）`}track('cat');save();
@@ -6663,7 +6681,7 @@ function trPop(n,back){const T=TREASURE[n],h=S.souv[n]||0;let use='';
   else if(T.u==='furn'||T.u==='toy'){const cs=Object.entries(TRCRAFT).filter(([,d])=>d.need.some(([ns])=>ns.includes(n)));use=`<p class="sub">🛠 可以做成：${cs.map(([k,d])=>`${crIc(d,22)} ${d.n}${S.craft&&S.craft[k]?'（已完成）':''}`).join('、')||'（之後開放）'}</p>`}
   else if(T.u==='story'&&TRSTORY[n]){const St=TRSTORY[n];use=St.ok()?`<button class="btn" id="trst" style="margin-top:6px">${St.btn}</button>`:`<p class="sub">${St.no||''}</p>`}
   else use=`<p class="sub">用途：${TRUSE[T.u]}</p>`;
-  sys(`${T.i} ${n}`,`<p>${TRSAY[n]||TRDESC[T.u]}</p><p class="sub">${TRRARE[T.r]}・有 ${h} 個</p>${use}`);
+  sys(`${T.i} ${n}`,`${USE_ART&&(TRIMG[n]||(TRMK[n]&&TRMAT[TRMK[n]].img))?`<div class="bigcard r-${T.r}"><div class="bcimg">${trIc(n,170)}</div><b>${n}</b><small>${TRRARE[T.r]}</small></div>`:''}<p>${TRSAY[n]||TRDESC[T.u]}</p><p class="sub">${TRRARE[T.r]}・有 ${h} 個</p>${use}`);
   const b=$('trst');if(b)b.onclick=()=>{if(!(S.souv[n]>0))return;S.souv[n]--;const html=TRSTORY[n].run();track('trstory');fst('trstory',{n});save();$('sys').classList.remove('on');sysQ.shift();setTimeout(()=>{sys(`${T.i} ${n}`,`<p>${html}</p>`);if(back)back()},200)}}
 
 const TRRARE={c:'普通',r:'稀有',s:'特殊',f:'朋友贈禮',q:'故事道具'};
