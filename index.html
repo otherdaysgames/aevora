@@ -478,7 +478,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;perspective:800px}
 .fc{aspect-ratio:2/3;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(160deg,#6a4a33,#3a281b);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:6px;text-align:center;transition:transform .5s}
-.fc.up{background:linear-gradient(160deg,#fffaf0,#efe2c8);color:#3f2e22}
+.fc.up{background:linear-gradient(160deg,#fffaf0,#efe2c8);color:#3f2e22}.cards .fc:not(.up){background:url(assets/card_back.webp) center/100% 100% no-repeat;border:0;color:transparent;box-shadow:0 2px 5px #0004}
 .fc b{font-size:17px}
 .fc small{font-size:13px}
 .overlay{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;justify-content:center;padding:28px 24px;background:linear-gradient(#2a1d16,#4a3628)}
@@ -1052,7 +1052,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .secbtn{width:100%;background:linear-gradient(180deg,#7a5a9a,#5d4a7e)!important;border-color:#D9B778!important;color:#fbf3df!important;animation:secglow 1.8s ease-in-out infinite}
 @keyframes secglow{0%,100%{box-shadow:0 0 0 0 #d9b77800}50%{box-shadow:0 0 14px 2px #d9b77888}}
 .glowbtn{animation:secglow 1.8s ease-in-out infinite}
-.sniff{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;border-radius:16px;background:linear-gradient(180deg,#d8e8c8,#b7d3a4);margin:8px 0}
+.sniff{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;border-radius:16px;background:linear-gradient(180deg,#d8e8c8,#b7d3a4);margin:8px 0}.sniff{background:url(assets/bg_cg_hide.webp) center 70%/cover,#b7d3a4}
 .bush{position:relative;border:0;background:none;padding:4px 0 16px;cursor:pointer;transition:opacity .4s,transform .2s}
 .bush:active{transform:scale(.94)}
 .bush.no{opacity:.28}
@@ -1080,7 +1080,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 #snhold.on{filter:brightness(1.15);transform:scale(.98)}
 .pawp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;margin:10px auto}.pawp .pr,.pawp .pt{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
 .pawp .pr{background:#0001;opacity:.55}.pawp .pt{border:2px solid #cdb68e;background:#efe3cb;color:#3f2e22;opacity:.85}.pawp .pt.can{border-color:#D9B778;box-shadow:0 0 0 3px #f3d98a88;opacity:1}.pawp .pt.on{background:#9fc9a6;border-color:#6f9e78}.pawp .pt.cur{background:#ffe9a8;border-color:#B07A32}.pawp .pt b{font-family:system-ui;font-size:16px}
-.pads{position:relative;height:120px;margin:14px 0;background:linear-gradient(#a7d3d8,#7fb7bf);border-radius:16px;overflow:hidden}.pad{position:absolute;top:26px;width:26%;height:70px;border:0;background:none;transition:left .3s ease-in-out;padding:0}.pad .pl{font-size:58px;position:relative;z-index:1;transition:transform .3s}.pad .pf{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:28px;opacity:0;transition:opacity .2s}.pad.show .pl{transform:translateY(-34px) rotate(-12deg)}.pad.show .pf{opacity:1}.pad:not(:disabled) .pl{filter:drop-shadow(0 0 6px #fff8)}
+.pads{position:relative;height:120px;margin:14px 0;background:linear-gradient(#a7d3d8,#7fb7bf);border-radius:16px;overflow:hidden}.pads{background:url(assets/bg_cg_fish.webp) center/cover,#7fb7bf}.pad{position:absolute;top:26px;width:26%;height:70px;border:0;background:none;transition:left .3s ease-in-out;padding:0}.pad .pl{font-size:58px;position:relative;z-index:1;transition:transform .3s}.pad .pf{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:28px;opacity:0;transition:opacity .2s}.pad.show .pl{transform:translateY(-34px) rotate(-12deg)}.pad.show .pf{opacity:1}.pad:not(:disabled) .pl{filter:drop-shadow(0 0 6px #fff8)}
 .bjc.still{animation:none}.bjc .fs{position:absolute;right:5px;top:4px;font-size:11px}.bjc.flipin{animation:flipin .5s ease-out both}
 @keyframes flipin{0%{transform:rotateY(90deg)}100%{transform:none}}
 .elderpic .emood{position:absolute;left:2px;top:2px;font-style:normal;font-size:24px;animation:moodpop .3s ease-out}@keyframes moodpop{from{transform:scale(.4);opacity:0}}
@@ -1236,7 +1236,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.90'};
+const BUILD={devAllowed:true,ver:'v0.65.91'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
