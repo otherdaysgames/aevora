@@ -1402,7 +1402,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.51'};
+const BUILD={devAllowed:true,ver:'v0.66.52'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2514,6 +2514,8 @@ function showInfo(i,back){const e=S.show[i];if(!e)return;const [id,st]=e.key.spl
 /* 新手兩位客人（user 12-14）：第 1 位瑪莉奶奶＝跟著提示做安眠藥水，第 2 位森林獵人＝自己試著做；第一天就能做完，不受每日上限 */
 const TUTCUST=['瑪莉奶奶','森林獵人'],TUTN=2;
 const tutOn=()=>!S.fixed[2]&&(S.sold||0)<TUTN;
+// 練習客人很寬鬆：只要魔藥裡有「療癒」就收下（不看星等、不看主副）
+const tutHeal=(c,id)=>tutOn()&&c&&c.n==='森林獵人'&&potAttrs(id).includes('heal');
 /* 每日一般客人上限，跟著魔藥學成長：Lv1–2 一位、Lv3 兩位、Lv4 以上三位。舊存檔保留原本的數量，不會變少 */
 const CUSTCAP={lv:[0,1,1,2,3,3,3,3,3,3,3],easy:['sleep','energy','salve']};
 function custCap(){if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;return Math.max(CUSTCAP.lv[Math.min(10,skLv('alc'))]||1,S.custCap0||0)}
@@ -2537,12 +2539,12 @@ function todaysCustomers(){
 }
 /* ---------- v0.60 接待客人：推薦魔藥優先、其他收合、選好再交付 ---------- */
 function doorList(){const list=todaysCustomers();if(rareOn('midnight')&&S.phase===2&&!list.includes('午夜的客人'))list.unshift('午夜的客人');return list}
-function custFit(c,key){const [id]=key.split(':');const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
+function custFit(c,key){const [id]=key.split(':');if(tutHeal(c,id))return 'right';const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
   const right=cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&(cNear||(wk&&fd&&fd.top===wk[0]));return right?'right':near?'near':''}
 function custReq(c){if(c.want==='combo')return [c.main,c.sub];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
 function reqChips(c){const r=custReq(c);return r?`<div class="reqc"><span>${asym(r[0],18)}<b>${ATTR[r[0]]}</b><small>主屬性</small></span>${r[1]?`<span>${asym(r[1],18)}<b>${ATTR[r[1]]}</b><small>副屬性</small></span>`:''}</div>`:''}
-function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，火候選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '這次你自己試試看。要以「療癒」為主……貓尾香草多放一點？火候別選會讓別的味道蓋過療癒的那種。';return c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
+function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，火候選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '這次你自己試試看。放<b>貓尾香草</b>（療癒的植物），隨便選一種火候攪拌就好，只要有療癒的感覺，他就會收下。';return c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
 function openDoor(){
   if(!S.fixed[0]){say('白貓','「先別急著開店，你連一瓶魔藥都還沒有。」');return}
   const list=doorList();
@@ -2579,7 +2581,7 @@ function labReqBind(){const b=$('toCust');if(b)b.onclick=()=>{openDoor()}}
 function give(c,key){
   const [id,st]=key.split(':');const stars=+st;
   const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
-  const right=cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
+  const right=tutHeal(c,id)||(cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want);
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=cNear||(!right&&wk&&fd&&fd.top===wk[0]);
   if(!right&&!near){say(c.n,'「嗯……好像不是我需要的。」');toast('對方搖了搖頭');return}
   const base=potDef(id).p;
