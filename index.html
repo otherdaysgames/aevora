@@ -345,7 +345,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .ghd{display:flex;justify-content:space-between;align-items:center;margin:10px 0 2px}.ghd b{font-size:16px}
 .ghd select{font:inherit;font-size:13px;border:1px solid #c9b48d;border-radius:999px;background:#fbf4e4;padding:4px 10px;color:#4a3a28}
 .gpanel .tool{width:92px;min-height:104px;background:#fbf4e4;border-color:#dcc89f}
-.gbox{background:#fbf4e4;border:1px solid #dcc89f;border-radius:14px;padding:10px 12px;margin:8px 0}.gbox>b{display:block;margin-bottom:4px}.gbic{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.gbox p{margin:4px 0;font-size:14px}.gbox.dim{opacity:.65}.gbox .item span{font-size:14px;color:var(--soft)}
+.gbox{background:#fbf4e4;border:1px solid #dcc89f;border-radius:14px;padding:10px 12px;margin:8px 0}.gbox>b{display:block;margin-bottom:4px}.mic{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em}.gbic{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.gbox p{margin:4px 0;font-size:14px}.gbox.dim{opacity:.65}.gbox .item span{font-size:14px;color:var(--soft)}
 
 .bkpage{background:#fbf6ea;border:1px solid #e0d0ae;border-radius:6px 14px 14px 6px;box-shadow:inset 8px 0 10px -8px #0003;padding:16px 18px 10px;min-height:46vh;position:relative;font-size:16px;line-height:1.9}
 .bkpage h3{margin:0 0 8px;font-size:18px;color:#5a3f2c}.bkpage .bkcov{display:block;float:none;width:84px;margin:0 auto 6px}.bkpage .bkcov.wide{width:130px}.bktag{display:block;text-align:center;color:var(--soft);font-size:12px;margin-bottom:8px}
@@ -1249,7 +1249,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.94'};
+const BUILD={devAllowed:true,ver:'v0.65.95'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1282,6 +1282,7 @@ const PLANTS={
   bell:{n:'鈴鈴草',a:'lure',at:{lure:3,myst:1},c:'#b7d98b',d:'小鈴鐺般的花，風吹會響'},
   cat:{n:'貓尾香草',a:'heal',at:{heal:3,calm:1},c:'#e9d3a8',d:'毛茸茸像貓尾巴'}
 };
+const mIc=k=>USE_ART&&METHOD_IMG[k]?`<img class="mic" src="${METHOD_IMG[k]}" alt="">`:(METHODS[k]?METHODS[k].i:'');
 const METHOD_IMG={moon:'assets/tech_moon.webp',fire:'assets/tech_fire.webp',star:'assets/tech_star.webp',mist:'assets/tech_mist.webp',rev:'assets/tech_rev.webp'};
 const ATTR={myst:'神祕',dream:'夢境',calm:'平靜',vigor:'活力',lure:'吸引',heal:'療癒'};
 const METHODS={
@@ -3931,7 +3932,7 @@ function roomPotion(p){
   openSheet(`<h2>封印的房間</h2>${USE_ART?'<div class="sealbg"></div>':''}<p class="sub">封印上寫著：「用<b>${ATTR[d.need[0]]}</b>與<b>${ATTR[d.need[1]]}</b>打開我。」調一份魔藥，讓最強的兩種屬性剛好是這兩種。${tries?`<b>還有 ${tries-d.fail} 次機會</b>。`:''}</p>
   <div class="grid">${Object.entries(PLANTS).map(([k,p])=>{const left=(S.inv[k]||0)-cnt(k);return `<button class="tile" data-p="${k}" ${left<=0?'disabled':''}><span class="n">${left}</span>${plantIcon(k,32)}<b>${p.n}</b><small>${ATTR[p.a]}</small></button>`}).join('')}</div>
   <div class="slots">${[0,1,2].map(i=>`<div class="slot ${d.sel[i]?'f':''}">${d.sel[i]?PLANTS[d.sel[i]].n:'空'}</div>`).join('')}</div>
-  <div class="seg">${Object.entries(METHODS).filter(([k,m])=>!m.lab).map(([k,m])=>`<button data-m="${k}" class="${d.meth===k?'on':''}">${m.i} ${m.n}</button>`).join('')}</div>
+  <div class="seg">${Object.entries(METHODS).filter(([k,m])=>!m.lab).map(([k,m])=>`<button data-m="${k}" class="${d.meth===k?'on':''}">${mIc(k)} ${m.n}</button>`).join('')}</div>
   ${d.fail?'<p class="sub">封印閃了一下，又合上了。</p>':''}
   <div class="row"><button class="btn" id="try" ${d.sel.length?'':'disabled'}>倒在封印上</button><button class="btn ghost" id="pc">清空</button>${tries?'':'<button class="btn ghost" id="skip">繞過去（沒有獎勵）</button>'}</div>`);
   $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(d.sel.length<3){d.sel.push(b.dataset.p);roomPotion(p)}});
@@ -4709,7 +4710,7 @@ function openNote(back){skInit();const sp=specialty(),es=Object.entries(S.note).
   <p class="sub">每一種「屬性組合」第一次做出來，都會記在這裡。${canName?'<b>沒有名字的配方，可以取名變成你的招牌。</b>':''}</p>
   <div class="list">${es.length?es.slice(0,60).map(([pk,e])=>{const my=myByPk(pk),nm=my?`🏷 ${S.my[my].n}`:e.id&&e.id!=='fail'?potDef(e.id).n:'（還沒有名字）';
     return `<div class="item nte" style="display:block"><div class="ntt"><b>${nm}</b><small>做過 ${e.n} 次${e.st?'・最好 '+'★'.repeat(e.st):''}</small></div>
-    <small class="ntr">${(e.use||[]).map(k=>ING(k)?ING(k).n:k).join(' + ')} ${METHODS[e.m]?METHODS[e.m].i:''}</small>${vecBars(e.v)}
+    <small class="ntr">${(e.use||[]).map(k=>ING(k)?ING(k).n:k).join(' + ')} ${METHODS[e.m]?mIc(e.m):''}</small>${vecBars(e.v)}
     ${canName&&!my&&(!e.id||e.id==='fail'||String(e.id).startsWith('f_'))?`<button class="btn ghost sm" data-nm="${pk}">取名成我的招牌</button>`:''}</div>`}).join(''):'<p class="sub">還沒有紀錄。去實驗桌隨便丟幾樣材料試試看。</p>'}</div>`);
   $('nback').onclick=()=>back?back():closeSheet();$('panel').querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.gw,()=>openNote(back)));
   $('panel').querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>nameRecipe(b.dataset.nm,back));
