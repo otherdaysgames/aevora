@@ -381,6 +381,18 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 background:linear-gradient(180deg,#0000 49.4%,#6b502a1a 50%,#fff8 50.5%,#0000 51.4%),radial-gradient(120% 60% at 15% 10%,#fff9 0,#0000 60%),radial-gradient(40% 30% at 85% 88%,#c9a46a2e,#0000),repeating-linear-gradient(#0000 0 30px,#a88d6050 30px 31px,#0000 31px 32px) 0 0/100% 100% content-box,#f6ecd6;
 box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1px solid #e3d2ae}
 .bkletter.paper::after{content:'';display:block;height:0}
+.pgift{position:relative;width:150px;height:140px;margin:4px auto 0}
+.pgift img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px #0003)}
+.pgift .pgc{animation:pgpop .7s cubic-bezier(.2,1.5,.4,1) both,pgshake .45s ease-in-out .7s 1,pgbye .15s linear 1.15s forwards}
+.pgift .pgo{opacity:0;animation:pgopen .5s cubic-bezier(.2,1.6,.4,1) 1.2s forwards}
+.pgift .pgray{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:repeating-conic-gradient(#ffe9a866 0 8deg,#0000 8deg 20deg);-webkit-mask:radial-gradient(#000 18%,#0000 68%);mask:radial-gradient(#000 18%,#0000 68%);opacity:0;animation:pgrays .4s ease-out 1.2s forwards,spin 7s linear 1.2s infinite}
+.pgloot .loot{animation-delay:calc(1.45s + var(--d,0s))!important}
+@keyframes pgpop{0%{opacity:0;transform:translateY(40px) scale(.3)}100%{opacity:1;transform:none}}
+@keyframes pgshake{0%,100%{transform:none}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+@keyframes pgbye{to{opacity:0}}
+@keyframes pgopen{0%{opacity:0;transform:scale(.8)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes pgrays{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pgift .pgc{display:none}.pgift .pgo,.pgift .pgray{opacity:1;animation:none}.pgloot .loot{animation-delay:0s!important}}
 .lgift{position:relative}
 .lgift .lenv{position:absolute;left:50%;top:6px;width:150px;margin-left:-75px;z-index:3;pointer-events:auto;animation:envpop 1s cubic-bezier(.2,1.4,.4,1) both,envout .5s ease-in 1.5s forwards}
 .lgift .lenv img{width:100%;display:block;filter:drop-shadow(0 6px 10px #0004)}
@@ -1289,7 +1301,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.1'};
+const BUILD={devAllowed:true,ver:'v0.66.2'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1841,10 +1853,10 @@ function hot(h){
     openSheet(`<h2>${s[0]}</h2><p class="sub">書架上的異世界小故事</p><p>${s[1]}</p><button class="btn" onclick="window.__close()">放回書架</button>`);
   }else if(h==='parcel'){
     const p=S.parcel;S.parcel=null;
-    if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);toast(`包裹裡是 ${p.v} 金幣`)}
-    else if(p.t==='seed'){S.seeds[p.v]=(S.seeds[p.v]||0)+2;toast(`包裹裡是 2 包${PLANTS[p.v].n}種子`)}
-    else{S.inv[p.v]=(S.inv[p.v]||0)+2;toast(`包裹裡是 2 份${PLANTS[p.v].n}`)}
-    say('','包裹上沒有署名，只畫了一個小小的貓爪印。');save();
+    let rw;if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);rw={gold:p.v}}
+    else if(p.t==='seed'){S.seeds[p.v]=(S.seeds[p.v]||0)+2;rw={seeds:{[p.v]:2}}}
+    else{S.inv[p.v]=(S.inv[p.v]||0)+2;rw={inv:{[p.v]:2}}}
+    save();setTimeout(()=>parcelPop(rw),USE_ART?650:0);
     const gb=document.querySelector('[data-h=parcel] .gbox');if(gb){gb.setAttribute('href','assets/gift_open.webp');gb.setAttribute('x','313');gb.setAttribute('y','215.4');gb.setAttribute('width','35.3');gb.setAttribute('height','31.6');gb.closest('g').classList.remove('hot');gb.closest('g').classList.add('gopen');setTimeout(render,1400)}else render();
   }
 }
@@ -2901,6 +2913,8 @@ function keepArt(id,sz){sz=sz||56;if(USE_ART&&['leaf','stamp','pcat','letter'].i
 const LGIFT_SEEN={};
 function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=1;if(play){CS.sfx&&setTimeout(()=>CS.sfx('page'),1700)}
   return `<div class="lgift ${play?'':'done'}" onclick="this.classList.add('done')">${play?'<div class="lenv"><img src="assets/keep_letter.webp" alt=""></div>':''}<div class="bkletter paper">${html}</div></div>`}
+function parcelPop(rw){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
+  sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">包裹上沒有署名，只畫了一個小小的貓爪印。</p>`)}
 function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
 function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.length,last=pg===N-1;S.bookRead=S.bookRead||{};
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
