@@ -1087,7 +1087,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .bjtable{position:relative}.bjtable.tense{box-shadow:0 0 0 3px #f3d98a66 inset;animation:tensebg 1s ease-in-out infinite alternate}
 @keyframes tensebg{from{filter:brightness(1)}to{filter:brightness(.92)}}
 .bjres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 18px;border-radius:999px;font-size:20px;font-weight:700;background:#fbf3df;color:#5a3f2c;box-shadow:0 4px 14px #0006;animation:respop .4s ease-out both;white-space:nowrap}@keyframes respop{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}.bjres.r1{background:#ffe9a8}.bjres.r-1{background:#e9d9f3}
-.tofc b{font-size:15px}.tofc span{font-size:18px;opacity:.75}.tofc.magic{background:linear-gradient(160deg,#f3ecff,#e2d6f7);color:#5d4a7e}.tofc.own{outline:2px dashed #D9B778;outline-offset:-4px}.bjc.back.art{border:0;background:none}.bjc.back.art img{border-radius:6px}.tofc.art{background:url(assets/card_num.webp) center/100% 100% no-repeat;color:#5a3e2c}.tofc.art.magic{background-image:url(assets/card_magic.webp);color:#4f5f78}.tofc.art span{visibility:hidden}.tofc.art b{font-size:14px;left:7px;top:5px}.tofc.art b.br{right:7px;bottom:5px}
+.tofc b{font-size:15px}.tofc span{font-size:18px;opacity:.75}.tofc.magic{background:linear-gradient(160deg,#f3ecff,#e2d6f7);color:#5d4a7e}.tofc.own{outline:2px dashed #D9B778;outline-offset:-4px}.bjc.back.art{border:0;background:url(assets/tofcards_v1.webp) 100% 0/300% 100% no-repeat}.bjc.back.art img{border-radius:6px}.tofc.art{background:url(assets/tofcards_v1.webp) 0 0/300% 100% no-repeat;color:#5a3e2c}.tofc.art.magic{background-position:50% 0;color:#4f5f78}.tofc.art span{visibility:hidden}.tofc.art b{font-size:14px;left:7px;top:5px}.tofc.art b.br{right:7px;bottom:5px}
 .tofeye{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;background:#D9B778;color:#3f2e22;border-radius:6px;padding:0 4px}
 .tofst{text-align:center;color:#ffe9a8;letter-spacing:2px;font-size:14px;min-height:18px}.toftell{color:#8a6a4c;font-style:italic}
 .tofrule{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:10px;padding:8px 10px;margin:0 0 7px;font-size:13px;line-height:1.55}.tofrule b:first-child{display:block;color:#5a3f2c}
@@ -1249,7 +1249,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.97'};
+const BUILD={devAllowed:true,ver:'v0.65.98'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -4824,7 +4824,7 @@ const bjVal=h=>{let s=0,a=0;h.forEach(c=>{const v=c.r===1?1:Math.min(10,c.r);s+=
 const bjDeck=()=>shuf(Array.from({length:52},(_,i)=>({r:i%13+1,s:SUITS[(i/13)|0]})));
 const FACE={11:'🐈',12:'🌙',13:'🍄'};   // J＝白貓、Q＝月亮、K＝蘑菇長老自己
 const cardHtml=(c,hide,i,anim)=>{const st=anim?`style="--d:${i*.12}s"`:'class-still';const cls=anim?'':' still';
-  if(hide)return `<div class="bjc back${USE_ART&&ART.cardBack?' art':''}${cls}" ${anim?st:''}>${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`;
+  if(hide)return `<div class="bjc back${USE_ART&&ART.cardBack?' art':''}${cls}" ${anim?st:''}>${USE_ART&&ART.cardBack?'':'<i>🍄</i>'}</div>`;
   const rk=RANKS_[c.r-1];return `<div class="bjc ${c.s==='♥'||c.s==='♦'?'red':''}${cls}${c.flip?' flipin':''}" ${anim?st:''}><b>${rk}</b><span>${FACE[c.r]||c.s}</span>${FACE[c.r]?`<small class="fs">${c.s}</small>`:''}<b class="br">${rk}</b></div>`};
 const ELDER_FACE={calm:'😌',think:'🤔',smug:'😏',shock:'😲',laugh:'😆',sad:'🥲',tense:'😬'};
 const ELDER_ART={calm:'smile',laugh:'smile',smug:'smile',think:'knowing',tense:'knowing',shock:'serious',sad:'serious'};
@@ -4913,7 +4913,7 @@ let tof=null;
 const tofSum=h=>h.reduce((a,b)=>a+b,0);
 const tofCfg=()=>TOF.elder[tof&&tof.mode==='boss'?dif():'normal']||TOF.elder.normal;
 const tofCard=(v,hide,own,i,anim)=>{const cls=anim?'':' still',st=anim?`style="--d:${i*.12}s"`:'';
-  if(hide)return `<div class="bjc back${USE_ART&&ART.cardBack?' art':''}${cls}" ${st}>${USE_ART&&ART.cardBack?`<img src="${ART.cardBack}" alt="">`:'<i>🍄</i>'}</div>`;
+  if(hide)return `<div class="bjc back${USE_ART&&ART.cardBack?' art':''}${cls}" ${st}>${USE_ART&&ART.cardBack?'':'<i>🍄</i>'}</div>`;
   return `<div class="bjc tofc ${v<2?'magic':''}${USE_ART?' art':''}${own?' own':''}${cls}" ${st}><b>${v>0&&v<2?'+1':v}</b><span>${v<2?'✦':'🍄'}</span><b class="br">${v>0&&v<2?'+1':v}</b>${own?'<em class="tofeye">暗</em>':''}</div>`};
 const TOFL={
   hello:'「勇氣並不是知道何時前進，而是知道何時停下。」',
