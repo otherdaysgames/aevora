@@ -620,6 +620,17 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .fbtxt>div{font-size:13px;padding:6px 0;border-bottom:1px dashed #e0cfab}.fbtxt small{display:block;font-size:10.5px;color:var(--soft)}
 .fbtab>div{display:grid;grid-template-columns:1.3fr .7fr 1fr .6fr 1fr;gap:4px;font-size:12px;padding:5px 2px;border-bottom:1px dashed #e0cfab}.fbtab .fbh{font-weight:bold;color:var(--soft)}.fbtab small{display:block;font-size:10.5px;color:var(--soft)}.fbtab .gone{background:#f8e7df}.fblist details summary{cursor:pointer;font-size:13px}
 .ptdone{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}.ptdone input{width:20px!important;height:20px;flex:none;margin:0}.ptmeta{font-size:12px;color:var(--soft);margin:6px 0 10px}
+
+/* v0.66.66 菇菇棋局「森林童話」配色：蜂蜜金 #D9B989 × 鼠尾草綠 #91AB98，水彩暈染、木紋透出來 */
+.spb{gap:3px}.spb .spc{background:rgba(255,248,230,.12);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,248,230,.18)}
+.spb .spc.op{background:radial-gradient(ellipse 75% 70% at 46% 42%,rgba(217,185,137,.95) 0,rgba(210,172,118,.85) 60%,rgba(196,154,98,.6) 100%);box-shadow:inset 0 0 6px rgba(150,105,55,.35)}
+.spb .spc.oe{background:radial-gradient(ellipse 75% 70% at 54% 44%,rgba(145,171,152,.95) 0,rgba(130,160,140,.85) 60%,rgba(110,142,122,.6) 100%);box-shadow:inset 0 0 6px rgba(60,90,70,.35)}
+.spb .spc.tg{box-shadow:inset 0 0 0 1.5px #f6dc95,0 0 6px rgba(246,220,149,.55);animation:sptg2 1.2s ease-in-out infinite alternate}
+@keyframes sptg2{to{box-shadow:inset 0 0 0 2px #fbe7ae,0 0 10px rgba(251,231,174,.8)}}
+.spb .spc.sel{box-shadow:inset 0 0 0 2px #fff4d0,0 0 8px #fff4d0}
+.spb .spc.last::after{border:1.5px solid rgba(255,250,235,.45);border-radius:8px;inset:4px}
+.spb .spc .bpc{width:76%;height:76%}.spc .bpc.spg{filter:hue-rotate(100deg) saturate(.9) brightness(.97)}
+.spsc span.op{background:#D9B989}.spsc span.oe{background:#91AB98;color:#fff}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -1534,7 +1545,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.65'};
+const BUILD={devAllowed:true,ver:'v0.66.66'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5412,7 +5423,7 @@ const ELDER_MOODTX={calm:'從容',think:'盤算中',smug:'得意',shock:'吃了�
 const elderPic=()=>{const mm=elderMood();if(USE_ART&&ART.elder){const src=mm&&ELDER_ART[mm]?`assets/elder_${ELDER_ART[mm]}.webp`:ART.elder;
   return `<div class="elderpic face m-${mm||'calm'}"><div class="efimg" style="background-image:url(${src})"></div>${mm?`<i class="efx"></i><b class="emtx">${ELDER_MOODTX[mm]||''}</b>`:''}</div>`}
   return `<div class="elderpic"><span>🍄</span><i>🃏</i>${mm?`<em class="emood">${ELDER_FACE[mm]||''}</em>`:''}</div>`};
-const SPK=k=>{if(!USE_ART)return {elder:'🍄',cat:'🐈',guard:'🍄',frog:'🐸'}[k]||'';if(k==='elder'){const mm=elderMood();return `<img class="spk" src="assets/spk_elder_${ELDER_ART[mm]||'smile'}.webp" alt="">`}if(k==='frog')return '<img class="spk" src="assets/fr_frog_face.webp" alt="">';return `<img class="spk" src="assets/spk_${k}.webp" alt="">`};
+const SPK=k=>{if(!USE_ART)return {elder:'🍄',cat:'🐈',guard:'🍄',frog:'🐸'}[k]||'';if(k==='elder'){const mm=elderMood();return `<img class="spk" src="assets/spk_elder_${ELDER_ART[mm]||'smile'}.webp" alt="">`}if(k==='frog')return '<img class="spk" src="assets/fr_frog_face.webp" alt="">';if(k==='guard')return '<img class="spk" src="assets/spk_guard2.webp" alt="">';return `<img class="spk" src="assets/spk_${k}.webp" alt="">`};
 const GROVE_IMG=['tr_acorn','hs2_bush1','hs2_mush1','tr_pebble','garden_sprout','fi_leaf','tr_clover','tr_daisy'];
 const BJL={
   hitLow:['「再一張？嗯，合理。」','「慢慢來，牌不會跑。」','「嗯哼。」'],
@@ -5929,7 +5940,7 @@ function spDraw(){const B=spore,n=SPORE.n;const pc=spCount(B,'p'),ec=spCount(B,'
   const tg=B.sel>=0?spMoves(B,'p').filter(m=>m.i===B.sel):[];const tset=new Map(tg.map(m=>[m.to.join(),m]));
   const lastSet=new Set((B.last||[]).map(x=>x.join()));
   let cells='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const k=r+','+c,own=B.g[r][c],pi=B.p.findIndex(x=>x.join()===k),ei=B.e.findIndex(x=>x.join()===k);
-    cells+=`<button class="spc ${own?'o'+own:''}${tset.has(k)?' tg':''}${pi>=0&&pi===B.sel?' sel':''}${lastSet.has(k)?' last':''}" data-sp="${k}">${pi>=0?(USE_ART?'<img class="bpc" src="assets/tr_mcap.webp" alt="">':'<b class="spp">🍄</b>'):ei>=0?(USE_ART?'<img class="bpc" src="assets/spk_guard.webp" alt="" style="border-radius:50%">':'<b class="spe">🍄</b>'):''}</button>`}
+    cells+=`<button class="spc ${own?'o'+own:''}${tset.has(k)?' tg':''}${pi>=0&&pi===B.sel?' sel':''}${lastSet.has(k)?' last':''}" data-sp="${k}">${pi>=0?(USE_ART?'<img class="bpc" src="assets/tr_mcap.webp" alt="">':'<b class="spp">🍄</b>'):ei>=0?(USE_ART?'<img class="bpc spg" src="assets/tr_mcap.webp" alt="">':'<b class="spe">🍄</b>'):''}</button>`}
   openSheet(`<h2>菇菇棋局</h2><div class="bosstalk"><span>${SPK("guard")}</span><p>${B.line}</p></div>
   <div class="spsc"><span class="op">你 ${pc}</span><small>第 ${Math.min(B.turn+1,SPORE.turns)} / ${SPORE.turns} 步</small><span class="oe">${ec} 守門員</span></div>
   <div class="spb">${cells}</div>
