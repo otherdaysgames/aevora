@@ -178,9 +178,9 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .fdesc{aspect-ratio:2/3;background:url(assets/fate_blank.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22% 16%;color:#3f2e22}
 .fdesc b{font-size:20px;letter-spacing:2px;margin-bottom:10px}.fdesc p{margin:0;font-size:14px;line-height:1.6}
 
-.labscene.art{background:radial-gradient(60% 55% at 50% 70%,#2a1d16d9,#2a1d1680 70%,#2a1d1640),url(assets/obj_table_full.webp) center 18%/112% auto no-repeat,radial-gradient(70% 70% at 50% 25%,#7a5a40,#2a1d16 75%)}
+.labscene.art{background:radial-gradient(90% 80% at 50% 60%,#2a1d1600 40%,#2a1d1659),url(assets/bg_lab.webp) center 82%/cover no-repeat,#5b4536}
 .labscene.art .shelfl,.labscene.art .shelfr{display:none}
-.labscene.art::before{opacity:.55}
+.labscene.art::before{display:none}
 
 /* v0.36 實驗桌：手機一頁看完，材料橫向滑動 */
 .labc .labhd h2{font-size:20px;margin:0}.labc .labhd{margin-bottom:4px}
@@ -1214,7 +1214,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.82'};
+const BUILD={devAllowed:true,ver:'v0.65.83'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
