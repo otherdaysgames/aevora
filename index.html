@@ -1320,7 +1320,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.16'};
+const BUILD={devAllowed:true,ver:'v0.66.17'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6296,7 +6296,7 @@ function cgFish(k){
     const id=pickKind(),v=FISHK[id],dir=Math.random()<.5?1:-1;
     const y=FISHCFG.top+Math.random()*(FISHCFG.bot-FISHCFG.top);
     const s={id,v,dir,x:dir>0?-40:CG.W+40,y,y0:y,ph:Math.random()*6,sp:v.sp[0]+Math.random()*(v.sp[1]-v.sp[0])};
-    s.el=cgEl('fsh '+v.shape,SHADOW[v.shape]);s.el.style.width=(v.sz/CG.W*100)+'%';s.el.style.transform=`translate(-50%,-50%) scaleX(${dir})`;
+    s.el=cgEl('fsh '+v.shape,SHADOW[v.shape]);s.el.style.width=(v.sz/CG.W*100)+'%';s.el.style.transform=`translate(-50%,-50%) scaleX(${dir})`;if(Math.random()<.5){s.el.style.opacity=.5;s.el.style.filter='blur(1.2px)'}
     sh.push(s);
   }
   function loop(t){
