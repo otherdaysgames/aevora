@@ -1186,7 +1186,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.47'};
+const BUILD={devAllowed:true,ver:'v0.65.48'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3590,7 +3590,7 @@ const zoneOf=f=>ZONES[Math.floor((f-1)/10)];
 const CAT_MEMS={10:'蘑菇長老瞇起眼睛，望著你身旁的白貓。<br><br>長老：「呵呵……原來是你。好久不見了。」<br>白貓歪了歪頭：「你認識我？」<br>長老：「怎麼，連我也忘了？」<br><br>白貓沉默了一會兒，仔細打量著長老：「不知道……但你的聲音，好像在哪裡聽過。」<br><br>長老望向你，神情有些意外：「原來如此……這一次，你們又一起來了。」<br>白貓：「又？」<br><br>長老沒有回答，只是微微笑著，從菌褶間取出一顆散發微光的記憶琉璃珠：「有些事情，還是讓你們自己慢慢想起來吧。」<br><br>白貓凝視著琉璃珠，腦海中突然閃過一個模糊的畫面：一片熟悉的森林，有人在笑，而自己正追逐著那個人的腳步。<br>可是，牠怎麼也看不清那個人的臉。'};
 /* 記憶原則（2026-12-11 定案）：白貓忘記事情，沒有忘記感情。蘑菇長老記得玩家與白貓曾經來過森林。
    之後白貓記憶恢復，再見到長老時台詞要跟著變（第一次「你認識我？」→「我好像想起了一點事情。」→「老頭子，你還是跟以前一樣囉唆。」）。 */
-const ROOMIMG={match:'door',potion:'potion',frog:'frog',spore:'spore',simon:'simon',river:'river',chest:'chest',rest:'rest'};
+const ROOMIMG={match:'door',potion:'potion',frog:'frog',spore:'spore',simon:'simon',river:'river',chest:'chest',rest:'rest',creature:'creature',choice:'choice',rush:'rush',spot:'spot',mind:'mind',boss:'boss'};
 const roomIc=(mod,s)=>USE_ART&&ROOMIMG[mod]?`<img class="roomic" src="assets/room_${ROOMIMG[mod]}.webp" width="${s}" height="${s}" alt="">`:'';
 function openTower(sel){
   S.tower=S.tower||{best:0};dgInit();const best=towerBest(),dk=S.dgDiff||'normal',D=dgRec(dk);
@@ -3852,7 +3852,7 @@ function floorIntro(){
     if(!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新樓層，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
     r.paid[f]=1}
   save();
-  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${fd.mod==='boss'?'🍄':roomIc(fd.mod,54)||f}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
+  openSheet(`<div class="enter"><div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div><p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${starsOfFloor(f)?`<p class="sub">最佳紀錄 ${starTxt(starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
