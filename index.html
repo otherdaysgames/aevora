@@ -177,6 +177,30 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes rfbob{50%{margin-top:-4px}}@keyframes rfgot{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
 .rfshoot{position:absolute;height:14%;transform:translate(-50%,-50%);z-index:6}
 .rfshoot.caught{animation:rfgot 1s forwards}
+.rfcloud{position:absolute;aspect-ratio:320/226;z-index:3;background-image:url(assets/rfsp_v1.webp);background-size:400% 300%;transform:translateY(-38%);transition:opacity .5s,transform .5s;filter:drop-shadow(0 0 8px #fff8)}.rfcloud.gone{opacity:0;transform:translateY(-10%)}
+.rfpop{position:absolute;transform:translate(-50%,-50%);z-index:8;pointer-events:none;white-space:nowrap;font-size:13px;font-weight:700;color:#6b4a1c;background:#fff8e6ee;padding:2px 10px;border-radius:12px;box-shadow:0 0 10px #ffd76a;animation:rfpop 1s ease-out forwards}
+@keyframes rfpop{0%{opacity:0;margin-top:6px}20%{opacity:1}100%{opacity:0;margin-top:-26px}}
+.rfburst{position:absolute;width:70px;height:70px;transform:translate(-50%,-50%);z-index:7;pointer-events:none}.rfburst i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff3b0;box-shadow:0 0 6px #ffd76a;animation:rfbu .7s ease-out forwards}
+.rfburst i:nth-child(1){--a:0deg}.rfburst i:nth-child(2){--a:45deg}.rfburst i:nth-child(3){--a:90deg}.rfburst i:nth-child(4){--a:135deg}.rfburst i:nth-child(5){--a:180deg}.rfburst i:nth-child(6){--a:225deg}.rfburst i:nth-child(7){--a:270deg}.rfburst i:nth-child(8){--a:315deg}
+@keyframes rfbu{from{transform:rotate(var(--a)) translateX(0);opacity:1}to{transform:rotate(var(--a)) translateX(34px);opacity:0}}
+.rfstep{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff1b0;box-shadow:0 0 8px #ffd76a;transform:translate(-50%,-50%);z-index:4;pointer-events:none;animation:rfstep .7s ease-out forwards}@keyframes rfstep{to{opacity:0;transform:translate(-120%,20%) scale(.3)}}
+.rfsmoke{position:absolute;width:56px;height:56px;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:url(assets/rfsp_v1.webp) 66.667% 100%/400% 300%;aspect-ratio:auto;animation:rfsm 1.1s ease-out forwards}@keyframes rfsm{0%{opacity:.9;margin-top:0}100%{opacity:0;margin-top:-50px;scale:1.6}}
+.rfcatch{position:absolute;width:30%;aspect-ratio:320/226;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:url(assets/rfsp_v1.webp) 33.333% 100%/400% 300%;animation:rfct 1.1s ease-out forwards}@keyframes rfct{0%{opacity:0;margin-top:40px}30%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-120px}}
+.cgstage.roof .cgcat.glow .rfwalk,.cgstage.roof .cgcat.glow img{filter:drop-shadow(0 0 6px #ffe48a) drop-shadow(0 0 14px #ffd76a88)}
+.cgstage.roof .cgcat.low{opacity:.95}.cgstage.roof .cgcat.low .rfwalk,.cgstage.roof .cgcat.low img{filter:drop-shadow(0 0 8px #cfe3ff)}
+.rfnight{inset:0;pointer-events:none;z-index:1}
+.cgstage.roof.n-aurora .rfnight{background:linear-gradient(170deg,transparent 8%,#5fe3b833 22%,#8a7dff2a 34%,transparent 48%);animation:rfau 6s ease-in-out infinite alternate}@keyframes rfau{to{opacity:.5;transform:translateX(-6%)}}
+.cgstage.roof.n-mist .rfmist{height:45%;background:linear-gradient(180deg,transparent,#c9d3ef55 40%,#b9c4e6aa)}
+.cgstage.roof.n-full .rfsky{filter:brightness(1.12)}
+.cgstage.roof .rfnight i{position:absolute;pointer-events:none}
+.cgstage.roof.n-petal .rfnight i{width:7px;height:5px;border-radius:60% 10%;background:#ffd3e6;box-shadow:0 0 6px #ffb3d4;top:-5%;animation:rfpt 7s linear infinite}
+.cgstage.roof.n-petal .rfnight i:nth-child(odd){animation-duration:9s}.cgstage.roof.n-petal .rfnight i:nth-child(3n){animation-delay:-3s}.cgstage.roof.n-petal .rfnight i:nth-child(4n){animation-delay:-5s}
+@keyframes rfpt{to{transform:translate(-120px,480px) rotate(540deg)}}
+.cgstage.roof.n-meteor .rfnight i,.cgstage.roof.swalk .rfnight::before{width:70px;height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;transform:rotate(-30deg);top:-10%;animation:rfmt 2.6s linear infinite;opacity:.8}
+@keyframes rfmt{0%{translate:0 0;opacity:0}10%{opacity:.9}60%,100%{translate:-260px 160px;opacity:0}}
+.cgstage.roof .rfnight i:nth-child(1){left:4%;animation-delay:-0.00s}.cgstage.roof .rfnight i:nth-child(2){left:41%;animation-delay:-0.73s}.cgstage.roof .rfnight i:nth-child(3){left:78%;animation-delay:-1.46s}.cgstage.roof .rfnight i:nth-child(4){left:15%;animation-delay:-2.19s}.cgstage.roof .rfnight i:nth-child(5){left:52%;animation-delay:-0.32s}.cgstage.roof .rfnight i:nth-child(6){left:89%;animation-delay:-1.05s}.cgstage.roof .rfnight i:nth-child(7){left:26%;animation-delay:-1.78s}.cgstage.roof .rfnight i:nth-child(8){left:63%;animation-delay:-2.51s}.cgstage.roof .rfnight i:nth-child(9){left:100%;animation-delay:-0.64s}.cgstage.roof .rfnight i:nth-child(10){left:37%;animation-delay:-1.37s}.cgstage.roof .rfnight i:nth-child(11){left:74%;animation-delay:-2.10s}.cgstage.roof .rfnight i:nth-child(12){left:11%;animation-delay:-0.23s}.cgstage.roof .rfnight i:nth-child(13){left:48%;animation-delay:-0.96s}.cgstage.roof .rfnight i:nth-child(14){left:85%;animation-delay:-1.69s}
+.cgstage.roof.n-petal .rfnight i:nth-child(n){animation-name:rfpt}
+.cgstage.roof.swalk .rfsky{filter:brightness(1.15) saturate(1.15)}.cgstage.roof.swalk .rfwrap::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(150deg,transparent 0 46px,#fff6 47px,transparent 49px 120px);animation:rfrain .6s linear infinite;opacity:.5}@keyframes rfrain{to{background-position:-60px 104px}}
 .cgstage.roof .cgcat{height:15%;z-index:5}.cgstage.roof .cgcat.air img{height:62%}
 .cgstage.fly .cgcat.tall{height:30%}
 
@@ -1354,7 +1378,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.28'};
+const BUILD={devAllowed:true,ver:'v0.66.29'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5673,7 +5697,7 @@ const ENC={
   mush:{n:'蘑菇捉迷藏',i:'🍄',game:'hide',st:'curio',say:'「我們來玩捉迷藏。我躲，你找。找不到也沒關係，我會自己跑出來。」',tip:'仔細看：耳朵、尾巴、粉紅肉球會偷偷露出來，草叢也可能會動。找不到可以搖一次零食袋。點你覺得白貓躲著的地方。'},
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'毛線球大冒險',i:'🧶',game:'yarn',st:'bond',say:'「那顆毛線球……一直在看我。你拿著它，陪我玩一下。」',tip:'拖著毛線球跑，白貓就會追。動得快牠會撲，放在牠旁邊不動，牠可能會翻肚抱球。'},
-  roof:{n:'屋頂散步',i:'🌙',game:'roof',st:'agile',say:'「今晚的屋頂好安靜。我想去看星星……你幫我數著跳的時機。」',tip:'白貓會自己往前走。點一下＝跳，按久一點＝跳更高。掉下去也沒關係，牠會自己爬回來。'},
+  roof:{n:'屋頂散步',i:'🌙',game:'roof',st:'agile',say:'「今晚的屋頂好安靜。我想去看星星……你幫我數著跳的時機。」',tip:'白貓會自己往前走。點一下＝跳，按久一點＝跳更高。連續撿 10 顆星星，會踩著星星在天上跑。掉下去也沒關係，牠會自己爬回來。'},
   garden:{n:'蝴蝶追逐戰',i:'🦋',game:'fly',st:'agile',say:'「花園裡好多蝴蝶……我只是想跟牠們打個招呼。真的。」',tip:'點蝴蝶，白貓就會跑過去。低的伸爪碰，高的跳起來撲。輕輕碰到就算，蝴蝶不會受傷。'},
   pond:{n:'午後的小魚池',i:'🐟',game:'fish',st:'agile',say:'「池塘裡的影子一直在動。陪我撈撈看，撈到什麼都算我的。」',tip:'點水面，白貓就會伸爪去撈。影子越大，可能越有料。'}
 };
@@ -6286,11 +6310,27 @@ const RFSP=(c,r)=>`background-position:${c*100/3}% ${r*50}%`;
 CGEV.shoot={i:USE_ART?'<img class="fic" src="assets/rf_shoot.webp" alt="">':'🌠',n:'流星',t:'你們一起對著流星許了願。白貓說牠的願望是祕密。（魔晶石 +1）'};
 CGEV.window={i:USE_ART?'<img class="fic" src="assets/rf_win.webp" alt="">':'🪟',n:'神祕的窗',t:'亮著燈的窗裡，桌上放著一張舊明信片。畫的是一間白色的小屋……白貓看了很久。'};
 CGEV.beacon={i:'🔦',n:'遠方的光',t:'地平線那頭，有一道光一閃一閃。白貓說：「那個方向……好像是海。」'};
+/* v0.66.29 使用者的屋頂新玩法：星星沿跳躍弧線、特殊星星、連續收集→星光漫步、煙囪煙霧、雲朵、特別的夜晚、掉下去的反應 */
+const RFX={
+  kinds:{gold:{c:0,p:1},spark:{c:1,p:3,n:'閃爍星星 +3'},moon:{c:0,r:2,n:'小月亮：身體變輕了',big:1},blue:{c:2,p:1,n:'藍色星星：多 3 秒'},rainbow:{c:3,p:1,n:'彩虹星星：星星之路！'}},
+  odds:{spark:.08,moon:.035,blue:.035,rainbow:.015},
+  combo:{spark:3,glow:5,dust:8,walk:10},walkT:5,walkY:200,lowT:5,lowG:.62,chimLift:640,cloudStand:1.3,
+  nights:[{k:'normal',w:46},{k:'full',w:12,n:'滿月之夜',t:'「今晚的月亮好圓……身體好輕。」',jump:1.1},{k:'meteor',w:12,n:'流星雨之夜',t:'「你看，星星一直掉下來！」',more:1},
+    {k:'aurora',w:10,n:'極光之夜',t:'「天空在發光……說不定會有彩色的星星。」',rainbow:.07},{k:'mist',w:12,n:'薄霧之夜',t:'「霧好濃……雲好像可以踩。」',cloud:.55},{k:'petal',w:8,n:'花瓣之夜',t:'「是花瓣……還會發光。」'}],
+  fall:['「……我有算好。」','「剛剛下面有東西。」','「不准笑。」','「屋頂自己跑掉了。」'],
+  lick:'（舔舔手）……剛剛什麼都沒發生。'
+};
+CGEV.moonday={i:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙',n:'離月亮最近的那一天',t:'一場散步裡踩著星星跑了三次。Donut 坐在最高的屋頂上，尾巴垂在屋簷下，望著好大好大的月亮。「今天的月亮，好像伸手就摸得到了。」'};
 function cgRoof(k){
-  const c=cgOpen(k,'<div class="rfsky"></div><div class="rffar"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
+  const c=cgOpen(k,'<div class="rfsky"></div><div class="rfnight"></div><div class="rffar"></div><div class="rfwrap" id="rfw"></div><div class="rfmist"></div>',`<span id="rfcb" style="color:#c08a1e;font-weight:700"></span><span id="rfst">⭐ 0</span><span id="rftime">${ROOFCFG.time} 秒</span>`);
   c.idle='walk_01';const catEl=$('cgcat'),img=catEl.querySelector('img'),wrap=$('rfw'),far=c.stage.querySelector('.rffar');
   const walkEl=document.createElement('i');walkEl.className='rfwalk';catEl.appendChild(walkEl);let lastK=[];
-  const C=ROOFCFG,ridge=S.catUnl&&cstLv('agile')>=3,TT=C.time+(ridge?ROOFCFG.ridge:0);let inR=false;let t0=performance.now(),last=t0,scroll=0,vy=0,y=300,air=false,hold=false,holdT=0,stars=0,falls=0,wf=0,ended=false,nextX=0,winDone=false,shootAt=8+Math.random()*20,shootDone=false,offT=0,jumped=false;
+  const C=ROOFCFG,X=RFX,ridge=S.catUnl&&cstLv('agile')>=3;let TT=C.time+(ridge?ROOFCFG.ridge:0);let inR=false;let t0=performance.now(),last=t0,scroll=0,vy=0,y=300,air=false,hold=false,holdT=0,stars=0,falls=0,wf=0,ended=false,nextX=0,winDone=false,shootAt=8+Math.random()*20,shootDone=false,offT=0,jumped=false;
+  let lickDone=false,blueAdd=0,combo=0,miss=0,best=0,walkN=0,swUntil=0,lowUntil=0,lastStar=0,dustT=0,pendLick=false,elapsed=0;
+  // 今晚是什麼夜晚
+  const NT=(()=>{let r=Math.random()*X.nights.reduce((a,n)=>a+n.w,0);for(const n of X.nights){r-=n.w;if(r<=0)return n}return X.nights[0]})();
+  c.stage.classList.add('n-'+NT.k);
+  if(NT.k==='petal'||NT.k==='meteor'){const nl=c.stage.querySelector('.rfnight');nl.innerHTML='<i></i>'.repeat(NT.k==='petal'?14:7)}
   const plats=[],items=[];
   function pickHouse(){const H=ROOFCFG.houses;let ks=Object.keys(H);if(lastK.length>=2&&lastK[0]===lastK[1])ks=ks.filter(x=>x!==lastK[0]);
     let r=Math.random()*ks.reduce((a,x)=>a+H[x].w,0);for(const x of ks){r-=H[x].w;if(r<=0)return x}return ks[0]}
@@ -6304,67 +6344,125 @@ function cgRoof(k){
     el.querySelector('i').style.height=(ih/ph*100)+'%';
     if(kind!=='herb'&&w>150&&Math.random()<.45){const cx=x+w*(.45+Math.random()*.3),ch=document.createElement('img');ch.className='rfchim';ch.src='assets/rf_chim'+(Math.random()<.4?'_glow':'')+'.webp';wrap.appendChild(ch);p.chim={x:cx,w:22,h:44,el:ch}}
     if(!winDone&&Math.random()<.3){const wn=document.createElement('i');wn.className='rfwin';wrap.appendChild(wn);p.win={x:x+w*.5,y:ptop+ih*.6,el:wn}}
-    const n=1+rnd(2);for(let i=0;i<n;i++)addStar(x+w*(.25+.5*i/Math.max(1,n-1||1)),top-50-Math.random()*40);
+    // 長屋頂：一段原地跳的弧線；短屋頂：1–2 顆
+    if(w>170&&Math.random()<.4)arc(x+w*.3,x+w*.3+80,top,top,62,3);
+    else{const n=1+rnd(2)+(NT.more?1:0);for(let i=0;i<n;i++)addStar(x+w*(.2+.6*i/Math.max(1,n-1)),top-50-Math.random()*40)}
   }
-  function addStar(x,yy){const el=document.createElement('i');el.className='rfstar';el.style.cssText=RFSP(0,1);wrap.appendChild(el);items.push({x,y:yy,el,got:false})}
+  function addCloud(x,w,top){
+    const el=document.createElement('i');el.className='rfcloud';el.style.cssText=RFSP(1,2);wrap.appendChild(el);el.style.width=(w*1.25/CG.W*100)+'%';
+    const p={x,w,top,el,cloud:true,iw:w};plats.push(p);addStar(x+w/2,top-46);return p}
+  function rollKind(){const o=X.odds;let r=Math.random();const rb=NT.rainbow||o.rainbow;
+    if(r<o.spark)return 'spark';r-=o.spark;if(r<o.moon)return 'moon';r-=o.moon;if(r<o.blue)return 'blue';r-=o.blue;if(r<rb)return 'rainbow';return 'gold'}
+  function addStar(x,yy,kind){kind=kind||rollKind();const K=X.kinds[kind],el=document.createElement('i');el.className='rfstar k-'+kind;el.style.cssText=RFSP(K.c,K.r||1);wrap.appendChild(el);items.push({x,y:yy,el,got:false,kind})}
+  // 沿著跳躍的拋物線放星星（a→b，高度 h）
+  function arc(xa,xb,ya,yb,h,n){for(let i=0;i<n;i++){const u=(i+.5)/n;addStar(xa+(xb-xa)*u,ya+(yb-ya)*u-34-h*4*u*(1-u))}}
   function gen(){while(nextX<scroll+CG.W+260){
-    const first=!plats.length;const w=first?260:110+Math.random()*130,gap=first?0:30+Math.random()*(stars>6?62:42);
-    const prev=plats[plats.length-1],top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
-    const x=nextX+gap;if(gap>60)addStar(x-gap/2,top-120-Math.random()*30);
+    const first=!plats.length;const w=first?260:110+Math.random()*130;
+    const prev=plats.filter(p=>!p.cloud).pop();
+    const cloudy=!first&&Math.random()<(NT.cloud||.16);
+    let gap=first?0:cloudy?120+Math.random()*30:30+Math.random()*(stars>6?62:42);
+    const top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
+    const x=nextX+gap;
+    if(cloudy){const cw=60,cl=addCloud(nextX+gap/2-cw/2,cw,Math.min(prev.top,top)-40)}
+    else if(gap>40)arc(nextX-20,x+20,prev.top,top,gap>70?92:72,gap>70?4:3);
     addPlat(x,w,top);nextX=x+w}}
+  function fx(cls,x,yy,ms,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;wrap.appendChild(d);cgPos(d,x,yy);setTimeout(()=>d.remove(),ms||900);return d}
   function dust(g){const d=document.createElement('div');d.className='rfdust';d.innerHTML='<i></i>'.repeat(9);wrap.appendChild(d);
-    const x0=g.x-scroll;d.style.left=(Math.max(0,C.catX-40)/CG.W*100)+'%';d.style.top=(g.top/CG.H*100)+'%';setTimeout(()=>d.remove(),900)}
+    d.style.left=(Math.max(0,C.catX-40)/CG.W*100)+'%';d.style.top=(g.top/CG.H*100)+'%';setTimeout(()=>d.remove(),900)}
+  function pop(t,x,yy){fx('rfpop',x,yy,1000,t)}
   gen();y=plats[0].top;
-  const groundAt=x=>{for(const p of plats)if(x>=p.x&&x<=p.x+p.w)return p;return null};
+  const groundAt=x=>{for(const p of plats){if(p.gone)continue;const L=p.cloud?p.x-8:p.x,R=p.cloud?p.x+p.w+8:p.x+p.w;if(x>=L&&x<=R)return p}return null};
   function hitTap(ev){const pt=cgPt(ev);
     for(const it of items)if(it.shoot&&!it.got&&Math.hypot(pt.x-it.sx,pt.y-it.y)<46){it.got=true;it.el.classList.add('caught');cgEvent('shoot');cgSay('「快許願！」',1400);return true}
     for(const p of plats)if(p.win&&!winDone&&Math.abs(pt.x-(p.win.x-scroll))<36&&Math.abs(pt.y-p.win.y)<36){winDone=true;p.win.el.classList.add('seen');cgEvent('window');cgSay('「……那張明信片，我好像看過。」',2200);return true}
     return false}
-  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();if(hitTap(ev))return;
-    if(!air||(vy>=0&&performance.now()-offT<120&&!jumped)){air=true;jumped=true;vy=-C.jump;hold=true;holdT=0;img.src=ART.cat.leap}});
+  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();if(hitTap(ev))return;if(swUntil)return;
+    if(!air||(vy>=0&&performance.now()-offT<120&&!jumped)){air=true;jumped=true;vy=-C.jump*(NT.jump||1);hold=true;holdT=0;img.src=ART.cat.leap}});
   const up=()=>{hold=false};c.stage.addEventListener('pointerup',up);c.stage.addEventListener('pointercancel',up);c.stage.addEventListener('pointerleave',up);
-  cgSay('「走吧，去看星星。」',1500);
+  cgSay(NT.t||'「走吧，去看星星。」',1800);
+  if(NT.n)cgLater(()=>pop(NT.n,CG.W/2,120),200);
+  function setCombo(n){combo=n;best=Math.max(best,n);$('rfcb').textContent=n>=2?`連續 ${n}`:'';
+    catEl.classList.toggle('glow',n>=X.combo.glow||!!swUntil);catEl.classList.toggle('dusty',n>=X.combo.dust||!!swUntil)}
+  function starWalk(){walkN++;swUntil=elapsed+X.walkT;air=false;vy=0;c.stage.classList.add('swalk');
+    cgSay(walkN>=3?'「……又來了！我可以一直跑！」':pick(['「我在天上走路！」','「星星在幫我鋪路……」']),1600);pop('星光漫步',C.catX+40,X.walkY-70);
+    // 前方鋪一條星星路
+    for(let i=0;i<14;i++)addStar(scroll+C.catX+60+i*38,X.walkY-30-Math.sin(i*.7)*14,'gold');
+    if(walkN===3&&!cg.ev.includes('moonday'))cgLater(()=>{cgEvent('moonday');pop('離月亮最近的那一天',CG.W/2,100)},800)}
+  function endWalk(){swUntil=0;c.stage.classList.remove('swalk');air=true;vy=-120;setCombo(0)}
+  function getStar(it){it.got=true;it.el.classList.add('got');const K=X.kinds[it.kind];const sx=it.x-scroll;
+    stars+=(K.p||1)*(inR?2:1);miss=0;lastStar=elapsed;
+    if(it.kind==='spark')pop('+3',sx,it.y-24);
+    else if(it.kind==='moon'){lowUntil=elapsed+X.lowT;pop(K.n,sx,it.y-26);catEl.classList.add('low')}
+    else if(it.kind==='blue'){if(blueAdd<9){TT+=3;blueAdd+=3;pop('+3 秒',sx,it.y-24)}else pop('+1',sx,it.y-24)}
+    else if(it.kind==='rainbow'){pop(K.n,sx,it.y-26);const gy=Math.min(...plats.filter(p=>!p.cloud&&p.x>scroll).slice(0,3).map(p=>p.top))-80;for(let i=0;i<10;i++)addStar(scroll+C.catX+70+i*34,gy-i*3,'gold')}
+    setCombo(combo+1);
+    if(combo===X.combo.spark)fx('rfburst',C.catX,y-40,700,'<i></i>'.repeat(8));
+    if(combo===X.combo.walk&&!swUntil)starWalk();
+    $('rfst').textContent='⭐ '+stars}
+  function fallReact(cx){falls++;miss=0;setCombo(0);if(swUntil)endWalk();
+    const nx=plats.find(p=>!p.cloud&&p.x+p.w>cx+20);
+    if(Math.random()<.3){fx('rfcatch',C.catX,C.floor-60,1100);cgSay('（被一朵雲接住了）……我本來就打算這樣。',1500)}
+    else cgSay(pick(X.fall),1300);
+    if(nx){scroll=Math.max(scroll,nx.x-C.catX+10);y=nx.top-60;vy=0;air=true}
+    pendLick=!lickDone&&Math.random()<.5}
   function loop(t){
-    if(!cgAlive()||ended)return;const dt=Math.min(.05,(t-last)/1000);last=t;
-    const left=Math.max(0,TT-(t-t0)/1000);
-    if(ridge&&!inR&&(t-t0)/1000>C.time){inR=true;c.stage.classList.add('ridge');cgEvent('ridge');cgSay('「這裡是……月光屋脊。星星好近。」',2000)}$('rftime').textContent=Math.ceil(left)+' 秒';
-    scroll+=C.speed*dt;gen();
+    if(!cgAlive()||ended)return;const dt=Math.min(.05,(t-last)/1000);last=t;elapsed+=dt;
+    const left=Math.max(0,TT-elapsed);
+    if(ridge&&!inR&&elapsed>C.time){inR=true;c.stage.classList.add('ridge');cgEvent('ridge');cgSay('「這裡是……月光屋脊。星星好近。」',2000)}$('rftime').textContent=Math.ceil(left)+' 秒';
+    scroll+=C.speed*(swUntil?1.25:1)*dt;gen();
     const cx=scroll+C.catX;
-    // 跳躍物理：按住時重力變小＝跳更高
-    if(air){if(hold&&holdT<C.hold&&vy<0){holdT+=dt;vy+=C.g*C.holdG*dt}else vy+=C.g*dt;
+    if(lowUntil&&elapsed>lowUntil){lowUntil=0;catEl.classList.remove('low')}
+    if(swUntil){ // 星光漫步：在空中踩著星星跑
+      y+=(X.walkY-y)*Math.min(1,dt*6);
+      if(elapsed>swUntil)endWalk();
+      dustT+=dt;if(dustT>.09){dustT=0;fx('rfstep',C.catX-18,y+2,700)}
+    }else{
+    const gm=lowUntil?X.lowG:1;
+    if(air){if(hold&&holdT<C.hold&&vy<0){holdT+=dt;vy+=C.g*gm*C.holdG*dt}else vy+=C.g*gm*dt;
       const ny=y+vy*dt,g=groundAt(cx);
-      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false;if(g.kind==='magic')dust(g)}else y=ny}
+      if(vy>0&&g&&y<=g.top+2&&ny>=g.top){y=g.top;air=false;vy=0;jumped=false;if(g.kind==='magic')dust(g);if(g.cloud&&!g.landT)g.landT=elapsed;
+        if(pendLick){pendLick=false;lickDone=true;cgLater(()=>cgSay(X.lick,1500),300)}}else y=ny}
     else{const g=groundAt(cx);if(!g||g.top>y+2){air=true;vy=0;offT=performance.now()}else if(g.top<y-6){air=true;vy=-420;y=y-2}else y=g.top}
-    // 煙囪：撞到側面就自動小跳
-    for(const p of plats)if(p.chim){const h=p.chim;if(cx>h.x-h.w/2-8&&cx<h.x+h.w/2&&y>(p.top-h.h)+4&&!h.bump){h.bump=1;air=true;vy=-430;hold=false;cgSay('「咚！」',700)}}
-    // 掉下去：爬回下一個屋頂
-    if(y>C.floor){falls++;const nx=plats.find(p=>p.x+p.w>cx+20);if(nx){scroll=Math.max(scroll,nx.x-C.catX+10);y=nx.top-60;vy=0;air=true}
-      cgSay(pick(['「喵！差一點……」','「沒事沒事，我會爬。」','「剛剛那個不算。」']),1200)}
-    // 星星
-    for(const it of items){if(it.shoot)continue;if(!it.got&&Math.abs(it.x-cx)<24&&Math.abs(it.y-(y-30))<34){it.got=true;stars+=inR?2:1;it.el.classList.add('got');$('rfst').textContent='⭐ '+stars}}
+    // 雲朵：站一下就散掉
+    for(const p of plats)if(p.cloud&&p.landT&&!p.gone&&elapsed-p.landT>X.cloudStand){p.gone=true;p.el.classList.add('gone')}
+    // 煙囪：煙霧把 Donut 往上托
+    for(const p of plats)if(p.chim){const h=p.chim;if(cx>h.x-h.w/2-8&&cx<h.x+h.w/2+6&&y>(p.top-h.h)-30&&!h.bump){h.bump=1;air=true;vy=-X.chimLift*(lowUntil?.85:1);hold=false;
+      fx('rfsmoke',h.x-scroll,p.top-h.h-6,1100,'');if(Math.random()<.5)cgSay(pick(['「煙好暖……」','「呼～飛起來了！」']),900)}}
+    if(y>C.floor)fallReact(cx);
+    if(dustT+=dt,combo>=X.combo.dust&&!air&&dustT>.12){dustT=0;fx('rfstep',C.catX-22,y,700)}
+    }
+    // 星星（星光漫步時會被吸過來）
+    for(const it of items){if(it.shoot||it.got)continue;
+      if(swUntil){const dx=it.x-cx,dy=it.y-(y-30);if(Math.abs(dx)<110&&Math.abs(dy)<130){it.x-=dx*Math.min(1,dt*7);it.y-=dy*Math.min(1,dt*7)}}
+      if(Math.abs(it.x-cx)<24&&Math.abs(it.y-(y-30))<34)getStar(it);
+      else if(it.x<cx-36&&!it.missed){it.missed=1;if(++miss>=2&&combo){setCombo(0)}}}
     // 流星（一場最多一次）
-    if(!shootDone&&(t-t0)/1000>shootAt&&Math.random()<.6){shootDone=true;const el=document.createElement('img');el.className='rfshoot';el.src='assets/rf_shoot.webp';c.stage.appendChild(el);const it={shoot:1,sx:CG.W+40,y:50+Math.random()*60,el,got:false,born:t};items.push(it)}
-    else if(!shootDone&&(t-t0)/1000>shootAt)shootDone=true;
+    if(!shootDone&&elapsed>shootAt&&Math.random()<.6){shootDone=true;const el=document.createElement('img');el.className='rfshoot';el.src='assets/rf_shoot.webp';c.stage.appendChild(el);const it={shoot:1,sx:CG.W+40,y:50+Math.random()*60,el,got:false,born:t};items.push(it)}
+    else if(!shootDone&&elapsed>shootAt)shootDone=true;
     for(const it of items)if(it.shoot){if(!it.got)it.sx-=170*dt;cgPos(it.el,it.sx,it.y);if(it.sx<-60&&!it.got){it.el.remove();it.shoot=0;it.got=true}}
     // 畫面
-    for(const p of plats){p.el.style.left=((p.x-scroll)/CG.W*100)+'%';if(p.chim)cgPos(p.chim.el,p.chim.x-scroll,p.top-p.chim.h/2-6);if(p.win)cgPos(p.win.el,p.win.x-scroll,p.win.y)}
+    for(const p of plats){p.el.style.left=((p.x-scroll-(p.cloud?p.w*.125:0))/CG.W*100)+'%';if(p.cloud)p.el.style.top=((p.top-14)/CG.H*100)+'%';if(p.chim)cgPos(p.chim.el,p.chim.x-scroll,p.top-p.chim.h/2-6);if(p.win)cgPos(p.win.el,p.win.x-scroll,p.win.y)}
     for(const it of items)if(!it.shoot)cgPos(it.el,it.x-scroll,it.y);
     while(plats.length&&plats[0].x+plats[0].w<scroll-60){const p=plats.shift();p.el.remove();if(p.chim)p.chim.el.remove();if(p.win)p.win.el.remove()}
     for(let i=items.length-1;i>=0;i--)if(!items[i].shoot&&items[i].x<scroll-40){items[i].el.remove();items.splice(i,1)}
     far.style.backgroundPositionX=(-scroll*.25)+'px';
-    if(!air){wf+=dt*9;walkEl.style.cssText=RFSP((wf|0)%4,0)}else img.src=ART.cat.leap;catEl.classList.toggle('air',air);catEl.classList.toggle('walk',!air&&!ended);
+    const walking=!air||swUntil;
+    if(walking){wf+=dt*(swUntil?12:9);walkEl.style.cssText=RFSP((wf|0)%4,0)}else img.src=ART.cat.leap;catEl.classList.toggle('air',!walking);catEl.classList.toggle('walk',!!walking&&!ended);
     cgPos(catEl,C.catX,y+3);
     if(left<=0){finish();return}
     cg.raf=requestAnimationFrame(loop);
   }
   cg.raf=requestAnimationFrame(loop);
-  function finish(){ended=true;catEl.classList.remove('walk');
-    if(stars>=10&&Math.random()<.25)cgEvent('beacon');
-    img.src=ART.cat.sit;cgSay(stars>=10?'「今晚的星星，都被我們撿回家了。」':'「星星好漂亮……下次再多撿一點。」',1600);cgLater(endRoof,1700)}
+  function finish(){ended=true;catEl.classList.remove('walk','glow','dusty','low');c.stage.classList.remove('swalk');
+    if(stars>=25&&Math.random()<.25)cgEvent('beacon');
+    img.src=ART.cat.sit;cgSay(walkN>=3?'「今天的月亮，好像伸手就摸得到了。」':stars>=25?'「今晚的星星，都被我們撿回家了。」':'「星星好漂亮……下次再多撿一點。」',1800);cgLater(endRoof,1900)}
   function endRoof(){
-    const evs=cg.ev.filter(e=>e!=='ridge').length,tier=evs?2:stars>=10?1:0;
-    const rw={};const n=Math.min(3,Math.ceil(stars/5));if(n)rw.inv={star:n};if(inR){rw.inv=rw.inv||{};rw.inv.moon=(rw.inv.moon||0)+1}if(cg.ev.includes('shoot'))rw.gems=1;
+    const evs=cg.ev.filter(e=>e!=='ridge').length,tier=evs?2:stars>=25?1:0;
+    const rw={};const n=Math.min(3,Math.ceil(stars/12));if(n)rw.inv={star:n};if(inR){rw.inv=rw.inv||{};rw.inv.moon=(rw.inv.moon||0)+1}if(cg.ev.includes('shoot'))rw.gems=1;
+    if(cg.ev.includes('moonday')){rw.inv=rw.inv||{};rw.inv.moon=(rw.inv.moon||0)+1}
     const got=[{n:`星星 ×${stars}`,ic:USE_ART?`<i class="fic rfsic" style="${RFSP(0,1)}"></i>`:'⭐'}];
+    if(best>=3)got.push({n:`最多連續 ${best} 顆`+(walkN?`・星光漫步 ×${walkN}`:''),ic:USE_ART?`<i class="fic rfsic" style="${RFSP(1,1)}"></i>`:'✨'});
+    if(NT.n)got.push({n:NT.n,ic:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙'});
     if(falls)got.push({n:`爬回屋頂 ×${falls}`,ic:'🐾'});if(inR)got.push({n:'走到月光屋脊（星星 ×2、月蘿蔔 +1）',ic:'🌙'});
     cgFinish(tier,rw,got,stars?null:'「一顆也沒撿到……不過月亮很圓。」');
   }
