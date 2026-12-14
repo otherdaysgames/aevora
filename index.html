@@ -1186,7 +1186,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.48'};
+const BUILD={devAllowed:true,ver:'v0.65.49'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2643,7 +2643,7 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
     ${S.rain?'<div class="tvrain"></div>':''}`;
   v.className=`on ${night?'night':eve?'eve':''} ${S.rain?'rain':''}`;
   v.innerHTML=`<div class="tvback"><img src="assets/town_map4${night?'_night':eve?'_eve':''}.webp" alt=""></div>
-    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><img class="tvi eve" src="assets/town_map4_eve.webp" alt="" draggable="false"><img class="tvi night" src="assets/town_map4_night.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
+    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><img class="tvi eve" src="assets/town_map4_eve.webp" alt="" draggable="false"><img class="tvi night" src="assets/town_map4_night2.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
     <div class="tvlbls" id="tvlbls">${ks.map(k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k];
       return `<button class="tvlbl ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" data-k="${k}">${t.sn||t.n}${!o?`<small>籌備中・${townNeed(k)}</small>`:t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`}).join('')}</div>
     <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">${uiSm('map','🗺️','tvic')}</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">${uiSm('home','🏠','tvic')}</button></div>
@@ -5555,10 +5555,11 @@ function encCount(d){d.n=encPlays(d)+1;const g=glDay();g.enc++;}
 function encAfter(){if(!encLeft())glDay().encOut=1}
 /* 白貓的散步地圖（v0.9.6）：五個地點都能去，一天最多玩 3 次，每個地點一天一次。
    座標系 360×400（美術畫布 1440×1600）。 */
-const WALK={W:360,H:400,bg:'assets/walk_day.webp',bgNight:'assets/walk_night.webp',
+const WALK={W:360,H:400,bg:'assets/walk_day.webp',bgNight:'assets/walk_night2.webp',
   art:{roof:{x:108,y:68,w:90,h:56,lx:112,ly:104},vault:{x:86,y:192,w:84,h:50,lx:86,ly:224,hy1:240},pond:{x:118,y:268,w:100,h:56,lx:120,ly:302,hy0:240},
        garden:{x:300,y:252,w:90,h:56,lx:292,ly:284,hy0:232},mush:{x:316,y:182,w:80,h:70,lx:314,ly:220,hy1:232}},
-  artNight:{roof:{x:92,y:72,w:90,h:56,lx:100,ly:106},vault:{x:80,y:198,w:84,h:50,lx:82,ly:228}},
+  artNight:{roof:{x:90,y:62,w:96,h:50,lx:96,ly:98},vault:{x:70,y:236,w:80,h:44,lx:74,ly:262,hy1:276},pond:{x:122,y:318,w:96,h:50,lx:122,ly:350,hy0:282,hy1:null},
+    garden:{x:306,y:300,w:80,h:60,lx:296,ly:338,hy0:254,hy1:null},mush:{x:326,y:196,w:76,h:66,lx:316,ly:236,hy0:null,hy1:250}},
   spots:{
   roof:  {n:'星空屋頂',x:250,y:64},
   vault: {n:'小屋遊戲角',x:150,y:120},
