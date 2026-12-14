@@ -1249,7 +1249,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.96'};
+const BUILD={devAllowed:true,ver:'v0.65.97'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2075,7 +2075,7 @@ function potUse(key,back){const [id,st]=key.split(':'),stars=+st||1,a=potTop(id)
     msg=out.join('<br>')}
   else if(a==='lure'){S.pb.lure=stars;todaysCustomers();if(!S.cust.includes(LURECUST.n))S.cust.unshift(LURECUST.n);S.pb.lure=0}
   else S.pb[a]=stars;
-  save();refreshBar();sys(`${U.i} ${U.n}`,`<p>${msg}</p>${a!=='heal'&&a!=='lure'?`<p class="sub">${U.d}</p>`:''}`);if(back)back()}
+  save();refreshBar();sys(`${U.n}`,`<p>${msg}</p>${a!=='heal'&&a!=='lure'?`<p class="sub">${U.d}</p>`:''}`);if(back)back()}
 const puIc=U=>USE_ART&&U.img?`<img class="puic" src="${U.img}" alt="">`:U.i;
 const pbLine=()=>{const on=Object.keys(PUSE).filter(a=>pbOn(a));return on.length?`<p class="sub pbline">生效中：${on.map(a=>`${puIc(PUSE[a])} ${PUSE[a].n}`).join('、')}</p>`:''};
 const LURECUST={n:'追著香氣來的收藏家',want:'any',h:'什麼魔藥都想要',say:'這股香氣……是從這裡飄出來的吧？我收集各種魔藥，不管是什麼都想要一瓶。'};
@@ -2088,7 +2088,7 @@ function openBag(){
   ${extraIng().length||Object.keys(S.seeds).some(k=>!PLANTS[k]&&S.seeds[k]>0)?`<h2 style="margin-top:16px;font-size:20px">變異植物和新品種</h2><div class="grid">${[...new Set([...extraIng(),...Object.keys(S.seeds).filter(k=>!PLANTS[k]&&S.seeds[k]>0)])].map(k=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${PL(k).n}</b><small>${ingAttr(k,1)}・種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>`:''}
   ${Object.keys(MATS).some(k=>S.inv[k])?`<h2 style="margin-top:16px;font-size:20px">變身材料</h2><div class="grid">${Object.entries(MATS).filter(([k])=>S.inv[k]).map(([k,m])=>`<div class="tile"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${m.n}</b><small>${ingAttr(k)}</small></div>`).join('')}</div>`:''}
   <h2 style="margin-top:16px;font-size:20px">魔藥</h2>
-  <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],36)}</span><div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${PUSE[potTop(k.split(':')[0])].i} 使用</button>`:''}</div>${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${PUSE[potTop(k.split(':')[0])].i} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
+  <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],36)}</span><div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${puIc(PUSE[potTop(k.split(':')[0])])} 使用</button>`:''}</div>${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${puIc(PUSE[potTop(k.split(':')[0])])} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
   $('homeset').onclick=()=>openHome('place',openBag);$('toshow').onclick=()=>openShowcase(openBag);
   const b=$('panel').querySelector('[data-sellfail]');if(b)b.onclick=()=>{S.pots.fail--;S.gold+=5;glIn('sellfail',5);save();openBag()};
