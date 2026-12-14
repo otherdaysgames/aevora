@@ -1207,14 +1207,14 @@ const pick=a=>a[rnd(a.length)];
 /* ---------- 冒險力設定表（全部是暫定值，上架前再依玩家遊玩時間調整） ---------- */
 const AE={
   cap:5,            // 初始上限（之後可隨冒險者階級提升）
-  capStart:10,      // 使用者 2026-12-14：第一次打完低語森林第 10 關之前上限 10（看完劇情）；打完歸零，之後上限 5、每小時 +1
+  capStart:10,      // 使用者 2026-12-14：第一章結束（修好項圈）之前上限 10；結束時歸零，之後上限 5、每小時 +1
   regenMin:60,      // 現實時間幾分鐘恢復 1 點（離線也會恢復）
   cost:{normal:1,elite:2,boss:3},
   food:{n:'雲朵能量麵包',g:60,ae:1,daily:2}, // 麵包店：每個現實日限量
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.76'};
+const BUILD={devAllowed:true,ver:'v0.65.77'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1342,7 +1342,7 @@ const TALENTS=[
 const GENDERS=['男性','女性','非二元','無性別','不設定'];
 
 /* ---------- 狀態 ---------- */
-const fresh=()=>({v:1,intro:true,name:'',gender:4,talent:'',day:1,phase:0,energy:10,aeV2:1,gold:20,exp:0,lv:1,
+const fresh=()=>({v:1,intro:true,name:'',gender:4,talent:'',day:1,phase:0,energy:10,aeV2:1,aeV3:1,gold:20,exp:0,lv:1,
   fixed:[false,false,false,false,false],inv:{kaku:1,moon:2,cloud:2,star:2,bell:1,cat:2},seeds:{cloud:1,cat:1,star:1},
   pots:{},found:{},brewed:0,sold:0,plots:[null,null,null,null],fate:null,fateDay:0,cust:[],custDay:0,
   rain:false,catSill:true,parcel:null,read:0,firstBrew:true,newBtn:{},visited:false,shard:false,secret:false,run:null,pid:'',tower:{best:0,stars:{},rec:{}},pets:{},catMems:{},lastGoal:'',gems:0,furn:{},t:0,journal:null,mems:[],hints:{},life:{},fateExtra:false,
@@ -1364,11 +1364,12 @@ function passTime(n){S.t=Math.min(DAYLEN,(S.t||0)+n);const ph=phaseOf(S.t);if(ph
 const trank=()=>1+(S.lv>=4?1:0)+(S.lv>=7?1:0);
 const myT=()=>TALENTS.find(x=>x.k===S.talent);
 const forest10=()=>{if(towerBest()>=10)return true;const d=S.dg||{};return ['easy','normal','hard'].some(k=>d[k]&&((d[k].best||0)>=10||(d[k].clr&&d[k].clr[10])))};
+const ch1Done=()=>!!(S.fixed&&S.fixed[4]);
 const maxEnergy=()=>(S.ae10z?AE.cap:AE.capStart)+(S.talent==='free'?trank():0);
 /* 起步冒險力 10：舊存檔第一次讀到時，已打完 10 關的人直接算「已切換」不歸零；沒打完的補滿 10。第一次打完 10 關 → 歸零，之後上限 5 */
 function aeStage(){if(!S||S.intro)return;
-  if(!S.aeV2){S.aeV2=1;if(forest10())S.ae10z=1;else if(S.energy<AE.capStart){S.energy=AE.capStart;S.eAt=Date.now()}}
-  if(!S.ae10z&&forest10()&&!S.run){S.ae10z=1;S.energy=0;S.eAt=Date.now();save();if(typeof toast==='function')setTimeout(()=>toast('低語森林的冒險告一段落。冒險力之後每小時恢復 1 點，最多 5 點。'),400)}}
+  if(!S.aeV3){S.aeV2=S.aeV3=1;if(ch1Done())S.ae10z=1;else{S.ae10z=0;if(S.energy<AE.capStart){S.energy=AE.capStart;S.eAt=Date.now()}}}
+  if(!S.ae10z&&ch1Done()&&!S.run){S.ae10z=1;S.energy=0;S.eAt=Date.now();save();if(typeof toast==='function')setTimeout(()=>toast('第一章告一段落。冒險力之後每小時恢復 1 點，最多 5 點。'),400)}}
 function aeTick(){aeStage();
   const mx=maxEnergy(),now=Date.now(),ms=AE.regenMin*60000;
   if(!S.eAt||S.eAt>now)S.eAt=now;
