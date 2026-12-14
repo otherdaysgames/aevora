@@ -758,6 +758,10 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene{position:relative;height:272px;border-radius:16px;overflow:hidden;border:1px solid #6b5a3a;background:linear-gradient(#9fc6dc,#f3dfd2 40%,#8db776 41%,#5e8a4e)}
 .gscene.night{background:linear-gradient(#141029,#2b2150 40%,#3e5a3e 41%,#2a3f2c)}
 .gscene.rainy{background:linear-gradient(#4c5a73,#7b88a3 40%,#5e7f52 41%,#4a6a40)}
+/* v0.65.46 水彩花園背景（夜晚、下雨用一層顏色蓋上去） */
+.gscene.art{background:url(assets/garden_bg.webp) center top/cover}
+.gscene.art.night{background:linear-gradient(#120e2ccc,#1a1a3ab3),url(assets/garden_bg.webp) center top/cover}
+.gscene.art.rainy{background:linear-gradient(#4c5a7399,#5e6f8a80),url(assets/garden_bg.webp) center top/cover}
 .gscene .fence{position:absolute;left:0;right:0;top:28%;height:30px;background:repeating-linear-gradient(90deg,#c9a77a 0 7px,transparent 7px 24px);opacity:.85}
 .gscene .fence::before{content:'';position:absolute;left:0;right:0;top:8px;height:4px;background:#b8946a}
 .gscene .sun{position:absolute;right:26px;top:14px;width:30px;height:30px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 24px #ffe9a8}
@@ -1180,7 +1184,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.45'};
+const BUILD={devAllowed:true,ver:'v0.65.46'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2336,7 +2340,7 @@ function moundHTML(p,i){
 }
 /* v0.61 花園改版：羊皮紙框、種植/雜交/培育分頁、石圈地塊、Donut 狀態、種子背包篩選。
    G_ART：拿到水彩花園背景/地塊美術後改成 true（檔名見 art-handoff/花園美術規格_v1.0.md） */
-const G_ART={bg:false,plot:true};
+const G_ART={bg:true,plot:true};
 let gTab='plant',gFilt='';
 function gardenCatHTML(){const st=catState(),cn=catNm();
   const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:S.rain?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:S.phase>=2?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:S.plots.some(p=>p&&p.age>=1)?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:pick([`${cn}跑去聞花，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印。`]);
