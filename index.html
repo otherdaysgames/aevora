@@ -959,7 +959,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
 .encart{position:relative;height:120px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--line)}
-.encart.big{height:170px}.encart.bgart{height:150px}.encart.bgart>span{background:#fffaf0d9;border-radius:50%;padding:4px;letter-spacing:0;opacity:1;box-shadow:0 1px 4px #0002}.encart.bgart>span .encic{width:52px;height:52px}.pk em{display:block;font-style:normal;font-size:11px;margin-top:3px;color:#b07a32}.pk.need{opacity:.7}.pk.need em{color:var(--soft)}.pk.cook{border-style:dashed;border-color:#d9a838}.gearsoon{font-size:12px;margin:8px 0 4px}.encart.tvscn img{filter:drop-shadow(0 4px 6px #0004)}
+.encart.big{height:170px}.encart.bgart{height:150px}.encart.bgart>span{display:none}.pk em{display:block;font-style:normal;font-size:11px;margin-top:3px;color:#b07a32}.pk.need{opacity:.7}.pk.need em{color:var(--soft)}.pk.cook{border-style:dashed;border-color:#d9a838}.gearsoon{font-size:12px;margin:8px 0 4px}.encart.tvscn img{filter:drop-shadow(0 4px 6px #0004)}
 .encart span{position:absolute;left:12px;top:10px;font-size:22px;letter-spacing:6px;opacity:.85}
 .encart img{height:88%;max-width:60%;object-fit:contain;filter:drop-shadow(0 4px 6px #0003)}
 .enter .encart{width:100%}
@@ -1236,7 +1236,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.89'};
+const BUILD={devAllowed:true,ver:'v0.65.90'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
