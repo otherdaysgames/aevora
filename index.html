@@ -259,6 +259,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bigcard .bcimg{width:180px;height:180px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff8e8 55%,#fff0 70%)}
 .bigcard .bcimg img,.bigcard .bcimg svg{max-width:170px;max-height:170px;width:auto;height:auto}
 .bigcard.fr .bcimg{width:200px;height:200px;background:none}.bigcard.fr .bcimg img{max-width:200px;max-height:200px;border-radius:14px}
+.catp .cbody .wit img,.catp .cbody div.item:not(.fr) img{cursor:zoom-in}
 .bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
 .frbtn{background:none;border:0;padding:0;cursor:pointer;font-size:30px}
@@ -1389,7 +1390,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.47'};
+const BUILD={devAllowed:true,ver:'v0.66.48'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6916,11 +6917,11 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   let body='';
   if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div>
     <h3 style="margin:8px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_food.webp" alt="">':'🍽️'} 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
-    ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
+    ${['fish','treat'].map(f=>`<div class="item" data-food="${f}"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
     return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
     <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
-  if(catTab==='kitchen')body=`<p class="sub">用花園的植物做點心和旅行料理。特別料理要在旅行前，自己決定要不要帶。</p><div class="list">${CATKIT.map(f=>{const F=CATFOOD[f],can=cookOk(f);return `<div class="item"><span style="font-size:26px">${F.i}</span><div class="t"><b>${F.n}（有 ${S.catFood[f]||0}）</b><small>${cookTxt(f)}</small><small class="fx">✦ ${F.fx||F.d}</small></div><button class="btn" data-cook="${f}" style="min-height:40px;padding:6px 12px" ${can?'':'disabled'}>做一份</button></div>`}).join('')}</div>`;
+  if(catTab==='kitchen')body=`<p class="sub">用花園的植物做點心和旅行料理。特別料理要在旅行前，自己決定要不要帶。</p><div class="list">${CATKIT.map(f=>{const F=CATFOOD[f],can=cookOk(f);return `<div class="item" data-food="${f}"><span style="font-size:26px">${F.i}</span><div class="t"><b>${F.n}（有 ${S.catFood[f]||0}）</b><small>${cookTxt(f)}</small><small class="fx">✦ ${F.fx||F.d}</small></div><button class="btn" data-cook="${f}" style="min-height:40px;padding:6px 12px" ${can?'':'disabled'}>做一份</button></div>`}).join('')}</div>`;
   if(catTab==='travel')body=`<p class="sub">${tvAct()?`牠出門旅行了，${tvBack()?'已經回來了！':'還在路上。'}`:catOpen()?`下一站：${TRAVEL[S.travel.plan].n}。要帶什麼，在旅行計畫裡選。`:'有一天，牠會自己出門去看看這個世界。'}</p>
     ${catOpen()?`<p class="sub">目前行囊：${tvSnack()?CATFOOD[tvSnack()].n:'什麼都沒帶'}</p>`:''}${catOpen()?'<div class="row"><button class="btn" id="tv">打開旅行計畫</button></div>':tvLockHTML()}
     <h3 style="margin:12px 0 4px">${uiSm('letter','✉️')} 旅行手札</h3><div class="list"><button class="item" id="ltb" style="text-align:left;color:inherit"><span style="font-size:26px">${USE_ART?'<img src="assets/ui_letter.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'💌'}</span><div class="t"><b>留下的信</b><small>${catNm()}出門前寫給你的信（${(S.catLetters||[]).length} 封）</small></div></button></div>`;
@@ -6944,6 +6945,11 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   <div class="ctabs">${Object.entries(T).map(([k,n])=>`<button class="${catTab===k?'on':''}" data-ct="${k}">${n}</button>`).join('')}</div></div><div class="cbody">${body}</div>
   ${DEV?'<p><button class="btn ghost" id="devres">［開發］加白貓資源</button></p>':''}`);
   $('panel').classList.add('catp');
+  // 點圖片看大圖（衣櫥、廚房、陪伴的料理…）
+  {const cb=$('panel').querySelector('.cbody');if(cb&&USE_ART)cb.addEventListener('click',e=>{const im=e.target.closest('img');if(!im||e.target.closest('button'))return;const it=im.closest('.wit,div.item');if(!it||it.classList.contains('fr'))return;
+    const nm=((it.querySelector('b')||{}).textContent||'').replace(/（有 \d+）| ×\d+$/,'').trim();const ds=[...it.querySelectorAll('small')].map(x=>x.textContent.trim()).filter(Boolean);
+    let src=im.src;const fk=it.dataset.food;if(fk&&CATFOOD[fk]&&CATFOOD[fk].ie)src='assets/food_'+fk+'.webp';
+    sys(nm,`<div class="bigcard"><div class="bcimg"><img src="${src}" alt=""></div><b>${nm}</b>${ds[0]?`<small>${ds[0]}</small>`:''}</div>${ds.slice(1).map(t=>`<p class="sub" style="text-align:center">${t}</p>`).join('')}`)})}
   $('panel').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{openCat(b.dataset.ct);$('panel').scrollTop=0});
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
   $('panel').querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>playToy(b.dataset.toy));
