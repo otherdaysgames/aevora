@@ -1107,7 +1107,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .ie{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.2em}.bpc{width:80%;height:80%;object-fit:contain;pointer-events:none;vertical-align:middle}.bpc.fro{border-radius:50%}.frcr img{width:16px;height:16px;object-fit:contain}.spe{filter:hue-rotate(220deg) saturate(.8);display:inline-block}.spp,.spe{font-weight:400}
 .spsc{display:flex;justify-content:space-between;align-items:center;max-width:300px;margin:4px auto;font-weight:700}.spsc .op{background:#D9B778;padding:2px 10px;border-radius:10px}.spsc .oe{background:#B9AED9;padding:2px 10px;border-radius:10px}
 .mtop{display:flex;gap:10px;align-items:center;margin:4px 0 6px}.mwiz{flex:0 0 54px;height:54px;border-radius:50%;background:radial-gradient(#5b4a8a,#302A48);display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;box-shadow:0 0 0 2px #D9B778}
-.mwiz.think span{animation:mwz 1s ease-in-out infinite}.mwiz i{position:absolute;right:-6px;top:-4px;background:#fff;border-radius:10px;padding:0 5px;font-style:normal;font-size:12px;animation:mwz 1s infinite}@keyframes mwz{50%{transform:translateY(-3px) rotate(-6deg)}}
+.mwiz span{display:flex;width:100%;height:100%;align-items:center;justify-content:center}.mwiz img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#f3ead8}.frc.tp{background:url(assets/tile_lilypad.webp) center/96% no-repeat!important}.mwiz.think span{animation:mwz 1s ease-in-out infinite}.mwiz i{position:absolute;right:-6px;top:-4px;background:#fff;border-radius:10px;padding:0 5px;font-style:normal;font-size:12px;animation:mwz 1s infinite}@keyframes mwz{50%{transform:translateY(-3px) rotate(-6deg)}}
 .mbub{flex:1;background:#fff;border:1px solid #e2d3b6;border-radius:12px;padding:6px 10px;font-size:13.5px;line-height:1.45}
 .mopp{font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}.mpip{display:inline-flex;gap:3px}.mpip i{width:12px;height:12px;border-radius:50%;background:#e6dcc6;border:1px solid #c9b48c}.mpip i.on{background:#c0392b;border-color:#8c2a1f}.mlast{display:inline-flex;align-items:center;gap:2px;font-size:11px;opacity:.85}
 .mleg{display:flex;justify-content:space-between;font-size:11px;background:#efe3c8;border-radius:8px;padding:3px 6px;margin:4px 0}
@@ -1213,7 +1213,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.70'};
+const BUILD={devAllowed:true,ver:'v0.65.71'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -5084,7 +5084,7 @@ function mindDraw(){const M=mind;
   const slots=(arr,sel,lk)=>`<div class="mrow cur">${Array.from({length:MIND.slots},(_,i)=>`<div class="mscol"><button class="mslot big${sel===i?' sel':''}${lk&&M.lock[i]?' lk':''}" data-ms="${i}">${mindIcon(arr[i],30)}${lk&&M.lock[i]?'<i class="mlk">🔒</i>':''}</button>${lk?`<button class="mlock${M.lock[i]?' on':''}" data-lk="${i}" ${arr[i]?'':'disabled'}>${M.lock[i]?'🔒 已鎖定':'待確認'}</button>`:''}</div>`).join('')}</div>`;
   const help=!(S.mindPlays>0);
   const pal=(arr,marks)=>`<div class="mpal">${MIND.keys.map(k=>{const m=M.mark[k]||'';return `<div class="mkw m${m}"><button class="mk" data-mk="${k}">${plantIcon(k,30)}<small>${PLANTS[k].n}</small>${arr.includes(k)?'<i class="min">用中</i>':''}</button>${marks?`<button class="mmk" data-mm="${k}">${MMARKT[m]}</button>`:''}</div>`}).join('')}</div>`;
-  const avatar=`<div class="mwiz${M.think?' think':''}"><span>🧙</span>${M.think?'<i>…</i>':''}</div>`;
+  const avatar=`<div class="mwiz${M.think?' think':''}"><span>${USE_ART?'<img src="assets/spk_potionmaster.webp" alt="魔藥師">':'🧙'}</span>${M.think?'<i>…</i>':''}</div>`;
   if(M.stage==='set'){
     const nx=mindNext();
     openSheet(`<h2>🧪 魔藥推理</h2><div class="mtop">${avatar}<div class="mbub">${M.line}</div></div>
@@ -5227,7 +5227,7 @@ function frDraw(){const B=frog,R=frR(),mode=B.mode;
   let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];const lst=B.last&&B.last.some(x=>x.join()===k);
     const cr=B.cr.has(k)?(USE_ART?'<i class="frcr"><img src="assets/tr_shinystone.webp" alt=""></i>':'<i class="frcr">💎</i>'):'';
     const sel=B.sel&&B.sel.join()===k;
-    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?'<b class="frp">🧒</b>':B.e.join()===k?(USE_ART?'<img class="bpc fro" src="assets/fr_frog_face.webp" alt="">':'<b>🐸</b>'):t==='s'?(USE_ART?'<img class="bpc" src="assets/tr_pebble.webp" alt="">':'🪨'):t==='p'?(USE_ART?'':'🍃'):''}${cr}${ts.has(k)?arrow(k):''}</button>`}
+    cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?(USE_ART?'<img class="bpc" src="assets/token_player.webp" alt="你">':'<b class="frp">🧒</b>'):B.e.join()===k?(USE_ART?'<img class="bpc fro" src="assets/fr_frog_face.webp" alt="">':'<b>🐸</b>'):t==='s'?(USE_ART?'<img class="bpc" src="assets/tr_pebble.webp" alt="">':'🪨'):t==='p'?(USE_ART?'':'🍃'):''}${cr}${ts.has(k)?arrow(k):''}</button>`}
   const gem=n=>'◆'.repeat(Math.min(n,FROG.need))+'◇'.repeat(Math.max(0,FROG.need-n));
   const abBtn=k=>{const n=k==='jump'?null:B.pab[k];const off=n===0||(!B.over&&!B.busy&&!frTargets(B,'p',k==='wave'?'wave':k).length);return `<button class="btn tofb ${mode===k?'':'ghost'}" data-fm="${k}" ${off?'disabled':''}>${FRAB[k].n}${n!=null?` ×${n}`:''}<small>${FRAB[k].d}</small></button>`};
   const hint=B.over?'':B.busy?'青蛙在想……':mode==='jump'?'點綠光格子：8 個方向（斜的、往後也可以）跳 1 格。':mode==='big'?'點金光格子：直線跳 2 格，中間是水或青蛙都能跨過去。':mode==='wave'?(B.sel?'點箭頭，把荷葉往那個方向推 1 格（水晶會跟著走）。點別處取消。':'先點一片發藍光的荷葉（沒人站的）。'):mode==='grow'?'點發光的水面，長出一片新荷葉。':'點紅框的荷葉讓它沉下去（有人站的不行；水晶會留在水面）。';
