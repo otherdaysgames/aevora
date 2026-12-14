@@ -1549,7 +1549,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.72'};
+const BUILD={devAllowed:true,ver:'v0.66.73'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4882,26 +4882,24 @@ function formScene10(form,onEnd){const cn=catNm(),CT='assets/';
     {pose:{id:'elder',img:CT+'elder_smile.webp'},speak:'',wait:1400},
     {sfx:'glass',badge:{h:'貓咪看見的記憶',t:'白貓的過去',s:'已收錄至記憶碎片'}},
     {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd});
-  else CS.play([
-    {bg:CT+'story_elder_glade.webp',origin:[50,12],cam:{s:1.35},to:{s:1.15,t:9000},parts:'motes',sfx:'wind'},
+  else CS.play([   // v0.66.73 使用者：含蓄版《天空記得》，不出現她的身影（Elara 清晰身影只留給中後期一次）
+    {bg:CT+'story_elder_glade.webp',origin:[50,12],cam:{s:1.35},to:{s:1.12,t:22000},parts:'motes',sfx:'wind'},
     {fade:'clear',t:1400},
-    {narr:'你飄到長老那棵大樹的上方。'},
-    {narr:'雲層裡，有一段由光組成的記憶。'},
-    {fade:'white',t:1400},
-    {bg:CT+'story_memory_path_v4.webp',blur:0,light:1,origin:[50,50],cam:{s:1.1},to:{s:1.0,t:16000},parts:'mem'},
-    {fade:'clear',t:1600},
-    {narr:'很久以前，有一個人帶著一隻白貓走進森林。'},
-    {narr:'她停下腳步，抬頭望著天空。'},
-    {narr:'「如果有一天，大家都忘了我……你還會記得嗎？」'},
-    {wait:1400},
-    {narr:'天空沒有回答。'},
-    {narr:'但那天的雲，一直沒有散去。'},
-    {wait:1000},{narr:'直到現在。'},
-    {sfx:'glass',badge:{h:'天空保存的記憶',t:'沒有散去的雲',s:'已收錄至記憶碎片'}},
+    {narr:'你飄到森林長老所在的大樹上方。'},
+    {narr:'一朵年老的雲，緩緩經過。'},
+    {narr:'「這座森林以前有很多歌聲。」'},
+    {narr:'「後來，唱歌的人少了一個。」'},
+    {narr:'你問它，那個人去了哪裡。'},
+    {wait:1200},{narr:'老雲想了很久。'},
+    {narr:'「不知道呢。」'},
+    {narr:'「可是有時候風吹過森林，我還是覺得她在這裡。」'},
+    {sfx:'wind',narr:'遠處的樹葉輕輕搖晃。'},
+    {wait:1000},{narr:'沒有其他事情發生。'},
+    {sfx:'glass',badge:{h:'浮雲聽見的記憶',t:'天空記得',s:'已收錄至記憶碎片'}},
     {fade:'black',t:1400},{wait:600}],{onEnd});
 }
 const FORM10={catform:{k:'catpast',mem:'（白貓的過去）長老低頭看著白貓：「原來，你還在等她啊。」白貓甩了甩尾巴：「……我只是喜歡那扇窗戶。」'},
-  cloudform:{k:'skymem',mem:'（天空保存的記憶）很久以前，有一個人帶著白貓走進森林，抬頭問天空：「如果有一天，大家都忘了我……你還會記得嗎？」那天的雲，一直沒有散去。'}};
+  cloudform:{k:'skymem',mem:'（天空記得）一朵年老的雲說：「這座森林以前有很多歌聲。後來，唱歌的人少了一個。」「不知道她去了哪裡……可是有時候風吹過森林，我還是覺得她在這裡。」'}};
 /* 樓主連戰 */
 function bossPlay(){
   const r=S.run,b=BOSSES[floorDef(r.floor).boss];
@@ -6348,7 +6346,7 @@ function catUnlockCheck(){
   S.catUnl=1;S.encGoal=1;save();
   const go=()=>{if($('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1000);return}catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)};setTimeout(go,1200);
 }
-function catInit(){
+function catInit(){if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
   const d=fresh();
   ['cat','daily','travel','cards','souv','ledger','catFood'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]=JSON.parse(JSON.stringify(d[k]))});
   S.cat.stats=Object.assign({},d.cat.stats,S.cat.stats);S.cat.care=Object.assign({},d.cat.care,S.cat.care);
