@@ -110,7 +110,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .formfx .formpic img{width:110px;height:110px;object-fit:contain;animation:formbob 2.6s ease-in-out 1.1s infinite}.cloudme{font-size:84px;color:#cfe9ee;text-shadow:0 2px 8px #7aa5b8;animation:formbob 3s ease-in-out infinite}
 @keyframes formin{0%{transform:scale(.2) rotate(-40deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.12) rotate(6deg);opacity:1;filter:brightness(1.6)}100%{transform:none;filter:none}}
 @keyframes formbob{50%{transform:translateY(-6px)}}
-.formbadge{display:inline-block;margin:6px auto 0;padding:2px 12px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:13px;color:#5a3f2c}
+.formbadge img.rfi{height:22px;vertical-align:-6px;margin-right:4px}.formbadge{display:inline-block;margin:6px auto 0;padding:2px 12px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:13px;color:#5a3f2c}
 .runform img.rfi{height:20px;vertical-align:-5px;margin-right:3px}.runform{float:right;margin:-4px 0 4px 8px;padding:1px 10px;border-radius:10px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c}
 .formperk{color:#8a6a2a!important}
 .lampglow{animation:lampg 5s ease-in-out infinite}@keyframes lampg{50%{opacity:.75}}.lampmote{opacity:0;animation:fxmote 4s ease-in-out infinite}
@@ -1307,6 +1307,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .hole{border-radius:0;overflow:visible;background:url(assets/rooms_sp1.webp) 100% 0/300% 200% no-repeat}
 .hole span{bottom:30%;opacity:0;transform:translateY(30%) scale(.8);transition:transform .12s,opacity .12s}.hole.up span{opacity:1;transform:none}
 .hole.gold{box-shadow:none}.hole.gold span{filter:drop-shadow(0 0 8px #ffd36b)}
+.hole span .rkaku{width:74%;height:auto;display:block}.hole.gold span .rkaku{filter:sepia(.9) saturate(2.4) hue-rotate(-12deg) brightness(1.08) contrast(1.05)}
+.hole span .rbad{display:block;width:56%;aspect-ratio:1;background:url(assets/mush_v1.webp) 100% 50%/200% 500% no-repeat}
+.hole.bad span{filter:drop-shadow(0 0 5px #6f8a5a88)}
 .spb{background:url(assets/bgsq_v1.webp) 0 100%/100% 200% no-repeat;padding:16px}.spc{background:rgba(255,248,230,.32)}.spc.op{background:rgba(217,183,120,.88)}.spc.oe{background:rgba(185,174,217,.88)}
 .stone{background:url(assets/rooms_sp1.webp) 0 0/300% 200% no-repeat transparent;border:0;border-radius:50%;color:transparent;opacity:.55;filter:saturate(.6)}
 .stone[data-s="1"]{background-position:50% 0}.stone[data-s="2"]{background-position:0 100%}.stone[data-s="3"]{background-position:50% 100%}
@@ -1386,7 +1389,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.42'};
+const BUILD={devAllowed:true,ver:'v0.66.43'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5681,7 +5684,7 @@ function roomRush(p){
   <div class="holes" id="rush">${d.holes.map((_,i)=>`<button class="hole" data-h="${i}"><span></span></button>`).join('')}</div>`;
   openSheet(draw());
   const holes=[...$('panel').querySelectorAll('.hole')];
-  const paint=i=>{const m=d.holes[i];const el=holes[i];if(!el)return;el.className='hole'+(m?' up '+m.k:'');el.firstChild.innerHTML=m?(m.k==='bad'?mushSVG({col:'#9aa58a',horns:0,spot:1}):m.k==='gold'?mushSVG({col:'#ffd36b',horns:2}):mushSVG({col:'#c9b8ec',horns:2})):''};
+  const paint=i=>{const m=d.holes[i];const el=holes[i];if(!el)return;el.className='hole'+(m?' up '+m.k:'');el.firstChild.innerHTML=m?(USE_ART?(m.k==='bad'?'<i class="rbad"></i>':`<img class="rkaku" src="assets/kaku_beast.webp" alt="">`):m.k==='bad'?mushSVG({col:'#9aa58a',horns:0,spot:1}):m.k==='gold'?mushSVG({col:'#ffd36b',horns:2}):mushSVG({col:'#c9b8ec',horns:2})):''};
   const scoreUp=n=>{d.score=Math.max(0,d.score+n);const e=$('rsc');if(e)e.textContent=d.score};
   holes.forEach((el,i)=>el.onclick=()=>{const m=d.holes[i];if(!m||d.ended)return;
     if(m.k==='bad'){scoreUp(-1);d.bad++;el.classList.add('shake')}else{scoreUp(m.k==='gold'?2:1);d.hits++;el.classList.add('hit')}
