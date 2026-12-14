@@ -239,7 +239,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .sreveal{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#fffbe8f0,#ffe9b8d0 45%,#f6d58a66 75%,#0000);animation:srin .7s ease-out both;cursor:pointer}
 @keyframes srin{from{opacity:0;transform:scale(.85)}}
 .srico{position:relative;isolation:isolate;display:grid;place-items:center;width:130px;height:130px}.srico::before{content:'';position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(#ffd97a66 0 10deg,#fff0 10deg 22deg);animation:spin 9s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 30%,#0000 70%);mask:radial-gradient(#000 30%,#0000 70%)}
-.srico img,.srico svg{width:110px;height:110px;object-fit:contain;animation:shin .5s ease-out both}
+.srico img,.srico svg{width:110px;height:110px;object-fit:contain;animation:shin .5s ease-out both}.k-spring .srico{width:210px;height:150px}.k-spring .srico .springart{width:210px}.k-spring .srico .springart img{width:100%;height:auto}.k-spring .srico::before{opacity:.5}
 .srvsp{display:block;width:110px;height:70px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#e9fbff,#9fd8f2 50%,#5fa9cf 80%);box-shadow:0 0 22px #bfe9ff,inset 0 -6px 10px #3b7aa088;animation:srsp 1.6s ease-in-out infinite}@keyframes srsp{50%{box-shadow:0 0 34px #dff6ff,inset 0 -6px 10px #3b7aa088}}
 .srtx{margin-top:10px;padding:4px 14px;border-radius:14px;background:#fffaf0e8;color:#5a3e22;font-size:15px;box-shadow:0 2px 8px #0002}
 .sreveal.k-garden{background:#cfe6b8}.srgbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(1.05)}
@@ -634,7 +634,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .fltic{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.fltic.h{width:34px;height:34px;vertical-align:-7px}.flthud #fltgot{font-weight:400}
 @keyframes etgt0{}.frc.etgt::after{content:'';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#fff url(assets/fr_frog_face.webp) center/cover;box-shadow:0 0 0 2px #2f8a4c;z-index:5}
 .frc.etgt::before{content:'';position:absolute;inset:-1px;border-radius:50%;border:3px dashed #2f8a4c;box-shadow:0 0 6px #2f8a4c99;z-index:4;pointer-events:none;animation:etgt 3s linear infinite}@keyframes etgt{to{transform:rotate(360deg)}}
-.springsvg{width:120px;height:90px;filter:drop-shadow(0 0 10px #d8f2ff)}.sprize .springsvg{width:64px;height:48px;flex:none}.sprp{transform-origin:58px 54px;animation:sprp 2.4s ease-out infinite}.sprp.b{animation-delay:1.2s}@keyframes sprp{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3);opacity:0}}.spsk{transform-box:fill-box;transform-origin:center;animation:twk 1.4s ease-in-out infinite}.spsk.b{animation-delay:.7s}
+.springart{position:relative;display:inline-block;width:190px;line-height:0}.springart img{width:100%;height:auto;filter:drop-shadow(0 4px 8px #0002)}.sprize .springart{width:76px;flex:none}.spk2{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #bfeaff;animation:spk2 2.6s ease-in-out infinite;opacity:0}.spk2.b{animation-delay:.9s}.spk2.c{animation-delay:1.7s}@keyframes spk2{0%,100%{opacity:0;transform:translateY(4px) scale(.5)}50%{opacity:1;transform:translateY(-6px) scale(1)}}.springsvg{width:120px;height:90px;filter:drop-shadow(0 0 10px #d8f2ff)}.sprize .springsvg{width:64px;height:48px;flex:none}.sprp{transform-origin:58px 54px;animation:sprp 2.4s ease-out infinite}.sprp.b{animation-delay:1.2s}@keyframes sprp{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3);opacity:0}}.spsk{transform-box:fill-box;transform-origin:center;animation:twk 1.4s ease-in-out infinite}.spsk.b{animation-delay:.7s}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
@@ -1550,7 +1550,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.75'};
+const BUILD={devAllowed:true,ver:'v0.66.76'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4532,12 +4532,13 @@ function roomSeal(){
   $('sskip').onclick=()=>{if(d.done)return;d.done=1;S.run.sealV=null;roomDone('<p>你沿著牆邊的小路繞了過去。白貓回頭看了石門一眼：「……下次再來。」</p>',null)};
 }
 const SPRING_SVG='<svg class="springsvg" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="spw" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#f2fdff"/><stop offset=".45" stop-color="#b6e3f3"/><stop offset="1" stop-color="#6fb2d2"/></radialGradient><radialGradient id="sps" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#e6dcc4"/><stop offset="1" stop-color="#a99a7c"/></radialGradient></defs><ellipse cx="60" cy="58" rx="54" ry="26" fill="url(#sps)"/><g fill="#c4b79b" stroke="#8f8266" stroke-width=".8"><ellipse cx="14" cy="56" rx="9" ry="6"/><ellipse cx="30" cy="72" rx="11" ry="7"/><ellipse cx="54" cy="78" rx="12" ry="6.5"/><ellipse cx="80" cy="76" rx="12" ry="7"/><ellipse cx="100" cy="66" rx="10" ry="6.5"/><ellipse cx="106" cy="52" rx="8" ry="6"/><ellipse cx="22" cy="44" rx="8" ry="5.5"/></g><g fill="#9bb67c" opacity=".85"><ellipse cx="26" cy="68" rx="6" ry="2.4"/><ellipse cx="96" cy="62" rx="5" ry="2"/><ellipse cx="60" cy="76" rx="5" ry="2"/></g><ellipse cx="60" cy="54" rx="42" ry="18" fill="url(#spw)"/><g fill="none" stroke="#fff" stroke-linecap="round"><ellipse class="sprp" cx="58" cy="54" rx="10" ry="4" stroke-width="1.4"/><ellipse class="sprp b" cx="58" cy="54" rx="10" ry="4" stroke-width="1.2"/><path d="M34 50 q8 -4 16 -2" stroke-width="1.6" opacity=".8"/></g><g fill="#fff"><path class="spsk" d="M82 44 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6 -3.4 -3.4 -1.6 3.4 -1.6z"/><path class="spsk b" d="M40 58 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2z"/></g><g fill="#7ea862"><path d="M10 52 q-2 -12 4 -18 q1 9 -1 18z"/><path d="M110 50 q3 -11 -2 -17 q-2 8 0 17z"/></g></svg>';
-const sealSpring=()=>SPRING_SVG;
+const SPRING_IMG='<span class="springart"><img src="assets/spring_v1.webp" alt=""><i class="spk2" style="left:38%;top:42%"></i><i class="spk2 b" style="left:58%;top:36%"></i><i class="spk2 c" style="left:50%;top:60%"></i></span>';
+const sealSpring=()=>USE_ART?SPRING_IMG:SPRING_SVG;
 function sealOpen(d,txt){d.done=1;S.sealN=(S.sealN||0)+1;save();const sc=$('sealsc');if(sc)sc.classList.add('open');
   const ss=$('ssay');if(ss){const b=ss.closest('.sealsay');if(b)b.hidden=false;ss.textContent=pick(SEAL_WIN).replace(/「|」/g,'')}
   const dup=!!(S.run.got||{})[S.run.floor],[h,rw]=sealPrize(dup),kind=sealPrize.kind,items=sealPrize.it.concat(dup?[]:rwItems(rw));
     const RV={loot:'石門後面堆著一些材料！',spring:'門後是一座小小的魔法泉！',rare:'門後的地上閃著光！',col:'門後的壁龕裡放著一件小東西！',clue:'門後的石桌上壓著一張紙條！',story:'門後很安靜，牆上刻著一行字……',garden:'門後居然是一座祕密花園！'};
-  const ic=kind==='garden'?'':kind==='spring'?SPRING_SVG:items[0]?items[0].ic:'<img src="assets/ui_note.webp" alt="">';
+  const ic=kind==='garden'?'':kind==='spring'?sealSpring():items[0]?items[0].ic:'<img src="assets/ui_note.webp" alt="">';
   let shown=false;const fin=()=>{if(shown)return;shown=true;S.run.sealV=null;roomDone(`<p>${txt}</p>${h}`,rw);popItems(items,'門後的驚喜')};
   setTimeout(()=>{const sc=$('sealsc');if(!sc){fin();return}sc.classList.add('opened');
     const v=document.createElement('div');v.className='sreveal k-'+kind;v.innerHTML=kind==='garden'?`<img class="srgbg" src="assets/garden_bg.webp" alt=""><img class="srgcat" src="${catImg('belly')}" alt=""><i class="srpet"></i><i class="srpet b"></i><b class="srtx">${RV.garden}</b>`:`<b class="srico">${ic}</b><b class="srtx">${RV[kind]||RV.loot}</b>`;
