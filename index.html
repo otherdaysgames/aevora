@@ -1379,7 +1379,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.36'};
+const BUILD={devAllowed:true,ver:'v0.66.37'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6348,8 +6348,8 @@ function cgRoof(k){
     if(kind!=='herb'&&w>150&&Math.random()<.45){const cx=x+w*(.45+Math.random()*.3),ch=document.createElement('img');ch.className='rfchim';ch.src='assets/rf_chim'+(Math.random()<.4?'_glow':'')+'.webp';wrap.appendChild(ch);p.chim={x:cx,w:22,h:44,el:ch}}
     if(!winDone&&Math.random()<.3){const wn=document.createElement('i');wn.className='rfwin';wrap.appendChild(wn);p.win={x:x+w*.5,y:ptop+ih*.6,el:wn}}
     // 長屋頂：一段原地跳的弧線；短屋頂：1–2 顆
-    if(w>170&&Math.random()<(NT.more?.45:.2))arc(x+w*.3,x+w*.3+70,top,top,52,3);
-    else if(Math.random()<.15)addStar(x+w*(.3+Math.random()*.4),top-48-Math.random()*30);
+    if(w>170&&Math.random()<(NT.more?.5:.32))arc(x+w*.3,x+w*.3+70,top,top,52,3);
+    else if(Math.random()<.3)addStar(x+w*(.3+Math.random()*.4),top-48-Math.random()*30);
   }
   function addCloud(x,w,top){
     const el=document.createElement('i');el.className='rfcloud';el.style.cssText=RFSP(1,2);wrap.appendChild(el);el.style.width=(w*1.25/CG.W*100)+'%';
@@ -6367,7 +6367,7 @@ function cgRoof(k){
     const top=first?300:Math.max(240,Math.min(340,prev.top+(Math.random()*80-40)));
     const x=nextX+gap;
     if(cloudy){const cw=60,cl=addCloud(nextX+gap/2-cw/2,cw,Math.min(prev.top,top)-40)}
-    else if(gap>40&&Math.random()<(NT.more?.6:.4))arc(nextX-20,x+20,prev.top,top,gap>70?80:60,3);
+    else if(gap>40&&Math.random()<(NT.more?.8:.62))arc(nextX-20,x+20,prev.top,top,gap>70?80:60,3);
     addPlat(x,w,top);nextX=x+w}}
   function fx(cls,x,yy,ms,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;wrap.appendChild(d);cgPos(d,x,yy);setTimeout(()=>d.remove(),ms||900);return d}
   function dust(g){const d=document.createElement('div');d.className='rfdust';d.innerHTML='<i></i>'.repeat(9);wrap.appendChild(d);
@@ -6452,7 +6452,7 @@ function cgRoof(k){
         if(d<150&&dx>-30){const k=Math.min(1,dt*(3+300/Math.max(d,20)));it.x-=dx*k;it.y-=dy*k;it.el.classList.add('mag')}
         if(d<30){getStar(it);it.el.classList.add('spk')}continue}
       if(Math.abs(it.x-cx)<24&&Math.abs(it.y-(y-30))<34)getStar(it);
-      else if(it.x<cx-36&&!it.missed){it.missed=1;if(++miss>=2&&combo){setCombo(0)}}}
+      else if(it.x<cx-36&&!it.missed){it.missed=1;if(++miss>=3&&combo){setCombo(0)}}}
     // 流星（一場最多一次）
     if(!shootDone&&elapsed>shootAt&&Math.random()<.6){shootDone=true;const el=document.createElement('img');el.className='rfshoot';el.src='assets/rf_shoot.webp';c.stage.appendChild(el);const it={shoot:1,sx:CG.W+40,y:50+Math.random()*60,el,got:false,born:t};items.push(it)}
     else if(!shootDone&&elapsed>shootAt)shootDone=true;
