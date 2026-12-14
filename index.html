@@ -180,7 +180,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 
 .labscene.art{background:radial-gradient(90% 80% at 50% 60%,#2a1d1600 40%,#2a1d1659),url(assets/bg_lab.webp) center 82%/cover no-repeat,#5b4536}
 .labscene.art .shelfl,.labscene.art .shelfr{display:none}
-.labscene.art::before{display:none}
+.labscene.art::before{display:none}.labscene.art .fo{opacity:.42;filter:blur(2.6px)}.labscene.art .fm{opacity:.68;filter:blur(.8px) saturate(.7)}.labscene.art .fc{opacity:.75;filter:blur(.6px)}.labscene.art .fglow{opacity:.34;filter:blur(13px)}.labscene.art .fbed{opacity:.55;filter:blur(2.2px)}
 
 /* v0.36 實驗桌：手機一頁看完，材料橫向滑動 */
 .labc .labhd h2{font-size:20px;margin:0}.labc .labhd{margin-bottom:4px}
@@ -1214,7 +1214,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.83'};
+const BUILD={devAllowed:true,ver:'v0.65.84'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
