@@ -1384,7 +1384,14 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .spc.op{background:#D9B778}.spc.oe{background:#B9AED9}.spc.tg{box-shadow:inset 0 0 0 3px #fff8d6;animation:sptg 1s infinite alternate}.spc.sel{box-shadow:inset 0 0 0 3px #3f2e22}
 .spc.last::after{content:'';position:absolute;inset:3px;border-radius:6px;border:2px dashed rgba(63,46,34,.35)}
 @keyframes sptg{to{box-shadow:inset 0 0 0 3px #fff8d6,0 0 8px #fff3b0}}
-.ie{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.2em}.bpc{width:80%;height:80%;object-fit:contain;pointer-events:none;vertical-align:middle}.bpc.fro{border-radius:50%}.bpc.frme{border-radius:50%;width:86%;height:86%;object-fit:cover;background:#fffaf0;box-shadow:0 0 0 3px #e8c477,0 2px 4px #0003}.frcr img{width:16px;height:16px;object-fit:contain}.spe{filter:hue-rotate(220deg) saturate(.8);display:inline-block}.spp,.spe{font-weight:400}
+.ie{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.2em}.bpc{width:80%;height:80%;object-fit:contain;pointer-events:none;vertical-align:middle}.frcr{z-index:2}.frcr.big{left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:58%;height:58%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#ffe27acc 40%,#ffd04a00 72%);box-shadow:0 0 0 2px #ffd45a;filter:none;animation:frgl 1.8s ease-in-out infinite}
+.frcr.big::after{content:'✦';position:absolute;right:-6%;top:-12%;font-size:13px;color:#fff;text-shadow:0 0 4px #ffd45a;animation:twk 1.3s ease-in-out infinite}
+.frcr.big img{width:100%;height:100%;filter:saturate(1.6) drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffcf4a)}
+.frcr:not(.big) img{width:22px;height:22px;filter:drop-shadow(0 0 3px #fff)}
+.frcr:not(.big){right:-3px;top:-5px;filter:none;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#ffe27acc 55%,transparent 72%)}
+@keyframes frgl{50%{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 0 2px #ffd45a,0 0 14px 5px #ffe58acc}}
+.frgem{width:18px;height:18px;object-fit:contain;vertical-align:-3px;margin:0 1px;opacity:.3;filter:grayscale(1)}.frgem.on{opacity:1;filter:drop-shadow(0 0 3px #fff)}
+.bpc.fro{border-radius:50%}.bpc.frme{border-radius:50%;width:86%;height:86%;object-fit:cover;background:#fffaf0;box-shadow:0 0 0 3px #e8c477,0 2px 4px #0003}.frcr img{width:16px;height:16px;object-fit:contain}.spe{filter:hue-rotate(220deg) saturate(.8);display:inline-block}.spp,.spe{font-weight:400}
 .spsc{display:flex;justify-content:space-between;align-items:center;max-width:300px;margin:4px auto;font-weight:700}.spsc .op{background:#D9B778;padding:2px 10px;border-radius:10px}.spsc .oe{background:#B9AED9;padding:2px 10px;border-radius:10px}
 .mtop{display:flex;gap:10px;align-items:center;margin:4px 0 6px}.mwiz{flex:0 0 54px;height:54px;border-radius:50%;background:radial-gradient(#5b4a8a,#302A48);display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;box-shadow:0 0 0 2px #D9B778}
 .mwiz span{display:flex;width:100%;height:100%;align-items:center;justify-content:center}.mwiz img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#f3ead8}.frc.tp{background:url(assets/tile_lilypad.webp) center/96% no-repeat!important}.mwiz.think span{animation:mwz 1s ease-in-out infinite}.mwiz i{position:absolute;right:-6px;top:-4px;background:#fff;border-radius:10px;padding:0 5px;font-style:normal;font-size:12px;animation:mwz 1s infinite}@keyframes mwz{50%{transform:translateY(-3px) rotate(-6deg)}}
@@ -1527,7 +1534,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.64'};
+const BUILD={devAllowed:true,ver:'v0.66.65'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5862,10 +5869,10 @@ function frDraw(){const B=frog,R=frR(),mode=B.mode;
   const cls=mode==='jump'?'tgj':mode==='big'?'tgb':mode==='grow'?'gr':mode==='wave'?(B.sel?'wvto':'wv'):'sk';
   const arrow=(k)=>{if(mode!=='wave'||!B.sel)return '';const [r,c]=k.split(',').map(Number);const dr=r-B.sel[0],dc=c-B.sel[1];return `<i class="frar">${dr<0?'⬆':dr>0?'⬇':dc<0?'⬅':'➡'}</i>`};
   let cells='';for(let r=0;r<R;r++)for(let c=0;c<FROG.cols;c++){const k=r+','+c,t=B.g[r][c];const lst=B.last&&B.last.some(x=>x.join()===k);
-    const cr=B.cr.has(k)?(USE_ART?'<i class="frcr"><img src="assets/tr_shinystone.webp" alt=""></i>':'<i class="frcr">💎</i>'):'';
+    const occ=B.p.join()===k||B.e.join()===k;const cr=B.cr.has(k)?(USE_ART?`<i class="frcr${occ?'':' big'}"><img src="assets/tr_shinystone.webp" alt=""></i>`:'<i class="frcr">💎</i>'):'';
     const sel=B.sel&&B.sel.join()===k;
     cells+=`<button class="frc t${t}${ts.has(k)?' '+cls:''}${lst?' last':''}${sel?' sel':''}" data-fr="${k}">${B.p.join()===k?(USE_ART?'<img class="bpc frme" src="assets/spk_cat.webp" alt="你">':'<b class="frp">🧒</b>'):B.e.join()===k?(USE_ART?'<img class="bpc fro" src="assets/fr_frog_face.webp" alt="">':'<b>🐸</b>'):t==='s'?(USE_ART?'<img class="bpc" src="assets/tr_pebble.webp" alt="">':'🪨'):t==='p'?(USE_ART?'':'🍃'):''}${cr}${ts.has(k)?arrow(k):''}</button>`}
-  const gem=n=>'◆'.repeat(Math.min(n,FROG.need))+'◇'.repeat(Math.max(0,FROG.need-n));
+  const gem=n=>USE_ART?Array.from({length:FROG.need},(_,i)=>`<img class="frgem${i<n?' on':''}" src="assets/tr_shinystone.webp" alt="">`).join(''):'◆'.repeat(Math.min(n,FROG.need))+'◇'.repeat(Math.max(0,FROG.need-n));
   const abBtn=k=>{const n=k==='jump'?null:B.pab[k];const off=n===0||(!B.over&&!B.busy&&!frTargets(B,'p',k==='wave'?'wave':k).length);return `<button class="btn tofb ${mode===k?'':'ghost'}" data-fm="${k}" ${off?'disabled':''}>${FRAB[k].n}${n!=null?` ×${n}`:''}<small>${FRAB[k].d}</small></button>`};
   const hint=B.over?'':B.busy?'青蛙在想……':mode==='jump'?'點綠光格子：8 個方向（斜的、往後也可以）跳 1 格。':mode==='big'?'點金光格子：直線跳 2 格，中間是水或青蛙都能跨過去。':mode==='wave'?(B.sel?'點箭頭，把荷葉往那個方向推 1 格（水晶會跟著走）。點別處取消。':'先點一片發藍光的荷葉（沒人站的）。'):mode==='grow'?'點發光的水面，長出一片新荷葉。':'點紅框的荷葉讓它沉下去（有人站的不行；水晶會留在水面）。';
 const frIc=h=>USE_ART?h.replace(/💎/g,'<img class="ie" src="assets/tr_shinystone.webp" alt="水晶">'):h;
