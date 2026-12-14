@@ -1212,7 +1212,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.62'};
+const BUILD={devAllowed:true,ver:'v0.65.63'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -6895,7 +6895,7 @@ function startIntro(){
     if(n===4){const t=TALENTS.find(x=>x.k===S.talent);o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「${t.r}」</p><p class="sub">得到天賦：<b style="color:var(--gold)">${t.n}</b><br>效果：${t.e[0]}。<br>等級越高，天賦會跟著覺醒、變強（Lv.4、Lv.7）。</p><p><span style="color:var(--gold)">白貓</span>「${esc(S.name)}……嗯，我記住了。」</p><p>你推開那扇門。光很亮，亮得讓你閉上眼睛。</p><button class="btn" id="nx">睜開眼睛</button>`}
     if(n===5)o.innerHTML=`<p>眼前不是王宮，而是一座荒廢的小屋。藤蔓爬滿了牆，窗戶裡卻透著一點光。</p><p><span style="color:var(--gold)">白貓</span>「進來吧。門有點卡，往上抬一下。」</p>
       <p>「這裡是哪裡？」<br><span style="color:var(--gold)">白貓</span>「一個連名字都可能被遺忘的世界。」</p><p>「那我是誰？」<br>白貓歪了歪頭。「你有點眼熟。至於你是誰……這個問題，應該由你自己回答。」</p><button class="btn" id="nx">走進小屋</button>`;
-    if(n===6)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「在這裡，你不必成為任何人期待的樣子。你可以研究魔法、照顧森林、到處探險，也可以只種幾盆花，過你的日子。」</p><p>牠跳上石階，回頭看你。</p><p><span style="color:var(--gold)">白貓</span>「你最後會成為誰……我倒是有一點好奇。就一點。」</p><p><span style="color:var(--gold)">白貓</span>「對了，窗邊那塊有太陽的地方，我先看到的。」</p><button class="btn" id="nx">開始在這裡生活</button>`;
+    if(n===6)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「在這裡，你不必成為任何人期待的樣子。你可以研究魔法、照顧森林、到處探險，也可以只種幾盆花，過你的日子。」</p><p>牠跳上石階，回頭看你。</p><p><span style="color:var(--gold)">白貓</span>「你最後會成為誰……我倒是有一點好奇。就一點。」</p><p><span style="color:var(--gold)">白貓</span>「對了，窗邊那塊有太陽的地方是我的位置。」</p><button class="btn" id="nx">開始在這裡生活</button>`;
     if(USE_ART){o.classList.add('artbg');o.style.backgroundImage=`url(${ART.intro[n]})`;o.innerHTML=`<div class="introcard">${o.innerHTML}</div>`}
     const nx=$('nx');
     if(n===0&&$('covin')){const cb=$('covin');cb.onclick=()=>{if(!cl.api){cb.textContent='載入中……';clLoad().then(()=>cb.textContent='☁ 再按一次登入',()=>cb.textContent='☁ 載入失敗');return}cl.api.signInGoogle().then(()=>toast('已登入。有雲端存檔的話會自動接上。'),e=>{if(!(e&&e.code==='auth/popup-closed-by-user'))toast('登入沒有成功，可以之後在設定裡再試。')})};if(clOn())clLoad().catch(()=>{});}
