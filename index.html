@@ -1547,7 +1547,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.69'};
+const BUILD={devAllowed:true,ver:'v0.66.70'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4247,18 +4247,31 @@ function leaveTower(){RULESNOW=null;
 }
 /* 魔法生物奇遇 */
 const BEAST_TALK=['長老其實很怕輸，所以他打牌的時候會一直喝茶。','第 7 關牆角那個樹洞，守衛每次只睡一下下喔。','河裡的魚影不是魚，是月亮掉下來的鱗片。','以前有個人常常帶著一隻白貓來這裡，那隻貓……跟你旁邊這隻好像。','第 9 關的寶箱有四個，第四個只有鼻子靈的才找得到。'];
+/* v0.66.70 使用者：角角菇獸沒有對錯，每種選擇都有可愛的反應；只悄悄記錄相遇（S.kakuLog，之後的長期相遇用） */
+const KAKU_REACT={
+  calm:{t:k=>`牠捧著${PLANTS[k].n}慢慢吃完，打了一個小小的嗝，然後從菇傘底下抖出一份小禮物給你。`,rw:k=>({gold:15,gems:1,seeds:{[k]:1}})},
+  vigor:{t:k=>`牠一吃完${PLANTS[k].n}就充滿活力，在原地蹦蹦跳跳，頭上的三個角跟著晃來晃去。跳著跳著，菇傘裡掉出了幾枚金幣。`,rw:()=>({gold:22})},
+  heal:{t:k=>`牠舒服地瞇起眼睛，慢慢靠到${catNm()}身旁。${catNm()}僵了一下，但沒有走開。`,rw:()=>({gold:10,inv:{kaku:1}})},
+  myst:{t:k=>`牠嚼了嚼${PLANTS[k].n}，菇傘上的斑點一閃一閃地發光，好像在跟你打暗號。`,rw:()=>({gems:2})},
+  dream:{t:k=>`牠吃著吃著就打起瞌睡，靠著你的腳睡了一小會兒。醒來後揉揉眼睛，塞給你幾顆種子。`,rw:()=>({seeds:{[randPlant()]:2}})},
+  lure:{t:k=>`牠聞了好久才吃下去，吃完一直跟在你後面，捨不得走。最後把一片亮晶晶的東西塞到你手裡。`,rw:()=>({gold:12,gems:1})}};
 function roomCreature(){
   const r=S.run;
   if(!r.data){const have=Object.keys(PLANTS).filter(k=>(S.inv[k]||0)>0);r.data={like:randPlant(),opts:shuf(have).slice(0,3)}}
-  const d=r.data;
+  const d=r.data;S.kakuLog=S.kakuLog||{n:0,fed:{},pet:0};const L=S.kakuLog;const first=!L.n;
+  if(!d.met){d.met=1;L.n++;save()}
   const talk=r.form==='catform';if(talk&&!d.talkLine)d.talkLine=pick(BEAST_TALK);
-  openSheet(`<h2>迷路的角角菇獸</h2>${USE_ART?'<img class="beastart" src="assets/kaku_beast.webp" alt="">':''}<p>一隻圓滾滾的角角菇獸從草叢裡探出頭，肚子「咕嚕」叫了一聲。牠盯著你的背包看。</p>${talk?`<div class="bosstalk catsay"><span>${USE_ART?'<img class="spk" src="assets/kaku_beast.webp" alt="">':'🍄'}</span><p>🐾 你聽得懂牠說話了！<br>「肚子好餓……我想吃<b>${PLANTS[d.like].n}</b>！」<br>「還有喔，${d.talkLine}」</p></div>`:''}<p class="sub">分牠一點植物吧。（牠最喜歡${ATTR[PLANTS[d.like].a]}的味道）</p>
-  <div class="grid">${d.opts.length?d.opts.map(k=>`<button class="tile" data-g="${k}"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${PLANTS[k].n}</b><small>${ATTR[PLANTS[k].a]}</small></button>`).join(''):''}</div>
+  const catLine=first?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「牠的頭上長了三個角耶。」<br>「……可以摸嗎？」</p></div>`:'';
+  openSheet(`<h2>迷路的角角菇獸</h2>${USE_ART?'<img class="beastart" src="assets/kaku_beast.webp" alt="">':''}<p>一隻圓滾滾的角角菇獸從草叢裡探出頭，肚子「咕嚕」叫了一聲。牠盯著你的背包看。</p>${catLine}${talk?`<div class="bosstalk catsay"><span>${USE_ART?'<img class="spk" src="assets/kaku_beast.webp" alt="">':'🍄'}</span><p>🐾 你聽得懂牠說話了！<br>「肚子好餓……背包裡有什麼好吃的嗎？」<br>「還有喔，${d.talkLine}」</p></div>`:''}<p class="sub">要分牠一點植物，還是摸摸牠？</p>
+  <div class="grid">${d.opts.length?d.opts.map(k=>`<button class="tile" data-g="${k}"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${PLANTS[k].n}</b></button>`).join(''):''}</div>
   <div class="row" style="margin-top:10px"><button class="btn ghost" id="pet">摸摸牠</button></div>`);
   const gift=rw=>{if(!talk)return rw;const dup=secHad('talk');secMark('talk');if(dup)return rw;rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,{[pick(['catnip','scale'])]:1});return rw};
-  $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.inv[k]--;const love=PLANTS[k].a===PLANTS[d.like].a;d.love=love;
-    roomDone((love?'<p>角角菇獸開心地轉了一圈，用頭上的小角蹭蹭你，然後從菇傘底下抖出一堆好東西。</p>':'<p>角角菇獸嚼了嚼，點點頭，留下一點謝禮就蹦蹦跳跳地走了。</p>')+(talk?'<p class="sub formperk">🐾 牠小聲說：「你聽得懂我說話！這個給你，是我藏起來的寶貝。」</p>':''),gift(love?{gold:25,gems:2,seeds:{[d.like]:2}}:{gold:15,gems:1}))});
-  $('pet').onclick=()=>roomDone('<p>你摸了摸牠的菇傘。牠瞇起眼睛，發出像風鈴一樣的聲音，然後帶你走了一條近路。</p>',gift({gold:10,inv:{kaku:1}}));
+  const talkTx=talk?'<p class="sub formperk">🐾 牠小聲說：「你聽得懂我說話！這個給你，是我藏起來的寶貝。」</p>':'';
+  $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.inv[k]--;const R=KAKU_REACT[PLANTS[k].a]||KAKU_REACT.calm;
+    L.fed[k]=(L.fed[k]||0)+1;L.last=k;
+    roomDone(`<p>${R.t(k)}</p>${talkTx}<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「你對蘑菇還真好。」<br>「……我的呢？」</p></div>`,gift(R.rw(k)))});
+  $('pet').onclick=()=>{L.pet=(L.pet||0)+1;L.last='pet';
+    roomDone(`<p>你伸出手，角角菇獸主動湊過來，用頭上的小角蹭蹭你的手心，發出像風鈴一樣的聲音。然後牠帶你走了一條近路。</p>${talkTx}`,gift({gold:10,inv:{kaku:1}}))};
 }
 /* 策略選擇 */
 function roomChoice(){
@@ -4667,7 +4680,7 @@ const CH={
   spore:{n:'菇菇棋局',fail:'地盤比守門員少',cost:1,easy:{ai:.45,look:0},normal:{ai:.8,look:0},hard:{ai:.95,look:1},stars:d=>!d?1:d.margin>=5?3:d.margin>=2?2:1,s3:'地盤贏 5 格以上'},
   mind:{n:'魔藥推理',fail:'魔藥師先猜中',easy:{ai:.35},normal:{ai:.6},hard:{ai:.9},stars:d=>!d||!d.tries?1:d.tries<=4?3:d.tries<=6?2:1,s3:'4 次內猜中'},
   tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏的時候護盾還有 8 點以上'},
-  creature:{n:'魔法生物',noFail:true,stars:d=>d.love?3:2},
+  creature:{n:'魔法生物',noFail:true,stars:()=>3},
   seal:{n:'封印的房間',noFail:true,stars:d=>!d||!d.miss?3:d.miss===1?2:1,s3:'一次就找到機關'},
   choice:{n:'岔路',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
 };
