@@ -351,6 +351,16 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
 .frbtn{background:none;border:0;padding:0;cursor:pointer;font-size:30px}
 .item.pbk{cursor:pointer}
+.ipop{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:#2a1e1488;animation:ipin .25s ease-out}
+.ipop.out{opacity:0;transition:opacity .18s}
+.ipbox{width:min(78vw,300px);text-align:center;padding:16px 16px 14px;border-radius:20px;background:linear-gradient(#fffaf0,#f3e8d2);border:1px solid #d9c49a;box-shadow:0 10px 40px #0005;animation:ipbx .45s cubic-bezier(.2,1.4,.4,1)}
+.ipt{display:block;font-size:12px;letter-spacing:3px;color:#9a7a4a}.ipt i{font-style:normal;margin-left:8px;color:#b9a27a}
+.ipic{position:relative;isolation:isolate;display:grid;place-items:center;width:150px;height:150px;margin:8px auto 4px}
+.ipic::before{content:'';position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(#ffe9a877 0 10deg,#fff0 10deg 22deg);animation:spin 9s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 30%,#0000 70%);mask:radial-gradient(#000 30%,#0000 70%)}
+.ipic img,.ipic svg{width:128px;height:128px;object-fit:contain;animation:shin .5s ease-out both;filter:drop-shadow(0 4px 6px #0002)}
+.ipic .seedic.big{position:relative;display:block;width:128px;height:128px}.ipic .seedic.big>img{width:128px;height:128px}.ipic .seedic.big>*:last-child{position:absolute;right:8px;bottom:8px;width:56px;height:56px}
+.ipbox h3{margin:6px 0 2px;font-size:20px;color:#4a3423}.ipbox h3 span{color:var(--gold,#c08a1e)}.ipbox p{margin:2px 0 10px;font-size:13px;color:#7a6a5a}.ipbox .btn{min-width:120px}
+@keyframes ipin{from{opacity:0}}@keyframes ipbx{from{transform:scale(.6);opacity:0}}
 .celeb>b{position:relative;isolation:isolate;display:inline-grid!important;place-items:center;margin:4px auto}
 .celeb>b::before{content:'';position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(#ffe9a855 0 10deg,#fff0 10deg 22deg);animation:spin 9s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 30%,#0000 70%);mask:radial-gradient(#000 30%,#0000 70%)}
 .celeb>b>*{animation:shin .5s ease-out both}
@@ -1477,7 +1487,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.61'};
+const BUILD={devAllowed:true,ver:'v0.66.62'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1604,9 +1614,9 @@ function travGift(){
   const hk=Object.keys(HINTS).find(k=>!S.found[k]&&!S.hints[k]);
   const cols=Object.keys(TREASURE).filter(n=>TREASURE[n].u==='col'&&!S.souv[n]);
   const r=Math.random();
-  if(hk&&r<.5){S.hints[hk]=1;return `✧ 額外獲得一份魔藥配方線索：「${HINTS[hk]}」<br><small>（記在魔法書的「夢與記憶」）</small>`}
-  if(cols.length&&r>.8){const n=pick(cols);S.souv[n]=(S.souv[n]||0)+1;return `✧ 額外獲得一件異世界的小收藏：${trIc(n,22)} ${n}<br><small>（放進旅行寶物集了）</small>`}
-  const k=pick(TRAV.mats),m=TRMAT[k];S.souv[m.n]=(S.souv[m.n]||0)+1;return `✧ 額外獲得稀有材料：${trIc(m.n,22)} ${m.n}<br><small>（可以放進實驗桌）</small>`}
+  if(hk&&r<.5){S.hints[hk]=1;travGift.it={ic:itemIc('hint'),n:'魔藥配方線索',c:1,d:`「${HINTS[hk]}」`};return `✧ 額外獲得一份魔藥配方線索：「${HINTS[hk]}」<br><small>（記在魔法書的「夢與記憶」）</small>`}
+  if(cols.length&&r>.8){const n=pick(cols);S.souv[n]=(S.souv[n]||0)+1;travGift.it={ic:itemIc('souv',n),n,c:1,d:'放進旅行寶物集了'};return `✧ 額外獲得一件異世界的小收藏：${trIc(n,22)} ${n}<br><small>（放進旅行寶物集了）</small>`}
+  const k=pick(TRAV.mats),m=TRMAT[k];S.souv[m.n]=(S.souv[m.n]||0)+1;travGift.it={ic:itemIc('souv',m.n),n:m.n,c:1,d:'稀有材料，可以放進實驗桌'};return `✧ 額外獲得稀有材料：${trIc(m.n,22)} ${m.n}<br><small>（可以放進實驗桌）</small>`}
 const custOf=n=>n===LURECUST.n?LURECUST:COMBO.find(x=>x.n===n)?COMBO.find(x=>x.n===n):n==='無名旅人'?travCust():n==='午夜的客人'?MIDNIGHT:n==='常客'?myCust():CUST.find(x=>x.n===n);
 /* 複合屬性需求（user 2026-12-13 第二階段第一步）：主屬性＋副屬性，任何主副屬性對的魔藥都可以（命名、分支、自創）。 */
 const COMBOCFG={chance:.5,minBrew:5,bonus:1.2,near:.7};
@@ -2717,10 +2727,11 @@ function give(c,key){
   S.labFor=null;S.pots[key]--;S.gold+=pay;glIn('customer',pay);S.sold++;S.cust.shift();passTime(20);track('serve');track('earn',pay);
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
   {const G=REPCFG.gain,tr=potTier(key);let rp=right?G.right:G.near,why=[];if(cExact){rp+=G.combo;why.push('主副屬性都對')}if(tr&&right){rp+=G.tier[tr];why.push(PERFCFG.tierN[tr])}if(c.trv||c.want==='midnight'){rp+=G.rare;why.push('特別的客人')}if(S.custN[c.n]===3){rp+=G.regular;why.push(c.n+'成了熟客')}repGain(rp,why.join('、'))}
-  if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>toast(`收藏家多送了 ◆ ${g} 魔晶石當謝禮`),800)}
+  if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>popItems([{ic:itemIc('gems'),n:'魔晶石',c:g,d:'收藏家多送的謝禮'}],'謝禮'),800)}
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   const tg=c.trv?travGift():'',tl=c.trv&&Math.random()<TRAV.lore?pick(TRAV.lore):'';if(c.trv)skGain('alc',10);
   gainExp(12);save();closeSheet();
+  if(c.trv)setTimeout(()=>popItems([{ic:itemIc('gold'),n:'金幣',c:pay},travGift.it],'無名旅人的謝禮'),500);
   if(c.trv)say(c.n,`「${TRAV.thanks}」<br>得到 <b class="gold">${pay} 金幣</b>。<br>${tg}${tl?`<br><br><i>臨走前，旅人回頭說：「${tl}」</i>`:''}`);else if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
   if(S.fixed[1]&&!S.fixed[2]&&S.sold>=TUTN)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
 }
@@ -3197,7 +3208,7 @@ function lgTap(el,e){const t=+el.dataset.t||0;if(!el.classList.contains('done')&
 function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=1;if(play){CS.sfx&&setTimeout(()=>CS.sfx('page'),1700)}
   return `<div class="lgift ${play?'':'done'}" data-t="${play?Date.now():0}" onclick="lgTap(this,event)">${play?'<div class="lenv"><img src="assets/keep_letter.webp" alt=""></div>':''}<div class="bkletter paper">${html}</div></div>`}
 function parcelPop(rw){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
-  sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">包裹上沒有署名，只畫了一個小小的貓爪印。</p>`)}
+  sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">包裹上沒有署名，只畫了一個小小的貓爪印。</p>`);setTimeout(()=>popItems(rwItems(rw),'神祕包裹'),1500)}
 function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
 function readBook(k,back,pg){const b=BOOKS[k];pg=pg||0;const P=b.pg[pg],N=b.pg.length,last=pg===N-1;S.bookRead=S.bookRead||{};
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
@@ -3279,6 +3290,7 @@ function sleep(early,ptSkip){
       save();
       openSheet(`${USE_ART&&DREAMIMG[d.k]?`<div class="dreamv"><i class="dmist"></i><i class="dmist b"></i>${[[18,30,0],[78,22,.8],[30,78,1.6],[84,70,.4],[55,12,1.2],[12,60,2]].map(([x,y,t])=>`<b class="dspk" style="left:${x}%;top:${y}%;animation-delay:${t}s"></b>`).join('')}<img class="dimg" src="assets/dream_${d.k}.webp" alt=""></div>`:''}<h2>${USE_ART&&DREAMIMG[d.k]?'':d.i+' '}${d.n}</h2><p>${r.txt}</p>${r.mem?`<p class="dreammem">✦ 記憶碎片<br>${r.mem}</p>`:''}${r.hint?`<p class="dreammem">✦ 夢裡的線索<br>「${r.hint}」<br><small>已記進魔法書</small></p>`:''}${has?lootHtml(r.rw):''}${r.energy?`<p class="sub">✦ 明天體力 +${r.energy}</p>`:''}<p style="margin-top:14px"><button class="btn" id="wake">醒來</button></p>`);
       $('wake').onclick=()=>wake(early,r.energy);
+      setTimeout(()=>popItems([...rwItems(r.rw),r.energy?{ic:itemIc('energy'),n:'冒險力',c:r.energy,d:'醒來時會補上'}:null,r.hint?{ic:itemIc('hint'),n:'隱藏配方的線索',c:1,d:`「${r.hint}」`}:null],'夢裡帶回來的東西'),2200);
     },600);
   });
 }
@@ -4053,6 +4065,32 @@ function giveReward(rw,src){
   if(rw.paw)S.paw=(S.paw||0)+rw.paw;
   if(rw.food)for(const [k,n] of Object.entries(rw.food))S.catFood[k]=(S.catFood[k]||0)+n;
 }
+/* v0.66.62 拿到東西：一件一件跳出大圖（使用者 12-14「不要只用文字敘述」）
+   popItems([{ic,n,c,d}]) 排隊顯示；rwItems(rw) 把獎勵物件轉成清單 */
+const POPQ=[];let popOn=false;
+const bigImg=(src)=>`<img src="${src}" alt="">`;
+function itemIc(kind,k){
+  if(kind==='gold')return bigImg('assets/ui_gold.webp');if(kind==='gems')return bigImg('assets/ui_gem.webp');
+  if(kind==='energy')return USE_ART?bigImg('assets/pot_dew.webp'):'💧';
+  if(kind==='hint')return bigImg('assets/ui_scroll.webp');if(kind==='paw')return bigImg(ART.paw||'assets/ui_paw.webp');
+  if(kind==='inv')return plantIcon(k,120);if(kind==='seeds')return `<span class="seedic big"><img src="assets/garden_seedbag.webp" alt="">${plantIcon(k,56)}</span>`;
+  if(kind==='souv')return trIc(k,120);if(kind==='furn')return furnThumb(k,120);if(kind==='food')return `<span style="font-size:80px">${CATFOOD[k].i}</span>`;
+  return ''}
+function rwItems(rw){if(!rw)return [];const L=[];
+  if(rw.gold)L.push({ic:itemIc('gold'),n:'金幣',c:rw.gold});
+  if(rw.gems)L.push({ic:itemIc('gems'),n:'魔晶石',c:rw.gems});
+  for(const [k,n] of Object.entries(rw.inv||{}))L.push({ic:itemIc('inv',k),n:ING(k).n,c:n,d:'放進背包了，可以拿去實驗桌'});
+  for(const [k,n] of Object.entries(rw.seeds||{}))L.push({ic:itemIc('seeds',k),n:PLANTS[k].n+'種子',c:n,d:'可以到花園種下'});
+  for(const [k,n] of Object.entries(rw.food||{}))L.push({ic:itemIc('food',k),n:CATFOOD[k].n,c:n});
+  if(rw.paw)L.push({ic:itemIc('paw'),n:'貓咪幣',c:rw.paw});
+  if(rw.furn)L.push({ic:itemIc('furn',rw.furn),n:FURN[rw.furn].n,c:1,d:'可以在小屋擺設'});
+  return L}
+function popItems(list,title){list=(list||[]).filter(Boolean);if(!list.length)return;list.forEach((x,i)=>POPQ.push(Object.assign({t:title,k:i,tot:list.length},x)));if(!popOn)popNext()}
+function popNext(){const it=POPQ.shift();if(!it){popOn=false;return}popOn=true;
+  const o=document.createElement('div');o.className='ipop';
+  o.innerHTML=`<div class="ipbox"><small class="ipt">${it.t||'獲得'}${it.tot>1?`<i>${it.k+1}/${it.tot}</i>`:''}</small><b class="ipic">${it.ic}</b><h3>${it.n}${it.c>1||it.c===1&&it.n==='金幣'?` <span>×${it.c}</span>`:''}</h3>${it.d?`<p>${it.d}</p>`:''}<button class="btn">${POPQ.length?'下一個':'收下'}</button></div>`;
+  document.body.appendChild(o);CS.sfx&&CS.sfx('glass');
+  const go=()=>{o.classList.add('out');setTimeout(()=>{o.remove();popNext()},180)};o.querySelector('button').onclick=e=>{e.stopPropagation();go()};o.onclick=e=>{if(e.target===o)go()}}
 function lootHtml(rw){
   if(!rw)return '';
   const it=[];
@@ -4398,17 +4436,17 @@ function roomSeal(){
 }
 function sealOpen(d,txt){d.done=1;S.sealN=(S.sealN||0)+1;save();const sc=$('sealsc');if(sc)sc.classList.add('open');
   const ss=$('ssay');if(ss){const b=ss.closest('.sealsay');if(b)b.hidden=false;ss.textContent=pick(SEAL_WIN).replace(/「|」/g,'')}
-  setTimeout(()=>{S.run.sealV=null;const [h,rw]=sealPrize();roomDone(`<p>${txt}</p>${h}`,rw)},1700)}
+  setTimeout(()=>{S.run.sealV=null;const [h,rw]=sealPrize(),dup=!!(S.run.got||{})[S.run.floor];roomDone(`<p>${txt}</p>${h}`,rw);popItems(sealPrize.it.concat(dup?[]:rwItems(rw)),'門後的驚喜')},1700)}
 /* 門後面是什麼：每次都不一樣（使用者 12-14 機率：金幣材料 30／魔法泉 20／稀有材料 15／收藏品 15／配方線索 10／故事碎片 8／祕密花園 2） */
 const SEALPRIZE=[['loot',30],['spring',20],['rare',15],['col',15],['clue',10],['story',8],['garden',2]];
 const SEAL_STORY=['牆上刻著一行快要看不清的字：「給還會回來的人。」','門後的石桌上放著一只空茶杯，杯底還是溫的。','角落有一張舊地圖，上面的村莊名字被雨水洗掉了。','石壁上畫著一隻白貓，旁邊有人用很小的字寫著「別亂跑」。','一盞熄掉的提燈掛在牆上，燈罩裡夾著一片乾掉的花瓣。'];
-function sealPrize(){const tot=SEALPRIZE.reduce((a,x)=>a+x[1],0);let x=Math.random()*tot,k='loot';for(const [n,w] of SEALPRIZE){x-=w;if(x<=0){k=n;break}}
+function sealPrize(){sealPrize.it=[];const tot=SEALPRIZE.reduce((a,x)=>a+x[1],0);let x=Math.random()*tot,k='loot';for(const [n,w] of SEALPRIZE){x-=w;if(x<=0){k=n;break}}
   const a=randPlant(),b=randPlant(),loot={gold:20,gems:2,inv:a===b?{[a]:3}:{[a]:2,[b]:1}};
-  if(k==='clue'){const hk=Object.keys(HINTS).find(q=>!S.found[q]&&!S.hints[q]);if(!hk)k='rare';else{S.hints[hk]=1;return [`<div class="sprize"><img src="assets/ui_scroll.webp" alt=""><p>門後的石桌上壓著一張泛黃的紙條：<br><b>「${HINTS[hk]}」</b><br><small>古代魔藥配方的線索，記在魔法書的「夢與記憶」</small></p></div>`,{gold:10}]}}
-  if(k==='col'){const cols=Object.keys(TREASURE).filter(n=>TREASURE[n].u==='col'&&!S.souv[n]);if(!cols.length)k='rare';else{const n=pick(cols);S.souv[n]=(S.souv[n]||0)+1;return [`<div class="sprize">${trIc(n,48)}<p>門後的小壁龕裡，放著一件小東西：<b>${n}</b><br><small>放進旅行寶物集了，可以帶回小屋</small></p></div>`,{gold:10}]}}
-  if(k==='rare'){const mk=pick(['tr_dew','tr_wist','tr_moon','tr_star','tr_bfly','tr_spore']),m=TRMAT[mk];S.souv[m.n]=(S.souv[m.n]||0)+2;return [`<div class="sprize">${trIc(m.n,48)}<p>門後的地上閃著光：<b>${m.n} ×2</b><br><small>稀有材料，可以放進實驗桌</small></p></div>`,{gold:10}]}
-  if(k==='spring'){aeGain(1);return ['<div class="sprize spring"><i class="sfx">💧</i><p>門後是一座小小的<b>魔法泉</b>。你捧起泉水喝了一口，身體輕了起來。<br><b>冒險力 +1</b></p></div>',{gold:10}]}
-  if(k==='garden'){aeGain(2);return [`<div class="sprize garden"><img src="${catImg('belly')}" alt=""><p>門後居然是一座<b>祕密花園</b>。陽光從頂上的裂縫灑下來，${catNm()}一進去就在花叢裡打滾。<br><b>冒險力 +2・魔晶石 +2</b></p></div>`,{gems:2}]}
+  if(k==='clue'){const hk=Object.keys(HINTS).find(q=>!S.found[q]&&!S.hints[q]);if(!hk)k='rare';else{S.hints[hk]=1;sealPrize.it=[{ic:itemIc('hint'),n:'古代魔藥配方線索',c:1,d:`「${HINTS[hk]}」`}];return [`<div class="sprize"><img src="assets/ui_scroll.webp" alt=""><p>門後的石桌上壓著一張泛黃的紙條：<br><b>「${HINTS[hk]}」</b><br><small>古代魔藥配方的線索，記在魔法書的「夢與記憶」</small></p></div>`,{gold:10}]}}
+  if(k==='col'){const cols=Object.keys(TREASURE).filter(n=>TREASURE[n].u==='col'&&!S.souv[n]);if(!cols.length)k='rare';else{const n=pick(cols);S.souv[n]=(S.souv[n]||0)+1;sealPrize.it=[{ic:itemIc('souv',n),n,c:1,d:'放進旅行寶物集了'}];return [`<div class="sprize">${trIc(n,48)}<p>門後的小壁龕裡，放著一件小東西：<b>${n}</b><br><small>放進旅行寶物集了，可以帶回小屋</small></p></div>`,{gold:10}]}}
+  if(k==='rare'){const mk=pick(['tr_dew','tr_wist','tr_moon','tr_star','tr_bfly','tr_spore']),m=TRMAT[mk];S.souv[m.n]=(S.souv[m.n]||0)+2;sealPrize.it=[{ic:itemIc('souv',m.n),n:m.n,c:2,d:'稀有材料，可以放進實驗桌'}];return [`<div class="sprize">${trIc(m.n,48)}<p>門後的地上閃著光：<b>${m.n} ×2</b><br><small>稀有材料，可以放進實驗桌</small></p></div>`,{gold:10}]}
+  if(k==='spring'){aeGain(1);sealPrize.it=[{ic:itemIc('energy'),n:'冒險力',c:1,d:'魔法泉的泉水'}];return ['<div class="sprize spring"><i class="sfx">💧</i><p>門後是一座小小的<b>魔法泉</b>。你捧起泉水喝了一口，身體輕了起來。<br><b>冒險力 +1</b></p></div>',{gold:10}]}
+  if(k==='garden'){aeGain(2);sealPrize.it=[{ic:itemIc('energy'),n:'冒險力',c:2,d:'在祕密花園休息了一下'}];return [`<div class="sprize garden"><img src="${catImg('belly')}" alt=""><p>門後居然是一座<b>祕密花園</b>。陽光從頂上的裂縫灑下來，${catNm()}一進去就在花叢裡打滾。<br><b>冒險力 +2・魔晶石 +2</b></p></div>`,{gems:2}]}
   if(k==='story'){const t=pick(SEAL_STORY);return [`<div class="sprize"><img src="assets/ui_note.webp" alt=""><p><i>${t}</i><br><small>${catNm()}盯著看了很久，什麼都沒說。</small></p></div>`,{gold:15,gems:1}]}
   return ['<p>石門慢慢打開，後面堆著一些材料。</p>',loot]}
 
@@ -7206,7 +7244,7 @@ function frTrip(a){if(cstLv('social')<2)return '';const k=Object.keys(FRIENDS).f
   return {k,F,h,h0,line,unl:h>h0?FRLAD[h]+(FRCFG.letter.includes(h)?'（信明天會寄到）':''):'',say:`<p class="tvsay fr"><b>${frIc(F)}</b> ${line}</p>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(h)}</span>${h>h0?`　更熟了！<br><small>解鎖：${FRLAD[h]}${FRCFG.letter.includes(h)?'（信明天會寄到）':''}</small>`:''}`}}
 /* 來信（隔天送到）＋朋友來窗邊拜訪（每個遊戲日最多一次） */
 function frTick(){if(!S.fr||tvAway()&&!tvBack())return;let ch=0;
-  for(const [k,r] of Object.entries(S.fr))for(const m of r.mail||[])if(!m.read&&S.day>=m.day){m.read=1;ch=1;const F=FRIENDS[k];let gx='';if(m.i===0&&F.lg){S.souv[F.lg]=(S.souv[F.lg]||0)+1;gx=`<p class="sub">信封裡還有一份小禮物：${TREASURE[F.lg].i} ${F.lg}（放進旅行寶物集了）</p>`}
+  for(const [k,r] of Object.entries(S.fr))for(const m of r.mail||[])if(!m.read&&S.day>=m.day){m.read=1;ch=1;const F=FRIENDS[k];let gx='';if(m.i===0&&F.lg){S.souv[F.lg]=(S.souv[F.lg]||0)+1;setTimeout(()=>popItems([{ic:itemIc('souv',F.lg),n:F.lg,c:1,d:'放進旅行寶物集了'}],'信封裡的小禮物'),1200);gx=`<p class="sub">信封裡還有一份小禮物：${TREASURE[F.lg].i} ${F.lg}（放進旅行寶物集了）</p>`}
     sys(`${F.i} ${F.n}寄來了一封信`,`${frPic(F)}<p class="frletter">${F.letters[m.i]}</p>${gx}<p class="sub">信收在白貓的「朋友」分頁。</p>`)}
   if(S.frVisitD!==S.day){S.frVisitD=S.day;ch=1;const ks=Object.keys(S.fr).filter(k=>frH(k)>=FRCFG.visit);
     if(ks.length&&Math.random()<FRCFG.visitChance){const k=pick(ks),F=FRIENDS[k];S.inv[F.gift]=(S.inv[F.gift]||0)+1;const r0=S.fr[k];r0.visits=(r0.visits||0)+1;
@@ -7302,7 +7340,7 @@ function catAsk(){const B=brewResult(sel,meth);let t;
     else t=pick(['這個方向很好，我聞不出哪裡要改。','嗯……聞起來剛剛好。','我覺得可以了。'])}
   catBubble(t,{pose:'look'})}
 function catAway(){const t=today();if(S.lastSeen&&S.lastSeen!==t&&S.catUnl&&cstLv('bond')>=5){const d=(new Date(t)-new Date(S.lastSeen))/864e5;
-    if(d>=2){const k=randPlant();S.inv[k]=(S.inv[k]||0)+2;S.paw=(S.paw||0)+3;setTimeout(()=>catBubble(`好久不見。${catNm()}把一份小禮物推到你腳邊：${PLANTS[k].n} ×2、🐾 3。`,{pose:'gift'}),1500)}}
+    if(d>=2){const k=randPlant();S.inv[k]=(S.inv[k]||0)+2;S.paw=(S.paw||0)+3;setTimeout(()=>catBubble(`好久不見。${catNm()}把一份小禮物推到你腳邊：${PLANTS[k].n} ×2、🐾 3。`,{pose:'gift'}),1500);setTimeout(()=>popItems(rwItems({inv:{[k]:2},paw:3}),`${catNm()}的小禮物`),3200)}}
   S.lastSeen=t;if(S.catUnl)setTimeout(frTick,2600)}
 /* ===== 旅行寶物集（使用者 18:02）：紀念品有自己的收藏空間。用途先標出來，除了收藏都還沒開放 ===== */
 const TRUSE={col:'收藏',furn:'做成小屋擺設',pot:'魔藥研究',toy:'做成貓咪玩具',story:'觸發故事'};
