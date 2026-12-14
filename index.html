@@ -1018,6 +1018,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .seedic{position:relative;display:inline-block;width:36px;height:36px}.seedic>img:first-child{width:36px;height:36px;object-fit:contain}.seedic>:last-child{position:absolute;right:-6px;bottom:-4px}
 /* v0.6 白貓奇遇與旅行 */
 .pawic{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.28em}
+#toast .tsic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
 .catmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .catmenu button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff8ea;font-size:14px;color:var(--ink)}
 .encart{position:relative;height:120px;border-radius:16px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:1px solid var(--line)}
@@ -1311,7 +1312,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.10'};
+const BUILD={devAllowed:true,ver:'v0.66.11'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -1507,7 +1508,8 @@ const address=()=>Math.random()<.5?call():S.gender===0?'小伙子':S.gender===1?
 /* ---------- 小工具 ---------- */
 let toastT;
 const catTx=x=>typeof x==='string'&&typeof S!=='undefined'&&S&&S.catNamed&&S.cat&&S.cat.name?x.replace(/(?<!《)白貓(?!奇遇|散步區|專屬|資源|的祕密)/g,S.cat.name):x;
-function toast(t){t=catTx(t);const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+const TOASTIC={'🏠':'ui_rep','📖':'ui_journal','🏷':'ui_showcase','🌟':'garden_seedbag','🎟':'enc_star'};
+function toast(t){t=catTx(t);const e=$('toast');const m=USE_ART&&/^(\S+?)\uFE0F?\s/.exec(t),k=m&&TOASTIC[m[1]];if(k){e.textContent='';const i=document.createElement('img');i.src='assets/'+k+'.webp';i.className='tsic';e.append(i,t.slice(m[0].length))}else e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 let sysQ=[];
 function sys(title,html){sysQ.push([title,html]);if(sysQ.length===1)showSys()}
 function showSys(){let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
