@@ -1157,7 +1157,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .elderpic .emood{position:absolute;left:2px;top:2px;font-style:normal;font-size:24px;animation:moodpop .3s ease-out}@keyframes moodpop{from{transform:scale(.4);opacity:0}}
 .bjtable{position:relative}.bjtable.tense{box-shadow:0 0 0 3px #f3d98a66 inset;animation:tensebg 1s ease-in-out infinite alternate}
 @keyframes tensebg{from{filter:brightness(1)}to{filter:brightness(.92)}}
-.bjres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 18px;border-radius:999px;font-size:20px;font-weight:700;background:#fbf3df;color:#5a3f2c;box-shadow:0 4px 14px #0006;animation:respop .4s ease-out both;white-space:nowrap}@keyframes respop{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}.bjres.r1{background:#ffe9a8}.bjres.r-1{background:#e9d9f3}
+.bjres{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 18px;border-radius:999px;font-size:20px;font-weight:700;background:#fbf3df;color:#5a3f2c;box-shadow:0 4px 14px #0006;animation:respop .4s ease-out both;white-space:nowrap}@keyframes respop{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}.bjres.r1,.bjres.r-1{background:#fff}.bjtable .bjres,.bjres{text-shadow:none;background:#fff;color:#3f2e22;font-weight:600;letter-spacing:.5px}.bjres.r1{color:#8a5f1f}.bjres.r-1{color:#6a4a8a}
 .tofc b{font-size:15px}.tofc span{font-size:18px;opacity:.75}.tofc.magic{background:linear-gradient(160deg,#f3ecff,#e2d6f7);color:#5d4a7e}.tofc.own{outline:2px dashed #D9B778;outline-offset:-4px}.bjc.back.art{border:0;background:url(assets/tofcards_v1.webp) 100% 0/300% 100% no-repeat}.bjc.back.art img{border-radius:6px}.tofc.art{background:url(assets/tofcards_v1.webp) 0 0/300% 100% no-repeat;color:#5a3e2c}.tofc.art.magic{background-position:50% 0;color:#4f5f78}.tofc.art span{visibility:hidden}.tofc.art b{font-size:14px;left:7px;top:5px}.tofc.art b.br{right:7px;bottom:5px}
 .tofeye{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;background:#D9B778;color:#3f2e22;border-radius:6px;padding:0 4px}
 .tofst{text-align:center;color:#ffe9a8;letter-spacing:2px;font-size:14px;min-height:18px}.toftell{color:#8a6a4c;font-style:italic}
@@ -1320,7 +1320,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.20'};
+const BUILD={devAllowed:true,ver:'v0.66.21'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
