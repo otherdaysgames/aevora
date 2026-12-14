@@ -1213,7 +1213,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.71'};
+const BUILD={devAllowed:true,ver:'v0.65.72'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -2788,7 +2788,7 @@ function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   if(tab==='place'){const slots=Object.keys(FSLOT).filter(sl=>Object.keys(FURN).some(k=>FURN[k].slot===sl&&own[k]));
     body=slots.length?slots.map(sl=>{const cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
       return `<div class="hslot"><div class="hsl"><b>${FSLOT[sl]}</b><small>${cur?FURN[cur].n:NULLN2[sl]||'收起來了'}</small></div><div class="hopts">${alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-put="${sl}:${k}">${furnThumb(k,40)}<small>${FURN[k].n}</small></button>`).join('')}<button class="hopt ${cur?'':'on'}" data-put="${sl}:">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}<small>${NULLN[sl]||'收起'}</small></button></div></div>`}).join(''):'<p class="sub">還沒有家具。可以在「家具目錄」買。</p>';
-    body=`<button class="btn" id="hmove" style="width:100%;margin:4px 0">✋ 移動家具位置</button>`+body+`<p class="sub" style="margin-top:8px">收起來的家具不會不見。小技巧：在小屋畫面長按家具，也能直接換。</p>`}
+    body=`<button class="btn" id="hmove" style="width:100%;margin:4px 0">${USE_ART?'<img class="ie" src="assets/ui_hand.webp" alt="">':'✋'} 移動家具位置</button>`+body+`<p class="sub" style="margin-top:8px">收起來的家具不會不見。小技巧：在小屋畫面長按家具，也能直接換。</p>`}
   else if(tab==='books'){const bs=S.books||{};
     body=`<p class="sub">書一本一本買，書架會慢慢變滿（已收藏 ${bookN()}/${Object.keys(BOOKS).length}）。也可以到小鎮的星頁古書店逛逛。</p>`+bookListHTML()+keepListHTML()}
   else{body=furnCatHTML()}
@@ -3198,14 +3198,14 @@ async function clSyncCheck(){
 function clAsk(c){
   const me={name:S.name,day:S.day,lv:S.lv};
   openSheet(`<h2>要用哪一份存檔？</h2><p class="sub">雲端和這台裝置的進度不一樣。選一份接著玩，另一份會被蓋掉。</p>
-  <div class="item" style="display:block"><b>☁ 雲端存檔</b><br>${esc(clSum(c))}<br><small class="sub">存於 ${clTime(c.sv)}</small><div class="row" style="margin-top:8px"><button class="btn" id="clc">用雲端的</button></div></div>
+  <div class="item" style="display:block"><b>${USE_ART?'<img class="ie" src="assets/ui_cloudsave.webp" alt="">':'☁'} 雲端存檔</b><br>${esc(clSum(c))}<br><small class="sub">存於 ${clTime(c.sv)}</small><div class="row" style="margin-top:8px"><button class="btn" id="clc">用雲端的</button></div></div>
   <div class="item" style="display:block;margin-top:8px"><b>📱 這台裝置</b><br>${esc(clSum(me))}<br><small class="sub">存於 ${clTime(S.sv)}</small><div class="row" style="margin-top:8px"><button class="btn ghost" id="cll">用這台的</button></div></div>`);
   $('clc').onclick=()=>clTake(c);$('cll').onclick=()=>{closeSheet();clUpload().then(()=>toast('已經把這台的進度存到雲端'))};
 }
 function clBox(){
-  if(!clOn())return `<div class="item" style="display:block"><b>☁ 雲端存檔</b><p class="sub" style="margin:4px 0 0">準備中。開放以後，用 Google 帳號登入，換手機也能接著玩。</p></div>`;
-  if(!cl.user)return `<div class="item" style="display:block"><b>☁ 雲端存檔</b><p class="sub" style="margin:4px 0 8px">用 Google 帳號登入，進度會自動存到雲端，換手機或電腦也能接著玩。不登入也可以照常玩。</p><button class="btn" id="clin" ${cl.api?'':'disabled'}>${cl.api?'用 Google 登入':'載入中……'}</button><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
-  return `<div class="item" style="display:block"><b>☁ 雲端存檔・已登入</b><p class="sub" style="margin:4px 0 8px">${esc(cl.user.email||cl.user.name)}<br>上次同步：${clTime(+clLS('sync'))}${cl.busy?'（同步中……）':''}</p><div class="row"><button class="btn ghost" id="clnow">立即同步</button><button class="btn ghost" id="clout">登出</button></div><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
+  if(!clOn())return `<div class="item" style="display:block"><b>${USE_ART?'<img class="ie" src="assets/ui_cloudsave.webp" alt="">':'☁'} 雲端存檔</b><p class="sub" style="margin:4px 0 0">準備中。開放以後，用 Google 帳號登入，換手機也能接著玩。</p></div>`;
+  if(!cl.user)return `<div class="item" style="display:block"><b>${USE_ART?'<img class="ie" src="assets/ui_cloudsave.webp" alt="">':'☁'} 雲端存檔</b><p class="sub" style="margin:4px 0 8px">用 Google 帳號登入，進度會自動存到雲端，換手機或電腦也能接著玩。不登入也可以照常玩。</p><button class="btn" id="clin" ${cl.api?'':'disabled'}>${cl.api?'用 Google 登入':'載入中……'}</button><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
+  return `<div class="item" style="display:block"><b>${USE_ART?'<img class="ie" src="assets/ui_cloudsave.webp" alt="">':'☁'} 雲端存檔・已登入</b><p class="sub" style="margin:4px 0 8px">${esc(cl.user.email||cl.user.name)}<br>上次同步：${clTime(+clLS('sync'))}${cl.busy?'（同步中……）':''}</p><div class="row"><button class="btn ghost" id="clnow">立即同步</button><button class="btn ghost" id="clout">登出</button></div><p class="sub" id="clmsg" style="margin:6px 0 0">${cl.msg}</p></div>`;
 }
 
 /* 白貓提醒登入：只問一次。觸發時機在 LOGINHINT.trigger 換 */
@@ -6492,7 +6492,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   const T={care:'陪伴',grow:'成長',kitchen:'廚房',travel:'旅行',friend:'朋友',wear:'衣櫥',album:'紀念冊'};
   let body='';
   if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div>
-    <h3 style="margin:8px 0 4px">🍽️ 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
+    <h3 style="margin:8px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_food.webp" alt="">':'🍽️'} 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
     ${['fish','treat'].map(f=>`<div class="item"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
     return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
@@ -6611,14 +6611,14 @@ function decoSVG(){if(!USE_ART||!S.craft)return '';return Object.keys(S.craft).f
 function openCraft(back){S.craft=S.craft||{};
   openSheet(`<div class="labhd"><h2>${uiSm('craft','🛠')} 手作工坊</h2><button class="btn ghost sm" id="crb">返回</button></div>
   <p class="sub">用白貓旅行帶回來的寶物，做成小屋的擺設或貓咪的玩具。每種只要做一次。</p>
-  ${['deco','toy'].map(kd=>`<h3 style="margin:10px 0 4px">${kd==='deco'?'🏠 小屋擺設（會出現在小屋裡）':'🧸 貓咪玩具（在白貓的「陪伴」分頁玩）'}</h3><div class="list">${Object.entries(TRCRAFT).filter(([,d])=>d.kind===kd).map(([k,d])=>{const own=S.craft[k],ok=craftOk(k);
+  ${['deco','toy'].map(kd=>`<h3 style="margin:10px 0 4px">${kd==='deco'?'🏠 小屋擺設（會出現在小屋裡）':(USE_ART?'<img class="ie" src="assets/ui_toy.webp" alt="">':'🧸')+' 貓咪玩具（在白貓的「陪伴」分頁玩）'}</h3><div class="list">${Object.entries(TRCRAFT).filter(([,d])=>d.kind===kd).map(([k,d])=>{const own=S.craft[k],ok=craftOk(k);
     return `<div class="item"><span style="font-size:28px">${crIc(d,44)}</span><div class="t"><b>${d.n}</b><small>${craftTxt(k)}</small><small class="fx">✦ ${d.fx}</small></div>${own?'<span class="tag">已完成</span>':`<button class="btn" data-cr="${k}" style="min-height:40px;padding:6px 12px" ${ok?'':'disabled'}>做做看</button>`}</div>`}).join('')}</div>`).join('')}
   `);
   $('crb').onclick=back||(()=>openTreasure());
   $('panel').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const k=b.dataset.cr,d=TRCRAFT[k];if(!craftOk(k)||S.craft[k])return;craftUse(k);S.craft[k]=1;track('craft');fst('craft',{k,n:d.n});save();render();
     sys(`${d.n} 做好了！`,`<div class="lvup"><b style="font-size:44px">${crIc(d,96)}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
 function toyHTML(){const t=Object.keys(S.craft||{}).filter(k=>TRCRAFT[k]&&TRCRAFT[k].kind==='toy');if(!t.length)return '';S.toyDay=S.toyDay||{};
-  return `<h3 style="margin:10px 0 4px">🧸 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${crIc(TRCRAFT[k],28)} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
+  return `<h3 style="margin:10px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_toy.webp" alt="">':'🧸'} 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${crIc(TRCRAFT[k],28)} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
 function playToy(k){const d=TRCRAFT[k];S.toyDay=S.toyDay||{};let x='';if(S.toyDay[k]!==S.day){S.toyDay[k]=S.day;catGrow('bond',1);catGrow(d.st,1);x=`（親密度 +1、${STATN[d.st]} +1）`}track('cat');save();
   const im=$('cpimg'),b=$('cpbub');if(im)im.src=catImg(d.pose);if(b)b.textContent=`${catNm()}${pick(d.say)}${x}`;const st=$('cpst');if(st){st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');st.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 /* 故事寶物：交給對的人，或打開看看 */
