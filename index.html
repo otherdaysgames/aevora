@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>遺忘之境</title>
-<meta name="claude:search" content="遺忘之境是一款手機直屏的療癒奇幻生活小遊戲。玩家收到神祕來信，跟著會說話的白貓繼承一間荒廢小屋，用魔法植物自由調配魔藥、照顧花園、抽每日命運牌、幫上門的客人解決煩惱、到低語森林地下城解謎（翻牌配對、符文記憶、蘑菇渡河，拿到金幣、魔晶石和家具），並修好屋裡的神祕物品找回被遺忘的記憶。畫面是夜幕紫與星光金的插畫風小屋場景。類似療癒系生活模擬與魔藥製作遊戲。">
+<meta name="claude:search" content="遺忘之境是一款手機直屏的療癒奇幻生活小遊戲。玩家收到神祕來信，跟著會說話的白貓繼承一間荒廢小屋，用魔法植物自由調配魔藥、照顧花園、抽每日命運牌、幫上門的客人解決煩惱、到低語森林解謎（翻牌配對、符文記憶、蘑菇渡河，拿到金幣、魔晶石和家具），並修好屋裡的神祕物品找回被遺忘的記憶。畫面是夜幕紫與星光金的插畫風小屋場景。類似療癒系生活模擬與魔藥製作遊戲。">
 <link rel="preload" href="assets/iansui-sub.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:"AevoraHand";src:url(assets/hand-sub.woff2) format("woff2");font-display:swap}/* 辰宇落雁體 subset, SIL OFL 1.1, renamed */@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
 html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -1389,7 +1389,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.44'};
+const BUILD={devAllowed:true,ver:'v0.66.45'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1473,7 +1473,7 @@ const FATE=[
   {n:'月之祭司',d:'圖鑑會悄悄告訴你一個隱藏配方的線索。',k:'priest'},
   {n:'花之女王',d:'今天花園每格多收成 1 份。',k:'queen'},
   {n:'命運之輪',d:'今天會有一位神祕客人來訪。',k:'wheel'},
-  {n:'星之引路人',d:'今天地下城第 9 關的金幣加倍。',k:'star'},
+  {n:'星之引路人',d:'今天低語森林第 9 關的金幣加倍。',k:'star'},
   {n:'雨之歌',d:'今天會下雨，花園自動澆水。',k:'rain'},
   {n:'隱者',d:'今天客人比較少，但出價更高。',k:'hermit'},
   {n:'太陽',d:'今天得到的經驗值加倍。',k:'sun'}
@@ -1512,11 +1512,11 @@ const STORIES=[
 const LV=[0,30,70,120,180,250,330,420,520,630];
 const TITLE=['異世界旅人','異世界旅人','異世界旅人','異世界旅人','見習魔法師','見習魔法師','見習魔法師','見習魔法師','見習魔法師','正式居民'];
 const TALENTS=[
-  {q:'我想知道門後究竟有什麼。',k:'explore',n:'探索',r:'好奇心，是所有魔法的起點。',e:['地下城每過一關，多撿到 1 份植物','每關多撿到 2 份植物','每關多撿到 2 份植物，還常常多 1 顆魔晶石']},
+  {q:'我想知道門後究竟有什麼。',k:'explore',n:'探索',r:'好奇心，是所有魔法的起點。',e:['低語森林每過一關，多撿到 1 份植物','每關多撿到 2 份植物','每關多撿到 2 份植物，還常常多 1 顆魔晶石']},
   {q:'我想離開一成不變的生活。',k:'free',n:'自由',r:'那麼，就從這裡重新開始吧。',e:['冒險力上限 6（一般人是 5）','冒險力上限 7','冒險力上限 8']},
   {q:'我想獲得改變命運的力量。',k:'power',n:'力量',r:'力量會回應願望，也會考驗選擇。',e:['經驗值 +20%，升級比較快','經驗值 +40%','經驗值 +60%']},
   {q:'我想找到真正屬於自己的地方。',k:'create',n:'創造',r:'也許，那個地方需要你親手創造。',e:['煉藥有 30% 機會多一顆星','多一顆星的機會變成 45%','多一顆星的機會變成 60%']},
-  {q:'我只是想看看這隻貓在搞什麼。',k:'intuit',n:'直覺',r:'人類果然很難溝通。跟上。',e:['抽命運牌時，可以先偷看 1 張','地下城寶箱，也能先偷看 1 個','命運牌可以偷看 2 張']}
+  {q:'我只是想看看這隻貓在搞什麼。',k:'intuit',n:'直覺',r:'人類果然很難溝通。跟上。',e:['抽命運牌時，可以先偷看 1 張','森林裡的寶箱，也能先偷看 1 個','命運牌可以偷看 2 張']}
 ];
 const GENDERS=['男性','女性','非二元','無性別','不設定'];
 
@@ -1569,7 +1569,7 @@ function openAE(back){
   aeTick();const mx=maxEnergy(),pots=AE_POTS(),food=S.food||0;
   openSheet(`<div class="dh">ADVENTURE ENERGY</div><h2>✦ 冒險力 ${aeInf()?'∞':`${S.energy} / ${mx}`}</h2>
   ${aeInf()?'<p class="sub">開發者模式：冒險力無限，挑戰不消耗。</p>':`<p class="sub">${S.energy>=mx?'已經滿了。滿的時候不會再自然恢復。':`每 ${AE.regenMin} 分鐘（現實時間）恢復 1 點，離開遊戲也會繼續恢復。下一點約 ${aeNextMin()} 分鐘後。`}</p>`}
-  <p class="sub">挑戰地下城關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
+  <p class="sub">挑戰低語森林的關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
   ${food?`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
@@ -2213,7 +2213,7 @@ const potTop=id=>{if(!id||id==='fail')return null;const p=POTIONS[id];if(p)retur
 const PUSE={
   myst:{i:'🔮',n:'照出隱藏房間',d:'下一次在低語森林過關時，牆上會出現一道隱藏的門，裡面有額外的寶物。',on:'牆上好像有什麼在發光……下次過關時留意一下。'},
   dream:{i:'💫',n:'做一個特別的夢',d:'今晚睡覺時，會多出一個「魔藥帶來的夢」，比較容易夢到記憶或配方的線索。',on:'眼皮有點重了。今晚應該會做一個特別的夢。'},
-  calm:{i:'🍃',n:'安撫森林的生物',d:'下一次在地下城挑戰失敗時，對手被平靜的香氣安撫，不扣冒險力。',on:'身上帶著淡淡的平靜香氣。森林裡的生物會比較溫和。'},
+  calm:{i:'🍃',n:'安撫森林的生物',d:'下一次在森林裡挑戰失敗時，對手被平靜的香氣安撫，不扣冒險力。',on:'身上帶著淡淡的平靜香氣。森林裡的生物會比較溫和。'},
   lure:{i:'🌸',n:'吸引特別的客人',d:'香氣飄出窗外，會引來一位「追著香氣來的收藏家」，什麼魔藥都收，還會多送謝禮。',on:'香氣飄出窗外了……門口好像有人。'},
   heal:{i:'💚',n:'照顧白貓和三角菇獸',d:'白貓的飽足感回滿、親密度 +2（一天一次）；三角菇獸會開心地送你一點植物。',on:''},
 };
@@ -2719,7 +2719,7 @@ const WMAP={W:360,H:480,bg:'assets/map_life.webp',bgNight:'assets/map_life_night
   spots:{
     home:  {n:'魔法小屋',x:186,y:262,i:'🏡',d:'回家'},
     town:  {n:'晨霧小鎮',x:276,y:356,i:'🥐',d:'麵包店・委託'},
-    forest:{n:'低語森林',x:78, y:212,i:'🌲',d:'地下城'},
+    forest:{n:'低語森林',x:78, y:212,i:'🌲',d:'森林探險'},
     walk:  {n:'白貓散步區',x:96,y:352,i:'🐾',d:'白貓奇遇'},
     tower: {n:'遺忘之塔',x:284,y:78, i:'🏰',d:'尚未開放'},
     far:   {n:'遠方的世界',x:76,y:70, i:'☁',d:'迷霧之外'}
@@ -2798,7 +2798,7 @@ function openOut(){
   <div class="wmap ${(fade?!night:night)?'night':''} ${WMAP.bg?'art':''} ${S.rain?'rainy':''}" id="wmap" style="--fog:${mapFog().toFixed(2)}">${WMAP.bg?`<img class="wmbg wday" src="${WMAP.bg}" alt="">${WMAP.bgNight?`<img class="wmbg wnight" src="${WMAP.bgNight}" alt="">`:''}<div class="wtint" id="wtint"></div>${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
-    ${wmapSpot('forest',{cls:open?'':'lock',d:open?`地下城・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
+    ${wmapSpot('forest',{cls:open?'':'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
     ${wmapSpot('home',{cls:'home',badge:S.sign?'🪧':''})}
     ${wmapSpot('walk',{cls:cat?(left?'glow':''):'lock',d:cat?`今日奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
     ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:rareOn('runaway')?'glow':''})}
@@ -3101,7 +3101,7 @@ function dreamOutcome(d){
 const DREAMIMG={door:1,moongarden:1,glasssea:1,library:1,cloudbakery:1,starpot:1,flycat:1,oldhouse:1};
 const drIc=(d,s)=>USE_ART&&d.k==='potdream'?`<img src="assets/use_dream.webp" width="${s}" height="${s}" alt="" style="object-fit:contain">`:USE_ART&&DREAMIMG[d.k]?`<img src="assets/dream_${d.k}.webp" width="${s}" height="${s}" alt="" style="object-fit:contain">`:d.i;
 function sleep(early,ptSkip){
-  if(S.run){toast(S.run.enc?'白貓奇遇還沒結束':'還在地下城裡');return}
+  if(S.run){toast(S.run.enc?'白貓奇遇還沒結束':'還在森林裡');return}
   if(!ptSkip&&ptRemind(()=>sleep(early,1)))return;
   const pool=shuf(DREAMS.slice()).slice(0,3);if(pbOn('dream'))pool.push({k:'potdream',n:'魔藥帶來的夢',i:'💫',type:'potion'});
   openSheet(`<h2>今晚，你會夢見什麼？</h2><p class="sub">${early?'你提早上床，眼皮越來越重……':'夜深了，你不知不覺在椅子上睡著。白貓幫你蓋了條毯子。'}<br>選擇一個夢境，進入今晚的故事。</p>
@@ -3233,7 +3233,7 @@ const TASKS={
   newrec:{t:'實驗出一種新配方',ev:'newrec',need:1,g:80,req:()=>f0()&&Object.keys(S.found).length<Object.keys(POTIONS).length+Object.keys(HIDDEN).length},
   cat:{t:'陪白貓玩耍（點牠 3 下）',ev:'cat',need:3,g:20},
   fate:{t:'抽一張命運牌',ev:'fate',need:1,g:20,req:f2},
-  room:{t:'完成一個地下城關卡',ev:'room',need:1,g:80,req:f2},
+  room:{t:'探索一關低語森林',ev:'room',need:1,g:80,req:f2},
   serve:{t:'完成 2 位客人的訂單',ev:'serve',need:2,g:60,req:f0},
   earn:{t:'賺取 100 金幣',ev:'earn',need:100,g:40,req:f0},
   bakery:{t:'去麵包店找瑪莉奶奶聊天',ev:'bakery',need:1,g:20}
@@ -3356,7 +3356,7 @@ function lcPlay(){
 }
 const MIDNIGHT={n:'午夜的客人',want:'midnight',h:'想找回記憶',say:'……我忘了自己是誰。有沒有一瓶，能讓人想起過去的藥？'};
 function earlyRest(){
-  if(S.run){toast('還在地下城裡');return}
+  if(S.run){toast('還在森林裡');return}
   if(fateOn()&&!fateDrawn()&&S.fateRest!==S.day){S.fateRest=S.day;save();
     openSheet(`<h2>今天還沒有抽命運牌喔！</h2><p>要翻開今天的命運，還是直接迎接明天呢？</p><div class="row"><button class="btn" id="frgo">先抽牌</button><button class="btn ghost" id="frzz">直接休息</button></div>`);
     $('frgo').onclick=openFate;$('frzz').onclick=()=>sleep(true);return}
@@ -5754,7 +5754,7 @@ const TRAVEL={
     first:{enc:3,food:{fish:1},min:45},again:{enc:3,food:{fish:1},min:45},
     rw:()=>{const r={paw:5+rnd(4),inv:{[randPlant()]:2}};if(Math.random()<.3)r.gems=1;return r},souv:['生鏽的小鑰匙','不知道是誰的鈕扣','褪色的地圖碎片'],stat:'curio'},
   glass:{n:'琉璃之城',stamp:'💎',lock:1,ul:'琉璃魔法或旅行成就（之後開放）'},
-  stars:{n:'星辰高塔',stamp:'🌟',lock:1,ul:'星象魔法或地下城進度（之後開放）'}
+  stars:{n:'星辰高塔',stamp:'🌟',lock:1,ul:'星象魔法或森林探險進度（之後開放）'}
 };
 /* 明信片目錄：插畫與文字分開。正面是插畫，翻到背面是白貓寄回來的信。
    type 類型・mood 情緒・rare 稀有度（common 普通 / rare 稀有 / special 特殊）
@@ -6806,7 +6806,7 @@ const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] �
     agile:{how:'撈魚、屋頂散步、追蝴蝶',t:['','笨手笨腳','靈巧的爪子','屋頂常客','跳躍高手','風一樣的貓','月下的影子','雲端漫步者','星屑獵手','無聲的腳步','傳說的身手'],
       u:['','會陪你玩跳躍和反應遊戲','撈魚時更穩一點',['屋頂散步會多走一段，走到「月光屋脊」',1],'解鎖特殊探索路線','能抓到稀有的蝴蝶','夜晚的屋頂有新路線','可以跳到雲上','能抓到流星的碎片','任何地方都去得了','傳說的身手']},
     wisdom:{how:'記憶、解謎類奇遇',t:['','愛打瞌睡','會看圖的貓','小小學者','解謎能手','書本的朋友','古文字讀者','智慧之貓','賢者的弟子','謎題之王','傳說的賢者'],
-      u:['','會陪你玩記憶遊戲',['魔藥推理時，會偷偷告訴你一種沒用到的植物',1],'能讀懂簡單的古老文字','會提醒你地下城的機關','能讀懂魔法書的空白頁','破解古老文字','提供深層謎題的線索','找出被遺忘的字','解開塔的謎題','傳說的賢者']},
+      u:['','會陪你玩記憶遊戲',['魔藥推理時，會偷偷告訴你一種沒用到的植物',1],'能讀懂簡單的古老文字','會提醒你森林裡的機關','能讀懂魔法書的空白頁','破解古老文字','提供深層謎題的線索','找出被遺忘的字','解開塔的謎題','傳說的賢者']},
     magic:{how:'做料理、煉藥、魔法植物',t:['','聞到一點魔法','魔法的鼻子','實驗桌的助手','感應者','魔力之眼','月光的貓','星辰的貓','魔法的化身','古老的魔力','傳說的魔法貓'],
       u:['','會好奇地看你煉藥','感應特殊材料',['建議製作技法：煉藥時小聲提醒哪個手法比較好',1],'感應植物變異',['分析主副屬性：在實驗桌點「問問 Donut」',1],'感應特殊環境',['隱藏配方線索：接近沒發現的隱藏配方時，會有特別的反應',1],'辨識特殊素材','感應特殊異變','失落的魔法記憶']},
     social:{how:'旅行、認識新朋友',t:['','怕生','會打招呼','小鎮的熟面孔','朋友不少','受歡迎的貓','動物們的朋友','遠方有朋友','派對的主角','大家的貓','傳說的交際家'],
@@ -7149,7 +7149,7 @@ const shopAeLeft=()=>Math.max(0,ECON.energyPotionDaily-econDay().aePot);
 /* ===== 金幣帳本：每天（現實日期）金幣從哪裡來、花到哪裡、冒險力用量、白貓奇遇有沒有用完。
    跟存檔一起匯出，用來決定商店價格。只記數字，不記個人資料。 ===== */
 const GL_KEEP=60;
-const GL_N={upgrade:'設施升級',lure:'香氣收藏家謝禮',customer:'客人',sellfail:'賣失敗品',parcel:'神祕包裹',journal:'手札',dream:'夢境',lifegift:'生活禮物',room_first:'地下城首通',room_repeat:'地下城重複',boss_first:'Boss 首通',boss_repeat:'Boss 重複',dungeon:'地下城祕密/寶物',elder:'長老每日禮物',cat_enc:'白貓奇遇(舊)',cat_game:'白貓小遊戲',travel:'白貓旅行',other:'其他',dev:'開發者加減',pay_test:'模擬購買',seeds:'種子',energyfood:'冒險便當',fish:'小魚乾',furn:'家具'};
+const GL_N={upgrade:'設施升級',lure:'香氣收藏家謝禮',customer:'客人',sellfail:'賣失敗品',parcel:'神祕包裹',journal:'手札',dream:'夢境',lifegift:'生活禮物',room_first:'森林首通',room_repeat:'森林重複',boss_first:'Boss 首通',boss_repeat:'Boss 重複',dungeon:'森林祕密/寶物',elder:'長老每日禮物',cat_enc:'白貓奇遇(舊)',cat_game:'白貓小遊戲',travel:'白貓旅行',other:'其他',dev:'開發者加減',pay_test:'模擬購買',seeds:'種子',energyfood:'冒險便當',fish:'小魚乾',furn:'家具'};
 const glT=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
 function glDay(){S.gl=S.gl||{};const t=today();let g=S.gl[t];
   if(!g){g=S.gl[t]={in:{},out:{},gin:{},gout:{},en:0,enc:0,encOut:0,tix:0,days:0,sec:0};const ks=Object.keys(S.gl);if(ks.length>GL_KEEP)ks.sort((a,b)=>glT(a)-glT(b)).slice(0,ks.length-GL_KEEP).forEach(k=>delete S.gl[k])}
@@ -7189,12 +7189,12 @@ function openDev(tab){
     <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}${b('trs','旅行寶物 全部 +3')}</div>
     <h3>技能（植物學 Lv${skLv('bot')}・魔藥學 Lv${skLv('alc')}）</h3><div class="row">${b('xb','植物學 +50 經驗')}${b('xa','魔藥學 +50 經驗')}${b('mutseed','變異種子 ×6')}${b('xr','技能和升級歸零')}</div>
     <h3>冒險力</h3><div class="row">${b('inf',aeInf()?'無限：開（點一下關掉）':'無限：關（點一下打開）')}${b('efull','補滿')}${b('e0','歸零（測試用完）')}</div>
-    <h3>全部解鎖</h3><div class="row">${b('rec','全部配方')}${b('furn','全部家具')}${b('fix','修好 5 個物件')}${b('floors','地下城全樓層')}</div>
+    <h3>全部解鎖</h3><div class="row">${b('rec','全部配方')}${b('furn','全部家具')}${b('fix','修好 5 個物件')}${b('floors','森林全關卡')}</div>
     <h3>魔藥品質公式（試玩中，存在這台裝置）</h3><div class="qdev">${[['w.str','強度權重'],['w.har','協調權重'],['w.pur','純度權重'],['w.tech','技法權重'],['tiers.0','兩星門檻'],['tiers.1','三星門檻'],['str.min','強度 0 分'],['str.full','強度滿分'],['har.tol','協調容許差'],['pur.lo','純度 0 分'],['pur.hi','純度滿分'],['specMax','特殊上限']].map(([k,n])=>{const [a,b]=k.split('.');const v=b==null?QUAL[a]:QUAL[a][b];return `<label>${n}<input data-qk="${k}" type="number" step="${v<1?'0.05':'1'}" value="${v}"></label>`}).join('')}</div>
     <div class="row">${b('qsave','套用')}${b('qreset','還原預設')}</div>
     <h3>模擬購買</h3><p class="sub">不會真的收錢。正式金流還沒接，價格也還沒決定。</p><div class="row">${b('pay','模擬「測試金幣包」購買成功（+1000）')}</div>`;
   if(tab==='play'){const dk=S.dgDiff||'normal';
-    body=`<h3>地下城：直接跳到某一層</h3><div class="row">${Object.entries(DIFF).map(([k,v])=>b('df:'+k,(k===dk?'● ':'')+v.n)).join('')}</div>
+    body=`<h3>低語森林：直接跳到某一關</h3><div class="row">${Object.entries(DIFF).map(([k,v])=>b('df:'+k,(k===dk?'● ':'')+v.n)).join('')}</div>
     <div class="row">${Array.from({length:10},(_,i)=>b('fl:'+(i+1),(i+1)+'F')).join('')}</div>
     <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}</div>
     <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
