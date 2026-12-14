@@ -1485,15 +1485,16 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @media(prefers-reduced-motion:reduce){.secbtn,.glowbtn,.gspot.glow,.bjc,.snme.walk img{animation:none}}
 /* ---- v1.0b 浮雲 ---- */
 .secbtn.cloud{background:linear-gradient(180deg,#8fb4d8,#6a8fb8)!important}
-.float{position:relative;height:220px;border-radius:16px;overflow:hidden;margin:8px 0;background:linear-gradient(180deg,#9cc8e8 0%,#cfe6f2 60%,#eaf4f0 100%);touch-action:none;user-select:none}
+.float{position:relative;height:220px;border-radius:16px;overflow:hidden;margin:8px 0;background:radial-gradient(ellipse 60% 40% at 85% 8%,#fff4d8aa,#0000 70%),radial-gradient(ellipse 50% 30% at 10% 95%,#f6e4ec99,#0000 70%),linear-gradient(180deg,#a7cde9 0%,#cfe6f2 58%,#eef5ef 100%);touch-action:none;user-select:none}
 .fltsky{position:absolute;inset:0;background:radial-gradient(ellipse 60px 18px at 20% 30%,#fff9 60%,#fff0),radial-gradient(ellipse 80px 20px at 75% 18%,#fff8 60%,#fff0),radial-gradient(ellipse 70px 16px at 55% 70%,#fff7 60%,#fff0);background-size:360px 220px;animation:fltsky 14s linear infinite}
 @keyframes fltsky{from{background-position:0 0}to{background-position:-360px 0}}
 .fltme{position:absolute;transform:translate(-50%,-50%);z-index:3;transition:filter .2s}
 .fltme.ouch{filter:drop-shadow(0 0 6px #e08a8a) brightness(.95);animation:shk .4s}
 .fit{position:absolute;transform:translate(-50%,-50%);z-index:2;font-size:24px;line-height:1}
 .fit img{width:34px;height:34px;object-fit:contain}
-.fit.dew{filter:drop-shadow(0 0 6px #fff)}
-.fwind{position:absolute;transform:translate(-50%,-50%);width:80px;height:70px;border-radius:40px;background:repeating-linear-gradient(0deg,#7ab8e055 0 3px,#0000 3px 12px);animation:fwind .8s linear infinite;z-index:1}
+.fit.dew{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #bfe8ffcc);animation:dewb 1.4s ease-in-out infinite alternate}@keyframes dewb{to{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #bfe8ff88)}}
+.fwind{position:absolute;transform:translate(-50%,-50%);width:84px;height:74px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2070%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M10%2058%20C30%2054%2034%2040%2022%2036%20C12%2033%2014%2022%2030%2022%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.85%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M34%2062%20C52%2058%2056%2044%2046%2040%20C38%2037%2040%2026%2054%2024%20C62%2023%2064%2016%2060%2012%22%20stroke%3D%22%23cfeaf8%22%20stroke-opacity%3D%22.9%22%20stroke-width%3D%222.4%22/%3E%3Cpath%20d%3D%22M52%2064%20C66%2060%2070%2050%2064%2046%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%222%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(ellipse at 50% 55%,#e4f4ffaa 0,#d6eefb55 45%,#0000 70%);animation:fwind2 1.6s ease-in-out infinite;z-index:1}
+@keyframes fwind2{0%{background-position:center 6px,center;opacity:.75}50%{opacity:1}100%{background-position:center -6px,center;opacity:.75}}
 @keyframes fwind{from{background-position:0 0}to{background-position:0 -24px}}
 .flthud{position:absolute;left:8px;right:8px;top:6px;display:flex;gap:8px;align-items:center;z-index:4;font-size:14px;color:#3f4a5a}
 .flthud span{background:#fffc;border-radius:10px;padding:1px 8px}
@@ -1546,7 +1547,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.68'};
+const BUILD={devAllowed:true,ver:'v0.66.69'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5364,7 +5365,7 @@ function floatGame(o){
   const unbind=holdBind([btn,st],v=>{g.hold=v;btn.classList.toggle('on',v)});
   $('fltq').onclick=()=>{g.done=true;unbind();o.quit()};
   const spawn=()=>{const thorn=Math.random()<c.thorn;const y=20+Math.random()*(H-40);
-    const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn?'<svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 2 l4 12 l12 -4 l-8 10 l10 8 l-13 -1 l-1 13 l-5 -12 l-9 9 l3 -13 l-12 -3 l12 -5z" fill="#7a5a6a"/><circle cx="20" cy="20" r="6" fill="#5a3f4f"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':'<svg viewBox="0 0 24 30" width="22" height="28"><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="#bfe3f5" stroke="#fff" stroke-width="1.5"/><ellipse cx="9" cy="19" rx="2" ry="3.5" fill="#fff" opacity=".8"/></svg>';
+    const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn?'<svg viewBox="0 0 48 44" width="46" height="42"><path d="M4 30 C12 18 22 30 30 20 S42 10 45 14" fill="none" stroke="#7d5a4f" stroke-width="3.2" stroke-linecap="round"/><path d="M8 33 C16 26 24 36 34 28" fill="none" stroke="#9a7064" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><g fill="#6b4a42"><path d="M12 24 l-2 -7 l5 5z"/><path d="M21 27 l1 7 l-5 -4z"/><path d="M27 21 l-1 -7 l5 5z"/><path d="M36 16 l4 -6 l0 7z"/><path d="M33 23 l5 4 l-6 0z"/><path d="M17 31 l-3 6 l-1 -6z"/></g><path d="M38 15 q5 -8 9 -3 q-4 5 -9 3z" fill="#8fa77a" opacity=".85"/><path d="M6 31 q-5 -6 0 -9 q3 5 0 9z" fill="#a3b78c" opacity=".8"/><circle cx="25" cy="24" r="2.2" fill="#c98aa0" opacity=".9"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':'<svg viewBox="0 0 24 30" width="24" height="30"><defs><radialGradient id="dwg" cx=".38" cy=".62" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9f1fb"/><stop offset="1" stop-color="#8fcbe8"/></radialGradient></defs><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="url(#dwg)" stroke="#fff" stroke-width="1.3" stroke-opacity=".9"/><ellipse cx="8.6" cy="18.5" rx="1.8" ry="3.4" fill="#fff" opacity=".9"/><circle cx="15" cy="24" r="1.1" fill="#fff" opacity=".7"/></svg>';
     st.appendChild(el);g.items.push({el,x:W+20,y,thorn});pos(el,W+20,y)};
   const spawnW=()=>{const el=document.createElement('div');el.className='fwind';st.appendChild(el);const y=60+Math.random()*120;g.winds.push({el,x:W+40,y});pos(el,W+40,y)};
   let last=performance.now();
