@@ -1381,7 +1381,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.38'};
+const BUILD={devAllowed:true,ver:'v0.66.39'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2229,10 +2229,11 @@ function openBag(){
   ${extraIng().length||Object.keys(S.seeds).some(k=>!PLANTS[k]&&S.seeds[k]>0)?`<h2 style="margin-top:16px;font-size:20px">變異植物和新品種</h2><div class="grid">${[...new Set([...extraIng(),...Object.keys(S.seeds).filter(k=>!PLANTS[k]&&S.seeds[k]>0)])].map(k=>`<div class="tile"><span class="n">${S.inv[k]||0}</span>${plantIcon(k,36)}<b>${PL(k).n}</b><small>${ingAttr(k,1)}・種子 ${S.seeds[k]||0}</small></div>`).join('')}</div>`:''}
   ${Object.keys(MATS).some(k=>S.inv[k])?`<h2 style="margin-top:16px;font-size:20px">變身材料</h2><div class="grid">${Object.entries(MATS).filter(([k])=>S.inv[k]).map(([k,m])=>`<div class="tile"><span class="n">${S.inv[k]}</span>${plantIcon(k,36)}<b>${m.n}</b><small>${ingAttr(k)}</small></div>`).join('')}</div>`:''}
   <h2 style="margin-top:16px;font-size:20px">魔藥</h2>
-  <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],36)}</span><div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${puIc(PUSE[potTop(k.split(':')[0])])} 使用</button>`:''}</div>${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${puIc(PUSE[potTop(k.split(':')[0])])} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
+  <div class="list">${pots.length?pots.map(([k,n])=>{const st=k.includes(':')?+k.split(':')[1]:0;return `<div class="item"><span class="${potTier(k)===100?'potglow':''}">${potIcon(k.split(':')[0],36)}</span><div class="t"><b>${potName(k)} ×${n}</b></div>${st?`<span class="stars">${'★'.repeat(st)}</span>`:''}${k==='fail'?`<button class="btn ghost" data-sellfail>賣掉 5G</button>`:''}${POTIONS[k.split(':')[0]]?.ae?`<button class="btn ghost" data-drink="${k}">喝下</button>`:''}${POTIONS[k.split(':')[0]]?.form?`<button class="btn ghost" data-formgo>去森林喝</button>`:''}${PUSE[potTop(k.split(':')[0])]?`<button class="btn ghost puse" data-use="${k}">${puIc(PUSE[potTop(k.split(':')[0])])} 使用</button>`:''}</div>${POTIONS[k.split(':')[0]]?.form?`<p class="sub puset">變身藥要在走進低語森林時喝：選好關卡後，會問你要不要喝。</p>`:''}${PUSE[potTop(k.split(':')[0])]?`<p class="sub puset">${puIc(PUSE[potTop(k.split(':')[0])])} ${PUSE[potTop(k.split(':')[0])].n}：${PUSE[potTop(k.split(':')[0])].d}</p>`:''}`}).join(''):'<p class="sub">還沒有魔藥。去實驗桌試試吧。</p>'}</div>${pbLine()}
   <p style="margin-top:12px"><button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
   $('homeset').onclick=()=>openHome('place',openBag);$('toshow').onclick=()=>openShowcase(openBag);
   const b=$('panel').querySelector('[data-sellfail]');if(b)b.onclick=()=>{S.pots.fail--;S.gold+=5;glIn('sellfail',5);save();openBag()};
+  $('panel').querySelectorAll('[data-formgo]').forEach(x=>x.onclick=()=>{closeSheet();enterForest()});
   $('panel').querySelectorAll('[data-drink]').forEach(x=>x.onclick=()=>{const k=x.dataset.drink;if(!(S.pots[k]>0))return;S.pots[k]--;const v=POTIONS[k.split(':')[0]].ae;aeGain(v);toast(`✦ 冒險力 +${v}`);openBag()});
   $('panel').querySelectorAll('[data-use]').forEach(x=>x.onclick=()=>potUse(x.dataset.use,openBag));
 }
@@ -3498,7 +3499,7 @@ const CH1JUMP=[
   ['④ 第 10 關前','看長老劇情、結尾字卡、拿碎片',9],
   ['⑤ 拿到碎片，還沒修瓶','回小屋點架上的香水瓶',10],
   ['⑥ 瓶子修好，缺材料','看目標一步步帶你買種子、種、收成',11],
-  ['⑦ 手上有變身藥','喝下變身藥，去第 7 關找隱藏路',12],
+  ['⑦ 手上有變身藥','進森林時喝下變身藥，去第 7 關找隱藏路',12],
   ['⑧ 找到隱藏路','回小屋點項圈，看結局',13]];
 function ch1Jump(i){const st=CH1JUMP[i][2];
   S.run=null;S.fixed=[true,true,true,st>=11,false];S.brewed=Math.max(S.brewed||0,1);S.sold=Math.max(S.sold||0,3);S.fateDay=S.day;S.visited=st>0||false;
@@ -3688,7 +3689,7 @@ function goal(){
   if(!S.shard)return {id:'g7',t:`低語森林｜已完成 ${best}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''};
   if(!f[3])return {id:'g8',t:'帶琉璃碎片回小屋，修好架上的香水瓶',cat:''};
   if(!S.secret){
-    if(formPot)return {id:'g10',t:'喝下變身藥，回低語森林第 7 關找隱藏路',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
+    if(formPot)return {id:'g10',t:'帶著變身藥進低語森林（進門時喝下），去第 7 關找隱藏路',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
     const need=(POTIONS.catform&&POTIONS.catform.need)||['cat','kaku'];
     for(const k of need){const st=matStep(k);if(st)return st}
     return {id:'g9',t:`到實驗桌，用${need.map(k=>PLANTS[k].n).join('和')}調製變身藥`,b:'lab',cat:''};
