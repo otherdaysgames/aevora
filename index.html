@@ -637,7 +637,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .diary .dsec{padding:9px 0 8px;border-top:1px solid #e8dcc4;opacity:0;animation:ink .6s forwards}
 .diary .dsec:first-of-type{border-top:0;padding-top:2px}
 .diary .dst{display:flex;align-items:center;gap:6px;font:600 12.5px/1.5 system-ui;color:#8a6a4a;margin-bottom:3px}
-.diary .dsi{width:20px;height:20px;border-radius:50%;background:#efe3cc;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.diary .dsi img{width:86%;height:86%;object-fit:contain}.diary .dsi{width:20px;height:20px;border-radius:50%;background:#efe3cc;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
 .diary .dsec p{margin:0;font-size:15px}
 .diary .dsec p.dq{color:#7b5f86;font-size:14px;margin-top:2px}
 .diary .dcrop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 6px}
@@ -1249,7 +1249,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.65.92'};
+const BUILD={devAllowed:true,ver:'v0.65.93'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
@@ -3015,7 +3015,7 @@ function diaryCorner(sn){
 function openDiary(d){
   let i=0;const dl=()=>`style="animation-delay:${(.15+(i++)*.14).toFixed(2)}s"`;
   const sec=d.sec.map(x=>{
-    let h=`<div class="dsec" ${dl()}><div class="dst"><span class="dsi">${x.ic}</span>${x.t}</div>`;
+    let h=`<div class="dsec" ${dl()}><div class="dst"><span class="dsi">${USE_ART&&DSI_ART[x.ic]?`<img src="assets/${DSI_ART[x.ic]}.webp" alt="">`:x.ic}</span>${x.t}</div>`;
     if(x.crops)h+=`<div class="dcrop">${x.crops.map(([k,c])=>`<div>${plantIcon(k,34)}<b>${PL(k)?PL(k).n:k}</b><i>×${c}</i></div>`).join('')}</div>`;
     if(x.pre)h+=`<p>${x.pre}</p>`;
     if(x.gift)h+=`<div class="dgift">${plantIcon(x.gift,30)}<span>獲得：${PLANTS[x.gift]?PLANTS[x.gift].n:x.gift}種子 ×1</span></div>`;
@@ -6607,6 +6607,7 @@ function openCatPath(k){const P=CATLV.path[k],l=cstLv(k),N=cstNeed(k);
 function catAuto(ctx){if(!S.catUnl||tvAct())return;if(ctx==='home')frTick();S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
   const cn=catNm(),L={garden:[`${cn}跑去聞花，然後在花圃旁邊趴下來了。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'peek'],rain:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
   if(!L||Math.random()>(ctx==='home'?1:.5))return;S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
+const DSI_ART={'☀️':'ui_sun','🌱':'garden_sprout','🐾':'ui_paw','🔔':'ui_door','🏘️':'ui_map','✉️':'ui_letter','✨':'ui_fate'};
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
 function catLabHint(){if(cstLv('magic')<3||!sel.length)return '';const sc=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl)).map(m=>{const b=brewResult(sel,m);if(b.res.fail)return [m,0];return [m,qScore(b.vec,m,b.id,sel,qCtx()).score]}).sort((a,b)=>b[1]-a[1]);
   return sc[0]&&sc[0][0]!==meth?`<p class="sub cathint">🐱 ${catNm()}小聲說：「這些材料……用${METHODS[sc[0][0]].n}好像會比較好。」</p>`:''}
