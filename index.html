@@ -61,7 +61,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .pinkic{font-style:normal;filter:hue-rotate(300deg) saturate(1.6)}
 .cgres{text-align:center}.cgres h2{margin:2px 0 6px}.cgresart{height:150px;display:flex;justify-content:center;align-items:flex-end}.cgresart img{height:100%;filter:drop-shadow(0 4px 6px #0002)}
 .cgev{display:flex;gap:10px;align-items:center;text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid var(--gold);animation:cgin .4s}.cgev>span{font-size:30px;flex:none;width:68px;display:flex;justify-content:center;align-items:center}.cgev>span img{max-width:68px;max-height:56px;width:auto;height:auto!important;object-fit:contain}.cgev>div{min-width:0;flex:1}.cgev small{display:block;color:var(--soft);font-size:12px;line-height:1.5}
-.cggot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cggot span{display:flex;flex-direction:column;align-items:center;font-size:24px;min-width:52px}.cggot small{font-size:11px;color:var(--soft)}
+.cggot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:flex-start}.cggot span{display:flex;flex-direction:column;align-items:center;font-size:24px;min-width:52px}.cggot .cgi{height:42px;display:flex;align-items:center;justify-content:center;font-weight:normal;line-height:1}.cggot .cgi .fic{margin:0 auto;max-height:42px}.cggot .cgi .cgpaw{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}.cggot small{font-size:11px;color:var(--soft)}
 .token .tknum{position:absolute;right:-4px;top:-6px;background:var(--gold);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .rm.hint{outline:4px solid #ffe27a;outline-offset:2px}.rm.hint::after{content:'✦';position:absolute;top:-6px;right:-2px;color:#ffd84a;font-size:18px}
 
@@ -1550,7 +1550,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.74'};
+const BUILD={devAllowed:true,ver:'v0.66.75'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6501,7 +6501,7 @@ function cgFinish(tier,rw,got,line){RULESNOW=null;
   openSheet(`<div class="cgres"><div class="dh">CAT ENCOUNTER</div><h2>${encIc(e)} ${CG.tiers[tier]}</h2>
   <div class="cgresart"><img src="${ART.cat[pose]}" alt=""></div><p class="tvsay">${line||CG.tierSay[tier]}</p></div>
   ${evHtml}
-  ${got&&got.length?`<p class="sub" style="margin:8px 0 2px">這次的收穫</p><div class="cggot">${got.map(g=>`<span title="${g.n}">${g.ic}<small>${g.n}</small></span>`).join('')}</div>`:''}
+  ${got&&got.length?`<p class="sub" style="margin:8px 0 2px">這次的收穫</p><div class="cggot">${got.map(g=>`<span title="${g.n}"><b class="cgi">${g.ic}</b><small>${g.n}</small></span>`).join('')}</div>`:''}
   ${lootHtml(rw)}
   <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點。<br>${tvPrepLine()}</p>
   <div class="row" style="margin-top:12px">${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
@@ -7017,7 +7017,7 @@ function cgRoof(k){
     if(walkN)got.push({n:`乘雲 ×${walkN}`,ic:USE_ART?`<i class="fic rfsic" style="${RFSP(1,1)}"></i>`:'✨'});
     if(NT.n)got.push({n:NT.n,ic:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙'});
     if(newPC)got.push({n:'限定明信片（點我看）',ic:`<img class="fic" src="assets/pc_roof_moon.webp" alt="" style="height:2.2em;cursor:pointer" onclick="openCard('roof_moon')">`});
-    if(falls)got.push({n:`爬回屋頂 ×${falls}`,ic:'🐾'});if(inR)got.push({n:'走到月光屋脊（星星 ×2、月蘿蔔 +1）',ic:'🌙'});
+    if(falls)got.push({n:`爬回屋頂 ×${falls}`,ic:USE_ART?'<img class="cgpaw" src="assets/ui_paw.webp" alt="">':'🐾'});if(inR)got.push({n:'走到月光屋脊（星星 ×2、月蘿蔔 +1）',ic:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙'});
     cgFinish(tier,rw,got,stars?null:'「一顆也沒撿到……不過月亮很圓。」');
     if(newPC)setTimeout(()=>pcPop('roof_moon'),500);
   }
