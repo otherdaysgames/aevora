@@ -435,6 +435,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 :root{color-scheme:light;--bg:#e6d7bc;--night:#f3e9d6;--mist:#8a6a4c;--glass:#3f8793;--gold:#B07A32;--warm:#3f2e22;--ink:#3f2e22;--soft:#6b5440;--card:#fbf6ec;--line:#d6bf9a;--btn:#E2B46C;--wood:#5a3f2c;--wood2:#3a281b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],input *,textarea *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{background:radial-gradient(120% 80% at 50% 0%,#f6eedd 0%,var(--bg) 60%);color:var(--ink);font:16px/1.6 "Iansui","LXGW WenKai TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--night);box-shadow:0 0 60px #0008;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -1288,7 +1289,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.0'};
+const BUILD={devAllowed:true,ver:'v0.66.1'};
 /* iPhone：連點不要放大畫面（小遊戲常常會連點） */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});{let lt=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lt<350&&e.target.closest&&e.target.closest('.cgstage,.float,.holdzone'))e.preventDefault();lt=t},{passive:false})}
 const DEV=BUILD.devAllowed&&(()=>{try{return localStorage.getItem('aevora-mode')==='dev'}catch(e){return false}})();
