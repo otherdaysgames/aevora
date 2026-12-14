@@ -261,12 +261,17 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bigcard.fr .bcimg{width:200px;height:200px;background:none}.bigcard.fr .bcimg img{max-width:200px;max-height:200px;border-radius:14px}
 .catp .cbody .wit img,.catp .cbody div.item:not(.fr) img{cursor:zoom-in}
 .acts .act.pulse{position:relative}.acts .act.pulse::after{content:'';position:absolute;inset:-3px;border-radius:16px;box-shadow:0 0 0 2px #f3cf7a,0 0 14px 3px #f3d48a;animation:gring 1.6s ease-in-out infinite;pointer-events:none}
-@keyframes gring{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes gring{0%,100%{opacity:.35}50%{opacity:1}}
 .gglow{animation:ggl 1.6s ease-in-out infinite!important}
-@keyframes ggl{0%,100%{filter:drop-shadow(0 0 2px #ffe08a66) drop-shadow(0 0 0 #ffd97a00) brightness(1)}50%{filter:drop-shadow(0 0 4px #fff3c4) drop-shadow(0 0 14px #ffd36b) brightness(1.12)}}
-.wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cf99,#ffd97a55 55%,#ffd97a00);box-shadow:0 0 0 2px #ffe08a88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes ggl{0%,100%{filter:drop-shadow(0 0 3px #ffe08a99) drop-shadow(0 0 4px #f6c24f44) brightness(1)}50%{filter:drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 20px #f6c24f) brightness(1.15)}}
+.gglowE{animation:gring 1.4s ease-in-out infinite}.gglowR{opacity:.9}
+.hot.gbob{transform-box:fill-box;transform-origin:50% 60%;animation:gbob 1.4s ease-in-out infinite}
+@keyframes gbob{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.acts .act.pulse{animation:gbob 1.4s ease-in-out infinite!important;z-index:2}
+.acts .act.pulse::after{inset:-5px!important;box-shadow:0 0 0 3px #f2b93b,0 0 22px 8px #ffd36bcc!important;animation:gring 1.4s ease-in-out infinite!important}
+.wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cfcc,#ffd97a88 55%,#ffd97a00);box-shadow:0 0 0 3px #f2b93bcc,0 0 18px 4px #ffd36b88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
 .wart.gglow{position:absolute}
-@media (prefers-reduced-motion:reduce){.gglow,.acts .act.pulse::after{animation:none!important}.gglow{filter:drop-shadow(0 0 6px #ffd97a)}}
+@media (prefers-reduced-motion:reduce){.gglow,.gglowE,.hot.gbob,.acts .act.pulse,.acts .act.pulse::after{animation:none!important}.gglow{filter:drop-shadow(0 0 6px #ffd97a)}}
 .bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
 .frbtn{background:none;border:0;padding:0;cursor:pointer;font-size:30px}
@@ -1397,7 +1402,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.50'};
+const BUILD={devAllowed:true,ver:'v0.66.51'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1899,7 +1904,12 @@ try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(scene
 /* 新手引導：下一步要點的地方會輕輕發光（第一章期間） */
 const guideOn=()=>{try{return goal().id!=='g12'}catch(e){return false}};
 const GOALHOT={g1:'book',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
-function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(e)e.classList.add('gglow')}
+function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(!e||e.querySelector('.gglowE'))return;
+  // iPhone Safari 不支援 SVG 元素上的 CSS filter，所以畫一圈真的光暈在物件後面
+  const svg=e.ownerSVGElement,NS='http://www.w3.org/2000/svg';if(!svg)return;let bb;try{bb=e.getBBox()}catch(x){return}if(!bb.width)return;
+  if(!svg.querySelector('#gglowG')){const d=document.createElementNS(NS,'defs');d.innerHTML='<radialGradient id="gglowG"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset=".35" stop-color="#ffe38a" stop-opacity=".9"/><stop offset=".7" stop-color="#f6c24f" stop-opacity=".45"/><stop offset="1" stop-color="#f6c24f" stop-opacity="0"/></radialGradient>';svg.insertBefore(d,svg.firstChild)}
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','gglowE');g.style.pointerEvents='none';const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,r=Math.max(bb.width,bb.height)*1.15;
+  g.innerHTML=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.9}" fill="url(#gglowG)"/><ellipse class="gglowR" cx="${cx}" cy="${cy}" rx="${r*.62}" ry="${r*.56}" fill="none" stroke="#f2b93b" stroke-width="3"/>`;e.insertBefore(g,e.firstChild);e.classList.add('gbob')}
 function gardenGuide(){if(!guideOn()&&S.day>5)return;const ms=[...$('panel').querySelectorAll('.mound')];if(!ms.length)return;const P=m=>S.plots[+m.dataset.i];
   let t=ms.filter(m=>{const p=P(m);return p&&p.age>=1});if(!t.length)t=ms.filter(m=>{const p=P(m);return p&&p.age<1&&!p.w});
   if(!t.length&&Object.values(S.seeds).some(n=>n>0)){const e=ms.find(m=>!P(m));if(e)t=[e];if(e&&!gSeed){const tl=$('tools');if(tl)tl.classList.add('gglow')}}
@@ -1935,8 +1945,8 @@ function hot(h){
   }else if(h==='cards'){
     if(f[2]){openFate();return}
     if(!f[1]){say('','一副散落的牌，數一數，少了一張。');return}
-    if(S.sold>=3){say('白貓','「牌好像想回家了。」');fix(2)}
-    else say('白貓',`「這副牌只回應被需要的人。先幫鎮上的人解決 3 個煩惱吧。」（${S.sold}/3）`);
+    if(S.sold>=TUTN){say('白貓','「牌好像想回家了。」');fix(2)}
+    else say('白貓',`「這副牌只回應被需要的人。先幫鎮上的人解決 2 個煩惱吧。」（${S.sold}/2）`);
   }else if(h==='bottle'){
     if(f[3]){say('','琉璃香水瓶在架上閃著光。裡面好像還留著一點點香氣。');if(USE_ART)openSlotPick('shelf');return}
     if(S.shard){say('白貓','「把碎片放回去……小心，別割到手。」');fix(3);return}
@@ -1955,7 +1965,7 @@ function hot(h){
       !f[0]&&'「桌上那本書，你打算一直看著它嗎？」',
       f[0]&&!S.brewed&&'「實驗沒有對錯，只有結果。去試試吧。」',
       f[0]&&S.brewed&&!f[1]&&'「窗邊那盆植物，好像很渴。」',
-      f[1]&&!f[2]&&`「客人上門時，仔細聽他們的煩惱。」（已幫助 ${S.sold}/3）`,
+      f[1]&&!f[2]&&`「客人上門時，仔細聽他們的煩惱。」（已幫助 ${S.sold}/2）`,
       '「別摸我的尾巴。……好吧，摸一下。」','「今天的雨聲，很適合睡午覺。」','「我沒有在看你。我在看窗外。」'
     ].filter(Boolean);
     say('白貓',pick(lines.slice(0,2)));render();
@@ -2501,13 +2511,25 @@ function showInfo(i,back){const e=S.show[i];if(!e)return;const [id,st]=e.key.spl
   $('sx').onclick=()=>openShowcase(back);$('stake').onclick=()=>{showTake(i);openShowcase(back)}}
 
 /* ---------- 客人 ---------- */
+/* 新手兩位客人（user 12-14）：第 1 位瑪莉奶奶＝跟著提示做安眠藥水，第 2 位森林獵人＝自己試著做；第一天就能做完，不受每日上限 */
+const TUTCUST=['瑪莉奶奶','森林獵人'],TUTN=2;
+const tutOn=()=>!S.fixed[2]&&(S.sold||0)<TUTN;
+/* 每日一般客人上限，跟著魔藥學成長：Lv1–2 一位、Lv3 兩位、Lv4 以上三位。舊存檔保留原本的數量，不會變少 */
+const CUSTCAP={lv:[0,1,1,2,3,3,3,3,3,3,3],easy:['sleep','energy','salve']};
+function custCap(){if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;return Math.max(CUSTCAP.lv[Math.min(10,skLv('alc'))]||1,S.custCap0||0)}
+function tutTopUp(){const c=TUTCUST[S.sold||0],need=c==='瑪莉奶奶'?{moon:1,cloud:1}:{cat:2};let got=[];
+  for(const k in need)if((S.inv[k]||0)<need[k]){S.inv[k]=need[k];got.push(PLANTS[k].n)}
+  if(got.length)setTimeout(()=>toast(`${c}順手帶來了${got.join('和')}`),600)}
 function todaysCustomers(){
+  if(tutOn()){S.cust=TUTCUST.slice(S.sold||0);S.custDay=S.day;return S.cust}
   if(S.custDay!==S.day){
-    let n=S.lv>=7?3:2;if(fx('hermit'))n=1;
+    let n=custCap();if(fx('hermit'))n=1;
     const pool=CUST.slice();const list=[];
-    for(let i=0;i<n;i++)list.push(pool.splice(rnd(pool.length),1)[0].n);
+    // 每天第一位一定是簡單的委託（就算是魔藥大師，也可以只是順手調一瓶）
+    {const ez=pool.filter(c=>CUSTCAP.easy.includes(c.want));const f=pick(ez);pool.splice(pool.indexOf(f),1);list.push(f.n)}
+    for(let i=1;i<n;i++)list.push(pool.splice(rnd(pool.length),1)[0].n);
     if(fx('wheel'))list.push('無名旅人');
-    if(S.brewed>=COMBOCFG.minBrew&&S.fixed[2]&&Math.random()<COMBOCFG.chance)list.splice(rnd(list.length+1),0,pick(COMBO).n);
+    if(n>=2&&S.brewed>=COMBOCFG.minBrew&&S.fixed[2]&&Math.random()<COMBOCFG.chance)list.splice(1+rnd(list.length),0,pick(COMBO).n);
     const myk=Object.keys(S.my||{});if(skLv('alc')>=5&&myk.length&&Math.random()<SKILL.myCust){S.myWant=pick(myk);list.push('常客')}
     S.cust=list;S.custDay=S.day;
   }
@@ -2520,11 +2542,12 @@ function custFit(c,key){const [id]=key.split(':');const pa=potAttrs(id),cmb=c.wa
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&(cNear||(wk&&fd&&fd.top===wk[0]));return right?'right':near?'near':''}
 function custReq(c){if(c.want==='combo')return [c.main,c.sub];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
 function reqChips(c){const r=custReq(c);return r?`<div class="reqc"><span>${asym(r[0],18)}<b>${ATTR[r[0]]}</b><small>主屬性</small></span>${r[1]?`<span>${asym(r[1],18)}<b>${ATTR[r[1]]}</b><small>副屬性</small></span>`:''}</div>`:''}
-function custHint(c){const wp=POTIONS[c.want];return c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
+function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，火候選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '這次你自己試試看。要以「療癒」為主……貓尾香草多放一點？火候別選會讓別的味道蓋過療癒的那種。';return c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'他什麼都收。給他一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
 function openDoor(){
   if(!S.fixed[0]){say('白貓','「先別急著開店，你連一瓶魔藥都還沒有。」');return}
   const list=doorList();
   if(!list.length){openSheet(`<h2>門口</h2><p>今天的客人都來過了。明天再說吧。</p><button class="btn ghost" onclick="window.__close()">關門</button>`);return}
+  if(tutOn())tutTopUp();
   const who=list[0],c=custOf(who),cn=catNm();
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
   const all=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!FUNPOT[k.split(':')[0]]&&!(POTIONS[k.split(':')[0]]||{}).form&&!(POTIONS[k.split(':')[0]]||{}).ae);
@@ -2547,7 +2570,7 @@ function openDoor(){
   $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pickK=b.dataset.pk;$('panel').querySelectorAll('.dpot').forEach(x=>x.classList.toggle('on',x===b));const g=$('dgive');g.disabled=false;g.textContent=`交付${potName(pickK)}`});
   {const g=$('dgive');if(g)g.onclick=()=>{if(pickK)give(c,pickK)}}
   $('panel').querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>giftPot(c,b.dataset.gift));
-  $('sorry').onclick=()=>{S.cust.shift();S.labFor=null;passTime(10);save();closeSheet();say(c.n,'「沒關係，下次再來。」')};
+  $('sorry').onclick=()=>{if(!tutOn())S.cust.shift();S.labFor=null;passTime(10);save();closeSheet();say(c.n,'「沒關係，下次再來。」')};
 }
 /* 實驗桌上方：正在等的客人需求 */
 function labReqHTML(){if(!S.labFor)return '';const l=doorList();if(!l.length||l[0]!==S.labFor){S.labFor=null;return ''}const c=custOf(S.labFor);
@@ -2576,7 +2599,7 @@ function give(c,key){
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
   gainExp(12);save();closeSheet();
   if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
-  if(S.fixed[1]&&!S.fixed[2]&&S.sold>=3)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
+  if(S.fixed[1]&&!S.fixed[2]&&S.sold>=TUTN)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
 }
 
 /* ---------- 花園 ---------- */
@@ -3523,7 +3546,7 @@ function openProfile(){
 /* 測試頁（claude.ai artifact）專用：跳到第一章各段落。正式網址（GitHub Pages / itch）不顯示。 */
 const TESTHOST=!/github\.io$|itch\.io$|itch\.zone$|hwcdn\.net$/.test(location.hostname);
 const CH1JUMP=[
-  ['① 準備第一次進森林','書、植物、3 位客人、命運牌都完成了',0],
+  ['① 準備第一次進森林','書、植物、2 位客人、命運牌都完成了',0],
   ['② 第 3 關前','看第 3 關過關後的白貓台詞',2],
   ['③ 第 7 關前','看岔路上「還有一條小路」的台詞',6],
   ['④ 第 10 關前','看長老劇情、結尾字卡、拿碎片',9],
@@ -3709,9 +3732,9 @@ function goal(){
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
-  if(!f[2]&&S.sold<3){
-    if(todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 3 位客人解決煩惱（${S.sold}/3）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
-    return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/3）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
+  if(!f[2]&&S.sold<TUTN){
+    if(todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
+    return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
   }
   if(!f[2])return {id:'g5',t:'翻開桌上的命運牌',cat:'「先歇一下吧。那盒牌裡還有一個空位，你想看看剩下的牌嗎？」'};
   const rest=!aeInf()&&S.energy<1&&!S.run;
@@ -5883,6 +5906,7 @@ function catInit(){
   firstsInit();dgInit();skInit();catAway();
   if(DEV&&!S.devInit){S.devInit=1;S.gold=Math.max(S.gold||0,DEVCFG.gold);S.encTix=(S.encTix||0)+DEVCFG.tix;S.devInf=true}
   if(DEV&&!S.devInit2){S.devInit2=1;S.encTix=Math.max(S.encTix||0,DEVCFG.tix)}
+  if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;  // 舊存檔：保留原本每天的客人數
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
