@@ -272,6 +272,8 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cfcc,#ffd97a88 55%,#ffd97a00);box-shadow:0 0 0 3px #f2b93bcc,0 0 18px 4px #ffd36b88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
 .wart.gglow{position:absolute}
 @media (prefers-reduced-motion:reduce){.gglow,.gglowE,.hot.gbob,.acts .act.pulse,.acts .act.pulse::after{animation:none!important}.gglow{filter:drop-shadow(0 0 6px #ffd97a)}}
+.labc.tutm .pvw,.labc.tutm .reqgap{display:none}
+.marys{margin:6px 0 8px;padding:10px 14px;border-radius:14px;background:#fff8e6;border:1px solid #e6cf9a}.marys b{color:#6a4a2a}.marys ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}.marys li.done{color:#7a9a5a}.marys li b{color:#8a5a1e}
 .bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
 .frbtn{background:none;border:0;padding:0;cursor:pointer;font-size:30px}
@@ -1402,7 +1404,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.53'};
+const BUILD={devAllowed:true,ver:'v0.66.54'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1914,7 +1916,10 @@ function gardenGuide(){if(!guideOn()&&S.day>5)return;const ms=[...$('panel').que
   let t=ms.filter(m=>{const p=P(m);return p&&p.age>=1});if(!t.length)t=ms.filter(m=>{const p=P(m);return p&&p.age<1&&!p.w});
   if(!t.length&&Object.values(S.seeds).some(n=>n>0)){const e=ms.find(m=>!P(m));if(e)t=[e];if(e&&!gSeed){const tl=$('tools');if(tl)tl.classList.add('gglow')}}
   t.forEach(m=>m.classList.add('gglow'))}
-function labGuide(){if(!guideOn()||goal().b!=='lab')return;const e=sel.length?$('panel').querySelector('.kettle'):$('jars');if(e)e.classList.add('gglow')}
+function labGuide(){if(tutMary()){const P=$('panel'),q=x=>P.querySelector(x);let e=null;
+    if(!sel.includes('moon'))e=q('[data-p="moon"]');else if(!sel.includes('cloud'))e=q('[data-p="cloud"]');else if(meth!=='moon')e=q('[data-m="moon"]');else e=q('.kettle');
+    if(e){e.classList.add('gglow');if(e.dataset.p&&e.scrollIntoView)setTimeout(()=>e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}),100)}return}
+  if(!guideOn()||goal().b!=='lab')return;const e=sel.length?$('panel').querySelector('.kettle'):$('jars');if(e)e.classList.add('gglow')}
 function bindScene(){
   hLongBind();sceneFit();setTimeout(homeGuide,0);
   $('scene').classList.toggle('hedit',!!window.HEDIT);if(window.HEDIT)setTimeout(hEditBind,0);
@@ -2042,13 +2047,17 @@ function labCatShow(anim){const sc=$('lsc');if(!sc||!USE_ART||sc.querySelector('
   d.innerHTML=`<img src="${anim?'assets/cat_leap.webp':'assets/cat_sit_look.webp'}" alt="">`;sc.appendChild(d);
   if(anim)setTimeout(()=>{d.classList.remove('jump');d.classList.add('land');const i=d.querySelector('img');if(i)i.src='assets/cat_sit_look.webp'},650)}
 function openLab(){labCat=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>catAuto('lab'),700)}
+/* 第一位客人：在實驗桌上直接一步一步提示（不用記） */
+function marySteps(){const has=k=>sel.includes(k),ok1=has('moon'),ok2=has('cloud'),ok3=meth==='moon';
+  const st=(d,t)=>`<li class="${d?'done':''}">${d?'✓':'○'} ${t}</li>`;
+  return `<div class="marys"><b>瑪莉奶奶的安眠藥水</b><ol>${st(ok1,'放 <b>月蘿蔔</b>')}${st(ok2,'放 <b>雲高麗</b>')}${st(ok3,'火候選 <b>月光冷萃</b>')}${st(false,'點鍋子 <b>攪拌 3 下</b>')}</ol></div>`}
 function drawLab(){
   const cnt=k=>sel.filter(x=>x===k).length,full=sel.length>=maxSlots();
   const ready=sel.length>0;
   const aL=skLv('alc'),pv=sel.length?brewVec(sel,meth):null;
-  openSheet(`<div class="labc"><div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" id="tonote"><img class="uism" src="assets/ui_note.webp" alt=""> 筆記</button><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
-  ${skBar('alc')}${labReqHTML()}
-  ${S.brewed<2?`<p class="sub labtip">${ready?`選好火候，<b>點鍋子攪拌 3 下</b>就會煉成。`:`沒有標準答案，任何組合都會煉出東西。`}</p>`:''}
+  openSheet(`<div class="labc ${tutMary()?'tutm':''}"><div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" id="tonote"><img class="uism" src="assets/ui_note.webp" alt=""> 筆記</button><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
+  ${tutMary()?marySteps():skBar('alc')+labReqHTML()}
+  ${!tutMary()&&S.brewed<2?`<p class="sub labtip">${ready?`選好火候，<b>點鍋子攪拌 3 下</b>就會煉成。`:`沒有標準答案，任何組合都會煉出東西。`}</p>`:''}
   <div class="labscene m-${meth} ${USE_ART?'art':''}" id="lsc"><i class="shelfl"></i><i class="shelfr"></i>
     <div class="stirhint go ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):'👆 點鍋子攪拌 3 下'):`👇 點下面的材料丟進鍋子（最多 ${maxSlots()} 份）`}</div>
     <span class="potn">${sel.length} / ${maxSlots()}</span>${ready?'<button class="labclr" id="clr">倒掉</button>':''}
@@ -2514,6 +2523,7 @@ function showInfo(i,back){const e=S.show[i];if(!e)return;const [id,st]=e.key.spl
 /* 新手兩位客人（user 12-14）：第 1 位瑪莉奶奶＝跟著提示做安眠藥水，第 2 位森林獵人＝自己試著做；第一天就能做完，不受每日上限 */
 const TUTCUST=['瑪莉奶奶','森林獵人'],TUTN=2;
 const tutOn=()=>!S.fixed[2]&&(S.sold||0)<TUTN;
+const tutMary=()=>tutOn()&&!(S.sold||0)&&S.fixed[1]&&(S.plots||[]).some(p=>p)||tutOn()&&!(S.sold||0)&&S.labFor==='瑪莉奶奶';
 // 練習客人很寬鬆：只要魔藥裡有「療癒」就收下（不看星等、不看主副）
 const tutHeal=(c,id)=>tutOn()&&c&&c.n==='森林獵人'&&potAttrs(id).includes('heal');
 /* 每日一般客人上限，跟著魔藥學成長：Lv1–2 一位、Lv3 兩位、Lv4 以上三位。舊存檔保留原本的數量，不會變少 */
@@ -2557,17 +2567,18 @@ function openDoor(){
   const rec=all.filter(([k])=>custFit(c,k)==='right').sort(ord),oth=all.filter(([k])=>custFit(c,k)!=='right').sort((x,y)=>(custFit(c,y[0])==='near')-(custFit(c,x[0])==='near')||ord(x,y));
   let pickK=rec.length?rec[0][0]:null,showO=!!openDoor.showO;openDoor.showO=false;
   const row=([k,n])=>{const st=+k.split(':')[1],f=custFit(c,k),t=potTier(k);return `<button class="item dpot ${k===pickK?'on':''}" data-pk="${k}">${potIcon(k.split(':')[0],38)}<div class="t"><b>${potName(k)} ×${n}</b>${f==='right'?`<small class="cfit">✓ ${c.want==='combo'?'主副屬性皆符合':c.want==='any'?'都可以':'正是他要的'}</small>`:f==='near'?'<small class="cnear">主屬性對了・謝禮少一點</small>':''}</div><span class="stars">${'★'.repeat(st)}</span></button>`};
-  openSheet(`${repBar()}<h2>${c.n}</h2><p>${line}</p>
-  <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${reqChips(c)}<p>「${custHint(c)}」</p></div>
+  const tm=tutOn();
+  openSheet(`${tm?'':repBar()}<h2>${c.n}</h2><p>${line}</p>
+  <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${tm&&c.n==='瑪莉奶奶'?'':reqChips(c)}<p>「${custHint(c)}」</p></div>
   ${rec.length?`<h3 class="dh">適合這位客人的魔藥 <small>${rec.length} 種符合</small></h3><div class="list">${rec.map(row).join('')}</div>`:
    `<div class="dnone"><b>${cn} 想了一下……</b><p>「你的背包裡好像沒有適合的魔藥。要不要先去做一瓶？」</p><button class="btn" id="tolab">前往實驗桌</button><small>客人會在這裡等你。</small></div>`}
-  ${oth.length?`<button class="dmore" id="dmore">${rec.length?'查看其他魔藥':'查看現有魔藥'}（${oth.length}）<i>▾</i></button><div class="list dother" id="doth" ${showO?'':'hidden'}>${oth.map(row).join('')}</div>`:''}
-  ${giftHTML()}
+  ${oth.length&&!tm?`<button class="dmore" id="dmore">${rec.length?'查看其他魔藥':'查看現有魔藥'}（${oth.length}）<i>▾</i></button><div class="list dother" id="doth" ${showO?'':'hidden'}>${oth.map(row).join('')}</div>`:''}
+  ${tm?'':giftHTML()}
   <div class="dact">${all.length?`<button class="btn" id="dgive" ${pickK?'':'disabled'}>${pickK?`交付${potName(pickK)}`:'先選一瓶魔藥'}</button>`:''}
   <div class="row">${rec.length?'<button class="btn ghost" id="later">先去實驗桌調製</button>':''}<button class="btn ghost" id="sorry">「抱歉，幫不上忙。」</button></div></div>`);
   const toLab=()=>{S.labFor=c.n;closeSheet();openLab()};
   {const l=$('later');if(l)l.onclick=toLab;const t=$('tolab');if(t)t.onclick=toLab}
-  $('repb').onclick=()=>openRep(openDoor);
+  {const rb=$('repb');if(rb)rb.onclick=()=>openRep(openDoor)}
   {const m=$('dmore');if(m)m.onclick=()=>{const o=$('doth');o.hidden=!o.hidden;m.classList.toggle('up',!o.hidden)};if(m&&showO)m.classList.add('up')}
   $('panel').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pickK=b.dataset.pk;$('panel').querySelectorAll('.dpot').forEach(x=>x.classList.toggle('on',x===b));const g=$('dgive');g.disabled=false;g.textContent=`交付${potName(pickK)}`});
   {const g=$('dgive');if(g)g.onclick=()=>{if(pickK)give(c,pickK)}}
