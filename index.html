@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.17'};
+const BUILD={devAllowed:true,ver:'v0.67.18'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2076,11 +2076,14 @@ function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');i
   $('hedreset').onclick=()=>{S.rooms.home.pos={};S.rooms.home.on={};save();render()};
   $('heddone').onclick=()=>{window.HEDIT=false;b.style.display='none';render();openHome('place',back)}}
 /* v0.67.17 使用者：小屋裡 Donut 每個姿勢要一樣大、在家不戴領巾、玩球之後改在地上 → 有領巾的姿勢換成沒領巾的；依姿勢比例算大小，腳底對齊 */
-const CATAR={sit:.992,happy:.847,surprised:.927,annoyed:.982,laugh:.903,paw_up:.797,playful:.922,sit_look:.969,curl:1.17,sleep:1.418,loaf:1.441,lie_smile:1.207,belly:1.338,belly_up:1.403,bow:1.331,eat:1.587,peek:2.439};
-const CATMUL={curl:1.15,sleep:1.3,loaf:1.25,lie_smile:1.2,belly:1.3,belly_up:1.3,bow:1.35,eat:1.3,peek:1.2};
-const CATHOME={pout:'annoyed',stretch:'bow',leap:'playful',sleep_ball:'curl',belly_ball:'belly',reach_up:'paw_up',stand_up:'paw_up',crouch:'loaf',reach:'playful',walk:'sit'};
-function catPlace(c,k){const sill=S.catSill,cx=sill?89:292.5,by=sill?157:268,base=sill?56:49.6,w=base*(CATMUL[k]||1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
-function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;k=CATHOME[k]||k;if(!ART.cat[k]||!CATAR[k])k='sit';catPlace(c,k);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)catPlace(d,S.catSill?'sit':'curl')},ms||1600)}
+const CATAR={sleep_ball2:1.379,belly_ball2:1.934,sit:.992,happy:.847,surprised:.927,annoyed:.982,laugh:.903,paw_up:.797,playful:.922,sit_look:.969,curl:1.17,sleep:1.418,loaf:1.441,lie_smile:1.207,belly:1.338,belly_up:1.403,bow:1.331,eat:1.587,peek:2.439};
+const CATMUL={sleep_ball2:1.45,belly_ball2:1.6,curl:1.15,sleep:1.3,loaf:1.25,lie_smile:1.2,belly:1.3,belly_up:1.3,bow:1.35,eat:1.3,peek:1.2};
+const CATHOME={pout:'annoyed',stretch:'bow',leap:'playful',sleep_ball:'sleep_ball2',belly_ball:'belly_ball2',reach_up:'paw_up',stand_up:'paw_up',crouch:'loaf',reach:'playful',walk:'sit'};
+/* v0.67.18 玩毛線球：跳到地板上（沒領巾的新圖） */const CATFLOOR={sleep_ball2:1,belly_ball2:1};
+/* 兩張圖合成一張 cat_ball2.webp（上：抱球睡 400×290，下：仰躺玩球 400×207），載入後切開 */
+(()=>{const im=new Image();im.onload=()=>{const cut=(y,h)=>{const c=document.createElement('canvas');c.width=400;c.height=h;c.getContext('2d').drawImage(im,0,-y);return c.toDataURL('image/png')};try{ART.cat.sleep_ball2=cut(0,290);ART.cat.belly_ball2=cut(290,207)}catch(e){}};im.src='assets/cat_ball2.webp'})();
+function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:268,base=sill?56:49.6,w=base*(CATMUL[k]||1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
+function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;k=CATHOME[k]||k;if(!ART.cat[k]&&CATFLOOR[k])k=k==='sleep_ball2'?'curl':'playful';if(!ART.cat[k]||!CATAR[k])k='sit';catPlace(c,k);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)catPlace(d,S.catSill?'sit':'curl')},ms||1600)}
 /* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
 function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
   const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h)return;const H=Math.max(280,Math.round(360*h/w));
@@ -7839,8 +7842,8 @@ const TAPSTEP=[null,null,
   [['annoyed','「……你是不是很閒？」'],['annoyed','「我的耳朵不是按鈕。」']],
   [['pout','「哼。」（Donut 把頭轉過去了）'],['pout','「不理你了。」']],
   [['stretch','「……好啦好啦，陪你玩一下。」']],
-  [['playful','「抓到你的手指了！」'],['leap','「嘿！」（Donut 撲向你的手）']],
-  [['sleep_ball','「……Zzz。」（Donut 決定直接睡著）']]];
+  [['playful','「抓到你的手指了！」'],['leap','「嘿！」（Donut 撲向你的手）'],['belly_ball2','（Donut 跳到地板上，抱著毛線球滾來滾去）「這顆球是我的。」']],
+  [['sleep_ball2','「……Zzz。」（Donut 玩累了，抱著毛線球在地板上睡著了）']]];
 const PETSTEP=[null,
   [['happy','「……就一下下喔。」'],['lie_smile','「……嗯，力道還可以。」'],['loaf','「呼嚕……我才沒有呼嚕。」']],
   [['belly','「……左邊一點。對，就是那裡。」'],['laugh','「哈……那裡很癢啦。」']],
