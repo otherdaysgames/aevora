@@ -821,7 +821,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 @keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:99px;font-size:14px;z-index:10;display:none;white-space:nowrap}
 .toast.on{display:block}
-.mem{font-style:normal;color:var(--glass)}.sys{max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}.sys .mem{display:block;text-align:left}
+.mem{font-style:normal;color:var(--glass)}.sys{max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}/* v0.67.49 使用者：朋友來信的圖太大，下面的字和按鈕被切掉 → 圖片限高、按鈕固定在下面 */.sys .frpic{width:auto;max-width:100%;max-height:26vh;object-fit:contain}.sys #sysOk{position:sticky;bottom:-18px;box-shadow:0 -10px 14px #1b2a3a}.sys .mem{display:block;text-align:left}
 .plot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;border-radius:14px;border:1px solid #6b5a3a;background:linear-gradient(#4b3a33,#3a2d29);font-size:14px;text-align:center;padding:6px}
 .plot.ok{border-color:var(--gold)}
 .act.pulse{}
@@ -1573,7 +1573,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.48'};
+const BUILD={devAllowed:true,ver:'v0.67.49'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3235,7 +3235,7 @@ const artIc=(ic,px)=>USE_ART&&SOONIMG[ic]?`<img src="assets/${SOONIMG[ic]}.webp"
 const pawIc=()=>USE_ART&&ART.paw?`<img class="pawic" src="${ART.paw}" alt="貓咪幣">`:'🐾';
 const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${artIc(ic,36)}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
 /* v0.67.47 使用者：商店配樂 v1.1，每間店不同（同一首不重播；離開回到小鎮音樂）。異世界魔藥鋪（還沒開）先預留 shop_potion＝M3 */
-const SHOPMUS={bakery:'shop_general',paw:'shop_general',post:'shop_general',seeds:'shop_seeds',oak:'shop_furn',books:'read',moon:'shop_myst',plaza:'town'};
+/* v0.67.49 使用者選：麵包店＝0114、肉球雜貨鋪＝0067、郵局＝0014 */const SHOPMUS={bakery:'shop_bakery',paw:'shop_paw',post:'shop_post',seeds:'shop_seeds',oak:'shop_furn',books:'read',moon:'shop_myst',plaza:'town'};
 function openShop(k,keepSay){if(window.MUSIC&&SHOPMUS[k])MUSIC.hint=SHOPMUS[k];townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
   if(k==='bakery'){if(!openBakery.on){track('bakery');fst('bakery')}openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
     const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily;
@@ -3875,7 +3875,7 @@ const MUSIC={
     pizz:{n:'撥弦小品',bpm:100,beats:8,prog:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],scale:[0,2,3,5,7,9,10],root:62,mel:'pizz',dens:.55,oct:[69,86],pad:0,bass:'pluck',hold:1,bounce:1,swing:.1},
     kalimba:{n:'拇指琴午後',bpm:88,beats:8,prog:[[53,57,60],[55,58,62],[50,53,57],[48,52,55]],scale:[0,2,4,7,9],root:65,mel:'kal',dens:.42,oct:[72,89],pad:0,bass:'soft',hold:1,arp:1,swing:.12},
   },
-  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],forest_brew:['森林・魔藥推理','swing'],forest_mush:['森林・蘑菇與青蛙的關卡','march'],forest_kaku1:['森林・第一次遇見角角菇獸','pizz'],forest_kaku:['森林・餵角角菇獸','pizz'],shop_general:['小鎮・麵包店／雜貨鋪／郵局','swing'],shop_seeds:['小鎮・種子屋','swing'],shop_furn:['小鎮・橡木工坊','swing'],shop_myst:['小鎮・月影奇物店','swing'],shop_potion:['異世界魔藥鋪（預留）','swing'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],forest_brew:['森林・魔藥推理','swing'],forest_mush:['森林・蘑菇與青蛙的關卡','march'],forest_kaku1:['森林・第一次遇見角角菇獸','pizz'],forest_kaku:['森林・餵角角菇獸','pizz'],shop_general:['小鎮・一般商店（預留）','swing'],shop_bakery:['小鎮・麵包店','swing'],shop_paw:['小鎮・肉球雜貨鋪','swing'],shop_post:['小鎮・風信郵局','swing'],shop_seeds:['小鎮・種子屋','swing'],shop_furn:['小鎮・橡木工坊','swing'],shop_myst:['小鎮・月影奇物店','swing'],shop_potion:['異世界魔藥鋪（預留）','swing'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
   hint:null,preview:null,
   styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
@@ -3988,6 +3988,9 @@ const AUD={
     /* こんとどぅふぇ（Conte de Fées）HiLi-ひぃ-：官方允許免費商業遊戲使用、剪輯、循環；v0.67.15 整首播完停 0.5 秒再從頭 */
     HILI_0083:{g:0.19,src:'audio/bgm_hili_0083_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'妖精たちの演奏会 — HiLi-ひぃ-（こんとどぅふぇ）'},
     HILI_0102:{g:0.14,src:'audio/bgm_hili_0102_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'はるのようせい — HiLi-ひぃ-（こんとどぅふぇ）'},
+    HILI_0114:{g:0.162,src:'audio/bgm_hili_0114_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'ティンクルハロータウン 0114 — HiLi-ひぃ-（こんとどぅふぇ）（麵包店）'},
+    HILI_0067:{g:0.427,src:'audio/bgm_hili_0067_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'やっちゃた！ 0067 — HiLi-ひぃ-（こんとどぅふぇ）（肉球雜貨鋪）'},
+    HILI_0014:{g:1.3,src:'audio/bgm_hili_0014_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'風の道 0014 — HiLi-ひぃ-（こんとどぅふぇ）（風信郵局）'},
     HILI_0080:{g:0.37,src:'audio/bgm_hili_0080_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'前往妖精居住的地方 0080 — HiLi-ひぃ-（こんとどぅふぇ）（M2，暫時保留給之後的小遊戲）'},
     /* v0.67.46 使用者：角角菇獸／蘑菇音樂（M3 蘑菇的秘密聚會＝蘑菇小遊戲；M4 森林裡的小傢伙＝第一次遇見角角菇獸；M5 今天吃什麼？＝餵角角菇獸）。使用者原創（Other Days），檔案尾端的安靜剪到 0.4 秒 */
     MUSH_M3:{g:0.2,src:'audio/bgm_mush_m3_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'M3 蘑菇的秘密聚會'},
@@ -4015,9 +4018,9 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',forest_brew:'shop',forest_mush:'fmush',forest_kaku1:'fkaku1',forest_kaku:'fkaku',shop_general:'sgen',shop_seeds:'sseed',shop_furn:'sfurn',shop_myst:'smyst',shop_potion:'spot',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',forest_brew:'shop',forest_mush:'fmush',forest_kaku1:'fkaku1',forest_kaku:'fkaku',shop_general:'sgen',shop_bakery:'sbake',shop_paw:'spaw',shop_post:'spost',shop_seeds:'sseed',shop_furn:'sfurn',shop_myst:'smyst',shop_potion:'spot',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
   pools:{
-    title:()=>'CH01_01',fboss:()=>'HILI_0083',fmush:()=>AUD.has('MUSH_M3')?'MUSH_M3':'HILI_0083',fkaku1:()=>AUD.has('KAKU_M4')?'KAKU_M4':AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',sgen:()=>'HILI_0083',sseed:()=>'HILI_0080',sfurn:()=>'LIFE_WARM',smyst:()=>'KAKU_M4',spot:()=>'MUSH_M3',fkaku:()=>AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    title:()=>'CH01_01',fboss:()=>'HILI_0083',fmush:()=>AUD.has('MUSH_M3')?'MUSH_M3':'HILI_0083',fkaku1:()=>AUD.has('KAKU_M4')?'KAKU_M4':AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',sgen:()=>'HILI_0083',sbake:()=>'HILI_0114',spaw:()=>'HILI_0067',spost:()=>'HILI_0014',sseed:()=>'HILI_0080',sfurn:()=>'LIFE_WARM',smyst:()=>'KAKU_M4',spot:()=>'MUSH_M3',fkaku:()=>AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
     /* v0.67.14 使用者：小屋＝Amberlight 從頭約 29 秒循環（取代 Pale Warmth）；開場進屋＋教學期間仍是「醒來的地方」 */
@@ -7716,7 +7719,7 @@ function frTrip(a){if(cstLv('social')<2)return '';const k=Object.keys(FRIENDS).f
 /* 來信（隔天送到）＋朋友來窗邊拜訪（每個遊戲日最多一次） */
 function frTick(){if(!S.fr||tvAway()&&!tvBack())return;let ch=0;
   for(const [k,r] of Object.entries(S.fr))for(const m of r.mail||[])if(!m.read&&S.day>=m.day){m.read=1;ch=1;const F=FRIENDS[k];let gx='';if(m.i===0&&F.lg){S.souv[F.lg]=(S.souv[F.lg]||0)+1;setTimeout(()=>popItems([{ic:itemIc('souv',F.lg),n:F.lg,c:1,d:'放進旅行寶物集了'}],'信封裡的小禮物'),1200);gx=`<p class="sub">信封裡還有一份小禮物：${TREASURE[F.lg].i} ${F.lg}（放進旅行寶物集了）</p>`}
-    sys(`${F.i} ${F.n}寄來了一封信`,`${frPic(F)}<p class="frletter">${F.letters[m.i]}</p>${gx}<p class="sub">信收在白貓的「朋友」分頁。</p>`)}
+    sys(`${F.i} ${F.n}寄來了一封信`,`${frPic(F)}<p class="frletter">${F.letters[m.i]}</p>${gx}<p class="sub">信收在白貓的「朋友」分頁。</p>`,'story')}
   if(S.frVisitD!==S.day){S.frVisitD=S.day;ch=1;const ks=Object.keys(S.fr).filter(k=>frH(k)>=FRCFG.visit);
     if(ks.length&&Math.random()<FRCFG.visitChance){const k=pick(ks),F=FRIENDS[k];S.inv[F.gift]=(S.inv[F.gift]||0)+1;const r0=S.fr[k];r0.visits=(r0.visits||0)+1;
       setTimeout(()=>catBubble(`${F.visit}（留下了 ${PLANTS[F.gift].n} ×1）`,{ic:frIc(F)}),1800)}}
