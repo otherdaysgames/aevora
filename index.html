@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.16'};
+const BUILD={devAllowed:true,ver:'v0.67.17'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2075,7 +2075,12 @@ function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');i
   b.innerHTML=`<span>✋ 按住家具拖到喜歡的位置<small style="display:block;opacity:.75;font-size:11px">花瓶、小物放到小圓桌、書桌或窗台上會自動放穩</small></span><button class="btn ghost sm" id="hedreset">全部還原</button><button class="btn sm" id="heddone">完成</button>`;b.style.display='flex';
   $('hedreset').onclick=()=>{S.rooms.home.pos={};S.rooms.home.on={};save();render()};
   $('heddone').onclick=()=>{window.HEDIT=false;b.style.display='none';render();openHome('place',back)}}
-function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;c.setAttribute('href',ART.cat[k]);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)d.setAttribute('href',S.catSill?ART.cat.sit:ART.cat.curl)},ms||1600)}
+/* v0.67.17 使用者：小屋裡 Donut 每個姿勢要一樣大、在家不戴領巾、玩球之後改在地上 → 有領巾的姿勢換成沒領巾的；依姿勢比例算大小，腳底對齊 */
+const CATAR={sit:.992,happy:.847,surprised:.927,annoyed:.982,laugh:.903,paw_up:.797,playful:.922,sit_look:.969,curl:1.17,sleep:1.418,loaf:1.441,lie_smile:1.207,belly:1.338,belly_up:1.403,bow:1.331,eat:1.587,peek:2.439};
+const CATMUL={curl:1.15,sleep:1.3,loaf:1.25,lie_smile:1.2,belly:1.3,belly_up:1.3,bow:1.35,eat:1.3,peek:1.2};
+const CATHOME={pout:'annoyed',stretch:'bow',leap:'playful',sleep_ball:'curl',belly_ball:'belly',reach_up:'paw_up',stand_up:'paw_up',crouch:'loaf',reach:'playful',walk:'sit'};
+function catPlace(c,k){const sill=S.catSill,cx=sill?89:292.5,by=sill?157:268,base=sill?56:49.6,w=base*(CATMUL[k]||1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
+function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;k=CATHOME[k]||k;if(!ART.cat[k]||!CATAR[k])k='sit';catPlace(c,k);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{const d=document.getElementById('catpic');if(d)catPlace(d,S.catSill?'sit':'curl')},ms||1600)}
 /* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
 function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
   const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h)return;const H=Math.max(280,Math.round(360*h/w));
