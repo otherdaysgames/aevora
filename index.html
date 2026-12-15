@@ -3937,7 +3937,7 @@ const MUSIC={
 };
 
 /* 音樂場景：打開這些畫面時換成對應的音樂（關掉畫面就回到小屋/小鎮的音樂） */
-[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['shop','openDoor',()=>openDoor,f=>openDoor=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['catgame','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
+[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['shop','openDoor',()=>openDoor,f=>openDoor=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],/* v0.67.36 使用者：散步地圖＝春之妖精 → 小遊戲開始前的介紹頁＝Donut 主題曲 → 真正開始玩＝換回春之妖精 */['catgame','encIntro',()=>encIntro,f=>encIntro=f],['walk','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
 window.MUSIC=MUSIC;
 /* v0.67.12 低語森林：依關卡換音樂（使用者：可愛動物用俏皮音樂、挑戰要有緊張感） */
 /* v0.67.15 使用者定版：10F 長老對決＝0083、挑戰關（4F 青蛙、快速反應、孢子）＝0102、可愛動物房間＝0080 */
