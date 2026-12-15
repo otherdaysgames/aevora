@@ -1853,7 +1853,15 @@ img.rkpic{height:auto}
 .rkpic.m-cry{animation:rkshiver 2s ease-in-out infinite}
 .rkpic.m-smile .rkface b{height:12%;top:20%;border-radius:50% 50% 0 0;background:none;border-top:2px solid #4a4a5a}
 .rkpic.m-smile .rkface em{width:30%;height:22%}
-.rkpic.m-smile::after{content:'';position:absolute;left:24%;right:24%;top:56%;height:12%;background:radial-gradient(circle at 15% 50%,#f6b8c8aa 0 18%,transparent 22%),radial-gradient(circle at 85% 50%,#f6b8c8aa 0 18%,transparent 22%)}
+.rkpic.m-smile::after{content:'';position:absolute;left:26%;right:26%;top:55%;height:15%;background:radial-gradient(closest-side,#f4a9bccc,#f6b8c866 55%,#f6b8c800) 0 50%/30% 100% no-repeat,radial-gradient(closest-side,#f4a9bccc,#f6b8c866 55%,#f6b8c800) 100% 50%/30% 100% no-repeat;filter:blur(1.5px)}  /* v0.72.16 圓形、邊緣暈開的水彩腮紅 */
+.rkpic.m-smile .rkface b{height:14%;top:18%;width:20%;border-top-width:2.5px}
+.rkrain.fadeout{animation:rkrain .6s linear infinite,rkrainout 3s ease-out forwards}@keyframes rkrainout{to{opacity:0}}
+.rkstage.leave .rkpic{transition:transform 1s ease-in,opacity 1s;transform:translateY(-40px) scale(.9);opacity:0}
+.rkglim{position:absolute;width:6px;height:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#fff,#bfe6ff 60%,#bfe6ff00);box-shadow:0 0 6px #fff;animation:rkglim 1.2s ease-out both}
+@keyframes rkglim{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateY(10px) scale(1)}}
+.rkmem{position:fixed;left:50%;top:18%;transform:translate(-50%,-6px);z-index:9000;pointer-events:none;background:rgba(251,246,236,.95);border:1px solid var(--ui-gold,#c9a24f);border-radius:14px;padding:12px 18px;text-align:center;box-shadow:0 6px 20px rgba(58,40,27,.18);opacity:0;animation:rkmemin .6s ease-out forwards;transition:opacity .8s,transform .8s;width:max-content;max-width:86vw}
+.rkmem b{display:block;font-size:15px;color:var(--ui-wood,#5a3f2c);font-weight:500;letter-spacing:.04em}.rkmem small{display:block;margin-top:4px;font-size:12px;color:#8a7560}
+.rkmem.out{opacity:0!important;transform:translate(-50%,-14px)}@keyframes rkmemin{to{opacity:1;transform:translate(-50%,0)}}
 @keyframes rktear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0}}
 @keyframes rkshiver{50%{transform:scale(.96) translateY(2px)}}
 .rkstage{position:relative;height:170px;margin:6px 0;border-radius:16px;background:linear-gradient(#9fb4c8,#c9d6e2);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;overflow:hidden}
@@ -2121,7 +2129,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.15'};
+const BUILD={devAllowed:true,ver:'v0.72.16'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6807,7 +6815,7 @@ function roomSky5(){
    不說出 Elara 的名字（只說「她」）。完成後《寫給異世界的詩》多一頁隱藏頁〈雨還記得的歌〉（S.rainSong），原本的詩不動。 */
 const RAINKID5=[
   {t:'雨雲小孩縮成一團，抽抽噎噎地說：「我在找一個會唱歌的人。她以前每次下雨，都會打開小屋的窗戶，對著我唱歌……」'},
-  {t:'雨雲小孩一看到你就不哭了：「窗台上總是趴著一隻白貓，尾巴跟著歌一下、一下地搖……咦，就是你旁邊這隻！」',cat:'「……我才沒有搖尾巴。」'},
+  {t:'雨雲小孩一看到你就不哭了：「窗台上總是趴著一隻白色的貓，尾巴跟著歌聲一下、一下地搖……咦，就是你旁邊這隻！」',cat:'「……我才沒有搖尾巴。」'},
   {t:'雨雲小孩飄得很慢：「有一次，她問我：『天空會不會忘記事情？』我說雲會散掉，可是雨會記得自己落在哪裡。」'},
   {t:'雨雲小孩的聲音變得很小：「後來有一天，小屋的窗戶沒有再打開。我下了好久好久的雨，都沒有人唱歌。」',cat:'（白貓沒有說話，只是往你身邊靠了一點。）'},
   {t:'雨雲小孩忽然亮了起來：「我想起來了！那首歌最後一句還沒有唱完……她說，要留給下一個打開窗戶的人。」<br>它輕輕地哼了一段旋律，雨滴在你身上排成了幾行字。'}];
@@ -6815,7 +6823,10 @@ const RAINKID=RAINKID5[0].t;
 const rkN=()=>S.rainKid!=null?S.rainKid:((S.formSec||{}).rainkid?1:0);
 function rkShow(r){if(r.form!=='cloudform'||!S.rain||rkN()>=5||S.rainKidDay===S.day)return false;
   if(r.rkRoll==null){r.rkRoll=rkN()===0||Math.random()<.6?1:0;save()}return !!r.rkRoll}
-function rkMeet(r){const n=rkN(),L=RAINKID5[n];/* v0.69.4 雨雲小孩：前 4 次《未曾寄出的信》，第 5 次（想起她的歌）＝Elara 的主題《消失的最後一音》 */try{AUD.story(n+1>=5?'DEMO_C':'DEMO_A',{pre:300})}catch(e){}secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
+function rkMeet(r){const n=rkN(),L=RAINKID5[n];
+  /* v0.72.16 使用者：前 4 次不放音樂，只有雨聲、微風，開心時一點清脆的水滴聲；第 5 次（想起她的歌）才放 Elara 的主題《消失的最後一音》 */
+  let tok=0;if(n+1>=5){try{AUD.story('DEMO_C',{pre:300})}catch(e){}}else{try{AUD.init();tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}try{sk5Snd.start()}catch(e){}try{CS.sfx('wind')}catch(e){}}
+  const rkEnd=()=>{try{sk5Snd.stop()}catch(e){}if(tok&&AUD.lock===tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},600)}};secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
   S.mems.push(`（雨雲小孩 ${n+1}/5）`+L.t.replace(/<br>/g,' '));
   const done=n+1>=5;if(done)S.rainSong=S.day;save();
   /* v0.72.2 使用者：雨雲小孩說話時真的出現在畫面上（縮成一團哭／平靜／笑）。美術還沒來之前，用雲團圖＋畫上去的表情代替 */
@@ -6823,9 +6834,13 @@ function rkMeet(r){const n=rkN(),L=RAINKID5[n];/* v0.69.4 雨雲小孩：前 4 �
   openSheet(`<p class="enctag">✧ 雨天的岔路 ✧</p><h2>雨雲小孩</h2><div class="rkstage" id="rkst">${rkPic(m0,150)}<div class="rkrain"></div></div>
     <div class="bosstalk"><span>${rkPic(m0,40)}</span><p class="mem">${L.t}</p></div>${L.cat?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${L.cat}</p></div>`:''}
     <button class="btn storybtn" id="rkok">陪它待一下</button>`);
-  $('rkok').onclick=()=>{$('rkst').innerHTML=rkPic('smile',150)+`<div class="rkrain ${done?'gold':'soft'}"></div>`;
+  $('rkok').onclick=()=>{$('rkst').innerHTML=rkPic('smile',150)+`<div class="rkrain ${done?'gold':'soft fadeout'}"></div>`;if(!done)setTimeout(()=>{try{AUD.play('FL_DEW')}catch(e){}},350);
     $('rkok').insertAdjacentHTML('beforebegin',`<p class="sub" style="text-align:center">${done?'它在你頭頂下了一場亮晶晶的小雨，然後慢慢散成了一道很淡的彩虹。':'它在你身邊下了一場很小的雨，然後開心地飄走了。'}</p>`);
-    $('rkok').textContent='回到岔路';$('rkok').onclick=()=>{sys('✦ 小提示',`${done?'<b>得到《雨還記得的歌》</b>：它已經夾進了《寫給異世界的詩》裡。<br>':''}得到記憶碎片。魔法書裡可以重看。`);roomChoice()}}}
+    $('rkok').textContent='回到岔路';$('rkok').onclick=()=>{const b=$('rkok');if(b.dataset.go)return;b.dataset.go=1;
+      /* 離開時留下一點細小的水珠和微光，雲慢慢飄走 */const st=$('rkst');if(st){st.classList.add('leave');for(let k=0;k<10;k++){const d=document.createElement('i');d.className='rkglim';d.style.left=(30+Math.random()*40)+'%';d.style.top=(30+Math.random()*50)+'%';d.style.animationDelay=(Math.random()*.5)+'s';st.appendChild(d)}}
+      setTimeout(()=>{rkEnd();roomChoice();rkMemToast(done)},900)}}}
+/* v0.72.16 使用者：記憶碎片不跳「小提示」要按知道了；改成淡入淡出的小卡，約 3 秒自己消失 */
+function rkMemToast(done){const e=document.createElement('div');e.className='rkmem';e.innerHTML=`<b>一小段往事，被悄悄記下了。</b><small>${done?'得到《雨還記得的歌》・已夾進《寫給異世界的詩》<br>':''}獲得記憶碎片・可於魔法書中重溫</small>`;document.body.appendChild(e);setTimeout(()=>e.classList.add('out'),done?4200:3000);setTimeout(()=>e.remove(),done?5000:3800)}
 /* 雨雲小孩的樣子：RKART 有圖就用圖（rainkid_cry/calm/smile），沒有就用雲團＋表情 */
 const RKART={};
 const rkPic=(m,w)=>RKART[m]?`<img class="rkpic" src="${RKART[m]}" alt="" style="width:${w}px">`:`<span class="rkpic m-${m}" style="width:${w}px;height:${w*.72}px"><i class="rkbody"></i><i class="rkface"><b></b><b></b><em></em></i></span>`;
