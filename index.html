@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.97'};
+const BUILD={devAllowed:true,ver:'v0.66.98'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3911,9 +3911,10 @@ const AUD={
   lib:{
     /* 外部授權（Aevora_External_Audio_Part1；非 Other Days 原創，署名見設定 → 音樂 → 授權與署名） */
     LIFE_MAIN:{g:0.4,src:'audio/life_main.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth — PeriTune'},
+    LIFE_MAIN_LOOP:{g:0.4,src:'audio/life_main_loop_v1.mp3',cat:'bgm',lp:[0.5,110.059],cyc:[3,4],gap:[6,10],t:'Pale Warmth（11.7–121.7 秒循環段）— PeriTune'},
     LIFE_DAWN:{g:0.62,src:'audio/life_dawn.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 0–40 秒）— PeriTune'},
     LIFE_EVENING:{g:0.68,src:'audio/life_evening.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 90–132 秒）— PeriTune'},
-    LIFE_WINDOW:{g:0.95,src:'audio/life_window.mp3',cat:'bgm',gap:[15,40],t:'Amberlight（節錄 0–60 秒）— Scott Buckley'},
+    LIFE_WINDOW:{g:0.95,src:'audio/life_window.mp3',cat:'bgm',gap:[3,6],t:'Amberlight（節錄 0–60 秒）— Scott Buckley'},
     LIFE_WARM:{g:0.58,src:'audio/life_warm.mp3',cat:'bgm',t:'Amberlight（節錄 105–150 秒）— Scott Buckley（尚未啟用）'},
     LIFE_REST:{g:0.84,src:'audio/life_rest.mp3',cat:'story',t:'Amberlight（節錄 255–282 秒）— Scott Buckley'},
     LIFE_SHOP:{g:0.28,src:'audio/life_shop.mp3',cat:'bgm',passes:2,gap:[15,40],t:'Gentle Brew (official loop) — PeriTune'},
@@ -3944,11 +3945,12 @@ const AUD={
   scene:{title:'title',day:'home',night:'home',rain:'home',garden:'home',lab:'shop',shop:'shop',forest:'forest',read:'read',travel:'travel',travelback:'travelback',town:null,out:null,walk:null,story:null},
   pools:{
     title:()=>'CH01_01',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     home:(n,prev)=>{const ph=(typeof S!=='undefined'&&S)?S.phase|0:0,tt=(S&&S.t||0)/(typeof DAYLEN!=='undefined'?DAYLEN:1);
-      if(ph>=2)return n===0||prev!=='LIFE_EVENING'&&Math.random()<.5?'LIFE_EVENING':'LIFE_MAIN';
-      if(n===0&&MUSIC.firstHome)return 'LIFE_DAWN';  // 第一次走進小屋：Pale Warmth 開頭最輕的一段，慢慢淡入
-      if(n===0&&tt<.12)return 'LIFE_DAWN';
-      if(prev==='LIFE_MAIN'&&Math.random()<.35)return 'LIFE_WINDOW';return 'LIFE_MAIN'}
+      if(n===0&&MUSIC.firstHome)return 'LIFE_DAWN';
+      if(n===0&&ph<2&&tt<.12)return 'LIFE_DAWN';
+      if(ph>=2&&prev!=='LIFE_EVENING'&&(n===0||Math.random()<.4))return 'LIFE_EVENING';
+      if(prev==='LIFE_MAIN_LOOP'&&Math.random()<.6)return 'LIFE_WINDOW';return 'LIFE_MAIN_LOOP'}
   },
   /* 日常音樂再小聲一點（v0.66.97 使用者：小屋音樂蓋過按鈕聲） */
   pvol:{home:.6,shop:.6,read:.6},
@@ -3979,9 +3981,11 @@ const AUD={
     const rec={pk,n:0,id:null};this.cur=rec;
     const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}rec.k=(rec.k|0)+1;const L=this.lib[id];
       this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;const pv=(this.pvol[pk]||1);n.g.gain.setTargetAtTime((L.g||1)*pv*(soft?.8:1),t,soft?2.2:.6);
+        if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;n.g.gain.setTargetAtTime(0,t+T-3,.8);n.s.start(t+.05,L.lp[0]);n.s.stop(t+.05+T+1);n.s.onended=()=>end();return}
         if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
         n.s.start(t+.05);
-        n.s.onended=()=>{if(this.cur!==rec||rec.stopped)return;rec.n=null;const [x,y]=L.gap||[0,0];if(!L.gap)return;clearTimeout(this.gapT);this.gapT=setTimeout(()=>{if(this.cur===rec&&!this.lock){if(document.hidden){rec.wait=1;return}go()}},(x+Math.random()*(y-x))*1000)}})};
+        n.s.onended=()=>end();
+        function end(){if(AUD.cur!==rec||rec.stopped)return;rec.n=null;const [x,y]=L.gap||[0,0];if(!L.gap)return;clearTimeout(AUD.gapT);AUD.gapT=setTimeout(()=>{if(AUD.cur===rec&&!AUD.lock){if(document.hidden){rec.wait=1;return}go()}},(x+Math.random()*(y-x))*1000)}})};
     rec.go=go;go()},
   stopBgm(fade){const c=this.cur;this.cur=null;clearTimeout(this.gapT);if(!c)return;c.stopped=1;clearTimeout(c.lt);if(c.n){const a=this.ac(),t=a.currentTime,n=c.n;n.g.gain.setTargetAtTime(0,t,fade||.5);setTimeout(()=>{try{n.s.stop()}catch(e){}},(fade||.5)*6000)}},
   /* 劇情音樂：背景音樂先淡出，留一下安靜，再播；播完回到場景音樂 */
@@ -4001,7 +4005,7 @@ window.AUD=AUD;
 function musNow(){const c=AUD.cur;if(MUSIC.set.mute)return '已靜音';if(!MUSIC.set.on)return '音樂已關閉';if(c&&c.id&&AUD.lib[c.id])return '正在播放：'+AUD.lib[c.id].t.replace(/（尚未啟用）/,'');return MUSIC.cur?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}
 /* 授權與署名（外部授權音樂不標示為 Other Days 原創） */
 const AUD_CREDITS=[
-  ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋日常；清晨、夜晚為節錄並加淡入淡出'],
+  ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋日常：節錄 11.7–121.7 秒做成循環；清晨、夜晚為節錄並加淡入淡出'],
   ['Gentle Brew (official loop)','PeriTune','https://peritune.com/','CC BY 4.0','商店、魔藥工作台'],
   ['Memories6 (Piano Solo)','PeriTune','https://peritune.com/','CC BY 4.0','閱讀、圖鑑'],
   ['Amberlight','Scott Buckley','https://www.scottbuckley.com.au/library/amberlight/','CC BY 4.0','窗邊午後、休息；節錄並加淡入淡出'],
