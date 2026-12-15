@@ -3970,9 +3970,9 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_fast:'ffast',forest_boss:'fboss',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:null,story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_fast:'ffast',forest_boss:'fboss',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',story:null},
   pools:{
-    title:()=>'CH01_01',fboss:()=>'HILI_0083',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    title:()=>'CH01_01',fboss:()=>'HILI_0083',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
     /* v0.67.14 使用者：小屋＝Amberlight 從頭約 29 秒循環（取代 Pale Warmth）；開場進屋＋教學期間仍是「醒來的地方」 */
@@ -4040,7 +4040,7 @@ const AUD_CREDITS=[
   ['Memories6 (Piano Solo)','PeriTune','https://peritune.com/','CC BY 4.0','閱讀、圖鑑'],
   ['Amberlight','Scott Buckley','https://www.scottbuckley.com.au/library/amberlight/','CC BY 4.0','小屋：從開頭節錄約 29 秒做成循環；花園：節錄 70.8–209.6 秒做成循環；窗邊午後、休息為節錄並加淡入淡出'],
   ['Echoes Of Home','Scott Buckley','https://www.scottbuckley.com.au/library/echoes-of-home/','CC BY 4.0','白貓旅行出發、歸來；封印的房間（開頭約 41 秒循環）；節錄並加淡入淡出'],
-  ['妖精たちの演奏会／はるのようせい／0080','HiLi-ひぃ-（BGM: こんとどぅふぇ）','https://conte-de-fees.com/','こんとどぅふぇ 使用規約','10F 蘑菇長老對決、森林挑戰關、可愛動物房間；整首播放並循環'],
+  ['妖精たちの演奏会／はるのようせい／0080','HiLi-ひぃ-（BGM: こんとどぅふぇ）','https://conte-de-fees.com/','こんとどぅふぇ 使用規約','10F 蘑菇長老對決、森林挑戰關、可愛動物房間、白貓散步地圖；整首播放並循環'],
   ['Cat Purring and Meow','freesound_community (Pixabay)','https://pixabay.com/','Pixabay Content License','Donut 偶爾的叫聲（暫用）']];
 function openAudCredits(){openSheet(`<h2>音樂授權與署名</h2><p class="sub">以下為外部授權素材，不是 Other Days 原創作品。授權：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
   <div class="acred">${AUD_CREDITS.map(([t,a,u,l,n])=>`<p><b>${t}</b><br>${a}・<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'')}</a>・${l}<br><small>${n}</small></p>`).join('')}</div>
