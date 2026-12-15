@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.12'};
+const BUILD={devAllowed:true,ver:'v0.67.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3841,7 +3841,7 @@ const MUSIC={
     setInterval(()=>this.tick(),60);setInterval(()=>this.pick(),900);
     document.addEventListener('visibilitychange',()=>{if(!this.ac)return;document.hidden?this.ac.suspend():(this.set.on&&this.ac.resume())});
     return a},
-  entry:true,t0:0,
+  entry:true,t0:0,hopen:1,
   /* iPhone：靜音模式（側邊開關）會讓 Web Audio 沒聲音。改成「播放」類型＋在點擊當下播一段無聲音檔，音樂就跟影片一樣照常出聲 */
   iosFix(){if(this.iosOk)return;this.iosOk=1;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     try{const n=44100*.5|0,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -3849,7 +3849,7 @@ const MUSIC={
   unlock(){if(!this.set.on)return;if(!this.t0)this.t0=Date.now();const a=this.ctx();if(!a)return;this.iosFix();if(a.state!=='running'){const r=a.resume();if(r&&r.then)r.then(()=>{this.applyVol();this.pick()},()=>{})}else if(this.silEl&&this.silEl.paused&&!document.hidden)this.silEl.play().catch(()=>{});this.applyVol();this.pick()},
   applyVol(){if(!this.ac)return;const m=this.set.mute?0:Math.pow(this.set.master==null?1:this.set.master,1.4);const v=this.set.on?Math.pow(this.set.vol,1.3)*2*m:0;this.master.gain.setTargetAtTime(v,this.ac.currentTime,.4);if(typeof AUD!=='undefined')AUD.applyVol()},
   toggle(on){this.set.on=on;this.save();if(on){this.unlock()}else this.applyVol()},
-  sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');if(this.entry&&(open||S.run||(typeof townIsOpen==='function'&&townIsOpen())))this.entry=false;if(this.entry&&(!this.t0||Date.now()-this.t0<45000))return 'title';
+  sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');if(this.entry&&(open||S.run||(typeof townIsOpen==='function'&&townIsOpen())))this.entry=false;
     if(S.run&&!S.run.enc&&!(open&&this.hint==='walk')){const m=this.fmod;return FMUS[m]||'forest'}if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
   themeNow(){return this.preview||this.styleOf(this.sceneNow())},
@@ -3920,7 +3920,7 @@ const AUD={
     GARDEN_LOOP:{g:0.59,src:'audio/garden_loop_v2.mp3',cat:'bgm',lp:[0.5,138.759],cyc:[3,4],gap:[6,10],t:'Amberlight（70.8–209.6 秒循環段）— Scott Buckley'},
     LIFE_DAWN:{g:0.62,src:'audio/life_dawn.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 0–40 秒）— PeriTune'},
     LIFE_EVENING:{g:0.68,src:'audio/life_evening.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 90–132 秒）— PeriTune'},
-    LIFE_WINDOW:{g:0.95,src:'audio/life_window.mp3',cat:'bgm',gap:[3,6],t:'Amberlight（節錄 0–60 秒）— Scott Buckley'},
+    LIFE_WINDOW:{g:0.95,src:'audio/life_window.mp3',cat:'bgm',gap:[1,2],t:'Amberlight（節錄 0–60 秒，小屋開場）— Scott Buckley'},
     LIFE_WARM:{g:0.58,src:'audio/life_warm.mp3',cat:'bgm',t:'Amberlight（節錄 105–150 秒）— Scott Buckley（尚未啟用）'},
     LIFE_REST:{g:0.84,src:'audio/life_rest.mp3',cat:'story',t:'Amberlight（節錄 255–282 秒）— Scott Buckley'},
     LIFE_SHOP:{g:0.28,src:'audio/life_shop.mp3',cat:'bgm',passes:2,gap:[15,40],t:'Gentle Brew (official loop) — PeriTune'},
@@ -3956,7 +3956,8 @@ const AUD={
     title:()=>'CH01_01',fboss:()=>'DEMO_C_LOOP',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
-    home:()=>'LIFE_COTTAGE30'
+    /* v0.67.13 使用者：小屋開場改用 Amberlight（和進屋前的「醒來的地方」不同），播完接 Pale Warmth 循環 */
+    home:n=>n===0&&MUSIC.hopen?'LIFE_WINDOW':'LIFE_COTTAGE30'
   },
   /* 日常音樂再小聲一點（v0.66.97 使用者：小屋音樂蓋過按鈕聲） */
   pvol:{home:.6,shop:.6,read:.6,garden:.6},
@@ -3985,7 +3986,7 @@ const AUD={
   /* 背景音樂：同一組歌單不重播；換組淡出淡入；播完留一段安靜再選下一首（片段只播一次，官方 loop 檔連播 2 遍） */
   bgm(pk){if(!this.init())return;if(pk&&this.cur&&this.cur.pk===pk)return;this.stopBgm(this.cur&&this.cur.pk==='title'?.7:.5);if(!pk)return;
     const rec={pk,n:0,id:null};this.cur=rec;
-    const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;setTimeout(()=>this.lbl(),50);if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}if(id==='LIFE_DAWN'&&S)MUSIC.dawnDay=S.day;rec.k=(rec.k|0)+1;const L=this.lib[id];
+    const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;setTimeout(()=>this.lbl(),50);if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}if(id==='LIFE_DAWN'&&S)MUSIC.dawnDay=S.day;if(id==='LIFE_WINDOW')MUSIC.hopen=0;rec.k=(rec.k|0)+1;const L=this.lib[id];
       this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;const pv=(this.pvol[pk]||1);n.g.gain.setTargetAtTime((L.g||1)*pv*(soft?.8:1),t,soft?2.2:.6);
         if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];n.s.start(t+.05,L.lp[0]);if(!L.cyc)return;const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;rec.lt=setTimeout(()=>{if(AUD.cur!==rec||rec.n!==n)return;const a2=AUD.ac(),t2=a2.currentTime;n.g.gain.setTargetAtTime(0,t2,.8);setTimeout(()=>{if(rec.n!==n)return;AUD.kill(n);end()},4000)},(T-3)*1000);return}
         if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
@@ -4439,7 +4440,7 @@ function roomCreature(){
     $('kline').textContent=txt;
     if(USE_ART){const art=k in KAKU_RIMG?`<div class="kreact big r${KAKU_RIMG[k]}" style="background-position:${KAKU_RIMG[k]*100/7}% 0"></div>`:`<img class="beastart ${KAKU_FX[k]||'kfx-hop'}" src="assets/kaku_beast.webp" alt="">`;
       stage.innerHTML=(k==='pet'?'':`<i class="kplant fly">${(k==='weed'?'<img src="assets/tr_fern.webp" alt="" style="width:44px;height:44px;object-fit:contain">':plantIcon(k,44))}</i>`)+`<div class="kburst"></div>`;
-      setTimeout(()=>{stage.innerHTML=art+'<i class="kspark"></i><i class="kspark b"></i><i class="kspark c"></i>'},k==='pet'?50:650)}
+      setTimeout(()=>{stage.innerHTML=art+'<i class="kspark"></i><i class="kspark b"></i><i class="kspark c"></i>';/* v0.67.13 使用者：角角菇獸拿到食物時放「獲得」音效 */if(k!=='pet')AUD.play('BREW_OK')},k==='pet'?50:650)}
     setTimeout(done,USE_ART?2300:300)};
   $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(busy)return;const k=b.dataset.g;sel=k;
     $('panel').querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));
@@ -8089,7 +8090,7 @@ function startIntro(){
     if(n===5)o.innerHTML=`<p>眼前不是王宮，而是一座荒廢的小屋。藤蔓爬滿了牆，窗戶裡卻透著一點光。</p><p><span style="color:var(--gold)">白貓</span>「進來吧。門有點卡，往上抬一下。」</p>
       <p>「這裡是哪裡？」<br><span style="color:var(--gold)">白貓</span>「一個連名字都可能被遺忘的世界。」</p><p>「那我是誰？」<br>白貓歪了歪頭。「你有點眼熟。至於你是誰……這個問題，應該由你自己回答。」</p><button class="btn" id="nx">走進小屋</button>`;
     if(n===4&&window.AUD&&AUD.ac())AUD.get('LIFE_DAWN');  // 先下載小屋的音樂，走進小屋時就能接上
-    if(n===6){MUSIC.entry=false;if(!MUSIC.inHome){MUSIC.inHome=1;MUSIC.firstHome=1;setTimeout(()=>MUSIC.pick(),50)}}
+    if(n===6){MUSIC.entry=false;if(!MUSIC.inHome){MUSIC.inHome=1;MUSIC.firstHome=1;MUSIC.hopen=1;setTimeout(()=>MUSIC.pick(),50)}}
     if(n===6)o.innerHTML=`<p><span style="color:var(--gold)">白貓</span>「在這裡，你不必成為任何人期待的樣子。你可以研究魔法、照顧森林、到處探險，也可以只種幾盆花，過你的日子。」</p><p>牠跳上石階，回頭看你。</p><p><span style="color:var(--gold)">白貓</span>「你最後會成為誰……我倒是有一點好奇。就一點。」</p><p><span style="color:var(--gold)">白貓</span>「對了，窗邊那塊有太陽的地方，是我的位置。」</p><button class="btn" id="nx">開始在這裡生活</button>`;
     if(USE_ART){o.classList.add('artbg');o.style.backgroundImage=`url(${ART.intro[n]})`;o.innerHTML=`<div class="introcard">${o.innerHTML}</div>`}
     const nx=$('nx');
