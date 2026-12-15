@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.1'};
+const BUILD={devAllowed:true,ver:'v0.67.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2410,7 +2410,7 @@ function brew(){
   ${got.length?`<p class="rgot">✓ ${got.join('、')}已收藏</p>`:''}
   <p class="sub rcat">${catNm()}：「${cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
   <div class="resgap"></div>${S.labFor&&labReqHTML()?`<button class="btn" id="toCust2" style="width:100%;margin-bottom:8px">🚪 回到${S.labFor}</button>`:''}<div class="row resbtns"><button class="btn${S.labFor?' ghost':''}" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
-  $('again').onclick=()=>{sel=[];stir=0;drawLab()};{const b=$('toCust2');if(b)b.onclick=openDoor}bindRbb($('panel'));if(isNew&&(id==='catform'||id==='cloudform')&&!(S.audSeen||{})[id]){S.audSeen=Object.assign({},S.audSeen,{[id]:1});AUD.story('CH01_04',{pre:700})}else if(!res.fail){setTimeout(()=>{AUD.play('SUCCESS')||cer&&CS.sfx('glass')},350);if(cer)setTimeout(()=>AUD.play('NEW_BELL'),1950)}
+  $('again').onclick=()=>{sel=[];stir=0;drawLab()};{const b=$('toCust2');if(b)b.onclick=openDoor}bindRbb($('panel'));if(isNew&&(id==='catform'||id==='cloudform')&&!(S.audSeen||{})[id]){S.audSeen=Object.assign({},S.audSeen,{[id]:1});AUD.story('CH01_04',{pre:700})}else if(!res.fail)setTimeout(()=>{cer?(AUD.play('SUCCESS')||CS.sfx('glass')):AUD.play('BREW_OK')},350);
   skGain('alc',axp);
   if(!S.fixed[1]&&S.brewed===1)say('白貓','「做出來了。窗邊那盆植物，好像很渴。」');  },0);
 }
@@ -3932,8 +3932,8 @@ const AUD={
     CH01_06:{g:1,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
     DEMO_A:{g:0.44,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
     DEMO_C:{g:0.41,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
-    SUCCESS:{g:1,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（每次做好魔藥；v0.67.1 使用者）',cd:1500,duck:1},
-    NEW_BELL:{g:0.7,src:'audio/sfx_newbell_v1.mp3',cat:'sfx',t:'新配方小鈴聲（Other Days 程式合成）',cd:1500},
+    SUCCESS:{g:1,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
+    BREW_OK:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
