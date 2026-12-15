@@ -1651,10 +1651,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skygrid i::before{content:'';position:absolute;inset:18%;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 12 l8 4 l3 -5 M22 30 l6 -3 l5 4 M18 18 l4 6' fill='none' stroke='%237a5c3a' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;transition:opacity 1s}
 .skygrid i .soil{position:absolute;inset:-3%;background:url(assets/soil_dry_v1.webp) center/contain no-repeat;transition:filter 1s}  /* v0.71.1 使用者畫的乾泥土；濕泥土還沒畫之前，用變深代替 */
 .sky5 .skygrid i{background:none;box-shadow:none}.sky5 .skygrid i::before{display:none}
-.skygrid i.wet .soil{filter:brightness(.58) saturate(1.25) contrast(1.05)}
+.skygrid i .soil::after{content:'';position:absolute;inset:0;background:url(assets/soil_wet_v1.webp) center/contain no-repeat;opacity:0;transition:opacity .8s}
+.skygrid i.wet .soil::after{opacity:1}  /* v0.71.2 使用者畫的濕泥土 */
 .sky5 .skygrid i.wet{background:none}
 .skygrid i.wet{background:radial-gradient(ellipse at 38% 30%,rgba(70,48,28,.5),rgba(50,32,18,.62) 70%)}.skygrid i.wet::before{opacity:0}
-.skygrid i.wet::after{content:'';position:absolute;left:22%;top:18%;width:30%;height:14%;border-radius:50%;background:#ffffff40;filter:blur(1px)}
+.skygrid i.wet::after{display:none}
 .skygrid i .sp2{position:absolute;inset:26%;opacity:0;transform:translateY(20%) scale(.3);background:url(assets/garden_sprout.webp) center/contain no-repeat;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
 .skygrid i.sprout .sp2{opacity:1;transform:none}.skygrid i.grow .sp2{opacity:0}
 .skygrid i.shine .mu{filter:drop-shadow(0 0 6px #fff6c0) brightness(1.15)}
@@ -1925,7 +1926,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.1'};
+const BUILD={devAllowed:true,ver:'v0.71.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
