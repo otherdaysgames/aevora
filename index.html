@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.2'};
+const BUILD={devAllowed:true,ver:'v0.67.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3912,6 +3912,7 @@ const AUD={
     /* 外部授權（Aevora_External_Audio_Part1；非 Other Days 原創，署名見設定 → 音樂 → 授權與署名） */
     LIFE_MAIN:{g:0.4,src:'audio/life_main.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth — PeriTune'},
     LIFE_MAIN_LOOP:{g:0.4,src:'audio/life_main_loop_v1.mp3',cat:'bgm',lp:[0.5,110.059],cyc:[3,4],gap:[6,10],t:'Pale Warmth（11.7–121.7 秒循環段）— PeriTune'},
+    GARDEN_LOOP:{g:0.56,src:'audio/garden_loop_v1.mp3',cat:'bgm',lp:[0.5,116.492],cyc:[3,4],gap:[6,10],t:'Amberlight（78.5–195 秒循環段）— Scott Buckley'},
     LIFE_DAWN:{g:0.62,src:'audio/life_dawn.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 0–40 秒）— PeriTune'},
     LIFE_EVENING:{g:0.68,src:'audio/life_evening.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 90–132 秒）— PeriTune'},
     LIFE_WINDOW:{g:0.95,src:'audio/life_window.mp3',cat:'bgm',gap:[3,6],t:'Amberlight（節錄 0–60 秒）— Scott Buckley'},
@@ -3943,9 +3944,9 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'home',lab:'shop',shop:'shop',forest:'forest',read:'read',travel:'travel',travelback:'travelback',town:null,out:null,walk:null,story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',read:'read',travel:'travel',travelback:'travelback',town:null,out:null,walk:null,story:null},
   pools:{
-    title:()=>'CH01_01',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    title:()=>'CH01_01',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     home:(n,prev)=>{const ph=(typeof S!=='undefined'&&S)?S.phase|0:0,tt=(S&&S.t||0)/(typeof DAYLEN!=='undefined'?DAYLEN:1);
       if(n===0&&MUSIC.firstHome)return 'LIFE_DAWN';
@@ -3954,7 +3955,7 @@ const AUD={
       if(prev==='LIFE_MAIN_LOOP'&&Math.random()<.6)return 'LIFE_WINDOW';return 'LIFE_MAIN_LOOP'}
   },
   /* 日常音樂再小聲一點（v0.66.97 使用者：小屋音樂蓋過按鈕聲） */
-  pvol:{home:.6,shop:.6,read:.6},
+  pvol:{home:.6,shop:.6,read:.6,garden:.6},
   buf:{},load:{},last:{},cur:null,lock:0,gapT:0,
   ac(){return MUSIC.ac||null},
   has(id){return !!(id&&this.lib[id]&&this.lib[id].src)},
@@ -4009,7 +4010,7 @@ const AUD_CREDITS=[
   ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋日常：節錄 11.7–121.7 秒做成循環；清晨、夜晚為節錄並加淡入淡出'],
   ['Gentle Brew (official loop)','PeriTune','https://peritune.com/','CC BY 4.0','商店、魔藥工作台'],
   ['Memories6 (Piano Solo)','PeriTune','https://peritune.com/','CC BY 4.0','閱讀、圖鑑'],
-  ['Amberlight','Scott Buckley','https://www.scottbuckley.com.au/library/amberlight/','CC BY 4.0','窗邊午後、休息；節錄並加淡入淡出'],
+  ['Amberlight','Scott Buckley','https://www.scottbuckley.com.au/library/amberlight/','CC BY 4.0','花園：節錄 78.5–195 秒做成循環；窗邊午後、休息為節錄並加淡入淡出'],
   ['Echoes Of Home','Scott Buckley','https://www.scottbuckley.com.au/library/echoes-of-home/','CC BY 4.0','白貓旅行出發、歸來；節錄並加淡入淡出'],
   ['Cat Purring and Meow','freesound_community (Pixabay)','https://pixabay.com/','Pixabay Content License','Donut 偶爾的叫聲（暫用）']];
 function openAudCredits(){openSheet(`<h2>音樂授權與署名</h2><p class="sub">以下為外部授權素材，不是 Other Days 原創作品。授權：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
