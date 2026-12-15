@@ -1626,6 +1626,33 @@ body{font-family:var(--ui-font)}
 .signart{position:relative;display:inline-block;width:200px;line-height:1}.signart img{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(58,40,27,.18))}
 .signart i{position:absolute;left:30%;right:11%;top:31%;height:17%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.25 var(--ui-font);font-style:normal;color:#5a3f2c;letter-spacing:.02em;transform:rotate(-.6deg)}
 @media (prefers-reduced-motion:reduce){.rulesov.out,.rulesov.out .rulesbox{animation-duration:1ms}}
+/* v0.68.8 第 10 關魔力對決：整個畫面一屏放下（使用者：下面的預知等魔法看不到）＋偷牌 */
+.mdwrap .dh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.12em;margin-bottom:4px}
+.mdwrap .bjtop{gap:10px;margin:0 0 4px}
+.mdwrap .bjtop .elderpic.face{width:72px;height:72px;border-radius:14px;border-width:2px}
+.mdwrap .bjtop .elderpic.face .efimg{border-radius:12px}
+.mdwrap .elderpic.face .emtx{font-size:10px;bottom:-9px;padding:0 6px}
+.mdwrap .bjsc b{font-size:22px;letter-spacing:3px;line-height:1.25}.mdwrap .tofchips{font-size:20px!important}
+.mdwrap .bjsc small{font-size:11.5px;line-height:1.35}
+.mdwrap .bosstalk{margin:6px 0;padding:6px 10px;gap:8px;align-items:center;font-size:14px;line-height:1.45}
+.mdwrap .bosstalk span img.spk{width:30px;height:30px}
+.mdwrap .bosstalk .toftell{font-size:12px}
+.mdwrap .bjtable{padding:6px 10px;margin:4px 0}
+.mdwrap .bjrow{margin:2px 0 4px}.mdwrap .bjrow>small{font-size:12px}
+.mdwrap .mdline{margin:1px 0}
+.mdwrap .pcards{min-height:60px;margin-top:2px;gap:5px}
+.mdwrap .bjc{width:42px;height:60px;border-radius:6px}
+.mdwrap .tofc.art b{font-size:12px;left:5px;top:3px}.mdwrap .tofc.art b.br{right:5px;bottom:3px}
+.mdwrap #mdact{gap:6px;margin-top:4px}
+.mdwrap #mdact>.tofb{flex:1;min-height:44px;padding:4px 8px}
+.mdwrap .mdsp{gap:5px;margin-top:0}
+.mdwrap .mdsp .btn{min-height:44px;padding:3px 2px;font-size:13px;line-height:1.2}
+.mdwrap .mdsp .btn small{font-size:10px;margin-top:0}
+.mdwrap .mdsp .btn.on{background:#fbecc4;border-color:var(--ui-gold);box-shadow:0 0 0 2px #e8cf8f88}
+.mdwrap>p.sub{font-size:12px;margin:4px 0 0;line-height:1.4}
+.bjtable.mdpick .bjc.mdcan{cursor:pointer;outline:2px solid #ffe3a0;outline-offset:2px;box-shadow:0 0 12px 3px #ffd98a99;animation:mdpk 1.1s ease-in-out infinite}
+@keyframes mdpk{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.bjc.mdcan{animation:none}}
 @keyframes uifade{from{opacity:0}}
 @keyframes uipop{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){
@@ -1665,7 +1692,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.68.7'};
+const BUILD={devAllowed:true,ver:'v0.68.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6077,7 +6104,7 @@ function tofAfter(){const T=tof,a=$('tfact');const end=T.ec<=0||T.pc<=0||T.hand>
    魔力整場只有一份，用完就沒了。長老的表情只看他真正的牌。 */
 const MD={rounds:5,   // 每種魔法整場只能用 1 次，長老也一樣（使用者 13:58）
   shield:10,mana:10,dmg:2,dmg21:3,
-  spells:{peek:{n:'預知',c:1,d:'偷看下一張牌'},back:{n:'退回',c:2,d:'把最後抽的牌放回去'},mind:{n:'窺心',c:3,d:'翻開長老的暗牌'}},
+  spells:{peek:{n:'預知',c:1,d:'偷看下一張牌'},back:{n:'退回',c:2,d:'把最後抽的牌放回去'},steal:{n:'偷牌',c:3,d:'拿走長老一張牌'}},
   elder:{easy:{stand:16,shield:8,mana:4},normal:{stand:17,shield:10,mana:6},hard:{stand:18,shield:10,mana:8}},
   stars:(ps)=>ps>=8?3:ps>=5?2:1};
 let md=null;
@@ -6086,7 +6113,7 @@ const MDL={hello:'「今天不用石頭。我們用魔力比一比。」',
 function mdRules(next){openSheet(`<div class="dh">TABLE OF FATE · 魔力對決</div><h3 style="margin:4px 0 8px">魔力對決的規則</h3>
   <div class="tofrule"><b>① 目標：21 點</b>和命運石版一樣：牌加起來越接近 21 越好，<b>超過 21 就爆了</b>。每人第一張是暗牌。<b>點數一樣時，牌比較多的人贏</b>；牌數也一樣才算平手。</div>
   <div class="tofrule"><b>② 護盾 🛡</b>一人 ${MD.shield} 點。每回合開牌，<b>贏的人打掉對方 ${MD.dmg} 點護盾</b>（剛好 21 點打 ${MD.dmg21}）。平手不扣。</div>
-  <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>窺心</b>（3）翻開長老的暗牌<br><b>每種魔法整場只能用 1 次。</b>長老的退回也只有 1 次。</div>
+  <div class="tofrule"><b>③ 魔力 ✦</b>整場只有 ${MD.mana} 點，用完就沒了。抽牌時可以用魔法：<br><b>預知</b>（1）偷看下一張牌<br><b>退回</b>（2）把最後抽的牌放回去，爆了也救得回來<br><b>偷牌</b>（3）從長老手上拿走一張牌（暗牌也可以），放進你的手牌<br><b>每種魔法整場只能用 1 次。</b>長老的退回也只有 1 次。</div>
   <div class="tofrule"><b>④ 怎麼贏</b>打光長老的護盾，或 ${MD.rounds} 回合後護盾比長老多。沒有押注，也不用石頭。長老也會用魔法喔。</div>
   <button class="btn" id="tfok" style="width:100%">知道了，開始</button>`);$('tfok').onclick=()=>{S.mdSeen=1;save();next()}}
 function mdStart(mode,onWin,onQuit){if(!S.mdSeen){mdRules(()=>mdStart(mode,onWin,onQuit));return}
@@ -6094,19 +6121,23 @@ function mdStart(mode,onWin,onQuit){if(!S.mdSeen){mdRules(()=>mdStart(mode,onWin
   if(typeof tof!=='undefined'&&tof)tof.live=0;
   md={mode,onWin,onQuit,c,ps:MD.shield,es:c.shield,pm:MD.mana,em:c.mana,round:0,used:{},eUsed:false,mood:'calm',line:MDL.hello};tof={live:1,mood:'calm'};mdRound()}
 function mdRound(){const T=md;T.round++;const d=[];TOF.vals.forEach(v=>{for(let i=0;i<((TOF.copiesOf||{})[v]||TOF.copies);i++)d.push(v)});T.deck=shuf(d);
-  T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.phase='draw';T.peek=false;T.mind=false;T.res=null;T.pAnim=0;T.eAnim=0;T.eBack=false;
+  T.p=[T.deck.pop(),T.deck.pop()];T.e=[T.deck.pop(),T.deck.pop()];T.phase='draw';T.peek=false;T.mind=false;T.eOpen=false;T.stealPick=false;T.res=null;T.pAnim=0;T.eAnim=0;T.eBack=false;
   if(T.round>1)T.line=pick(['「新的一回合。」','「再來。」','「洗好了。」']);mdTell();mdDraw()}
 function mdTell(){const T=md,et=tofSum(T.e);let k=et>TOF.target?'sweat':(T.phase==='draw'?et>=10:et>=19)?'relax':(T.phase==='draw'?et>=6:et>=16)?'tap':'hat';
   if(Math.random()>TOF.honest)k=pick(Object.keys(TOF_TELL).filter(x=>x!==k));T.tell=TOF_TELL[k][0];T.mood=tof.mood=TOF_TELL[k][1]}
 function mdSpell(k){const T=md,sp=MD.spells[k];if(T.phase!=='draw'||T.busy||T.pm<sp.c)return;
   if(T.used[k])return;if(k==='peek'){T.peek=true;T.line='牌堆最上面那張牌，在你眼裡亮了一下。'}
   if(k==='back'){if(T.p.length<3)return;T.deck.push(T.p.pop());T.line='你輕輕一揮手，最後那張牌飛回牌堆最上面。'}
-  if(k==='mind'){T.mind=true;T.line='長老的暗牌在你眼裡變得透明。長老皺了一下眉頭。';T.mood=tof.mood='tense'}
+  if(k==='steal'){T.stealPick=!T.stealPick;T.line=T.stealPick?'選一張長老的牌偷過來（暗牌也可以）。再按一次「偷牌」就取消。':'「……不偷了？」';mdDraw();return}
   T.used[k]=1;T.pm-=sp.c;mdDraw()}
-function mdHit(){const T=md;if(T.phase!=='draw'||T.busy)return;T.sure=0;T.p.push(T.deck.pop());T.peek=false;const v=tofSum(T.p);
+function mdSteal(i){const T=md,sp=MD.spells.steal;if(!T.stealPick||T.phase!=='draw'||T.busy||T.pm<sp.c||T.used.steal||!T.e[i])return;
+  const hid=i===0&&!T.eOpen;const v=T.e.splice(i,1)[0];if(i===0)T.eOpen=true;T.p.push(v);T.stealPick=false;T.used.steal=1;T.pm-=sp.c;T.peek=false;
+  const pv=tofSum(T.p);T.mood=tof.mood='shock';T.line=hid?`你把長老的暗牌抽了過來——是 ${v}！長老瞪大了眼睛。`:`你把長老的「${v}」拿了過來。「喂喂，老頭子的牌！」`;
+  if(pv>TOF.target)T.line+=(T.pm>=2&&!T.used.back?'……可是你爆了，還能用「退回」。':'……可是你爆了。');mdDraw()}
+function mdHit(){const T=md;if(T.phase!=='draw'||T.busy)return;T.sure=0;T.stealPick=false;T.p.push(T.deck.pop());T.peek=false;const v=tofSum(T.p);
   if(v>=19&&v<=TOF.target){T.mood=tof.mood='shock'}else if(v>TOF.target){T.mood=tof.mood='smug'}
   T.line=v>TOF.target?(T.pm>=2?'爆了……但你還有魔力，可以用「退回」把這張放回去。':'爆了。長老看著你的表情，眯起眼睛。'):pick(['「嗯哼。」','「再一張？」','「慢慢想。」']);mdDraw()}
-function mdStand(){const T=md;if(T.phase!=='draw'||T.busy)return;const pv0=tofSum(T.p);if(pv0<=11&&!T.sure){T.sure=1;T.line=`才 ${pv0} 點，真的不拿了？再按一次「停牌」就確定。`;mdDraw();return}T.sure=0;T.phase='edraw';T.busy=true;T.line='「換老頭子了。」';mdDraw();
+function mdStand(){const T=md;if(T.phase!=='draw'||T.busy)return;const pv0=tofSum(T.p);if(pv0<=11&&!T.sure){T.sure=1;T.line=`才 ${pv0} 點，真的不拿了？再按一次「停牌」就確定。`;mdDraw();return}T.sure=0;T.stealPick=false;T.phase='edraw';T.busy=true;T.line='「換老頭子了。」';mdDraw();
   const c=T.c;const step=()=>{if(!$('mdact'))return;const et=tofSum(T.e);
     if(et>TOF.target&&!T.eUsed&&T.em>=2){T.eUsed=true;T.em-=2;T.deck.unshift(T.e.pop());T.line=MDL.back;T.mood=tof.mood='smug';mdDraw();setTimeout(step,1000);return}
     if(et<c.stand){T.e.push(T.deck.pop());T.line=pick(TOFL.draw);T.tell='';T.mood=tof.mood='think';mdDraw();setTimeout(step,900);return}
@@ -6122,22 +6153,23 @@ function mdDraw(){const T=md;const reveal=T.phase==='over';const pv=tofSum(T.p);
   let act='';
   if(T.phase==='draw'&&!T.busy){const S2=MD.spells;
     act=`<button class="btn tofb" id="mdh">抽牌<small>再拿一張</small></button><button class="btn tofb" id="mds">停牌<small>不拿了</small></button>
-    <div class="mdsp">${Object.keys(S2).map(k=>{const ok=!T.used[k]&&T.pm>=S2[k].c&&!(k==='back'&&T.p.length<3);return `<button class="btn ghost tofb" data-sp="${k}" ${ok?'':'disabled'}>${S2[k].n} ✦${S2[k].c}<small>${T.used[k]?'這場用過了':S2[k].d}</small></button>`}).join('')}</div>`}
+    <div class="mdsp">${Object.keys(S2).map(k=>{const ok=!T.used[k]&&T.pm>=S2[k].c&&!(k==='back'&&T.p.length<3);return `<button class="btn ghost tofb${k==='steal'&&T.stealPick?' on':''}" data-sp="${k}" ${ok?'':'disabled'}>${S2[k].n} ✦${S2[k].c}<small>${T.used[k]?'這場用過了':S2[k].d}</small></button>`}).join('')}</div>`}
   const res=T.res?`<div class="bjres r${T.res.w==='p'?1:T.res.w==='e'?-1:0}">${T.res.w==='p'?`打掉長老 ${T.res.dmg} 點護盾`:T.res.w==='e'?`你的護盾少了 ${T.res.dmg} 點`:'平手，沒有人受傷'}</div>`:'';
-  const eh=T.e.map((v,i)=>tofCard(v,i===0&&!reveal&&!T.mind,false,i,i>=T.eAnim)).join('');
-  openSheet(`<div class="dh">TABLE OF FATE · 魔力對決（試玩）</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>第 ${T.round} / ${MD.rounds} 回合・<span style="font-weight:700;color:#8a4a2c">目標 21 點</span>　<a id="mdrl" style="text-decoration:underline;cursor:pointer">規則</a></small><b class="tofchips">🛡 ${T.ps} : ${T.es}</b><small>你的護盾 : 長老的護盾</small></div></div>
+  const eh=T.e.map((v,i)=>tofCard(v,i===0&&!reveal&&!T.mind&&!T.eOpen,false,i,i>=T.eAnim)).join('');
+  openSheet(`<div class="mdwrap"><div class="dh">TABLE OF FATE · 魔力對決（試玩）</div><div class="bjtop">${elderPic()}<div class="bjsc"><small>第 ${T.round} / ${MD.rounds} 回合・<span style="font-weight:700;color:#8a4a2c">目標 21 點</span>　<a id="mdrl" style="text-decoration:underline;cursor:pointer">規則</a></small><b class="tofchips">🛡 ${T.ps} : ${T.es}</b><small>你的護盾 : 長老的護盾</small></div></div>
   <div class="bosstalk"><span>${SPK("elder")}</span><p>${T.line||'「慢慢想。」'}${T.tell&&T.phase!=='over'?`<br><small class="toftell">${T.tell}</small>`:''}</p></div>
-  <div class="bjtable ${T.phase==='edraw'?'tense':''}"><div class="toftarget">目標 21 點・超過就爆</div>
+  <div class="bjtable ${T.phase==='edraw'?'tense':''} ${T.stealPick?'mdpick':''}"><div class="toftarget">目標 21 點・超過就爆</div>
   <div class="mdline"><small>長老</small>${mdBar(T.es,T.c.shield,'🛡')}${mdBar(T.em,T.c.mana,'✦')}</div>
-  <div class="bjrow"><small>長老 <b>${reveal||T.mind?tofSum(T.e)+' 點':(x=>x<0?'？ − '+(-x):'？ + '+x)(tofSum(T.e.slice(1)))}</b></small><div class="pcards">${eh}</div></div>
+  <div class="bjrow"><small>長老 <b>${reveal||T.mind||T.eOpen?tofSum(T.e)+' 點':(x=>x<0?'？ − '+(-x):'？ + '+x)(tofSum(T.e.slice(1)))}</b></small><div class="pcards">${eh}</div></div>
   ${T.peek&&T.phase==='draw'?`<div class="mdpeek">下一張牌：<b>${T.deck[T.deck.length-1]}</b></div>`:''}
   <div class="bjrow"><small>${esc(S.name||'你')} <b>${pv} / 21 點</b>${pv>TOF.target?'（爆了）':''}</small><div class="pcards">${T.p.map((v,i)=>tofCard(v,false,i===0,i,i>=T.pAnim)).join('')}</div></div>
   <div class="mdline"><small>你</small>${mdBar(T.ps,MD.shield,'🛡')}${mdBar(T.pm,MD.mana,'✦')}</div>${res}</div>
   <div class="row" id="mdact">${act}</div>
-  <p class="sub">${T.phase==='draw'?(pv>TOF.target?'爆了！用「退回」可以把最後一張放回去，不然停牌就輸這回合。':`你現在 ${pv} 點，離 21 還差 ${Math.max(0,TOF.target-pv)}。魔力整場共用，省著點用。`):T.phase==='edraw'?'長老在抽牌，看看他的表情……':''}</p>`);
+  <p class="sub">${T.phase==='draw'?(pv>TOF.target?'爆了！用「退回」可以把最後一張放回去，不然停牌就輸這回合。':`你現在 ${pv} 點，離 21 還差 ${Math.max(0,TOF.target-pv)}。魔力整場共用，省著點用。`):T.phase==='edraw'?'長老在抽牌，看看他的表情……':''}</p></div>`);
   T.pAnim=T.p.length;T.eAnim=T.e.length;
   const h=$('mdh');if(h){h.onclick=mdHit;$('mds').onclick=mdStand}
   $('panel').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>mdSpell(b.dataset.sp));
+  if(T.stealPick){const er=$('panel').querySelector('.bjtable .bjrow .pcards');if(er)[...er.children].forEach((c,i)=>{c.classList.add('mdcan');c.onclick=()=>mdSteal(i)})}
   const rl=$('mdrl');if(rl)rl.onclick=()=>{if(T.busy)return;mdRules(mdDraw)};
   if(T.phase==='over')mdAfter()}
 function mdAfter(){const T=md,a=$('mdact');const end=T.es<=0||T.ps<=0||T.round>=MD.rounds;
