@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.94'};
+const BUILD={devAllowed:true,ver:'v0.66.95'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4014,7 +4014,7 @@ function tapChirp(){const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a
   o.frequency.setValueAtTime(base*.82,t);o.frequency.exponentialRampToValueAtTime(base*1.28,t+.045);o.frequency.exponentialRampToValueAtTime(base*.9,t+.13);
   o2.frequency.setValueAtTime(base*1.64,t);o2.frequency.exponentialRampToValueAtTime(base*2.5,t+.045);o2.frequency.exponentialRampToValueAtTime(base*1.8,t+.13);
   const g2=a.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(bp);o.connect(bp);bp.type='bandpass';bp.frequency.value=base*1.5;bp.Q.value=.9;bp.connect(g);
-  const v=.065*(st.sfxVol==null?.6:st.sfxVol)*(st.master==null?1:st.master);if(v<.002)return;  // v0.66.94 使用者：按鈕聲小一點，讓音樂更沉浸（原本 .16）g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.16);
+  const v=.035*(st.sfxVol==null?.6:st.sfxVol)*(st.master==null?1:st.master);if(v<.002)return;  // v0.66.94 使用者：按鈕聲小一點，讓音樂更沉浸（原本 .16）g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.16);
   g.connect(a.destination);[o,o2].forEach(x=>{x.start(t);x.stop(t+.18)})}
 document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.act,.hot,[data-ts],.tvhit'))tapChirp();if(MUSIC.entry&&MUSIC.t0&&Date.now()-MUSIC.t0>1500&&e.target.closest('.act,.hot,.tvhit,[data-ts]')){MUSIC.entry=false;setTimeout(()=>MUSIC.pick(),100)}},true);
 ['pointerdown','touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>MUSIC.unlock(),{passive:true,capture:true}));
