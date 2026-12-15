@@ -1784,7 +1784,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.69.5'};
+const BUILD={devAllowed:true,ver:'v0.69.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4227,7 +4227,7 @@ const AUD={
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
     /* Donut（暫用外部錄音；之後換成真實 Donut 的錄音） */
     CAT_MEOW:{g:1,src:'audio/cat_purr_meow_pixabay.mp3',cat:'cat',t:'Cat Purring and Meow — Pixabay',cd:180000},
-    CAT_PURR:{g:.55,src:'audio/donut_purr_real_v2.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_HMM:{g:0.5,src:'audio/donut_hmm_real_v1.mp3',cat:'cat',t:'Donut 不太爽的「嗯」（真實錄音）— Other Days',cd:2000},CAT_EAT:{g:.35,src:'audio/donut_eat_wet_v1.mp3',cat:'cat',t:'Donut 吃濕食的聲音（真實錄音，v0.69.4）— Other Days',cd:3000},CAT_EAT_DRY:{g:.3,src:'audio/donut_eat_kibble_v1.mp3',cat:'cat',t:'Donut 咬乾糧的聲音（真實錄音）— Other Days',cd:1500},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
+    CAT_PURR:{g:.55,src:'audio/donut_purr_real_v2.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_HMM:{g:0.5,src:'audio/donut_hmm_real_v1.mp3',cat:'cat',t:'Donut 不太爽的「嗯」（真實錄音）— Other Days',cd:2000},CAT_EAT:{g:.35,src:'audio/donut_eat_wet_v1.mp3',cat:'cat',t:'Donut 吃濕食的聲音（真實錄音，v0.69.4）— Other Days',cd:3000},CAT_EAT_DRY:{g:.3,src:'audio/donut_eat_kibble_v2_1.mp3',cat:'cat',t:'Donut 咬乾糧 A（真實錄音）— Other Days',cd:1500},CAT_EAT_DRY2:{g:.3,src:'audio/donut_eat_kibble_v2_2.mp3',cat:'cat',t:'Donut 咬乾糧 B（真實錄音）— Other Days',cd:1500},CAT_EAT_DRY3:{g:.3,src:'audio/donut_eat_kibble_v2_3.mp3',cat:'cat',t:'Donut 咬乾糧 C（真實錄音）— Other Days',cd:1500},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
@@ -8094,7 +8094,7 @@ function foodPop(f,t,sub){const F=CATFOOD[f];if(!USE_ART||!F||!F.ie){toast(t);re
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
-  save();catFace('eat',2200);/* v0.69.4 使用者：不同食物不同聲音：便當＝濕食，小魚乾／森林零食／貓草餅乾＝咬乾糧 */try{AUD.cat(f==='bento'?'CAT_EAT':'CAT_EAT_DRY')}catch(e){}
+  save();catFace('eat',2200);/* v0.69.4 使用者：不同食物不同聲音：便當＝濕食，小魚乾／森林零食／貓草餅乾＝咬乾糧 */try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}
   openCat();foodPop(f,tr?`${catNm()}吃得眼睛都瞇起來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2');
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
