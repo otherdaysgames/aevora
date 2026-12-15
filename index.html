@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.9'};
+const BUILD={devAllowed:true,ver:'v0.67.10'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3912,6 +3912,7 @@ const AUD={
   lib:{
     /* 外部授權（Aevora_External_Audio_Part1；非 Other Days 原創，署名見設定 → 音樂 → 授權與署名） */
     LIFE_MAIN:{g:0.4,src:'audio/life_main.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth — PeriTune'},
+    LIFE_COTTAGE30:{g:0.6,src:'audio/life_cottage_loop30_v1.mp3',cat:'bgm',lp:[0.5,26.474],t:'Pale Warmth（6.8–33.3 秒短循環）— PeriTune'},
     LIFE_MAIN_LOOP:{g:0.4,src:'audio/life_main_loop_v2.mp3',cat:'bgm',lp:[0.5,110.059],cyc:[3,4],gap:[6,10],t:'Pale Warmth（11.7–121.7 秒循環段）— PeriTune'},
     GARDEN_LOOP:{g:0.59,src:'audio/garden_loop_v2.mp3',cat:'bgm',lp:[0.5,138.759],cyc:[3,4],gap:[6,10],t:'Amberlight（70.8–209.6 秒循環段）— Scott Buckley'},
     LIFE_DAWN:{g:0.62,src:'audio/life_dawn.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 0–40 秒）— PeriTune'},
@@ -3951,11 +3952,8 @@ const AUD={
   pools:{
     title:()=>'CH01_01',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
-    home:(n,prev)=>{const ph=(typeof S!=='undefined'&&S)?S.phase|0:0,tt=(S&&S.t||0)/(typeof DAYLEN!=='undefined'?DAYLEN:1);
-      if(n===0&&MUSIC.firstHome)return 'LIFE_DAWN';
-      if(n===0&&ph<2&&tt<.12&&MUSIC.dawnDay!==S.day)return 'LIFE_DAWN';
-      if(ph>=2&&prev!=='LIFE_EVENING'&&(n===0||Math.random()<.4))return 'LIFE_EVENING';
-      if(prev==='LIFE_MAIN_LOOP'&&Math.random()<.6)return 'LIFE_WINDOW';return 'LIFE_MAIN_LOOP'}
+    /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
+    home:()=>'LIFE_COTTAGE30'
   },
   /* 日常音樂再小聲一點（v0.66.97 使用者：小屋音樂蓋過按鈕聲） */
   pvol:{home:.6,shop:.6,read:.6,garden:.6},
@@ -3986,7 +3984,7 @@ const AUD={
     const rec={pk,n:0,id:null};this.cur=rec;
     const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;setTimeout(()=>this.lbl(),50);if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}if(id==='LIFE_DAWN'&&S)MUSIC.dawnDay=S.day;rec.k=(rec.k|0)+1;const L=this.lib[id];
       this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;const pv=(this.pvol[pk]||1);n.g.gain.setTargetAtTime((L.g||1)*pv*(soft?.8:1),t,soft?2.2:.6);
-        if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;n.s.start(t+.05,L.lp[0]);rec.lt=setTimeout(()=>{if(AUD.cur!==rec||rec.n!==n)return;const a2=AUD.ac(),t2=a2.currentTime;n.g.gain.setTargetAtTime(0,t2,.8);setTimeout(()=>{if(rec.n!==n)return;AUD.kill(n);end()},4000)},(T-3)*1000);return}
+        if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];n.s.start(t+.05,L.lp[0]);if(!L.cyc)return;const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;rec.lt=setTimeout(()=>{if(AUD.cur!==rec||rec.n!==n)return;const a2=AUD.ac(),t2=a2.currentTime;n.g.gain.setTargetAtTime(0,t2,.8);setTimeout(()=>{if(rec.n!==n)return;AUD.kill(n);end()},4000)},(T-3)*1000);return}
         if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
         n.s.start(t+.05);
         n.s.onended=()=>end();
@@ -4014,7 +4012,7 @@ window.AUD=AUD;setInterval(()=>{try{AUD.lbl()}catch(e){}},1500);
 function musNow(){const c=AUD.cur;if(MUSIC.set.mute)return '已靜音';if(!MUSIC.set.on)return '音樂已關閉';if(c&&c.id&&AUD.lib[c.id])return '正在播放：'+AUD.lib[c.id].t.replace(/（尚未啟用）/,'');return MUSIC.cur?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}
 /* 授權與署名（外部授權音樂不標示為 Other Days 原創） */
 const AUD_CREDITS=[
-  ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋日常：節錄 11.7–121.7 秒做成循環；清晨、夜晚為節錄並加淡入淡出'],
+  ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋：節錄 6.8–33.3 秒做成循環；其他片段為節錄並加淡入淡出'],
   ['Gentle Brew (official loop)','PeriTune','https://peritune.com/','CC BY 4.0','商店、魔藥工作台'],
   ['Memories6 (Piano Solo)','PeriTune','https://peritune.com/','CC BY 4.0','閱讀、圖鑑'],
   ['Amberlight','Scott Buckley','https://www.scottbuckley.com.au/library/amberlight/','CC BY 4.0','花園：節錄 70.8–209.6 秒做成循環；窗邊午後、休息為節錄並加淡入淡出'],
