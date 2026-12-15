@@ -239,7 +239,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .sreveal{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#fffbe8f0,#ffe9b8d0 45%,#f6d58a66 75%,#0000);animation:srin .7s ease-out both;cursor:pointer}
 @keyframes srin{from{opacity:0;transform:scale(.85)}}
 .srico{position:relative;isolation:isolate;display:grid;place-items:center;width:130px;height:130px}.srico::before{content:'';position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(#ffd97a66 0 10deg,#fff0 10deg 22deg);animation:spin 9s linear infinite;z-index:-1;-webkit-mask:radial-gradient(#000 30%,#0000 70%);mask:radial-gradient(#000 30%,#0000 70%)}
-.srico img,.srico svg{width:110px;height:110px;object-fit:contain;animation:shin .5s ease-out both}.k-spring .srico{width:210px;height:150px}.k-spring .srico .springart{width:210px}.grid.kbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kbgrid .tile{min-height:96px}.kpaw{width:40px;height:40px;object-fit:contain}.k-spring .srico .springart img{width:100%;height:auto}.k-spring .srico::before{opacity:.5}
+.srico img,.srico svg{width:110px;height:110px;object-fit:contain;animation:shin .5s ease-out both}.k-spring .srico{width:210px;height:150px}.k-spring .srico .springart{width:210px}.kreact{width:190px;height:190px;margin:4px auto 0;background:url(assets/kaku_react_v1.webp) no-repeat;background-size:300% 100%;animation:krin .5s ease-out both}.kreact.r0{animation:krin .5s ease-out both,krspin 1.2s .5s ease-in-out}.kreact.r2{animation:krin .5s ease-out both,krsneeze .5s .6s ease-in-out}@keyframes krin{0%{opacity:0;transform:scale(.7) translateY(14px)}100%{opacity:1;transform:none}}@keyframes krspin{50%{transform:rotate(-8deg) translateY(-8px)}}@keyframes krsneeze{30%{transform:translateX(-6px) scale(1.04)}60%{transform:translateX(5px)}}.grid.kbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kbgrid .tile{min-height:96px}.kpaw{width:40px;height:40px;object-fit:contain}.k-spring .srico .springart img{width:100%;height:auto}.k-spring .srico::before{opacity:.5}
 .srvsp{display:block;width:110px;height:70px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#e9fbff,#9fd8f2 50%,#5fa9cf 80%);box-shadow:0 0 22px #bfe9ff,inset 0 -6px 10px #3b7aa088;animation:srsp 1.6s ease-in-out infinite}@keyframes srsp{50%{box-shadow:0 0 34px #dff6ff,inset 0 -6px 10px #3b7aa088}}
 .srtx{margin-top:10px;padding:4px 14px;border-radius:14px;background:#fffaf0e8;color:#5a3e22;font-size:15px;box-shadow:0 2px 8px #0002}
 .sreveal.k-garden{background:#cfe6b8}.srgbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(1.05)}
@@ -1550,7 +1550,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.80'};
+const BUILD={devAllowed:true,ver:'v0.66.81'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4273,6 +4273,8 @@ const KAKU_REACT={
   lure:{t:k=>`牠聞了好久才吃下去，吃完一直跟在你後面，捨不得走。最後把一片亮晶晶的東西塞到你手裡。`,rw:()=>({gold:12,gems:1})}};
 /* v0.66.79 使用者：三種常見植物各有專屬反應（獎勵照屬性） */
 const KAKU_PLANT={cloud:'牠捧著雲高麗，一小口一小口慢慢啃著葉子，吃得滿臉都是。',star:'牠一口吃掉星星番茄，開心得在原地轉了一圈，頭上的三個角跟著晃來晃去。',cat:k=>`牠湊近貓尾香草聞了聞——「哈啾！」打了一個好大的噴嚏，把${catNm()}嚇得尾巴都蓬起來了。`};
+const KAKU_RIMG={star:0,cloud:1,cat:2};/* 使用者畫的反應圖（sprite：星星番茄／雲高麗／貓尾香草） */
+const kakuReact=k=>USE_ART&&k in KAKU_RIMG?`<div class="kreact r${KAKU_RIMG[k]}" style="background-position:${KAKU_RIMG[k]*50}% 0"></div>`:'';
 function roomCreature(){
   const r=S.run;
   if(!r.data){const have=Object.keys(PLANTS).filter(k=>(S.inv[k]||0)>0);r.data={like:randPlant(),opts:shuf(have).slice(0,3)}}
@@ -4286,7 +4288,7 @@ function roomCreature(){
   const talkTx=talk?'<p class="sub formperk">🐾 牠小聲說：「你聽得懂我說話！這個給你，是我藏起來的寶貝。」</p>':'';
   $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.inv[k]--;const R=KAKU_REACT[PLANTS[k].a]||KAKU_REACT.calm;
     L.fed[k]=(L.fed[k]||0)+1;L.last=k;
-    const pt=KAKU_PLANT[k];roomDone(`<p>${pt?(typeof pt==='function'?pt(k):pt):R.t(k)}</p>${talkTx}<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「你對蘑菇還真好。」<br>「……我的呢？」</p></div>`,gift(R.rw(k)))});
+    const pt=KAKU_PLANT[k];roomDone(`${kakuReact(k)}<p>${pt?(typeof pt==='function'?pt(k):pt):R.t(k)}</p>${talkTx}<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「你對蘑菇還真好。」<br>「……我的呢？」</p></div>`,gift(R.rw(k)))});
   $('pet').onclick=()=>{L.pet=(L.pet||0)+1;L.last='pet';
     roomDone(`<p>你伸出手，角角菇獸主動把頭靠了過來，用小角蹭蹭你的手心。旁邊的${catNm()}也偷偷伸出爪子，輕輕碰了一下牠的角。</p>${talkTx}<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……軟軟的。」<br>「我只是剛好伸懶腰。」</p></div>`,gift({gold:10,inv:{kaku:1}}))};
 }
