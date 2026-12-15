@@ -1604,6 +1604,14 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skydew img{width:100%;display:block}
 .skydew.got{animation:none;transition:transform .5s,opacity .5s;transform:translate(-50%,-90%) scale(1.6);opacity:0}
 @keyframes skybob{50%{margin-top:-4px}}
+
+/* v0.69.3 雲端下的林地 */
+.skyc10 .skyme{opacity:.55;pointer-events:none}
+.gcfog{inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+.gcit{transform:translate(-50%,-50%);width:38px;z-index:5;opacity:.85;filter:brightness(.7) saturate(.6)}
+.gcit img{width:100%;display:block}
+.gcit.lit{z-index:30;opacity:1;filter:drop-shadow(0 0 8px #fff3a0) drop-shadow(0 0 3px #fff);animation:skyspot 1.4s ease-in-out infinite}
+.gcit.got{z-index:30;opacity:1;filter:drop-shadow(0 0 10px #fff6c0);transform:translate(-50%,-60%) scale(1.15);animation:none}
 /* 天空記憶 */
 .skymemo{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--ui-gold-soft,#e2cf9a);border-radius:12px;background:#fbf6ec;font-size:14px;color:var(--ui-wood,#5a3f2c)}
 .skymemo small{display:block;opacity:.75;margin-top:4px}
@@ -1776,7 +1784,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.69.2'};
+const BUILD={devAllowed:true,ver:'v0.69.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6765,6 +6773,7 @@ function roomSecret(){
     <div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是『留給下次回來的自己』。去找找吧，<b>會發光的地方</b>。」</p></div>
     <button class="btn" id="sgo" style="width:100%">走進長老的林地</button>`);
     $('sgo').onclick=()=>{d.stage=1;save();roomSecret()};return}
+  if(d.stage===1&&r.form==='cloudform'&&d.got.length<3){groveCloud(d,firstCards);return}  /* v0.69.3 浮雲版：雲端下的林地 */
   if(d.stage===1){
     const all=d.got.length>=3;
     openSheet(`<h2>長老的林地</h2><p class="sub">找出 3 個發光的地方。${r.form==='catform'?'<br>🐾 你的貓鼻子好像還聞到了別的東西……':''}　已找到 ${d.got.length} / 3</p>
@@ -6788,7 +6797,48 @@ function roomSecret(){
       sys('蘑菇長老',S.elderReply==='back'?'長老的菇傘輕輕抖了一下：「……是嗎。那老頭子就再多活幾年，等他想起來。」':'長老笑出聲來：「呵呵，好、好。那以後打牌，三缺一的時候就找你。」','story');roomDone('',null)});
   }
 }
-function groveFind(k,firstCards){
+/* ===== v0.69.3 第 10 關浮雲版「雲端下的林地」（使用者 2026-12-15）=====
+   長老的往事不變；林地改成從天上俯瞰：森林上面蓋著慢慢飄動的雲霧，手指滑過就撥開。
+   東西藏在樹冠下，雲霧散開、陽光照到才會發出微光，點一下就找到。每找到一樣響一個音，三樣都找到串成一小段旋律，接回長老和《天空記得》。
+   沒有時間限制、不計分。找到的東西和獎勵跟人類版一樣（groveFind）。 */
+const GROVEC_IT=[{x:78,y:300,img:'assets/loot_eldercards.webp'},{x:262,y:116,img:'assets/ui_letter.webp'},{x:226,y:344,img:'assets/tr_glass.webp'}];
+const GROVEC_NOTE=[523.25,659.25,783.99];
+const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
+  for(let i=0;i<95;i++){const x=rnd()*390-15,y=rnd()*470-20,R=16+rnd()*24,c=['#557f45','#64914f','#48703d','#6f9c56','#5a8648'][i%5];
+    if(Math.hypot(x-182,y-214)<58)continue;t+=`<circle cx="${x|0}" cy="${y|0}" r="${R|0}" fill="${c}"/><circle cx="${(x-R*.3)|0}" cy="${(y-R*.35)|0}" r="${(R*.5)|0}" fill="#ffffff12"/>`}
+  return `<svg class="skyforest" viewBox="0 0 360 432" preserveAspectRatio="none"><rect width="360" height="432" fill="#7da363"/><path d="M182 214 C150 280 120 330 60 440 M182 214 C230 160 280 90 380 40" stroke="#c9b98f" stroke-width="12" fill="none" opacity=".5" stroke-linecap="round"/><circle cx="182" cy="214" r="46" fill="#a9c487"/><circle cx="182" cy="214" r="20" fill="#c79b6a"/><circle cx="182" cy="208" r="14" fill="#e3c9a6"/>${t}</svg>`})();
+function groveNote(f,at){try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a=MUSIC.ctx();if(!a)return;const t=a.currentTime+(at||0),v=.2*(st.sfxVol??1);
+  [1,2.01].forEach((m,j)=>{const o=a.createOscillator(),g=a.createGain();o.type=j?'sine':'triangle';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*(j?.35:1),t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+1.6);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.7)})}catch(e){}}
+function groveCloud(d,firstCards){
+  const K=skyStage({title:'雲端下的林地',intro:'從天上往下看，長老的林地蓋著一層慢慢飄動的雲霧。那個人留下的東西，就藏在樹冠底下。',bg:'',cls:'skyc10',me:54,
+    inner:GROVEC_BG+GROVEC_IT.map((q,i)=>`<div class="gcit ${d.got.includes(i+1)?'got':''}" id="gcit${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><img src="${q.img}" alt=""></div>`).join('')+'<canvas class="gcfog" id="gcfog" width="180" height="216"></canvas>',
+    tip:'用手指在雲霧上<b>輕輕滑過</b>，就會撥開。陽光照到的地方，也許會有東西在發光。'});
+  const cv=$('gcfog'),cx=cv.getContext('2d'),W=180,H=216,sc=W/SKY_W;
+  const paintFog=a=>{for(let i=0;i<26;i++){const x=Math.random()*W,y=Math.random()*H,r=20+Math.random()*34,gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(246,248,250,${a})`);gr.addColorStop(1,'rgba(246,248,250,0)');cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2)}};
+  cx.fillStyle='rgba(240,244,247,.8)';cx.fillRect(0,0,W,H);paintFog(.55);
+  const g={t:0,drift:0,done:0,found:d.got.length};
+  const hud=()=>{K.hud.innerHTML=`✨ 找到 <b>${d.got.length}</b> / 3`};hud();
+  K.pos(K.me,182,214);
+  const clear=(x,y)=>{x*=sc;y*=sc;cx.save();cx.globalCompositeOperation='destination-out';const r=22,gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2);cx.restore()};
+  const fogAt=(x,y)=>{const p=cx.getImageData(Math.max(0,(x*sc|0)-6),Math.max(0,(y*sc|0)-6),12,12).data;let s=0;for(let i=3;i<p.length;i+=4)s+=p[i];return s/(p.length/4)/255};
+  let last=null,moved=0;
+  K.drag((t,p)=>{if(g.done)return;if(t==='down'){last=p;moved=0;return}
+    if(t==='move'&&last){const n=Math.max(1,Math.hypot(p.x-last.x,p.y-last.y)/6|0);for(let i=1;i<=n;i++)clear(last.x+(p.x-last.x)*i/n,last.y+(p.y-last.y)*i/n);moved+=Math.hypot(p.x-last.x,p.y-last.y);last=p;
+      if(!g.swept&&moved>60){g.swept=1;K.tip('雲霧散開了一點。樹冠底下，好像有什麼在閃……')}return}
+    if(t==='up'){last=null;if(moved<10){const i=GROVEC_IT.findIndex((q,i)=>!d.got.includes(i+1)&&Math.hypot(q.x-p.x,q.y-p.y)<30&&$('gcit'+i).classList.contains('lit'));if(i>=0)find(i);else if(moved<10)K.tip(pick(['只有樹葉，在風裡沙沙響。','一隻小鳥從樹梢飛走了。','雲霧底下，是長老的蘑菇們在午睡。']))}}});
+  function find(i){const k=i+1;d.got.push(k);save();$('gcit'+i).classList.add('got');hud();groveNote(GROVEC_NOTE[d.got.length-1]);
+    const L=['一個舊舊的木盒，被樹冠藏得好好的。','一張紙條，夾在最高的那根樹枝上。','一個玻璃小罐，在陽光底下閃閃發亮。'];K.tip(L[i]+'　♪');
+    groveFindQ(k,firstCards);
+    if(d.got.length>=3){g.done=1;K.later(()=>{GROVEC_NOTE.concat([1046.5]).forEach((f,j)=>groveNote(f,j*.42));K.tip('三個音連在一起，變成一小段旋律。……好像在哪裡聽過。');K.st.classList.add('glow');
+      K.later(()=>{K.stop=1;d.stage=2;save();roomSecret()},3400)},900)}}
+  K.loop(dt=>{g.t+=dt;g.drift+=dt;
+    if(g.drift>.12&&!g.done){g.drift=0;cx.save();cx.globalCompositeOperation='source-over';const x=(g.t*14%(W+80))-40,y=H*.3+Math.sin(g.t*.4)*H*.25,r=30,gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(246,248,250,.05)');gr.addColorStop(1,'rgba(246,248,250,0)');cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2);cx.restore()}
+    K.pos(K.me,182+Math.sin(g.t*.5)*10,206+Math.sin(g.t*.9)*5);
+    GROVEC_IT.forEach((q,i)=>{const el=$('gcit'+i);if(!el||el.classList.contains('got'))return;el.classList.toggle('lit',fogAt(q.x,q.y)<.3)})});
+}
+
+const groveFindQ=(k,fc)=>groveFind(k,fc,1);
+function groveFind(k,firstCards,quiet){
   const r=S.run,dup=secHad('grove'+k);secMark('grove'+k);
   let t='',rw=null;
   if(k===1){if(firstCards){S.collect=Object.assign({},S.collect,{elderCards:true});t='一個舊舊的木盒，裡面是一副被摸得很光滑的撲克牌。<br>✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。'}else{t='一小包長老愛喝的蘑菇茶葉。';rw={gold:15}}}
@@ -6796,7 +6846,7 @@ function groveFind(k,firstCards){
   if(k===3){t='一個玻璃小罐，裡面裝著發光的薄荷和幾片銀色的鱗。';rw={inv:{catnip:1,scale:1}}}
   if(rw&&!dup)giveReward(rw);
   sysN(['','第一個發光的地方','第二個發光的地方','第三個發光的地方'][k],t,rw&&!dup?rewardTxtX(rw):'','✦ 得到');
-  roomSecret();
+  if(!quiet)roomSecret();
 }
 const rewardTxtX=rw=>[rw.gold?`${rw.gold} 金幣`:'',rw.gems?`${rw.gems} 魔晶石`:'',...Object.entries(rw.inv||{}).map(([k,n])=>`${ING(k).n} ×${n}`),...Object.entries(rw.seeds||{}).map(([k,n])=>`${PLANTS[k].n}種子 ×${n}`)].filter(Boolean).join('、');
 /* 找長老打牌：通關後隨時可以，不扣冒險力；每天第一次贏有小禮物 */
