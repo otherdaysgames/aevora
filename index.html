@@ -1183,6 +1183,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .pvw.res{margin-top:10px}
 .upcard{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(#f3e2a855,var(--card))}.upcard div{flex:1}.upcard small{display:block;font-size:12px;color:var(--soft)}
 .uplock{display:block;width:100%;margin-top:10px;opacity:.8;text-align:center;border:1px dashed var(--line);border-radius:10px;background:none;padding:6px;color:inherit}.uplock u{color:var(--gold)}
+#cs.on~.updbar{display:none}
 #cs{position:fixed;inset:0;z-index:300;display:none;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:inherit}#cs.on{display:block}#cs.bye{opacity:0;transition:opacity .5s}
 .cspic{position:absolute;left:4%;right:4%;top:22%;opacity:0;transform:scale(.97);transition:opacity 1.6s,transform 6s ease-out;pointer-events:none}.cspic.on{opacity:1;transform:scale(1)}.cspic img{width:100%;display:block;border-radius:14px;box-shadow:0 10px 40px #000a}
 #cs.pic .csbg{filter:blur(16px) brightness(.5)}#cs.pic .csnarr{top:auto;bottom:33%}
@@ -1205,6 +1206,31 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .csnarr{position:absolute;left:5%;right:5%;top:38%;padding:14px 10px;border-radius:16px;background:radial-gradient(ellipse,#0007,#0000 75%);text-align:center;font-size:20px;line-height:1.8;color:#fff;text-shadow:0 2px 8px #000a,0 0 20px #0006;opacity:0;transform:translateY(8px);transition:opacity 1.1s,transform 1.1s;pointer-events:none}.csnarr.on{opacity:1;transform:none}
 #cs.light .csnarr{top:62%;color:#3f3352;font-weight:700;text-shadow:0 0 14px #fff,0 0 6px #fff,0 0 2px #fff;background:radial-gradient(ellipse,#ffffffd0,#fff0 78%)}
 #cs.mem .csnarr{color:#4a3a5a;text-shadow:0 0 12px #fff,0 0 4px #fff;background:radial-gradient(ellipse,#fff9,#fff0 75%)}
+.skymem .csnarr{background:radial-gradient(ellipse at center,rgba(18,16,30,.62) 0%,rgba(18,16,30,.4) 50%,rgba(18,16,30,0) 78%);padding:22px 16px}
+.smlamp{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle,#ffe3a0cc,#ffcf7a55 40%,#ffcf7a00 70%);mix-blend-mode:screen;animation:smlamp 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes smlamp{0%,100%{opacity:.75;transform:scale(1)}30%{opacity:1;transform:scale(1.08)}55%{opacity:.6}70%{opacity:.95;transform:scale(1.03)}}
+.smsteam{position:absolute;width:20px;height:44px;margin:-44px 0 0 -10px;pointer-events:none}
+.smsteam i{position:absolute;left:50%;bottom:0;width:8px;height:22px;margin-left:-4px;border-radius:50%;background:radial-gradient(ellipse,#ffffffaa,#fff0 70%);filter:blur(1.5px);animation:smsteam 3.6s ease-out infinite}
+.smsteam i:nth-child(2){animation-delay:-1.2s;margin-left:-8px}.smsteam i:nth-child(3){animation-delay:-2.4s;margin-left:1px}
+@keyframes smsteam{0%{opacity:0;transform:translateY(0) scaleX(.8)}25%{opacity:.8}100%{opacity:0;transform:translateY(-36px) translateX(6px) scaleX(1.6)}}
+.smpetals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.smpetals i{position:absolute;top:-4%;width:9px;height:7px;border-radius:70% 10% 70% 10%;background:#f6d6e4;opacity:.85;box-shadow:inset -1px -1px 0 #e9b9cf;animation:smpetal 13s linear infinite}
+@keyframes smpetal{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-28px,55vh) rotate(200deg)}100%{transform:translate(14px,108vh) rotate(400deg)}}
+.smcloud{position:absolute;top:7%;left:100%;width:62%;pointer-events:none;opacity:.92;animation:smcloud 26s linear forwards;filter:drop-shadow(0 6px 10px #0003)}
+.smcloud img{width:100%;display:block}
+.smcloud:empty{height:90px;border-radius:50%;background:radial-gradient(ellipse,#ffffffcc,#fff0 70%)}
+@keyframes smcloud{to{transform:translateX(-175%)}}
+.cscard.glass{background:radial-gradient(ellipse at 50% 45%,rgba(30,36,70,.35),rgba(10,12,28,.72));gap:8px}
+.cscard.glass::before{content:'';position:absolute;left:50%;top:50%;width:min(80%,330px);height:min(56%,380px);transform:translate(-50%,-50%);border-radius:24px;background:linear-gradient(160deg,rgba(230,240,255,.26),rgba(190,200,245,.1) 55%,rgba(235,225,255,.2));border:1px solid rgba(225,238,255,.6);box-shadow:0 0 40px rgba(190,215,255,.35),inset 0 0 30px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cscard.glass>*{position:relative}
+.cscard.glass small{color:#dfe9ff;letter-spacing:.18em}
+.cscard.glass b{color:#fff;text-shadow:0 0 18px #bcd6ff}
+.cscard.glass i{color:#e6ecff;font-style:normal;font-family:inherit;text-align:center;line-height:1.8;font-size:15px}
+.cscard.glass em{color:#cfdcf5;font-size:12px;letter-spacing:.12em}
+.cscard.glass p{margin-top:18px;padding:9px 26px;border-radius:999px;border:1px solid #e9d39a;background:rgba(255,246,220,.16);color:#fff3d6;font-size:15px;letter-spacing:.12em}
+.sheet.on.skybg{background:linear-gradient(rgba(40,52,70,.3),rgba(40,48,66,.55)),url(assets/bg_cg_fly.webp) center/cover}
+.storybtn{display:block;width:100%;margin-top:12px}
+.panel:has(.elderpic) .bosstalk>span:has(img[src*="spk_elder"]){display:none}
 .csbadge{position:absolute;left:50%;top:18%;transform:translate(-50%,-10px);background:#2c2440e6;border:1px solid #9fd8ff;border-radius:14px;padding:10px 22px;text-align:center;color:#e8f6ff;opacity:0;transition:opacity .6s,transform .6s}.csbadge.on{opacity:1;transform:translate(-50%,0)}.csbadge small{display:block;font-size:12px;color:#9fd8ff}.csbadge b{display:block;font-size:20px}.csbadge em{font-style:normal;font-size:11px;opacity:.8}
 .cscard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#120e1c;color:#f3e9d6;opacity:0;pointer-events:none;transition:opacity 1.4s}.cscard.on{opacity:1}
 .cscard small{font:600 11px system-ui;letter-spacing:.25em;color:#d9b778}.cscard b{font-size:38px;letter-spacing:.15em}.cscard i{font-style:italic;font-family:Georgia,serif;color:#b9aed9}.cscard em{font-style:normal;margin-top:14px;font-size:15px;letter-spacing:.3em;color:#d9b778}.cscard p{margin-top:26px;font-size:14px;color:#cfc4e6}
@@ -1980,7 +2006,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.0'};
+const BUILD={devAllowed:true,ver:'v0.72.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2325,7 +2351,7 @@ const REGIMG={home:'reg_home',town:'reg_town',forest:'reg_forest',coast:'reg_coa
 const UIEMO={'🐾':'paw','🔒':'lock','⚙':'gear','🏠':'home','🎒':'bag','🐞':'bug','🎼':'music','🎵':'music','🎁':'gift','💌':'letter','✉':'letter','🗺':'map','☀':'sun','🛏':'sleep','🏆':'trophy','🏅':'medal','💡':'hint','📜':'scroll','🚪':'door','🪑':'furn','🧺':'treasure','💎':'gem','📖':'journal','📚':'books','⚗':'lab','🛠':'craft'};
 const UIEMO_RE=new RegExp('>(\\s*)('+Object.keys(UIEMO).join('|')+')\uFE0F?','gu');
 const uiEmo=h=>USE_ART&&typeof h==='string'?h.replace(UIEMO_RE,(m,sp,e)=>`>${sp}<img class="ie" src="assets/ui_${UIEMO[e]}.webp" alt="">`):h;
-function openSheet(html){{const p=document.getElementById('dnpk');if(p&&p.parentNode&&p.parentNode.id==='sheet')p.remove()}{const bb=document.getElementById('dnbub');if(bb)bb.className=''}html=uiEmo(catTx(html));$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.add('on')}
+function openSheet(html){{const p=document.getElementById('dnpk');if(p&&p.parentNode&&p.parentNode.id==='sheet')p.remove()}{const bb=document.getElementById('dnbub');if(bb)bb.className=''}html=uiEmo(catTx(html));$('panel').className='panel';const fb=S.run&&!S.run.enc&&S.run.form&&typeof FORMS!=='undefined'&&FORMS[S.run.form]&&!/formfx/.test(html)?`<div class="runform">${FORMS[S.run.form].badge}</div>`:'';$('panel').innerHTML=(typeof rulesQBtn==='function'?rulesQBtn():'')+fb+html+(typeof giveUpBtn==='function'&&!(typeof rulesShowing!=='undefined'&&rulesShowing)?giveUpBtn():'');$('sheet').classList.toggle('skybg',!!(S.run&&!S.run.enc&&S.run.form==='cloudform'));$('sheet').classList.add('on')}
 function closeSheet(){{const p=document.getElementById('dnpk');if(p&&p.parentNode&&p.parentNode.id==='sheet')p.remove()}RULESNOW=null;if(window.MUSIC)MUSIC.hint=null;$('sheet').classList.remove('on');render()}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
@@ -4423,6 +4449,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     CH01_04:{g:1.02,src:'audio/ch01_04_glass_magic.mp3',cat:'story',t:'玻璃瓶裡的魔法'},
     CH01_06:{g:1.23,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
     DEMO_A:{g:0.22,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
+    MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     DEMO_C:{g:0.21,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
     SUCCESS:{g:0.51,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
     PLANT_REVIVE:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
@@ -4563,7 +4590,7 @@ function goal(){
   const formPot=Object.keys(S.pots||{}).some(k=>/^(catform|cloudform)/.test(k)&&S.pots[k]>0);
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
   if(S.run){if(f[3]&&!S.secret&&S.run.form&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
-    return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・你在第 ${S.run.floor} 關，按「出門」繼續`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
+    return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林｜已全部走過・正在重玩第 ${S.run.floor} 關，按「出門」繼續`:`低語森林｜已完成 ${best}／${OPEN_FLOORS} 關・你在第 ${S.run.floor} 關，按「出門」繼續`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
@@ -5508,6 +5535,7 @@ const CS={live:false,
   next(){if(!this.live)return;this.i++;const s=this.steps[this.i];if(!s){this.end();return}this.run(s)},
   after(ms){clearTimeout(this.tm);this.tm=setTimeout(()=>this.next(),ms||0)},
   run(s){const R=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(s.fx)try{s.fx($('cs'))}catch(e){}
     if(s.sfx)this.sfx(s.sfx);
     if(s.parts!==undefined){const p=$('csparts');p.className='csparts '+(s.parts||'');p.innerHTML=''}
     if(s.bg!==undefined){const b=$('csbg'),c=s.cam||{s:1,x:0,y:0};
@@ -5533,7 +5561,7 @@ const CS={live:false,
   type(el,t,done){const R=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0;const txt=t||'';
     const fin=()=>{clearInterval(iv);el.textContent=txt;this.typing=null;done()};
     const iv=setInterval(()=>{i++;el.textContent=txt.slice(0,i);if(i>=txt.length)fin()},R?1:45);this.typing={done:fin}},
-  end(){if(!this.live)return;this.live=false;clearTimeout(this.tm);this.typing=null;this.waitTap=null;const el=$('cs');el.classList.add('bye');
+  end(){if(!this.live)return;this.live=false;try{this.o.onStop&&this.o.onStop()}catch(e){}clearTimeout(this.tm);this.typing=null;this.waitTap=null;const el=$('cs');el.classList.add('bye');
     setTimeout(()=>{el.className='';el.innerHTML=''},500);const f=this.o.onEnd;this.o={};f&&f()},
   ac:null,
   sfx(k){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(window.MUSIC&&MUSIC.ctx&&MUSIC.ctx())||this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
@@ -5591,8 +5619,8 @@ function elderScene(onEnd){AUD.story('CH01_06',{pre:1500});const cn=catNm(),CT='
 }
 /* v0.66.72 三形態第 10 關短劇情（使用者 12-14 草稿）：變身來到長老面前，各看見同一段過去的不同面向。
    不說出 Elara 的名字；長老只記得氣味和片段（main-story）。每種只播一次，之後在記憶裡重看。 */
-function formScene10(form,onEnd){AUD.story('DEMO_C',{pre:1500});const cn=catNm(),CT='assets/';
-  if(form==='catform')CS.play([
+function formScene10(form,onEnd){const cn=catNm(),CT='assets/';
+  if(form==='catform'){AUD.story('DEMO_C',{pre:1500});CS.play([
     {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.1},to:{s:1.02,t:14000},parts:'motes',sfx:'wind'},
     {fade:'clear',t:1200},
     {ch:{id:'elder',img:CT+'elder_smile.webp',side:'l'}},{ch:{id:'cat',img:CT+'cat_sit.webp',side:'r',anim:'breathe'}},{wait:600},
@@ -5605,22 +5633,38 @@ function formScene10(form,onEnd){AUD.story('DEMO_C',{pre:1500});const cn=catNm()
     {speak:'cat',say:cn,t:'……我只是喜歡那扇窗戶。'},
     {pose:{id:'elder',img:CT+'elder_smile.webp'},speak:'',wait:1400},
     {sfx:'glass',badge:{h:'貓咪看見的記憶',t:'白貓的過去',s:'已收錄至記憶碎片'}},
-    {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd});
-  else CS.play([   // v0.66.73 使用者：含蓄版《天空記得》，不出現她的身影（Elara 清晰身影只留給中後期一次）
-    {bg:CT+'story_elder_glade.webp',origin:[50,12],cam:{s:1.35},to:{s:1.12,t:22000},parts:'motes',sfx:'wind'},
-    {fade:'clear',t:1400},
+    {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd});return}
+  skyMemScene(onEnd)}
+/* v0.72.1 使用者：《天空記得》回憶演出更有層次（同一張背景，加鏡頭慢推、燈火、茶的蒸氣、花瓣、飄過的老雲）。
+   「以前有很多歌聲」→ 主旋律前四音 Do Re Sol Mi（長笛）；「唱歌的人少了一個」→ 旋律停下，只剩森林的風。
+   最後是月光琉璃的收藏卡「將記憶珍藏」，這時才放 Elara 的主題《消失的最後一音》。不出現她的身影。 */
+function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0};
+  try{AUD.init();A.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}
+  const motif=()=>{try{AUD.get('MOTIF4').then(B=>{if(!B||!CS.live)return;const n=AUD.src(B,AUD.cg.story,AUD.lib.MOTIF4.g);A.n=n;n.s.start()})}catch(e){}};
+  const hush=()=>{const n=A.n;A.n=null;if(n)try{const t=AUD.ac().currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+.9);setTimeout(()=>AUD.kill(n),1000)}catch(e){}};
+  const amb=()=>{clearInterval(A.iv);CS.sfx('wind');A.iv=setInterval(()=>{if(CS.live)CS.sfx('wind')},5200)};
+  const stop=()=>{hush();clearInterval(A.iv);if(AUD.lock===A.tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},900)}};
+  /* 疊在背景上的小動態：依背景圖（941×1672，cover）換算位置，跟著鏡頭一起動 */
+  const deco=el=>{el.classList.add('skymem');const b=$('csbg');if(!b)return;const W=b.offsetWidth,H=b.offsetHeight,iw=941,ih=1672,sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc,ox=(W-dw)/2,oy=(H-dh)/2;
+    const at=(fx,fy)=>`left:${ox+fx*dw}px;top:${oy+fy*dh}px`;
+    b.insertAdjacentHTML('beforeend',[[.2,.225],[.6,.25],[.893,.355],[.04,.33]].map(([x,y],i)=>`<i class="smlamp" style="${at(x,y)};animation-delay:${-i*.7}s"></i>`).join('')+`<div class="smsteam" style="${at(.425,.405)}"><i></i><i></i><i></i></div>`);
+    ($('csparts')||el).insertAdjacentHTML('afterend',`<div class="smpetals">${Array.from({length:12},(_,i)=>`<i style="left:${(i*37+11)%100}%;animation-delay:${-(i*1.9)%14}s;animation-duration:${11+(i*7)%7}s"></i>`).join('')}</div>`)};
+  const oldCloud=el=>{const im=FXCL&&FXCL[0]&&FXCL[0].naturalWidth?FXCL[0].src:'';($('csparts')||el).insertAdjacentHTML('afterend',`<div class="smcloud">${im?`<img src="${im}" alt="">`:''}</div>`)};
+  CS.play([
+    {fx:deco,bg:CT+'story_elder_glade.webp',origin:[45,30],cam:{s:1.32,x:2},to:{s:1.06,x:-2,t:52000},parts:'motes',sfx:'wind'},
+    {fade:'clear',t:1600},
     {narr:'你飄到森林長老所在的大樹上方。'},
-    {narr:'一朵年老的雲，緩緩經過。'},
-    {narr:'「這座森林以前有很多歌聲。」'},
-    {narr:'「後來，唱歌的人少了一個。」'},
+    {fx:oldCloud,narr:'一朵年老的雲，緩緩經過。'},
+    {fx:motif,narr:'「這座森林以前有很多歌聲。」'},
+    {fx:()=>{hush();amb()},narr:'「後來，唱歌的人少了一個。」'},
     {narr:'你問它，那個人去了哪裡。'},
     {wait:1200},{narr:'老雲想了很久。'},
     {narr:'「不知道呢。」'},
     {narr:'「可是有時候風吹過森林，我還是覺得她在這裡。」'},
     {sfx:'wind',narr:'遠處的樹葉輕輕搖晃。'},
     {wait:1000},{narr:'沒有其他事情發生。'},
-    {sfx:'glass',badge:{h:'浮雲聽見的記憶',t:'天空記得',s:'已收錄至記憶碎片'}},
-    {fade:'black',t:1400},{wait:600}],{onEnd});
+    {fx:el=>{clearInterval(A.iv);$('cscard')&&$('cscard').classList.add('glass');try{AUD.story('DEMO_C',{pre:200})}catch(e){}},sfx:'glass',card:{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些歌聲消失了，<br>卻從未真正離開天空。',end:'記憶碎片 · 低語森林第 10 關',line:'將記憶珍藏'}},
+    {fade:'black',t:1400},{wait:600}],{onEnd,onStop:stop});
 }
 const FORM10={catform:{k:'catpast',mem:'（白貓的過去）長老低頭看著白貓：「原來，你還在等她啊。」白貓甩了甩尾巴：「……我只是喜歡那扇窗戶。」'},
   cloudform:{k:'skymem',mem:'（天空記得）一朵年老的雲說：「這座森林以前有很多歌聲。後來，唱歌的人少了一個。」「不知道她去了哪裡……可是有時候風吹過森林，我還是覺得她在這裡。」'}};
@@ -5633,7 +5677,7 @@ function bossPlay(){
   /* v0.69.10 使用者：浮雲版第 10 關不打牌，長老直接說往事，再進「雲端下的林地」 */
   const cloud=r.form==='cloudform'&&k<0;
   const line=cloud?'「呵呵……今天來的是一朵雲啊。雲可拿不住牌。那就不打了，陪老頭子說說話吧。」':k<0?b.hello:b.stages[k].say;
-  openSheet(`<div class="dh">STAGE ${r.floor} · GUARDIAN</div><h2>${USE_ART&&ART.elder?'':b.icon+' '}${b.n}</h2>${k>=0?`<p class="sub">第 ${k+1} / ${b.stages.length} 階段・${b.stages[k].n||''}</p>`:''}${USE_ART&&ART.elder?elderPic():''}<div class="bosstalk"><span>${USE_ART?SPK('elder'):b.icon}</span><p>${line}</p></div>${r.boss.st.length?`<p class="sub">目前表現：${r.boss.st.map(starTxt).join('　')}</p>`:''}<p style="margin-top:12px"><button class="btn" id="bgo">${k<0?'好，來吧':'開始'}</button></p>`);
+  openSheet(`<div class="dh">STAGE ${r.floor} · GUARDIAN</div><h2>${USE_ART&&ART.elder?'':b.icon+' '}${b.n}</h2>${k>=0?`<p class="sub">第 ${k+1} / ${b.stages.length} 階段・${b.stages[k].n||''}</p>`:''}${USE_ART&&ART.elder?elderPic():''}<div class="bosstalk"><span>${USE_ART?SPK('elder'):b.icon}</span><p>${line}</p></div>${r.boss.st.length?`<p class="sub">目前表現：${r.boss.st.map(starTxt).join('　')}</p>`:''}<button class="btn storybtn" id="bgo">${k<0?'好，來吧':'開始'}</button>`);
   $('bgo').onclick=()=>{if(cloud){const i=b.stages.findIndex(x=>x.mod==='secret');r.boss.st=b.stages.slice(0,i).map(()=>3);r.boss.stage=i;const s=b.stages[i];r.boss.mod=s.mod;r.data=null;r.chal=null;save();runMod(s.mod,s.p);return}if(k<0){r.boss.stage=0;save();bossPlay();return}const s=b.stages[k];r.boss.mod=s.mod;r.data=null;const c=CH[s.mod];r.chal=c&&!c.noFail&&!c.luck?s.mod:null;save();runMod(s.mod,s.p)};
 }
 function bossClear(){
@@ -7116,8 +7160,10 @@ function roomSecret(){
     openSheet(`<div class="dh">GUARDIAN · 長老的祕密</div><h2>長老的往事</h2>${elderPic()}
     <div class="bosstalk"><span>${SPK("elder")}</span><p>「很久很久以前，也有一個人和一隻白色的貓，坐在這裡陪我打牌。那個人每次輸了都不服氣，非要再來一局。那隻貓就趴在旁邊打呵欠。」</p></div>
     <div class="bosstalk"><span>${SPK("cat")}</span><p>「……我才不會在別人打牌的時候打呵欠。」</p></div>
-    <div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是『留給下次回來的自己』。去找找吧，<b>會發光的地方</b>。」</p></div>
-    <button class="btn" id="sgo" style="width:100%">走進長老的林地</button>`);
+    ${r.form==='cloudform'?`<div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡留下了幾樣東西。」</p></div>
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「不過啊……她留下的東西，早就不是原來的模樣了。有些長成了樹，有些開成了花。」</p></div>
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「你從天空看看吧。也許，能看見我們看不見的東西。」</p></div>`:`<div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是『留給下次回來的自己』。去找找吧，<b>會發光的地方</b>。」</p></div>`}
+    <button class="btn storybtn" id="sgo">${r.form==='cloudform'?'飄到林地上空':'走進長老的林地'}</button>`);
     $('sgo').onclick=()=>{d.stage=1;save();roomSecret()};return}
   if(d.stage===1&&r.form==='cloudform'&&d.got.length<3){groveCloud(d,firstCards);return}  /* v0.69.3 浮雲版：雲端下的林地 */
   if(d.stage===1){
@@ -7134,6 +7180,12 @@ function roomSecret(){
       $('gmsg').textContent=pick(GROVE_JUNK);
     });
     const dn=$('gdone');if(dn)dn.onclick=()=>{d.stage=2;save();roomSecret()};return}
+  if(d.stage===2&&r.form==='cloudform'&&!d.c10talk){/* v0.72.1 使用者：第 10 關說出三印記的一部分意義（不說出她是誰） */
+    openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div class="bosstalk"><span>${SPK("elder")}</span><p>長老抬頭看著雲，看了很久：「……都找到了啊。」</p></div>
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「月亮替她記住過去，森林替她保存生命，星星替她留下回家的方向。」</p></div>
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「……呵呵，老頭子話多了。去吧。天空好像有話，想跟你說。」</p></div>
+    <button class="btn storybtn" id="sgo">嗯</button>`);
+    $('sgo').onclick=()=>{d.c10talk=1;save();roomSecret()};return}
   if(d.stage===2){
     if(S.elderReply){roomDone('',null);return}
     openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div class="bosstalk"><span>${SPK("elder")}</span><p>長老看著你手裡的東西，沉默了一會兒：「……那個人，你覺得還會回來嗎？」</p></div>
@@ -7149,7 +7201,7 @@ function roomSecret(){
    沒有時間限制、不計分。找到的東西和獎勵跟人類版一樣（groveFind）。 */
 /* v0.69.9 使用者畫的俯瞰林地（assets/grove_cloud_v1.webp，正方形）。三樣東西直接畫在圖上：橡實（左下）、花叢（左上）、羽毛（右下）。
    fx/fy＝在圖上的位置（0–1）。i0 橡實→木盒撲克牌、i1 花叢→紙條、i2 羽毛→玻璃小罐（獎勵和人類版一樣）。 */
-const GROVEC_IT=[{fx:.133,fy:.709,n:'橡實',k:'open',m:'尚未長大的願望',q:'「有些事情，值得慢慢等待。」',t:'一顆發光的橡實。旁邊倒下的樹幹裡，藏著一個舊舊的木盒。'},{fx:.331,fy:.276,n:'小花叢',k:'sun',m:'曾經停留的地方',q:'「即使忘了名字，春天還是會回來。」',t:'一叢發光的小白花。花底下，夾著一張摺好的紙條。'},{fx:.883,fy:.714,n:'羽毛',k:'wind',m:'沒有帶走的自由',q:'「風會替我記得，曾經去過哪裡。」',t:'一根白色的羽毛，輕輕落在草地上。羽毛旁邊，有一個玻璃小罐。'}].map(q=>Object.assign(q,{x:q.fx*360,y:q.fy*432}));
+const GROVEC_IT=[{fx:.133,fy:.709,n:'橡實',k:'open',m:'種下的生命',q:'「有些事情，值得慢慢等待。」',t:'一顆發光的橡實。旁邊倒下的樹幹裡，藏著一個舊舊的木盒。'},{fx:.331,fy:.276,n:'小花叢',k:'sun',m:'停留過的地方',q:'「即使忘了名字，春天還是會回來。」',t:'一叢發光的小白花。花底下，夾著一張摺好的紙條。'},{fx:.883,fy:.714,n:'羽毛',k:'wind',m:'仰望過的天空',q:'「風會替我記得，曾經去過哪裡。」',t:'一根白色的羽毛，輕輕落在草地上。羽毛旁邊，有一個玻璃小罐。'}].map(q=>Object.assign(q,{x:q.fx*360,y:q.fy*432}));
 const GROVEC_IMG='assets/grove_cloud_v1.webp',GROVEC_IMG2='https://otherdaysgames.github.io/aevora/assets/grove_cloud_v1.webp';
 const gcSlotBg=q=>{const z=7.5;return `background-image:url(${GROVEC_IMG});background-size:${z*100}% ${z*100}%;background-position:${(q.fx*z-.5)/(z-1)*100}% ${(q.fy*z-.5)/(z-1)*100}%`};
 const gcPvBg=q=>{const D=.13;return `background-image:url(${GROVEC_IMG});background-size:${100/D}% ${100/D}%;background-position:${(q.fx-D/2)/(1-D)*100}% ${(q.fy-D/2)/(1-D)*100}%`};
@@ -9347,9 +9399,12 @@ function startIntro(){
 
 /* 新版提示：版本號變了就跳一次小提示（第一次玩不跳） */
 /* 新版檢查：回到遊戲或每 10 分鐘看一次伺服器上的版本，有新版就出現「點這裡更新」 */
-let updAt=0;
+let updAt=0,updPend=0;
+/* v0.72.1 使用者：更新通知不可以蓋住劇情；在森林裡或看劇情時先不跳，回到小屋再說 */
+const updBusy=()=>!!((typeof S!=='undefined'&&S&&S.run)||(typeof CS!=='undefined'&&CS.live));
 function updCheck(){
-  if(!/^https?:/.test(location.protocol)||document.hidden||Date.now()-updAt<60000||$('updbar'))return;updAt=Date.now();
+  if(!/^https?:/.test(location.protocol)||document.hidden||Date.now()-updAt<60000||$('updbar'))return;
+  if(updBusy()){updPend=1;return}updPend=0;updAt=Date.now();
   fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=t.match(/ver:'(v[\d.]+)'/);if(!m||m[1]===BUILD.ver)return;
     let tried='';try{tried=sessionStorage.getItem('aevora-upd-try')||''}catch(e){}
@@ -9366,10 +9421,10 @@ function updCheck(){
   }).catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
-window.addEventListener('pageshow',updCheck);setInterval(updCheck,600000);
+window.addEventListener('pageshow',updCheck);setInterval(updCheck,600000);setInterval(()=>{if(updPend&&!updBusy())updCheck()},15000);
 function verNote(){let o=null;try{o=localStorage.getItem('aevora-ver');localStorage.setItem('aevora-ver',BUILD.ver);sessionStorage.removeItem('aevora-upd-try')}catch(e){}
   if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
-  if(o&&o!==BUILD.ver&&!S.intro)setTimeout(()=>{const d=document.createElement('div');d.className='updbar done';d.innerHTML=`<div class="ut"><b>✓ 已更新到 ${BUILD.ver}</b><small>存檔都在，繼續玩吧！</small></div>`;document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),3800);setTimeout(()=>d.remove(),4600)},900)}
+  if(o&&o!==BUILD.ver&&!S.intro&&!S.run)setTimeout(()=>{if(updBusy())return;const d=document.createElement('div');d.className='updbar done';d.innerHTML=`<div class="ut"><b>✓ 已更新到 ${BUILD.ver}</b><small>存檔都在，繼續玩吧！</small></div>`;document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),3800);setTimeout(()=>d.remove(),4600)},900)}
 function start(d){
   load(d);if(!S.pid){S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}S.tower=Object.assign({best:0,stars:{},rec:{}},S.tower);if(S.run&&S.run.floor==null)S.run=null;
   catInit();
