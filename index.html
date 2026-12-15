@@ -1573,7 +1573,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.43'};
+const BUILD={devAllowed:true,ver:'v0.67.44'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1895,7 +1895,7 @@ function say(who,text,hint){
   if(who==='白貓')who=catNm();text=catTx(text);
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text
   /* v0.64.5：選單開著時，首頁的對話框被蓋住，按了像沒反應 → 同時在畫面上方顯示 */
-  if($('sheet').classList.contains('on')&&!window.__sayQuiet&&window.__inTap&&!$('cnin')&&!$('cs')?.classList.contains('on')){const d=document.createElement('div');d.innerHTML=text;const plain=d.textContent.trim();if(plain)sayPop((who?who+'：':'')+plain)}}
+  if($('sheet').classList.contains('on')&&!window.__sayQuiet&&window.__inTap&&!$('cnin')&&!window.__sayCat&&!$('sheet').querySelector('.fatemorn')&&!$('cs')?.classList.contains('on')){const d=document.createElement('div');d.innerHTML=text;const plain=d.textContent.trim();if(plain)sayPop((who?who+'：':'')+plain)}}
 /* 只在「玩家按了按鈕」當下的回應才浮出來；自動觸發的台詞（解鎖、計時）只留在首頁對話框 */
 document.addEventListener('click',()=>{window.__inTap=1;setTimeout(()=>{window.__inTap=0},0)},true);
 function sayPop(t){let e=$('saypop');if(!e){e=document.createElement('div');e.id='saypop';document.body.appendChild(e);e.onclick=()=>e.classList.remove('on')}
@@ -1984,7 +1984,7 @@ function sceneSVG(){
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
   ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>${slotItem('cloth')&&FURN[slotItem('cloth')].a2?'<g data-sl="cloth">'+clothSVG(FURN[slotItem('cloth')].a2)+'</g>':''}`:''}
   <g class="hot" data-h="book">${f[0]?`<circle cx="172" cy="172" r="24" fill="#ffe9a8" opacity=".22"/><image href="${ART.obj.book[1]}" x="152" y="144" width="40" height="48"/>`:`<image href="${ART.obj.book[0]}" x="150" y="150" width="40" height="43"/>`}${spark(196,152,canFix[0])}<rect class="hl" x="146" y="142" width="52" height="52" rx="6" fill="#fff"/></g>
-  <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2])}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2]||fateWait())}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant">${f[1]?`${glow?'<circle cx="67" cy="214" r="36" fill="#ffe9a8" opacity=".14"/>':''}<g data-sl="floorpot">${slotItem('floorpot')&&FURN[slotItem('floorpot')].a2?`<ellipse cx="67" cy="255" rx="20" ry="2.5" fill="#3a281b" opacity=".22"/>`+a2Img(a2Key(slotItem('floorpot')),67,257,56):`<image href="${ART.obj.plant[1]}" x="44" y="188" width="46" height="68"/>`}</g>`:`<image href="${ART.obj.plant[0]}" x="44" y="186" width="46" height="70"/>`}<g transform="translate(0 14)" style="display:none"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}</g>${spark(90,184,canFix[1])}<rect class="hl" x="40" y="172" width="56" height="84" rx="6" fill="#fff"/></g>
   ${night?'<circle cx="194" cy="66" r="46" fill="#ffe9a8" opacity=".12"/>':''}
   ${furnSVG(night)}${decoSVG()}${catT}${parcel}
@@ -2004,7 +2004,7 @@ function sceneSVG(){
   <g class="hot" data-h="collar"><path d="M332 40 v20" stroke="#2f2540" stroke-width="2"/>${collar}${spark(350,58,canFix[4])}<rect class="hl" x="314" y="50" width="38" height="30" rx="6" fill="#fff"/></g>
   <rect x="134" y="190" width="120" height="10" rx="3" fill="#7a5a44"/><rect x="144" y="200" width="8" height="24" fill="#6a4c39"/><rect x="236" y="200" width="8" height="24" fill="#6a4c39"/>
   <g class="hot" data-h="book">${book}${spark(196,168,canFix[0])}<rect class="hl" x="146" y="160" width="56" height="32" rx="6" fill="#fff"/></g>
-  <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2])}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2]||fateWait())}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}${spark(90,170,canFix[1])}<rect class="hl" x="40" y="160" width="56" height="82" rx="6" fill="#fff"/></g>
   <circle cx="190" cy="40" r="10" fill="#D9B778" opacity="${night?1:.5}"/><path d="M190 0 V30" stroke="#2f2540" stroke-width="2"/>${night?'<circle cx="190" cy="40" r="40" fill="#ffe9a8" opacity=".1"/>':''}
   ${furnSVG(night)}${decoSVG()}${cat}${parcel}
@@ -2969,9 +2969,13 @@ function fateLine(){if(!fateOn())return '';const c=fateCard();
   if(!c)return '';  // 還沒抽：只讓命運牌按鈕發光，不多一行
   const st=fateStat(c);return `<button class="fateln" id="fateln">${USE_ART?`<img class="flic" src="assets/fate_${c.k}.webp" alt="" onerror="this.src='assets/fate_back.webp'">`:'🃏'} <b>${c.n}</b><span>${c.k==='priest'?'點我看線索':c.d.replace(/^今天/,'').replace(/。$/,'')}</span><em class="${st==='已使用'?'used':''}">${st==='今天有效'?'有效':st}</em></button>`}
 function fateMorning(){if(!fateOn()||fateDrawn()||S.fateAsk===S.day||S.run)return;S.fateAsk=S.day;save();
-  openSheet(`<div class="fatemorn"><h2>今天，命運會帶來什麼呢？</h2><p>${catNm()}正坐在命運牌旁邊，等著你翻開今日的預言。</p>
-  <div class="row"><button class="btn" id="fmgo">抽取今日命運牌</button><button class="btn ghost" id="fmlater">晚點再抽</button></div></div>`);
-  $('fmgo').onclick=openFate;$('fmlater').onclick=()=>{closeSheet();if(Math.random()<.5)setTimeout(()=>say('白貓',pick(FATE_DONUT)),400)}}
+  /* v0.67.44 使用者：命運牌提醒依 Donut 狀態換文字；浮動對話框不要蓋住；晚一點再看 → 桌上的牌發星塵光直到抽牌 */
+  const sp=$('saypop');if(sp)sp.remove();const cn=catNm()+(/[A-Za-z]$/.test(catNm())?' ':''),st=catState(),pz=st==='home'?catPoseNow():'';
+  const line=st==='away'?`${cn}出門旅行前，替你留下了一張尚未翻開的命運牌。`:(pz==='sleep'||pz==='nap')?`${cn}睡得正香，而今日的命運正在悄悄等候。`:`${cn}正坐在命運牌旁，等著你翻開今日的預言。`;
+  openSheet(`<div class="fatemorn"><h2>今天，命運會帶來什麼呢？</h2><p>${line}</p>
+  <div class="row"><button class="btn" id="fmgo">✧ 翻開今日的命運 ✧</button><button class="btn ghost" id="fmlater">晚一點再看看</button></div></div>`);
+  $('fmgo').onclick=openFate;$('fmlater').onclick=()=>{closeSheet();render();if(st==='home'&&Math.random()<.5)setTimeout(()=>say('白貓',pick(FATE_DONUT)),400)}}
+const fateWait=()=>{try{return !!(S.fixed&&S.fixed[2]&&fateOn()&&!fateDrawn()&&S.fateAsk===S.day)}catch(e){return false}};
 function fateFace(c){return USE_ART?`<img class="fimg" src="${fateImg(c.k)}" alt="${c.n}">`:`<b>${c.n}</b><small>${c.d}</small>`}
 function openFate(){
   S.newBtn.fate=false;
@@ -8217,7 +8221,7 @@ function start(d){
   if(clOn()&&clLS('on'))clLoad().catch(()=>{});
   verNote();
   if(S.intro)startIntro();
-  else{render();/* v0.67.15 使用者：打招呼時畫面上的 Donut 還在睡 → 說話時先換成醒著的樣子（晚上就用睡覺的台詞） */const hl=S.phase>=2?pick([['curl','「……嗯？你回來了啊。」牠翻了個身，又睡著了。'],['curl','「……zzz」']]):pick([['happy',`「${call()}，你回來了。」`],['sit','「我剛剛沒有在睡覺。」'],['sit_look','「今天想做什麼？」']]);say('白貓',hl[1]);if(catState()==='home')setTimeout(()=>catFace(hl[0],4000),60)}
+  else{render();/* v0.67.15 使用者：打招呼時畫面上的 Donut 還在睡 → 說話時先換成醒著的樣子（晚上就用睡覺的台詞） */const hl=S.phase>=2?pick([['curl','「……嗯？你回來了啊。」牠翻了個身，又睡著了。'],['curl','「……zzz」']]):pick([['happy',`「${call()}，你回來了。」`],['sit','「我剛剛沒有在睡覺。」'],['sit_look','「今天想做什麼？」']]);setTimeout(()=>{if(!S.intro&&!$('sheet').classList.contains('on')&&!CS.live)fateMorning()},2600);say('白貓',hl[1]);if(catState()==='home')setTimeout(()=>catFace(hl[0],4000),60)}
 }
 /* v0.67.25 使用者：開遊戲時先顯示載入條，第一個畫面需要的圖和音樂下載好再開始；其他的之後在背景慢慢下載 */
 function bootList(){const u=new Set(),add=x=>{if(x&&typeof x==='string'&&!/^(data|blob):/.test(x))u.add(x)};
