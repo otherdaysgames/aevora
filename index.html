@@ -2081,7 +2081,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.2'};
+const BUILD={devAllowed:true,ver:'v0.72.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4341,7 +4341,7 @@ function ch1Jump(i){const st=CH1JUMP[i][2];
   S.lastGoal='';save();closeSheet();render();toast('已跳到：'+CH1JUMP[i][0])}
 function openSettings(){
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  openSheet(`<h2>設定與存檔</h2><div class="mset"><b>🔊 總音量</b><label class="msw"><input type="checkbox" id="amute" ${MUSIC.set.mute?'':'checked'}><span>${MUSIC.set.mute?'靜音':'開'}</span></label><input type="range" id="amas" min="0" max="100" value="${Math.round((MUSIC.set.master==null?1:MUSIC.set.master)*100)}"><b>${uiSm('music','🎵')} 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><b>🐾 按鈕音效</b><label class="msw"><input type="checkbox" id="son" ${MUSIC.set.sfx!==false?'checked':''}><span>${MUSIC.set.sfx!==false?'開':'關'}</span></label><input type="range" id="svol" min="0" max="100" value="${Math.round((MUSIC.set.sfxVol==null?.6:MUSIC.set.sfxVol)*100)}"><b>🍃 環境聲</b><span class="sub" style="font-size:11px">之後開放</span><input type="range" id="aamb" min="0" max="100" value="${Math.round((MUSIC.set.amb==null?.6:MUSIC.set.amb)*100)}"><b>🐈 ${catNm()}的聲音</b><span></span><input type="range" id="acat" min="0" max="100" value="${Math.round((MUSIC.set.cat==null?.7:MUSIC.set.cat)*100)}"><button class="btn ghost sm" id="mpick">🎼 各地的音樂</button><button class="btn ghost sm" id="acred">📜 授權與署名</button><small id="mnow">${musNow()}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
+  openSheet(`<h2>設定與存檔</h2><div class="mset"><b>🔊 總音量</b><label class="msw"><input type="checkbox" id="amute" ${MUSIC.set.mute?'':'checked'}><span>${MUSIC.set.mute?'靜音':'開'}</span></label><input type="range" id="amas" min="0" max="100" value="${Math.round((MUSIC.set.master==null?1:MUSIC.set.master)*100)}"><b>${uiSm('music','🎵')} 背景音樂</b><label class="msw"><input type="checkbox" id="mon" ${MUSIC.set.on?'checked':''}><span>${MUSIC.set.on?'開':'關'}</span></label><input type="range" id="mvol" min="0" max="100" value="${Math.round(MUSIC.set.vol*100)}" ${MUSIC.set.on?'':'disabled'}><b>🐾 按鈕音效</b><label class="msw"><input type="checkbox" id="son" ${MUSIC.set.sfx!==false?'checked':''}><span>${MUSIC.set.sfx!==false?'開':'關'}</span></label><input type="range" id="svol" min="0" max="100" value="${Math.round((MUSIC.set.sfxVol==null?.6:MUSIC.set.sfxVol)*100)}"><b>🍃 環境聲</b><span class="sub" style="font-size:11px">低語森林</span><input type="range" id="aamb" min="0" max="100" value="${Math.round((MUSIC.set.amb==null?.6:MUSIC.set.amb)*100)}"><b>🐈 ${catNm()}的聲音</b><span></span><input type="range" id="acat" min="0" max="100" value="${Math.round((MUSIC.set.cat==null?.7:MUSIC.set.cat)*100)}"><button class="btn ghost sm" id="mpick">🎼 各地的音樂</button><button class="btn ghost sm" id="acred">📜 授權與署名</button><small id="mnow">${musNow()}</small></div><div id="cloudbox">${clBox()}</div><p class="sub" style="margin-top:12px">進度會自動存在這台裝置。清除瀏覽器資料會讓進度消失，可以先把存檔碼複製起來保存，或貼到另一台裝置。</p>
   ${ptState()?'<div class="row" style="margin:4px 0 12px"><button class="btn" id="topt"><img class="uism" src="assets/ui_scroll.webp" alt=""> 異世界的三日手札</button><button class="btn ghost" id="tobug">🐞 回報問題</button></div>':'<div class="row" style="margin:4px 0 12px"><button class="btn ghost" id="tobug">🐞 回報問題</button></div>'}<textarea id="code" rows="3" readonly>${code}</textarea>
   <div class="row" style="margin:8px 0 16px"><button class="btn" id="cp">複製存檔碼</button></div>
   <p class="sub">匯入存檔碼（會覆蓋目前進度）</p>
@@ -4420,7 +4420,7 @@ const MUSIC={
   stopSynth(){if(!this.ac)return;const t=this.ac.currentTime;if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}this.bus=null;this.cur=null},
   pick(){if(!this.ac||this.ac.state!=='running')return;
     /* v0.66.92 有音檔的場景用 AUD 播檔案；劇情音樂播放中先不放背景音樂 */
-    if(typeof AUD!=='undefined'){AUD.init();if(AUD.lock){this.stopSynth();return}const fid=this.preview?null:AUD.idFor(this.sceneNow());if(fid){this.stopSynth();AUD.bgm(fid);return}AUD.bgm(null)}
+    if(typeof AUD!=='undefined'){AUD.init();try{AUD.ambTick()}catch(e){}if(AUD.lock){this.stopSynth();return}const fid=this.preview?null:AUD.idFor(this.sceneNow());if(fid){this.stopSynth();AUD.bgm(fid);return}AUD.bgm(null)}
     const w=this.themeNow();if(w===this.cur)return;const a=this.ac,t=a.currentTime;
     if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}
     /* v0.67.37 使用者：晨霧小鎮（程式音樂）稍微太大聲 → 每首程式音樂可以各自調音量 */const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(({town:.6})[w]||1,t+.3,1.2);g.connect(this.dry);const rs=a.createGain();rs.gain.value=1;g.connect(rs);rs.connect(this.rev);
@@ -4525,6 +4525,10 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     CH01_06:{g:1.23,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
     DEMO_A:{g:0.22,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
+    /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
+    MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v1.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版（長笛，Other Days 原創）'},
+    /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
+    AMB_FOREST:{g:0.24,src:'audio/amb_forest_whispers_v1.mp3',cat:'amb',lp:[0.026,26.5],t:'森林的低語 Whispers of the Forest（環境聲，Other Days 原創）'},
     DEMO_C:{g:0.21,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
     SUCCESS:{g:0.51,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
     PLANT_REVIVE:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
@@ -4593,6 +4597,19 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     this.get(id).then(B=>{if(this.lock!==tok)return;if(!B){done();return}setTimeout(()=>{if(this.lock!==tok)return;const a=this.ac(),n=this.src(B,this.cg.story,L.g||1);this.st=n;n.s.onended=()=>{if(this.st===n)this.st=null;done()};n.s.start()},o.pre==null?1200:o.pre)});
     return true},
   endStory(){if(this.st){const n=this.st;this.st=null;try{n.g.gain.setTargetAtTime(0,this.ac().currentTime,.5);setTimeout(()=>{try{n.s.stop()}catch(e){}},2500)}catch(e){}}if(this.lock){this.lock=0;setTimeout(()=>MUSIC.pick(),800)}},
+  /* v0.72.3 環境聲層：在低語森林裡（各層、走廊、關卡）一直小聲循環，不跟背景音樂的空白一起停；
+     劇情、回憶笛聲時壓到約 3 成；變成小雲時更輕、更空（少一點低頻）。離開森林就淡出。 */
+  ambOn:null,
+  ambWant(){try{if(!S||!S.run||S.run.enc)return null;const r=MUSIC.sceneRaw();const live=typeof CS!=='undefined'&&CS.live;if(!/^forest/.test(r)&&!(live&&this.ambOn))return null;return 'AMB_FOREST'}catch(e){return null}},
+  ambTick(){if(!this.out||!this.ac()||this.ac().state!=='running')return;const id=this.ambWant(),a=this.ac(),t=a.currentTime;let n=this.ambOn;
+    if(n&&n.id!==id){this.ambOn=null;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.setTargetAtTime(0,t,.9);setTimeout(()=>this.kill(n),5000);n=null}
+    if(!id)return;
+    if(!n){if(this.ambLoading)return;this.ambLoading=1;this.get(id).then(B=>{this.ambLoading=0;if(!B||this.ambOn||this.ambWant()!==id)return;const L=this.lib[id],a2=this.ac(),s=a2.createBufferSource(),hp=a2.createBiquadFilter(),g=a2.createGain();
+        s.buffer=B;s.loop=true;s.loopStart=L.lp[0];s.loopEnd=L.lp[0]+L.lp[1];hp.type='highpass';hp.frequency.value=20;g.gain.value=0;s.connect(hp);hp.connect(g);g.connect(this.cg.amb);s.start(a2.currentTime+.05,L.lp[0]);this.ambOn={id,s,g,hp,lv:-1};this.ambTick()});return}
+    const live=typeof CS!=='undefined'&&CS.live,cloud=S.run&&S.run.form==='cloudform',L=this.lib[id];
+    const lv=(L.g||1)*(cloud?.75:1)*(live||this.lock?.3:1);
+    if(Math.abs(n.lv-lv)>.001){n.lv=lv;n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(lv,t,n.lv0?1.2:2.5);n.lv0=1}
+    const hz=cloud?320:20;if(n.hz!==hz){n.hz=hz;n.hp.frequency.setTargetAtTime(hz,t,1)}},
   /* 短音效／Donut 聲音：有冷卻時間，不會連續狂響；重要音效會讓背景音樂暫時小聲一點 */
   play(id){if(!this.has(id)||!this.init())return false;const L=this.lib[id],now=Date.now();if(this.last[id]&&now-this.last[id]<(L.cd||250))return false;this.last[id]=now;
     this.get(id).then(B=>{if(!B)return;const a=this.ac(),t=a.currentTime,n=this.src(B,this.cg[L.cat]||this.cg.sfx,L.g||1);n.s.start(t);
@@ -4601,7 +4618,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
   lbl(){const on=localStorage.getItem('aevora-audlbl')==='1';let e=document.getElementById('audlbl');if(!on){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='audlbl';e.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;background:rgba(0,0,0,.55);color:#fff;font:11px/1.3 sans-serif;padding:3px 6px;border-radius:6px;pointer-events:none';document.body.appendChild(e)}const c=this.cur;e.textContent='🎵 '+(this.lock?'劇情':'')+(c?(c.pk+'・'+(c.id||'…')):'—')+(MUSIC.cur&&!(c&&c.id)?'・合成 '+MUSIC.cur:'')},
   sfx(id){return this.play(id)},cat(id){return this.play(id)}
 };
-window.AUD=AUD;setInterval(()=>{try{AUD.lbl()}catch(e){}},1500);
+window.AUD=AUD;setInterval(()=>{try{AUD.lbl()}catch(e){}try{AUD.ambTick()}catch(e){}},1000);
 function musNow(){const c=AUD.cur;if(MUSIC.set.mute)return '已靜音';if(!MUSIC.set.on)return '音樂已關閉';if(c&&c.id&&AUD.lib[c.id])return '正在播放：'+AUD.lib[c.id].t.replace(/（尚未啟用）/,'');return MUSIC.cur?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}
 /* 授權與署名（外部授權音樂不標示為 Other Days 原創） */
 const AUD_CREDITS=[
@@ -5717,8 +5734,8 @@ function formScene10(form,onEnd){const cn=catNm(),CT='assets/';
    最後是月光琉璃的收藏卡「將記憶珍藏」，這時才放 Elara 的主題《消失的最後一音》。不出現她的身影。 */
 function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0};
   try{AUD.init();A.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}
-  const motif=()=>{try{AUD.get('MOTIF4').then(B=>{if(!B||!CS.live)return;const n=AUD.src(B,AUD.cg.story,AUD.lib.MOTIF4.g);A.n=n;n.s.start()})}catch(e){}};
-  const hush=()=>{const n=A.n;A.n=null;if(n)try{const t=AUD.ac().currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+.9);setTimeout(()=>AUD.kill(n),1000)}catch(e){}};
+  const motif=()=>{try{AUD.get('MOTIF4_FOREST').then(B=>{if(!B||!CS.live)return;const n=AUD.src(B,AUD.cg.story,AUD.lib.MOTIF4_FOREST.g);A.n=n;n.s.start()})}catch(e){}};
+  const hush=()=>{const n=A.n;A.n=null;if(n)try{const t=AUD.ac().currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+2.2);setTimeout(()=>AUD.kill(n),2400)}catch(e){}};
   const amb=()=>{clearInterval(A.iv);CS.sfx('wind');A.iv=setInterval(()=>{if(CS.live)CS.sfx('wind')},5200)};
   const stop=()=>{hush();clearInterval(A.iv);if(AUD.lock===A.tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},900)}};
   /* 疊在背景上的小動態：依背景圖（941×1672，cover）換算位置，跟著鏡頭一起動 */
