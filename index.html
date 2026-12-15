@@ -1830,6 +1830,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .sk9seed img{width:100%;display:block}
 @keyframes sk9seed{to{transform:translate(var(--dx),var(--dy)) rotate(30deg);opacity:0}}
 .sk9bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+/* v0.72.15 使用者：第 9 關一頁放得下，不用捲動：場景矮一點、天氣按鈕一排小小的（說明放在選了之後的提示裡） */
+.skyst.sky9{width:min(100%,calc(40vh*5/6));margin-top:2px}
+.sky9~.skytip,.sheet .skytip{margin:4px 0}
+.sk9w{flex-direction:row!important;justify-content:center;gap:4px!important;padding:6px 2px!important}.sk9w small{display:none}.sk9w b{font-size:17px!important}.sk9w b img{width:20px;height:20px}.sk9w span{font-size:13.5px!important}
 .sk9w{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:var(--r-btn,12px);border:1px solid var(--ui-gold-soft,#e2cf9a);background:var(--ui-paper,#fbf6ec);color:var(--ui-wood,#5a3f2c);font:inherit}
 .sk9w b{font-size:20px;line-height:1.1}.sk9w span{font-size:14px;font-weight:700}.sk9w small{font-size:10.5px;opacity:.75;line-height:1.3}
 .sk9w.on{background:#fff2c8;border-color:#c9a24f;box-shadow:0 0 0 2px #c9a24f55}
@@ -2117,7 +2121,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.14'};
+const BUILD={devAllowed:true,ver:'v0.72.15'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6548,14 +6552,14 @@ function roomSky9(){
   const X=[52,136,222,306],GY=318;
   const pic=k=>k==='wind'?(typeof fx6ok==='function'&&fx6ok()?`<img class="sk9img" src="${fx6('d_full')}" alt="">`:`<span class="sk9svg">${SKY_DANDE}</span>`):`<img class="sk9img" src="assets/${sp.pop()}.webp" alt="">`;
   const inner=need.map((k,i)=>`<div class="sk9p n-${k}" id="sk9p${i}" style="left:${X[i]/SKY_W*100}%;top:${GY/SKY_H*100}%"><i class="sk9soil"></i>${pic(k)}<i class="sk9fx"></i></div>`).join('');
-  const K=skyStage({title:'植物喜歡的天氣',intro:'森林邊的小坡上，有四株植物各自在等一種天氣。從天上看，誰需要什麼，其實寫在它們身上。',bg:'assets/bg_cg_fly.webp',cls:'sky9',inner,me:56,
+  const K=skyStage({title:'植物喜歡的天氣',intro:'四株植物各自在等一種天氣。誰需要什麼，其實寫在它們身上。',bg:'assets/bg_cg_fly.webp',cls:'sky9',inner,me:56,
     tip:'先<b>點一株植物</b>看看它的樣子，再從下面選一種天氣，點它。',below:`<div class="sk9bar">${Object.entries(SKY9W).map(([k,w])=>`<button class="sk9w" data-w="${k}"><b>${w.ic}</b><span>${w.n}</span><small>${w.d}</small></button>`).join('')}</div>`});
   const g={w:null,sel:-1,ok:[0,0,0,0],miss:0,done:0,t:0};
   const ps=need.map((k,i)=>$('sk9p'+i));
   const hud=()=>{K.hud.innerHTML=`🌱 <b>${g.ok.filter(Boolean).length}</b> / 4`};hud();
   K.pos(K.me,180,70);
   const bar=[...document.querySelectorAll('.sk9w')];
-  bar.forEach(b=>b.onclick=()=>{if(g.done)return;g.w=b.dataset.w;bar.forEach(x=>x.classList.toggle('on',x===b));if(g.sel>=0)give(g.sel);else K.tip(`選了<b>${SKY9W[g.w].n}</b>。點一株植物，把天氣給它。`)});
+  bar.forEach(b=>b.onclick=()=>{if(g.done)return;g.w=b.dataset.w;bar.forEach(x=>x.classList.toggle('on',x===b));if(g.sel>=0)give(g.sel);else K.tip(`選了<b>${SKY9W[g.w].n}</b>（${SKY9W[g.w].d}）。點一株植物，把天氣給它。`)});
   const give=i=>{const k=need[i],w=g.w,pe=ps[i];g.sel=-1;ps.forEach(x=>x.classList.remove('sel'));K.pos(K.me,X[i],GY-150);
     const fx=pe.querySelector('.sk9fx');fx.className='sk9fx f-'+w;void fx.offsetWidth;fx.classList.add('go');
     if(w==='rain')try{sk5Snd.start();setTimeout(()=>sk5Snd.stop(),1300)}catch(e){}else if(w==='wind')try{CS.sfx('wind')}catch(e){}
