@@ -1619,6 +1619,13 @@ body{font-family:var(--ui-font)}
 .updbar .ugo{min-height:var(--btn-h);border-radius:var(--r-btn);font-family:var(--ui-font)}
 .zmv{background:var(--ui-veil-dark)}
 
+/* v0.68.5 門口招牌小圖（使用者手繪）、連續提示重新進場、規則卡關閉淡出 */
+.sysov.keep{visibility:visible;opacity:1;transition:none}
+.rulesov.out{animation:uifadeout var(--t-out) ease forwards}.rulesov.out .rulesbox{animation:uipopout var(--t-out) ease forwards}
+@keyframes uifadeout{to{opacity:0}}@keyframes uipopout{to{opacity:0;transform:scale(.97)}}
+.signart{position:relative;display:inline-block;width:200px;line-height:1}.signart img{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(58,40,27,.18))}
+.signart i{position:absolute;left:29%;right:9.5%;top:35.5%;height:18%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.25 var(--ui-font);font-style:normal;color:#5a3f2c;letter-spacing:.02em;transform:rotate(-.6deg)}
+@media (prefers-reduced-motion:reduce){.rulesov.out,.rulesov.out .rulesbox{animation-duration:1ms}}
 @keyframes uifade{from{opacity:0}}
 @keyframes uipop{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){
@@ -1658,7 +1665,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.68.4'};
+const BUILD={devAllowed:true,ver:'v0.68.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1900,7 +1907,7 @@ function storyAfter(fn){if(storyAfter.w&&storyAfter.w.includes(fn))return;(story
 function toastFlush(){const q=toast.q||[];toast.q=[];q.forEach((t,i)=>setTimeout(()=>toast(t),i*2000))}
 function sys(title,html,kind){const it=[title,html,kind];if(kind==='story'){let j=1;while(j<sysQ.length&&sysQ[j][2]==='story')j++;sysQ.splice(Math.max(j,sysQ.length?1:0),0,it)}else sysQ.push(it);if(sysQ.length===1)showSys()}
 function sysN(title,story,note,noteT){sys(title,story,'story');if(note)sys(noteT||'✦ 小提示',note)}
-function showSys(){if(!sysQ.length)return;if(sysQ[0][2]!=='story'&&((typeof CS!=='undefined'&&CS.live)||$('sheet').querySelector('.fatemorn')||(S&&S.intro&&$('intro').classList.contains('on')))){clearTimeout(showSys.t);showSys.t=setTimeout(showSys,400);return}let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);t=String(t).replace(/[\p{Extended_Pictographic}\u2726\u2727\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim()||t;const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
+function showSys(){$('sysov').classList.remove('keep');if(!sysQ.length)return;if(sysQ[0][2]!=='story'&&((typeof CS!=='undefined'&&CS.live)||$('sheet').querySelector('.fatemorn')||(S&&S.intro&&$('intro').classList.contains('on')))){clearTimeout(showSys.t);showSys.t=setTimeout(showSys,400);return}let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);t=String(t).replace(/[\p{Extended_Pictographic}\u2726\u2727\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim()||t;const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length){$('sysov').classList.add('keep');setTimeout(showSys,200)}render()}}
 /* Donut 出門時留下的信：傲嬌語氣，每趟旅行固定一句 */
 const CAT_LETTER={
   a:['我出去走走。<br>才不是因為想帶禮物給你。<br>……記得等我回來。','不用太想我。<br>真的很想的話，也不是不可以。','我不在的時候，記得吃飯。<br>別以為沒有人管你。<br>……我才沒有在擔心。','今天的天氣很適合旅行。<br>所以我決定暫時不陪你了。<br>不准偷偷養別的貓。','聽說遠方有很漂亮的花。<br>如果剛好撿到，就分你一朵吧。','我帶了便當。<br>如果回來時還有剩下的話……<br>算了，應該不會有。','出去一下。<br>窗邊的位置幫我留著。<br>還有，不准坐我的墊子。'],
@@ -5665,7 +5672,7 @@ function skGain(s,n,quiet,el){if(!n)return;if(!S.sk)skInit();const b=skLv(s);S.s
   const g=glDay();g.xp=g.xp||{};g.xp[s]=(g.xp[s]||0)+n;
   const a=skLv(s);save();if(!quiet)xpFloat(`+${n} ${SKILL[s].n}`,el);
   for(let l=b+1;l<=a;l++)lvBanner(s,l);
-  if(a>=SKILL.signLv&&!S.sign){S.sign=1;save();setTimeout(()=>sys('門口多了一塊招牌',`<div class="lvup"><b>🪧</b><p>早上開門的時候，發現門口掛了一塊小木牌，上面寫著：</p><p class="unl">「${signTxt()}」</p><p class="sub">不知道是誰掛的。白貓說：「不是我。」<br>（世界地圖上的小屋也看得到）</p></div>`),1500)}
+  if(a>=SKILL.signLv&&!S.sign){S.sign=1;save();setTimeout(()=>sys('門口多了一塊招牌',`<div class="lvup"><b>${USE_ART?`<span class="signart"><img src="assets/sign_v1.webp" alt=""><i>${signTxt()}</i></span>`:'🪧'}</b><p>早上開門的時候，發現門口掛了一塊小木牌，上面寫著：</p><p class="unl">「${signTxt()}」</p><p class="sub">不知道是誰掛的。白貓說：「不是我。」<br>（世界地圖上的小屋也看得到）</p></div>`),1500)}
   if(a>b&&typeof render==='function')render();
   document.querySelectorAll('[data-skn="'+s+'"]').forEach(x=>x.outerHTML=skBar(s));skBind(window.__skBack)}
 function xpFloat(t,el){const f=document.createElement('div');f.className='xpf';f.textContent=t;let x=innerWidth/2,y=innerHeight*.42;
@@ -6980,7 +6987,7 @@ function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
   const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
 window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
-  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
+  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button></div>`;d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);
