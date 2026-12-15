@@ -2081,7 +2081,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.3'};
+const BUILD={devAllowed:true,ver:'v0.72.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4974,7 +4974,7 @@ const FORMS={
     perk:'貓鼻子、貓耳朵：第 1、4、9 關過關後可以聞聞看有沒有祕密；第 6 關聽得懂角角菇獸說話；第 7 關可以溜進牆角的樹洞。（每關也會多聞到一株植物）變成貓咪的這一趟，不扣冒險力。',
     room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
   cloudform:{n:'一朵小雲',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cloud.webp" alt="">浮雲形態':'☁ 浮雲形態'},pic:()=>USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
-    perk:'浮雲看得見整座森林：第 1、2、3、5、6 關變成浮雲專屬的自然解謎（不會失敗、沒有時間限制）；第 4 關從天上看得到青蛙盯上的水晶；第 7 關穿過斷橋；第 8 關從天上看蘑菇洞。下雨天也許會遇到誰。變成浮雲的這一趟，不扣冒險力。',
+    perk:'浮雲看得見整座森林。每一關都有只有天空才看得見的事，不會失敗，也沒有時間限制。下雨天，也許會遇到誰。變成浮雲的這一趟，不扣冒險力。',
     room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
 };
 function enterForest(start){
