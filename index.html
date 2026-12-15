@@ -1608,17 +1608,18 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyforest{inset:0;width:100%;height:100%}
 .skylines{inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .skysym{animation:skytip .6s ease}
-.skyglyph{transform:translate(-50%,-50%);z-index:5;width:30px;height:42px;opacity:.92;border-radius:10px;border:1px solid var(--gold,#c9a24f);background:linear-gradient(160deg,#fffaf0ee,#efe2c8ee);display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px 3px #fff6c0aa;animation:skyglyph .7s ease-out}
+.skyrune{display:block;width:100%;aspect-ratio:1;background:url(assets/seal_art.webp) no-repeat;background-size:900% auto}
+.skyglyph{transform:translate(-50%,-50%);z-index:5;width:40px;filter:drop-shadow(0 0 8px #fff6c0);animation:skyglyph .7s ease-out}
 .skyglyph b{font-size:20px;line-height:1}
 @keyframes skyglyph{from{opacity:0;transform:translate(-50%,-30%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .skysay{left:4%;right:4%;bottom:3%;z-index:700;display:flex;align-items:center;gap:6px;background:rgba(251,246,236,.93);border:1px solid var(--ui-gold-soft,#e2cf9a);border-radius:12px;padding:5px 9px;font-size:13px;color:var(--ui-wood,#5a3f2c);pointer-events:none;animation:skytip .4s ease;transition:opacity .5s}
 .skysay.out{opacity:0}.skysay img,.skysay .spk{width:26px;height:26px;flex:none}
 .skyreveal{inset:0;z-index:650;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(251,246,236,.82);animation:skyglowin .8s forwards;opacity:0;transition:background 1.6s}
-.skyreveal img{width:58%;filter:drop-shadow(0 4px 10px #0003);transition:opacity 1.6s}
+.skyreveal .srdoor{width:62%;aspect-ratio:900/686;background:url(assets/seal_art.webp) 0 95.5%/300% auto no-repeat;filter:drop-shadow(0 4px 10px #0003);transition:opacity 1.6s}
 .skyreveal .srcards{display:flex;gap:6px;margin-top:6px}
-.skyreveal .srcards i{font-style:normal;width:34px;height:48px;border-radius:8px;border:1px solid var(--gold,#c9a24f);background:linear-gradient(160deg,#fffaf0,#efe2c8);display:flex;align-items:center;justify-content:center;font-size:22px;color:#3f2e22;transition:opacity 1.6s}
-.skyreveal.fade{background:rgba(251,246,236,0)}.skyreveal.fade img,.skyreveal.fade .srcards i{opacity:.12}
-.srfly{transform:translate(-50%,-50%);z-index:660;font-size:30px;text-shadow:0 0 10px #fff,0 0 4px #fff;transition:left 1.2s ease-in-out,top 1.2s ease-in-out;pointer-events:none}
+.skyreveal .srcards .skyrune{width:46px;transition:opacity 1.6s}
+.skyreveal.fade{background:rgba(251,246,236,0)}.skyreveal.fade .srdoor,.skyreveal.fade .srcards .skyrune{opacity:.12}
+.srfly{transform:translate(-50%,-50%);z-index:660;width:46px;filter:drop-shadow(0 0 8px #fff6c0);transition:left 1.2s ease-in-out,top 1.2s ease-in-out;pointer-events:none}
 .srcap{left:0;right:0;top:13%;z-index:670;text-align:center;font-size:17px;color:var(--ui-wood,#5a3f2c);text-shadow:0 0 6px #fff,0 0 3px #fff;pointer-events:none}
 .srcap.pop{animation:skytip .5s ease}
 .skydraw{stroke-dasharray:100;stroke-dashoffset:100;animation:skydraw .8s ease-out forwards;filter:drop-shadow(0 0 3px #fff6c0)}
@@ -1646,11 +1647,23 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 /* 5F 降雨 */
 .sky5{background:linear-gradient(#b9cf92,#a3bd7c)}
 .skygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:2}
-.skygrid i{position:relative;border-radius:8px;background:radial-gradient(circle at 40% 35%,#c9ab7f,#a8875c);box-shadow:inset 0 -3px 0 #8a6c45}
+.skygrid i{position:relative;border-radius:42% 46% 40% 48%/46% 40% 48% 42%;background:radial-gradient(ellipse at 38% 32%,#e2cfa6 0,#cfb486 45%,#b8976a 100%);box-shadow:inset 0 -2px 4px #8a6c4555,0 1px 2px #5a3f2c33;transition:background 1s}
+.skygrid i::before{content:'';position:absolute;inset:18%;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 12 l8 4 l3 -5 M22 30 l6 -3 l5 4 M18 18 l4 6' fill='none' stroke='%237a5c3a' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;transition:opacity 1s}
+.skygrid i.wet{background:radial-gradient(ellipse at 38% 30%,#9c8564 0,#7a6346 55%,#5e4a33 100%)}.skygrid i.wet::before{opacity:0}
+.skygrid i.wet::after{content:'';position:absolute;left:22%;top:18%;width:30%;height:14%;border-radius:50%;background:#ffffff40;filter:blur(1px)}
+.skygrid i .sp2{position:absolute;inset:26%;opacity:0;transform:translateY(20%) scale(.3);background:url(assets/garden_sprout.webp) center/contain no-repeat;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.skygrid i.sprout .sp2{opacity:1;transform:none}.skygrid i.grow .sp2{opacity:0}
+.skygrid i.shine .mu{filter:drop-shadow(0 0 6px #fff6c0) brightness(1.15)}
+.sk5deco{inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.sk5line{inset:0;width:100%;height:100%;z-index:40;pointer-events:none;filter:drop-shadow(0 0 4px #fff6c0)}
+.sky5 .skygrid{transition:transform 1.4s ease}.sky5.sk5fin .skygrid,.sky5.sk5fin .sk5line{transform:scale(.9)}
+.skyguard.rub{animation:sk5rub .5s ease-in-out 3}.skyguard.hop{animation:sk5hop .5s ease-out 2}
+@keyframes sk5rub{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}
+@keyframes sk5hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-14px)}}
 .skygrid i .th{position:absolute;inset:16%;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 20 C12 14 16 26 24 18 S34 10 37 16'/%3E%3Cpath d='M20 4 C16 12 26 16 18 24 S12 34 18 37'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
-.skygrid i.my .th{opacity:calc(var(--see,.06)*.85)}
-.skygrid i .mu{position:absolute;inset:6%;opacity:0;transform:scale(.2);transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s;background:url(assets/plant6_kaku.webp) center/contain no-repeat}
-.skygrid i.grow{background:radial-gradient(circle at 40% 35%,#8a7a5a,#6e5b3e)}
+.skygrid i.my .th{opacity:calc(var(--see,.06)*1.1);filter:drop-shadow(0 0 2px #fff)}
+.skygrid i .mu{position:absolute;inset:6%;opacity:0;transform:scale(.2);transition:transform .6s cubic-bezier(.3,1.8,.5,1),opacity .3s,filter .4s;background:url(assets/plant6_kaku.webp) center/contain no-repeat}
+.skygrid i.grow{}
 .skygrid i.grow .th{opacity:0}
 .skygrid i.grow .mu{opacity:1;transform:none}
 .skygrid i.pud{background:radial-gradient(circle,#a9d3e8,#7fb2cf 60%,#a8875c 62%)}
@@ -1907,7 +1920,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.70.7'};
+const BUILD={devAllowed:true,ver:'v0.70.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6220,13 +6233,13 @@ function roomSky6(){
 const SKY1SYM=[
   {n:'月之印',c:[96,128],v:[262,330],col:'#9fb3c8',pts:(()=>{const p=[];for(let i=0;i<9;i++){const a=(70+i*27.5)*Math.PI/180;p.push([Math.cos(a)*34,-Math.sin(a)*34])}for(let i=0;i<4;i++){const a=(110+i*46)*Math.PI/180;p.push([10+Math.cos(a)*24,-Math.sin(a)*24])}return p})()},
   {n:'星之印',c:[262,138],v:[92,318],col:'#d9c27a',pts:(()=>{const p=[];for(let i=0;i<5;i++){const a=(-90+i*72)*Math.PI/180,b=(-54+i*72)*Math.PI/180;p.push([Math.cos(a)*38,Math.sin(a)*38],[Math.cos(b)*15,Math.sin(b)*15])}return p})()},
-  /* v0.70.7 第三個改成花之印 ❀：跟人類第 1 關石門上的印記一樣（石門是 ☾ ✦ ❀ ◆） */
-  {n:'花之印',c:[180,300],v:[184,96],col:'#e8a9c4',pts:(()=>{const p=[[0,0]];for(let k=0;k<5;k++){const a=(-90+k*72)*Math.PI/180;[[16,-.55],[36,0],[16,.55]].forEach(([r,o])=>p.push([Math.round(Math.cos(a+o)*r),Math.round(Math.sin(a+o)*r)]))}return p})()}];
+  {n:'葉之印',c:[180,300],v:[184,96],col:'#9cc28a',pts:[[0,-40],[0,-26],[0,-12],[0,2],[0,16],[0,30],[-14,-26],[14,-26],[-22,-6],[22,-6],[-20,14],[20,14],[-8,32],[8,32]]}];
 /* v0.70.6 找到符號時連起來的線（點的順序） */
-const SKY1LN=[[[0,1,2,3,4,5,6,7,8,12,11,10,9,0]],[[0,1,2,3,4,5,6,7,8,9,0]],[0,1,2,3,4].map(k=>[0,1+k*3,2+k*3,3+k*3,0])];
-const SKY1G=['☾','✦','❀'];  /* 跟人類第 1 關石門（roomMatch）同一組印記 */
+const SKY1LN=[[[0,1,2,3,4,5,6,7,8,12,11,10,9,0]],[[0,1,2,3,4,5,6,7,8,9,0]],[[0,6,8,10,12,13,11,9,7,0],[0,1,2,3,4,5]]];
+/* v0.70.8 使用者：符文石已經畫過了 → 用 seal_art.webp 上排的符文石（0 葉、3 星；月＝水晶裡的月亮 4） */
+const SKY1RUNE=[4,3,0],skyRune=i=>`<i class="skyrune" style="background-position:${SKY1RUNE[i]*12.5}% 0"></i>`;
 const SKY1CAT=['「咦……這個形狀，好像在哪裡見過。」','「等等，那扇石門上……是不是也有這個？」','「原來不是石門上的圖案藏在森林裡……是有人把森林畫在了石門上。」'];
-const SKY1TIP={'月之印':'你停下來的那一刻，石頭排成了一彎月亮。','星之印':'石頭慢慢對齊，變成一顆星星。……從地上走過的時候，根本看不出來。','花之印':'五片花瓣在草地上張開了。是一朵花。'};
+const SKY1TIP={'月之印':'你停下來的那一刻，石頭排成了一彎月亮。','星之印':'石頭慢慢對齊，變成一顆星星。……從地上走過的時候，根本看不出來。','葉之印':'石頭沿著一條線排開，長出了葉脈。是一片葉子。'};
 const SKY1BG=(()=>{let r=0x2a7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
   for(let i=0;i<70;i++){const x=rnd()*380-10,y=rnd()*450-10,R=18+rnd()*22,c=['#5f8a4c','#6d9a56','#4f7a43','#79a45e'][i%4];
     if(SKY1SYM.some(s=>Math.hypot(s.c[0]-x,s.c[1]-y)<R+44))continue;t+=`<circle cx="${x|0}" cy="${y|0}" r="${R|0}" fill="${c}"/><circle cx="${(x-R*.3)|0}" cy="${(y-R*.3)|0}" r="${(R*.55)|0}" fill="#ffffff14"/>`}
@@ -6234,12 +6247,12 @@ const SKY1BG=(()=>{let r=0x2a7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647
 /* v0.70.7 Donut 的話：在畫面下方淡淡浮現幾秒，不跳對話框 */
 function skySay(K,t){const o=K.st.querySelector('.skysay');if(o)o.remove();const e=K.add('skysay',`${SPK('cat')}<span>${catNm()}：${t}</span>`);setTimeout(()=>e.classList.add('out'),4200);setTimeout(()=>e.remove(),4800)}
 /* v0.70.7 通關揭露：人類看見的石門，和浮雲看見的森林，慢慢疊在一起，三個印記剛好對上 */
-function sky1Reveal(K){const d=K.add('skyreveal',`<img src="assets/forest_door.webp" alt=""><div class="srcards">${['☾','✦','❀','◆'].map((c,i)=>`<i class="${i<3?'on':''}">${c}</i>`).join('')}</div>`);
+function sky1Reveal(K){const d=K.add('skyreveal',`<div class="srdoor"></div><div class="srcards">${[0,1,2].map(i=>skyRune(i)).join('')}</div>`);
   const T=[['人類看見的石門',0],['浮雲看見的森林',1800],['原來，它們一直是同一幅圖案。',3600]];
   T.forEach(([t,ms])=>K.later(()=>{let c=K.st.querySelector('.srcap');if(!c)c=K.add('srcap','');c.textContent=t;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')},ms));
   K.later(()=>d.classList.add('fade'),1800);
-  K.later(()=>{SKY1SYM.forEach((s,i)=>{const cd=d.querySelectorAll('.srcards i')[i];const b=cd.getBoundingClientRect(),st=K.st.getBoundingClientRect();const x=(b.left+b.width/2-st.left)/st.width*SKY_W,y=(b.top+b.height/2-st.top)/st.height*SKY_H;
-    const l=K.add('srfly',SKY1G[i],x,y);l.style.color=s.col;requestAnimationFrame(()=>requestAnimationFrame(()=>K.pos(l,s.c[0],s.c[1])))});try{CS.sfx('glass')}catch(e){}[523.25,659.25,783.99,1046.5].forEach((f,j)=>groveNote(f,j*.3))},2600);
+  K.later(()=>{SKY1SYM.forEach((s,i)=>{const cd=d.querySelectorAll('.srcards .skyrune')[i];const b=cd.getBoundingClientRect(),st=K.st.getBoundingClientRect();const x=(b.left+b.width/2-st.left)/st.width*SKY_W,y=(b.top+b.height/2-st.top)/st.height*SKY_H;
+    const l=K.add('srfly',skyRune(i),x,y);requestAnimationFrame(()=>requestAnimationFrame(()=>K.pos(l,s.c[0],s.c[1])))});try{CS.sfx('glass')}catch(e){}[523.25,659.25,783.99,1046.5].forEach((f,j)=>groveNote(f,j*.3))},2600);
   K.later(()=>skySay(K,SKY1CAT[2]),3800)}
 function roomSky1(){
   const K=skyStage({title:'森林的另一面',intro:'地上的石頭散落得亂七八糟。可是從天上看……也許不一樣。',bg:'',cls:'sky1',inner:SKY1BG+'<div class="skyfocus"></div><svg class="skylines" id="sky1ln" viewBox="0 0 360 432" preserveAspectRatio="none"><defs><radialGradient id="skyg"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs></svg>',me:58,
@@ -6269,7 +6282,7 @@ function roomSky1(){
           [0,1,2].forEach(j=>groveNote([523.25,659.25,783.99][(si+j)%3]*(j?1:1),j*.18))},380);
         K.later(()=>K.add('skysymn',s.n,s.c[0],s.c[1]+64),1100);
         K.tip(SKY1TIP[s.n]);  /* v0.70.7 照實際找到的符號說，不照順序 */
-        K.later(()=>{const e=K.add('skyglyph',`<b style="color:${s.col}">${SKY1G[si]}</b>`,s.c[0],s.c[1]);e.style.setProperty('--gc',s.col)},900);
+        K.later(()=>{const e=K.add('skyglyph',skyRune(si),s.c[0],s.c[1]);e.style.setProperty('--gc',s.col)},900);
         K.later(()=>skySay(K,SKY1CAT[g.found-1]),1500);
         if(g.found>=3){g.done=1;K.later(()=>sky1Reveal(K),4200);K.later(()=>{K.stop=1;skyDone(3,`<p>原來入口石門上的印記，是照著森林畫的。只有從天上往下看的人，才看得出來。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「我每天都從那些石頭旁邊走過。……原來它們是月亮啊。」</p></div>`,{inv:{clouddew:2},gold:20})},10800)}}});
   });
@@ -6322,17 +6335,31 @@ function roomSky3(){
    5×5 乾掉的土。陽光太亮看不清楚；雲的影子底下，看得到泥土裡淡淡的白色菌絲（那就是蘑菇想長的地方）。
    拖曳移動雲 → 按住按鈕下雨，雨落在影子中間那一格。菌絲格下雨 → 冒出蘑菇；其他格 → 變成小水窪（浪費雨水）。不會失敗。 */
 const SKY5PAT=['.###.','#####','..#..','..#..','.###.'];
+/* v0.70.8 使用者：第 5 關像守門員自己的小花園（之後換成正式水彩背景）；雨聲、啵、冒芽→長大；最後從天上看見整朵大蘑菇，守門員醒來 */
+const SK5DECO=(()=>{let r=0x51b;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
+  const fern=(x,y,a,sc)=>{let p=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${sc})" stroke="#4f7a43" stroke-width="1.6" fill="#6d9a56" opacity=".9"><path d="M0 0 L0 -34" fill="none"/>`;for(let i=0;i<7;i++){const yy=-4-i*4.5,w=10-i*1.1;p+=`<ellipse cx="${-w/2}" cy="${yy}" rx="${w/2}" ry="2"/><ellipse cx="${w/2}" cy="${yy}" rx="${w/2}" ry="2"/>`}return p+'</g>'};
+  const inGrid=(x,y)=>x>40&&x<320&&y>86&&y<366;
+  for(let i=0;i<26;i++){const x=rnd()*360,y=rnd()*432;if(inGrid(x,y))continue;t+=`<ellipse cx="${x|0}" cy="${y|0}" rx="${14+rnd()*20|0}" ry="${9+rnd()*12|0}" fill="${['#7fa35e','#8db46a','#6f9450'][i%3]}" opacity=".55"/>`}
+  for(let i=0;i<14;i++){const x=rnd()*360,y=rnd()*432;if(inGrid(x,y))continue;t+=fern(x|0,y|0,(rnd()-.5)*80|0,(.7+rnd()*.6).toFixed(2))}
+  for(let i=0;i<12;i++){const x=rnd()*360,y=rnd()*432;if(inGrid(x,y))continue;t+=`<ellipse cx="${x|0}" cy="${y|0}" rx="${5+rnd()*5|0}" ry="${4+rnd()*3|0}" fill="#b8b2a2" stroke="#8d8676" stroke-width=".8"/>`}
+  for(let i=0;i<10;i++){const x=rnd()*360,y=rnd()*432;if(inGrid(x,y))continue;t+=`<path transform="translate(${x|0} ${y|0}) rotate(${rnd()*360|0})" d="M0 0 q5 -7 10 0 q-5 7 -10 0z" fill="${['#d9a45a','#c98a4a','#e3b96a'][i%3]}" opacity=".85"/>`}
+  return t})();
+const SK5OUT='M50,140 C52,100 120,70 180,70 C240,70 308,100 310,140 C312,170 270,186 240,186 L222,186 L222,300 C250,306 262,330 256,356 L104,356 C98,330 110,306 138,300 L138,186 L120,186 C90,186 48,170 50,140 Z';
+const sk5Snd={n:null,start(){try{const st=MUSIC.set;if(st.sfx===false||st.mute||this.n)return;const a=MUSIC.ctx();if(!a)return;const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.35);
+  const src=a.createBufferSource();src.buffer=b;src.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.6;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.09*(st.sfxVol??1),a.currentTime+.3);src.connect(f);f.connect(g);g.connect(a.destination);src.start();this.n={src,g,a}}catch(e){}},
+  stop(){const n=this.n;if(!n)return;this.n=null;try{n.g.gain.linearRampToValueAtTime(0,n.a.currentTime+.3);n.src.stop(n.a.currentTime+.35)}catch(e){}}};
+function sk5Pop(){try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a=MUSIC.ctx();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(260,t+.12);g.gain.setValueAtTime(.22*(st.sfxVol??1),t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.18)}catch(e){}}
 function roomSky5(){
   const N=5,X0=50,Y0=96,CS_=52,CAP=16,RAIN1=.5;
   const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)cells.push({r,c,want:SKY5PAT[r][c]==='#',x:X0+c*CS_+CS_/2,y:Y0+r*CS_+CS_/2,w:0,st:0});
-  const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="th"></b><b class="mu"></b></i>`).join('')}</div><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
+  const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="th"></b><b class="sp2"></b><b class="mu"></b></i>`).join('')}</div><svg class="sk5deco" viewBox="0 0 360 432" preserveAspectRatio="none">${SK5DECO}</svg><svg class="sk5line" id="sk5line" viewBox="0 0 360 432" preserveAspectRatio="none"></svg><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
   const K=skyStage({title:'蘑菇們在等雨',intro:'從天上看，菇菇守門員的地盤像一座乾掉的小花園。守門員自己，在旁邊睡著了。',bg:'',cls:'sky5',inner,me:66,
     tip:'陽光太亮了。<b>拖著雲</b>飄過去，雲的影子底下看得到泥土裡淡淡的白色菌絲。',below:'<div class="row"><button class="btn skyrainbtn" id="skyrain" style="flex:1">按住：下雨</button></div>'});
   const g={x:180,y:330,tx:180,ty:330,water:CAP,hold:false,t:0,refill:0,waste:0,done:0,dropT:0,grow:0};
   const need=cells.filter(q=>q.want).length;
   const hud=()=>{K.hud.innerHTML=`🍄 <b>${g.grow}</b> / ${need}　${SKYDEW()} <i class="skybar"><b style="width:${Math.max(0,g.water/CAP*100)}%"></b></i>`};hud();
   const btn=$('skyrain');
-  const unbind=holdBind([btn],v=>{if(g.done||g.water<=0){g.hold=false;btn.classList.remove('on');return}g.hold=v;btn.classList.toggle('on',v);K.st.classList.toggle('rain',v)});
+  const unbind0=holdBind([btn],v=>{if(g.done||g.water<=0){g.hold=false;btn.classList.remove('on');sk5Snd.stop();return}g.hold=v;btn.classList.toggle('on',v);K.st.classList.toggle('rain',v);v?sk5Snd.start():sk5Snd.stop()}),unbind=()=>{sk5Snd.stop();unbind0()};
   K.drag((t,p)=>{g.tx=p.x;g.ty=p.y-30});
   const refill=()=>{if($('skyrefill'))return;const b=document.createElement('button');b.className='btn ghost';b.id='skyrefill';b.textContent='☁ 再聚一朵雨雲';btn.parentNode.appendChild(b);
     b.onclick=()=>{g.refill++;g.water=Math.min(CAP,(need-g.grow)+2);hud();b.remove();K.tip('你吸了一口森林裡的水氣，又變得胖胖的了。')}};
@@ -6346,16 +6373,21 @@ function roomSky5(){
     cells.forEach((q,i)=>{const d=Math.hypot(q.x-sx,q.y-sy);q.el=q.el||$('sk5c'+i);q.el.style.setProperty('--see',Math.max(.06,Math.min(1,1.25-d/70)).toFixed(2))});
     const cur=cellAt(sx,sy);const aim=$('sk5aim');if(cur&&!cur.st){aim.style.display='block';K.pos(aim,cur.x,cur.y)}else aim.style.display='none';
     if(!g.hold||g.done)return;
-    if(g.water<=0){g.hold=false;btn.classList.remove('on');K.st.classList.remove('rain');K.tip('雨下完了……還有蘑菇在等。');refill();return}
+    if(g.water<=0){g.hold=false;sk5Snd.stop();btn.classList.remove('on');K.st.classList.remove('rain');K.tip('雨下完了……還有蘑菇在等。');refill();return}
     const amt=Math.min(g.water,dt);g.water-=amt;hud();
     g.dropT-=dt;if(g.dropT<=0){g.dropT=.05;const d=K.add('skydrop','',sx+(Math.random()-.5)*30,g.y+10);d.style.setProperty('--fall',((sy-g.y)/SKY_H*K.st.clientHeight).toFixed(0)+'px');setTimeout(()=>d.remove(),600)}
     if(!cur||cur.st)return;cur.w+=amt;if(cur.w<RAIN1)return;
-    if(cur.want){cur.st=1;g.grow++;cur.el.classList.add('grow');try{CS.sfx('soft')}catch(e){}hud();
+    if(cur.want){cur.st=1;g.grow++;const ce=cur.el;ce.classList.add('wet');setTimeout(()=>ce.classList.add('sprout'),380);setTimeout(()=>{ce.classList.add('grow');sk5Pop()},1050);hud();
       if(g.grow===1)K.tip('啵！一朵小蘑菇從土裡探出頭來。');else if(g.grow===Math.ceil(need/2))K.tip('從天上看，好像漸漸看得出一個形狀了。');
-      if(g.grow>=need){g.done=1;g.hold=false;btn.classList.remove('on');K.st.classList.remove('rain');K.st.classList.add('glow');$('sk5g').src='assets/guard_awake.webp';
-        K.tip('菇菇守門員醒了過來，揉揉眼睛：「我、我的地盤……變成一朵大蘑菇了！」');
+      if(g.grow>=need){g.done=1;g.hold=false;sk5Snd.stop();btn.classList.remove('on');K.st.classList.remove('rain');
         const st=g.waste===0&&!g.refill?3:g.waste<=2?2:1;
-        K.later(()=>{K.stop=1;unbind();skyDone(st,`<p>雨停了。一朵一朵小蘑菇排成了一朵大大的蘑菇。從地上看只是一片蘑菇田，只有從天上，才看得出它的形狀。</p><div class="bosstalk"><span>${SPK('guard')}</span><p>菇菇守門員：「這、這個圖案，我小時候好像在哪裡看過……長老的帽子上？」</p></div><p class="sub">${g.waste?`有 ${g.waste} 格變成了小水窪（全部下對是三星）。`:'每一滴雨都落在對的地方。'}</p>`,{inv:{kaku:2},gold:30})},2200)}}
+        /* 最後一朵：雲升高、花園縮小，蘑菇一朵一朵亮起來，浮出大蘑菇的輪廓；守門員醒來 */
+        K.later(()=>{g.ty=40;g.tx=180;K.st.classList.add('sk5fin');K.tip('雲往上飄高了一點……');
+          cells.filter(q=>q.want).forEach((q,j)=>setTimeout(()=>{if(q.el)q.el.classList.add('shine');if(j%3===0)groveNote([523.25,587.33,659.25,783.99,880][j/3%5|0],0)},300+j*110))},1300);
+        K.later(()=>{$('sk5line').innerHTML=`<path class="skydraw" d="${SK5OUT}" pathLength="100" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linejoin="round"/>`;K.tip('原來，這座花園本身就是一個圖案。');K.st.classList.add('glow')},3200);
+        K.later(()=>{const gi=$('sk5g');gi.src='assets/guard_awake.webp';gi.parentNode.classList.add('rub');K.tip('菇菇守門員揉揉眼睛，看看四周……');},5000);
+        K.later(()=>{$('sk5g').parentNode.classList.remove('rub');$('sk5g').parentNode.classList.add('hop');const e=K.add('skysay',`${SPK('guard')}<span>菇菇守門員：「咦……我才睡了一下下呀？」</span>`);setTimeout(()=>e.classList.add('out'),3600)},6300);
+        K.later(()=>{K.stop=1;unbind();skyDone(st,`<p>雨停了。一朵一朵小蘑菇排成了一朵大大的蘑菇。從地上看只是一片蘑菇田，只有從天上，才看得出它的形狀。</p><div class="bosstalk"><span>${SPK('guard')}</span><p>菇菇守門員：「這個圖案……是我們菇菇族很老很老的記號。我小時候，好像在哪裡看過……」</p></div><p class="sub">${g.waste?`有 ${g.waste} 格變成了小水窪（全部下對是三星）。`:'每一滴雨都落在對的地方。'}</p>`,{inv:{kaku:2},gold:30})},9600)}}
     else{cur.st=2;g.waste++;cur.el.classList.add('pud');K.tip('這裡沒有菌絲，雨水積成了一個小水窪。')}
   });
 }
