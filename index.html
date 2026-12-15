@@ -1550,7 +1550,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.90'};
+const BUILD={devAllowed:true,ver:'v0.66.91'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7680,8 +7680,32 @@ const SEASON=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=5?'春':m>=6&&
 const pmTxt=w=>`${SEASON()}・${w&&w.rain?'雨天':w&&w.night?'夜晚':'晴天'}`;
 
 /* 點白貓：先換表情＋說一句話，再出現小小的互動選單 */
+/* v0.66.91 使用者：Donut 的反應要更多。連點會一層一層變化；摸摸依次數、時間、天氣不同 */
+const CATTAP={n:0,t:0};
+const TAPSTEP=[null,null,
+  [['surprised','「嗯？還有事？」'],['peek','「……你一直戳我做什麼。」'],['sit_look','「我在聽，說吧。」']],
+  [['annoyed','「……你是不是很閒？」'],['annoyed','「我的耳朵不是按鈕。」']],
+  [['pout','「哼。」（Donut 把頭轉過去了）'],['pout','「不理你了。」']],
+  [['stretch','「……好啦好啦，陪你玩一下。」']],
+  [['playful','「抓到你的手指了！」'],['leap','「嘿！」（Donut 撲向你的手）']],
+  [['sleep_ball','「……Zzz。」（Donut 決定直接睡著）']]];
+const PETSTEP=[null,
+  [['happy','「……就一下下喔。」'],['lie_smile','「……嗯，力道還可以。」'],['loaf','「呼嚕……我才沒有呼嚕。」']],
+  [['belly','「……左邊一點。對，就是那裡。」'],['laugh','「哈……那裡很癢啦。」']],
+  'trap',
+  [['paw_up','「好了，今天的份結束了。」'],['stretch','「……再摸要收費了。一條小魚乾。」'],['curl','「我要睡了，安靜。」']]];
+function catTapCtx(){const ph=S.phase;
+  if(S.rain)return pick([['sit_look','「雨好大……你也待在家裡吧。」'],['curl','「下雨天，最適合窩著。」']]);
+  if(ph>=2)return pick([['curl','「這麼晚了還不睡？」'],['sleep','「……嗯？是你啊。晚安。」']]);
+  if(ph===0)return pick([['stretch','「早……」（伸了一個好長的懶腰）'],['sit','「早安。今天要做什麼？」']]);
+  return null}
 function catTap(){
   track('cat');
+  const now=Date.now();CATTAP.n=now-CATTAP.t<5000?CATTAP.n+1:1;CATTAP.t=now;
+  if(CATTAP.n>=2&&USE_ART){const st=TAPSTEP[Math.min(CATTAP.n,TAPSTEP.length-1)];const [fc,ln]=pick(st);catFace(fc,CATTAP.n>=7?6000:2600);
+    if(CATTAP.n>=7)CATTAP.n=0;
+    say('白貓',`${ln.replace(/Donut/g,catNm())}<span class="catmenu"><button data-cm="pet">${uiSm('hand','🤚')} 摸摸</button><button data-cm="care">${uiSm('food','🍽️')} 照顧</button></span>`);
+    $('story').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{b.dataset.cm==='pet'?catPet():openCat('care')});return}
   const f=S.fixed,lv=catLv();
   const lines=[
     !f[0]&&'「桌上那本書，你打算一直看著它嗎？」',
@@ -7693,13 +7717,23 @@ function catTap(){
     '「別摸我的尾巴。……好吧，摸一下。」','「今天的雨聲，很適合睡午覺。」','「我沒有在看你。我在看窗外。」',
     lv>=2&&`「${call()}，你今天看起來還不錯。」`,lv>=3&&'「下次旅行，要不要我帶點什麼回來？」'
   ].filter(Boolean);
-  const line=Math.random()<.6?lines[0]:pick(lines);
+  const ctx=catTapCtx();let line=Math.random()<.6?lines[0]:pick(lines);
+  if(ctx&&lines[0]&&!/^「(桌上|實驗|窗邊|我想出去|今天的奇遇)/.test(lines[0])&&Math.random()<.6){line=ctx[1];catFace(ctx[0],2600)}else if(USE_ART&&Math.random()<.5)catFace(pick(['sit_look','peek','lie_smile','happy']),2200);
   say('白貓',`${line}<span class="catmenu"><button data-cm="pet">${uiSm('hand','🤚')} 摸摸</button><button data-cm="care">${uiSm('food','🍽️')} 照顧</button>${catOpen()?`<button data-cm="travel">${uiSm('bag','🎒')} 旅行</button><button data-cm="album">${uiSm('album','💌')} 紀念冊</button>`:''}</span>`);
   $('story').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const m=b.dataset.cm;
-    if(m==='pet'){const c=S.cat.care;let t='「……就一下下喔。」';if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond);t='「……就一下下喔。」（親密度 +1）'}track('cat');catFace(pick(['happy','laugh']),2000);save();say('白貓',t)}
+    if(m==='pet')catPet();
     else if(m==='care')openCat('care');else if(m==='travel')openTravel();else openAlbum()});
 }
 
+function catPet(){const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
+  c.petN=(c.petN||0)+1;track('cat');save();const plus=bond?'（親密度 +1）':'';
+  const st=PETSTEP[Math.min(c.petN,PETSTEP.length-1)];
+  if(st==='trap'){catFace('belly_up',1800);say('白貓','「……肚子？你確定？」');
+    setTimeout(()=>{catFace('annoyed',2200);say('白貓',`「騙你的。」（啪！${catNm()}用肉球拍了你的手一下）`)},1700);return}
+  let [fc,ln]=pick(st);
+  if(c.petN===1&&catLv()>=3&&Math.random()<.4){fc='lie_smile';ln=`「${call()}的手……很溫暖。」`}
+  if(c.petN===1&&S.rain&&Math.random()<.5){fc='loaf';ln='「雨天被摸摸……好像也不錯。」'}
+  catFace(fc,2600);say('白貓',ln+plus)}
 /* ---------- 主畫面 ---------- */
 /* ===== 金幣經濟設定（方案 C，2026-12-12）：所有數字都在這裡調 =====
    「一天」= 現實日期（午夜換日），不是遊戲裡的一天（遊戲一天只有 18 分鐘，會被一直睡覺刷）。
