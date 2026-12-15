@@ -1854,7 +1854,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.70.0'};
+const BUILD={devAllowed:true,ver:'v0.70.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2248,7 +2248,7 @@ function sceneSVG(){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
       ?`<g class="hot catimg" data-h="cat"><ellipse cx="90" cy="157" rx="24" ry="3" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="63" y="99.9" width="52" height="57.8"/>':`<image id="catpic" href="${ART.cat.sit}" x="61" y="100" width="56" height="57"/>`}<rect class="hl" x="60" y="98" width="60" height="60" rx="10" fill="#fff"/></g>`
-      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="266" rx="28" ry="3.5" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="266" y="208.9" width="52" height="57.8"/>':`<image id="catpic" href="${ART.cat.curl}" x="264" y="${bedIn()?201:218}" width="57" height="50"/>`}<rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g>${S.catHat==='mushhat'?'':bedRim()}</g>`;
+      :`<g transform="translate(${slotItem('cushion')?hOff('cushion').join(' '):'0 0'})"><g class="hot catimg" data-h="cat"><ellipse cx="292" cy="${bedBy()-2}" rx="28" ry="3.5" fill="#0002"/>${S.catHat==='mushhat'?'<image id="catpic" class="hatcat" href="assets/cat_mushhat.webp" x="266" y="208.9" width="52" height="57.8"/>':`<image id="catpic" href="${ART.cat.curl}" x="264" y="${bedBy()-50}" width="57" height="50"/>`}<rect class="hl" x="258" y="220" width="70" height="50" rx="10" fill="#fff"/></g>${S.catHat==='mushhat'?'':bedRim()}</g>`;
     const catT=tvAway()?`<g class="hot" data-h="travelnote"><ellipse cx="90" cy="157" rx="17" ry="2" fill="#0002"/><image href="assets/cat_letter.webp" x="70" y="131" width="40" height="26" transform="rotate(-5 90 146)"/><rect class="hl" x="64" y="128" width="42" height="34" rx="6" fill="#fff"/></g>`
       :tvBack()?`<g class="hot catimg" data-h="travelback"><ellipse cx="300" cy="266" rx="30" ry="4" fill="#0002"/><circle cx="262" cy="248" r="16" fill="#ffe9a8" opacity=".35" class="spark"/>${USE_ART?'<image href="assets/cat_letter.webp" x="244" y="235" width="36" height="26.6" transform="rotate(-6 262 248)"/>':'<rect x="250" y="240" width="24" height="16" rx="2" fill="#fbf6ec" stroke="#c9934a"/><path d="M250 240 l12 9 l12 -9" stroke="#c9934a" fill="none"/>'}<image href="${ART.cat.happy}" x="272" y="212" width="58" height="58"/><rect class="hl" x="246" y="208" width="88" height="64" rx="10" fill="#fff"/></g>`:catA;
     const books='';
@@ -2395,7 +2395,9 @@ const CATHOME={pout:'annoyed',stretch:'bow',leap:'playful',sleep_ball:'sleep_bal
 /* v0.67.31 使用者：Donut 在圓形貓窩時要「坐在墊子裡」→ 往下坐進去，再用貓窩前緣蓋住身體下半 */
 const bedIn=()=>USE_ART&&!S.catSill&&slotItem('cushion')&&FURN[slotItem('cushion')].a2==='catbed2';
 function bedRim(){return bedIn()?'<g pointer-events="none"><clipPath id="bedrim"><path d="M256 231.6 H267.1 A25.2 8.6 0 0 0 317.6 231.6 H328 V269 H256Z"/></clipPath><image href="assets/furn2_catbed2.webp" x="257" y="219.6" width="70" height="48.4" preserveAspectRatio="none" clip-path="url(#bedrim)"/></g>':''}
-function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:bedIn()?251:268,base=sill?56:49.6,w=base*(CATMUL[k]||1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
+/* v0.70.1 使用者：流蘇軟墊上的 Donut 太低（坐在墊子前面）→ 依墊子種類決定 Donut 坐的高度 */
+const bedBy=()=>bedIn()?251:(USE_ART&&!S.catSill&&slotItem('cushion')==='cushion')?252:268;
+function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:bedBy(),base=sill?56:49.6,w=base*(CATMUL[k]||1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
 function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;k=CATHOME[k]||k;if(!ART.cat[k]&&CATFLOOR[k])k=k==='sleep_ball2'?'curl':'playful';if(!ART.cat[k]||!CATAR[k])k='sit';catPlace(c,k);catFace.cur={k,u:Date.now()+(ms||1600)};clearTimeout(catFace.t);catFace.t=setTimeout(()=>{catFace.cur=null;const d=document.getElementById('catpic');if(d)catPlace(d,S.catSill?'sit':'curl')},ms||1600)}
 /* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
 function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
