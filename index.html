@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.37'};
+const BUILD={devAllowed:true,ver:'v0.67.38'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4867,7 +4867,7 @@ const BOSSES={
     win:'長老的鬍子抖了抖，笑得菇傘都歪了：「好判斷，好眼力。${name}，你走得比我想的還要快。」'}
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
-function floorIntro(){if(window.MUSIC){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),60)}
+function floorIntro(){if(window.MUSIC){/* v0.67.38 使用者：一走到第 10 關（長老的開場、規則）就換成長老對決的音樂，不要等開打才換 */const fd0=S.run&&floorDef(S.run.floor);MUSIC.fmod=fd0&&FMUS[fd0.mod]==='forest_boss'?fd0.mod:null;setTimeout(()=>MUSIC.pick(),60)}
   RULESNOW=null;const r=S.run;r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
@@ -5078,7 +5078,7 @@ const CS={live:false,
   ac:null,
   sfx(k){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
     const tone=(f,st,dur,vol,type)=>{const o=A.createOscillator(),g=A.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+dur);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+dur+.05)};
-    if(k==='glass'){[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.06))}
+    if(k==='glass'){/* v0.67.38 使用者：拿到金幣的「叮」太大聲 → 音量減半（約 -33 LUFS，跟其他音效一樣） */[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.03))}
     if(k==='page'){tone(380,0,.12,.03,'triangle')}
     if(k==='wind'){const n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5;n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.linearRampToValueAtTime(0,t+2);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t)}
   }catch(e){}}
