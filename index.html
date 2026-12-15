@@ -716,7 +716,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hrow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 12px 6px;min-width:0}#hrow>*{margin:0!important;min-width:0}#hrow #ptrib{flex:none;font-size:12px;padding:4px 10px}
 .gopen{animation:gfade 1.4s ease-in forwards}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
 #fatebox{min-width:0;flex:0 1 auto}.fateln .flic{width:15px;height:22px;object-fit:cover;border-radius:2px;flex:none;box-shadow:0 1px 2px #0003}.fateln{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;border:1px solid #e2cf9f;background:#fbf4e2;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;color:#5a4632}.fateln b{color:#8a5f1f;flex:none}.fateln span{color:#6b5a42;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}.fateln em{flex:none;font-style:normal;font-size:11px;color:#6f8c53;border:1px solid #b9cba0;border-radius:999px;padding:0 7px}.fateln em.used{color:#9a8a74;border-color:#d3c6ae}.fateln.none em{color:#b0862f;border-color:#e2c983}
-.fatemorn{text-align:center}.fatemorn .row{justify-content:center}
+.fatemorn{text-align:center}.enctag{text-align:center;color:#b0862f;letter-spacing:.2em;font-size:12px;margin:0 0 2px}.encfoot{text-align:center;font-style:italic;margin-top:10px}.fatemorn .row{justify-content:center}
 .act.new{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77833}
 .act.pulse{animation:pl 1.4s ease-in-out infinite}
 @keyframes pl{0%,100%{box-shadow:0 0 0 2px #d9b77833}50%{box-shadow:0 0 0 6px #d9b77866}}
@@ -1573,7 +1573,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.47'};
+const BUILD={devAllowed:true,ver:'v0.67.48'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1815,7 +1815,7 @@ function storyAfter(fn){if(storyAfter.w&&storyAfter.w.includes(fn))return;(story
 function toastFlush(){const q=toast.q||[];toast.q=[];q.forEach((t,i)=>setTimeout(()=>toast(t),i*2000))}
 function sys(title,html,kind){const it=[title,html,kind];if(kind==='story'){let j=1;while(j<sysQ.length&&sysQ[j][2]==='story')j++;sysQ.splice(Math.max(j,sysQ.length?1:0),0,it)}else sysQ.push(it);if(sysQ.length===1)showSys()}
 function sysN(title,story,note,noteT){sys(title,story,'story');if(note)sys(noteT||'✦ 小提示',note)}
-function showSys(){if(!sysQ.length)return;if(sysQ[0][2]!=='story'&&((typeof CS!=='undefined'&&CS.live)||(S&&S.intro&&$('intro').classList.contains('on')))){clearTimeout(showSys.t);showSys.t=setTimeout(showSys,400);return}let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
+function showSys(){if(!sysQ.length)return;if(sysQ[0][2]!=='story'&&((typeof CS!=='undefined'&&CS.live)||$('sheet').querySelector('.fatemorn')||(S&&S.intro&&$('intro').classList.contains('on')))){clearTimeout(showSys.t);showSys.t=setTimeout(showSys,400);return}let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
 /* Donut 出門時留下的信：傲嬌語氣，每趟旅行固定一句 */
 const CAT_LETTER={
   a:['我出去走走。<br>才不是因為想帶禮物給你。<br>……記得等我回來。','不用太想我。<br>真的很想的話，也不是不可以。','我不在的時候，記得吃飯。<br>別以為沒有人管你。<br>……我才沒有在擔心。','今天的天氣很適合旅行。<br>所以我決定暫時不陪你了。<br>不准偷偷養別的貓。','聽說遠方有很漂亮的花。<br>如果剛好撿到，就分你一朵吧。','我帶了便當。<br>如果回來時還有剩下的話……<br>算了，應該不會有。','出去一下。<br>窗邊的位置幫我留著。<br>還有，不准坐我的墊子。'],
@@ -2968,7 +2968,7 @@ function fateStat(c){if(c.k==='traveler')return S.firstBrew?'等第一次實驗'
 function fateLine(){if(!fateOn())return '';const c=fateCard();
   if(!c)return '';  // 還沒抽：只讓命運牌按鈕發光，不多一行
   const st=fateStat(c);return `<button class="fateln" id="fateln">${USE_ART?`<img class="flic" src="assets/fate_${c.k}.webp" alt="" onerror="this.src='assets/fate_back.webp'">`:'🃏'} <b>${c.n}</b><span>${c.k==='priest'?'點我看線索':c.d.replace(/^今天/,'').replace(/。$/,'')}</span><em class="${st==='已使用'?'used':''}">${st==='今天有效'?'有效':st}</em></button>`}
-function fateMorning(){if(!fateOn()||fateDrawn()||S.fateAsk===S.day||S.run)return;S.fateAsk=S.day;save();
+function fateMorning(){if(!fateOn()||fateDrawn()||S.fateAsk===S.day||S.run)return;/* v0.67.48 一次只出現一個視窗：系統提示、劇情還在的話，等它們結束再問 */if($('sys').classList.contains('on')||sysQ.length||CS.live||$('sheet').classList.contains('on')&&!$('sheet').querySelector('.fatemorn')){fateMorning.n=(fateMorning.n||0)+1;if(fateMorning.n<90){clearTimeout(fateMorning.t);fateMorning.t=setTimeout(fateMorning,1000)}return}fateMorning.n=0;S.fateAsk=S.day;save();
   /* v0.67.44 使用者：命運牌提醒依 Donut 狀態換文字；浮動對話框不要蓋住；晚一點再看 → 桌上的牌發星塵光直到抽牌 */
   const sp=$('saypop');if(sp)sp.remove();const cn=catNm()+(/[A-Za-z]$/.test(catNm())?' ':''),st=catState(),pz=st==='home'?catPoseNow():'';
   const line=st==='away'?`${cn}出門旅行前，替你留下了一張尚未翻開的命運牌。`:(pz==='sleep'||pz==='nap')?`${cn}睡得正香，而今日的命運正在悄悄等候。`:`${cn}正坐在命運牌旁，等著你翻開今日的預言。`;
@@ -4559,12 +4559,13 @@ function roomCreature(){
 function roomChoice(){
   const r=S.run;const sec=r.form&&!r.secretDone;
   const secTxt=r.form==='catform'?'牆角的樹洞（只有貓咪鑽得進去，但門口有守衛）':'斷掉的橋（只有雲飄得過去，但橋下的風很亂）';
-  openSheet(`<h2>岔路</h2><p class="sub">左邊的小路很安靜；右邊的岔路一閃一閃的，好像放著命運牌寶箱。</p>${!r.form&&!S.secret&&towerBest()<7?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}：「咦，這裡好像還有一條小路。先記住這裡吧。」</p></div>`:''}
-  <div class="list"><button class="item" id="safe" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/tr_fern.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🌿'}</span><div class="t"><b>安靜的小路</b><small>穩穩地撿到一些植物和金幣</small></div></button>
-  <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/fate_back.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'✨'}</span><div class="t"><b>發光的岔路</b><small>三張命運牌選一張，獎勵有大有小</small></div></button>
+  /* v0.67.48 使用者：岔路改成故事感的選擇，不直接說出獎勵機制 */
+  openSheet(`<p class="enctag">✧ 旅途中的偶遇 ✧</p><h2>森林裡的岔路</h2><p class="sub">左邊傳來草葉輕輕摩擦的聲音，右邊的樹影間，有什麼正在閃閃發光。</p>${!r.form&&!S.secret&&towerBest()<7?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}：「咦，這裡好像還有一條小路。先記住這裡吧。」</p></div>`:''}
+  <div class="list"><button class="item" id="safe" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/tr_fern.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🌿'}</span><div class="t"><b>安靜的小路</b><small>沿途採集一些植物與金幣。</small></div></button>
+  <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/fate_back.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'✨'}</span><div class="t"><b>發光的小路</b><small>或許，命運在那裡藏了一份禮物。</small></div></button>
   ${rkShow(r)?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span style="font-size:28px">🌧</span><div class="t"><b>${rkN()?'那朵小雨雲又飄來了':'岔路邊有一朵小小的雨雲在哭'}</b><small>${rkN()?'它好像想起了什麼':'只有雲聽得懂它說話'}</small></div></button>`:''}
-  ${sec?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`:''}</div>`);
-  $('safe').onclick=()=>{const a=randPlant();roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>',{gold:15,inv:{[a]:2}})};
+  ${sec?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`:''}</div><p class="sub encfoot">每一條路，都有自己的故事。</p>`);
+  $('safe').onclick=()=>{const a=randPlant(),rare=Math.random()<.25?pick(['catnip','scale']):null;const inv={[a]:2};if(rare)inv[rare]=1;roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>'+(rare?(rare==='catnip'?'<p class="sub">✦ 草叢深處，有一小叢在發光的薄荷。</p>':'<p class="sub">✦ 小溪底下，有一片銀色的鱗片在閃。</p>'):''),{gold:15,inv})};
   $('glow').onclick=roomChest;
   const rk=$('rainkid');if(rk)rk.onclick=()=>rkMeet(r);
   const s=$('secret');if(s)s.onclick=()=>{if(r.form==='catform'&&!r.sneakOK){sneakGame({quit:roomChoice,win:()=>{r.sneakOK=true;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
@@ -4845,7 +4846,7 @@ function roomChest(){
     r.data={pr:shuf(pool).slice(0,3),pick:-1}}
   const d=r.data;
   const pk=S.talent==='intuit'&&trank()>=2&&d.pick<0?0:-1;
-  openSheet(`<h2>寶箱房間</h2><p class="sub">三個寶箱上各放著一張蓋著的命運牌。選一張。${pk>=0?'<br>✦ 天賦・直覺：你偷看到第一張了。':''}</p>
+  openSheet(`<p class="enctag">✧ 發光的小路 ✧</p><h2>命運寶箱</h2><p class="sub">樹影下放著三個小寶箱，每個上面都蓋著一張旅途之牌。翻開一張吧。${pk>=0?'<br>✦ 天賦・直覺：你偷看到第一張了。':''}</p>
   <div class="cards">${d.pr.map((rw,i)=>`<button class="fc ${d.pick>=0||i===pk?'up':''} ${d.pick===i?'got':''}" data-k="${i}">${d.pick>=0||i===pk?`<small>${rewardTxt(rw)}</small>`:'<b>✦</b>'}</button>`).join('')}</div>`);
   if(d.pick>=0)return;
   $('panel').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
