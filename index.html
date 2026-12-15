@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.15'};
+const BUILD={devAllowed:true,ver:'v0.67.16'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3907,7 +3907,7 @@ const MUSIC={
 window.MUSIC=MUSIC;
 /* v0.67.12 低語森林：依關卡換音樂（使用者：可愛動物用俏皮音樂、挑戰要有緊張感） */
 /* v0.67.15 使用者定版：10F 長老對決＝0083、挑戰關（4F 青蛙、快速反應、孢子）＝0102、可愛動物房間＝0080 */
-const FMUS={creature:'forest_cute',frog:'forest_fast',rush:'forest_fast',spore:'forest_fast',boss:'forest_boss',tof:'forest_boss',md:'forest_boss'};
+const FMUS={creature:'forest_cute',frog:'forest_fast',spot:'forest_fast',rush:'forest_fast',spore:'forest_fast',boss:'forest_boss',tof:'forest_boss',md:'forest_boss'};
 /* ===== v0.66.92 Audio Manager（第一章音樂與聲音系統 v1.0）=====
    分類：BGM 背景配樂／AMBIENCE 自然環境聲／SFX 一般音效／CAT Donut 聲音／STORY 劇情音樂
    ・音樂 ID 和檔案路徑分開（AUD.lib），場景只寫 ID（AUD.scene）。換音檔＝改 lib 裡的 src。
