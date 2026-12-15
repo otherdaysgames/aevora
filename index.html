@@ -1693,6 +1693,25 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skydande{transform:translate(-50%,-100%) scale(1.25);transform-origin:50% 100%;z-index:3;filter:drop-shadow(0 0 1px #7a8a6a) drop-shadow(0 0 6px #fff)}
 .skykaku{right:6px;bottom:4px;width:64px;z-index:3}
 .skykaku img{width:100%;display:block}
+.sky4{--fxripple:none}
+.sk4isl{width:76px;height:60px;transform:translate(-50%,-55%);z-index:3;pointer-events:none}
+.sk4isl i{position:absolute;left:0;right:0;bottom:0;height:40px;border-radius:50%;background:radial-gradient(ellipse at 45% 35%,#a8a89a,#7d7f72 60%,#5f6b55);box-shadow:inset 0 -6px 0 #6f8a4e,0 3px 6px #0003}
+.sk4isl img{position:absolute;left:50%;bottom:16px;width:40px;transform:translateX(-50%);filter:drop-shadow(0 0 8px #e8f4ff);animation:sk4gem 2.4s ease-in-out infinite}
+@keyframes sk4gem{50%{filter:drop-shadow(0 0 14px #fff)}}
+.sk4pad{width:50px;z-index:4;pointer-events:none;transition:filter .3s}
+.sk4pad img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0003)}
+.sk4pad.ok img{filter:drop-shadow(0 0 5px #9dff9a) drop-shadow(0 0 2px #e8ffe0)}
+.sk4frog{width:44px;height:44px;transform:translate(-50%,-62%);z-index:6;pointer-events:none;transition:left .45s ease-in-out,top .45s ease-in-out}
+.sk4frog img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}
+.sk4frog.hop img{animation:sk4hop .48s ease-in-out}
+@keyframes sk4hop{50%{transform:translateY(-22px) scale(1.12)}}
+.sk4frog.no img{animation:sk4no .4s}
+@keyframes sk4no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.sk4frog.hug img{animation:sk4hug 1.2s ease-in-out infinite}
+@keyframes sk4hug{50%{transform:translateY(-3px) rotate(-4deg)}}
+.sk4reach{transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #8fe08acc;background:#9dff9a14;z-index:2;pointer-events:none;transition:opacity .3s}
+.sk4reach.isl{border-color:#ffe48a;background:#ffe48a1f}
+.sk4win .sk4isl img{animation:sk4gem 1s ease-in-out infinite;filter:drop-shadow(0 0 16px #fff)}
 .sky6pud{transform:translate(-50%,-55%);z-index:2;pointer-events:none}
 .sky6dande{transform:translate(-50%,-100%);width:30%;z-index:3;filter:drop-shadow(0 0 4px #fff8)}
 .sky6dande img{display:block;width:100%}
@@ -1950,7 +1969,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.9'};
+const BUILD={devAllowed:true,ver:'v0.72.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5300,7 +5319,7 @@ function floorIntro(){if(window.MUSIC){/* v0.67.38 使用者：一走到第 10 �
   setTimeout(playFloor,1500);
 }
 function runMod(mod,p){/* v0.67.42 規則卡出現時就換成這一關的音樂 */if(S.run&&!S.run.enc&&window.MUSIC&&MUSIC.fmod!==fmodOf(mod,p)){MUSIC.fmod=fmodOf(mod,p);setTimeout(()=>MUSIC.pick(),60)}rulesGate(mod==='seal'&&S.run&&!S.run.enc?sealRule():mod,()=>runMod0(mod,p),!!(S.run&&!S.run.enc))}  // 地下城：每次開始前都先看一眼規則卡（使用者 15:15）
-function runMod0(mod,p){const RF={match:roomMatch,spot:roomSpot,potion:roomPotion,seal:roomSeal,river:roomRiver,simon:roomSimon,creature:roomCreature,choice:roomChoice,rush:roomRush,chest:roomChest,bj:roomBJ,tof:roomTOF,mind:roomMind,spore:roomSpore,frog:roomFrog,secret:roomSecret,sky1:roomSky1,sky2:roomSky2,sky3:roomSky3,sky5:roomSky5,sky6:roomSky6}[mod];
+function runMod0(mod,p){const RF={match:roomMatch,spot:roomSpot,potion:roomPotion,seal:roomSeal,river:roomRiver,simon:roomSimon,creature:roomCreature,choice:roomChoice,rush:roomRush,chest:roomChest,bj:roomBJ,tof:roomTOF,mind:roomMind,spore:roomSpore,frog:roomFrog,secret:roomSecret,sky1:roomSky1,sky2:roomSky2,sky3:roomSky3,sky4:roomSky4,sky5:roomSky5,sky6:roomSky6}[mod];
   if(!runMod0.ok){const sc=S.run&&!S.run.enc?FMUS[fmodOf(mod,p)]||'forest':'walk';return assetGate(assetsOf([RF],['.'+mod]).concat(catArtOf([RF])),musFor(sc),()=>{runMod0.ok=1;try{runMod0(mod,p)}finally{runMod0.ok=0}})}
   p=p||{};const r=S.run;if(r&&!r.enc&&window.MUSIC){MUSIC.fmod=fmodOf(mod,p);setTimeout(()=>MUSIC.pick(),60)}
   /* v0.67.42 使用者：散步地圖裡的森林玩法（蘑菇大暴走等）用跟森林裡同一首，不用 Donut 主題曲 */if(r&&r.enc&&window.MUSIC&&FMUS[mod]){MUSIC.hint=FMUS[mod];setTimeout(()=>MUSIC.pick(),60)}
@@ -5372,7 +5391,7 @@ const CH={
   tof:{n:'命運之桌',fail:'命運石比長老少',luck:true,cost:0,easy:{},normal:{},hard:{},stars:d=>d.stars||1,s3:'贏的時候護盾還有 8 點以上'},
   creature:{n:'魔法生物',noFail:true,stars:d=>(d&&d.st)||1},
   seal:{n:'封印的房間',noFail:true,stars:d=>!d||!d.miss?3:d.miss===1?2:1,s3:'一次就找到機關'},
-  choice:{n:'岔路',noFail:true},sky1:{n:'森林的另一面',noFail:true},sky2:{n:'影子不會說謊',noFail:true},sky3:{n:'封印之上的雲縫',noFail:true},sky5:{n:'蘑菇們在等雨',noFail:true},sky6:{n:'風帶來的種子',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
+  choice:{n:'岔路',noFail:true},sky1:{n:'森林的另一面',noFail:true},sky2:{n:'影子不會說謊',noFail:true},sky3:{n:'封印之上的雲縫',noFail:true},sky4:{n:'青蛙想要的東西',noFail:true},sky5:{n:'蘑菇們在等雨',noFail:true},sky6:{n:'風帶來的種子',noFail:true},chest:{n:'寶箱',noFail:true,luck:true},secret:{n:'長老的祕密',noFail:true}
 };
 const dif=()=>(S.run&&S.run.diff)||S.dgDiff||'normal';
 const chCost=mod=>{const c=CH[mod];return !c||c.noFail||c.luck?0:(c.cost??DGCOST.fail)};
@@ -6169,6 +6188,7 @@ const SKYFL={
   1:{mod:'sky1',sky:1,t:'森林的另一面',sub:'地上那些散落的石頭，從天上看，會不會是什麼形狀？'},
   2:{mod:'sky2',sky:1,t:'影子不會說謊',sub:'一排長得一模一樣的貓，其中有幾隻是魔法變出來的幻象。'},
   3:{mod:'sky3',sky:1,t:'封印之上的雲縫',sub:'地上的封印過不去，可是封印上方，還留著一道小小的雲縫。'},
+  4:{mod:'sky4',sky:1,t:'青蛙想要的東西',sub:'從天上看，青蛙一直盯著池塘中央的水晶。牠不是想搶，只是找不到路過去。'},
   5:{mod:'sky5',sky:1,t:'蘑菇們在等雨',sub:'從天上看，菇菇守門員的地盤像一座乾掉的小花園。'},
   6:{mod:'sky6',sky:1,t:'風帶來的種子',sub:'角角菇獸在照顧一小片植物園，可是種子總是飄不到鬆軟的土上。'}
 };
@@ -6212,6 +6232,63 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   <div class="row" style="margin-top:14px"><button class="btn" id="go">前往第 ${r.floor} 關</button><button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   $('go').onclick=floorIntro;$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
+}
+/* ---------- 第 4 關：青蛙想要的東西（浮雲・合作） ----------
+   v0.72.0 使用者 spec：從天上看，青蛙一直盯著池塘中央的水晶。滑動吹風推荷葉，替青蛙鋪出一條路；點青蛙讓牠試跳。不限時、不會失敗。 */
+const SKY4={reach:82,isl:{x:180,y:168,r:30},start:{x:180,y:404},box:[44,50,316,372],
+  pads:[[78,318],[286,326],[66,206],[294,204],[118,96],[248,92]]};
+function roomSky4(){
+  const P=SKY4,I=P.isl;
+  const pads=P.pads.map(([x,y])=>({x,y,vx:0,vy:0,r:25}));
+  const inner=`<div class="sk4reach" id="sk4r"></div><div class="sk4isl" style="left:${I.x/SKY_W*100}%;top:${I.y/SKY_H*100}%"><i></i><img src="assets/tr_shinystone.webp" alt=""></div>`+pads.map((q,i)=>`<div class="sk4pad" id="sk4p${i}"><img src="assets/tile_lilypad.webp" alt=""></div>`).join('')+`<div class="sk4frog" id="sk4f"><img src="assets/fr_frog.webp" alt=""></div>`;
+  const K=skyStage({title:'青蛙想要的東西',intro:'從天上往下看，青蛙一直盯著池塘中央那顆水晶。原來牠想要的，是那一顆。只是找不到路過去。',bg:'assets/bg_cg_fish.webp',cls:'sky4',inner,me:58,
+    tip:'在水面上<b>滑一下</b>吹風，把荷葉推到青蛙旁邊。荷葉進到<b>綠色圈圈</b>裡，就<b>點青蛙</b>讓牠跳。',below:`<div class="row"><button class="btn" id="sk4go" style="flex:1">${USE_ART?'<img src="assets/fr_frog_face.webp" alt="" style="width:22px;height:22px;vertical-align:-5px;border-radius:50%">':'🐸'} 讓青蛙試跳</button></div>`});
+  fxVars(K.st);
+  const els=pads.map((q,i)=>$('sk4p'+i)),fe=$('sk4f'),re=$('sk4r');
+  const g={on:-1,fx:P.start.x,fy:P.start.y,gust:0,hops:0,t:0,done:0,busy:0,idle:0};
+  const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img src="assets/tr_shinystone.webp" alt="">':'💎'} 青蛙的路　🌬 風 ×${g.gust}`};hud();
+  const fpos=()=>g.on>=0?pads[g.on]:{x:g.fx,y:g.fy};
+  const reach=()=>{const f=fpos();return pads.map((q,i)=>i!==g.on&&Math.hypot(q.x-f.x,q.y-f.y)<=P.reach)};
+  const canIsl=()=>{const f=fpos();return Math.hypot(I.x-f.x,I.y-f.y)<=P.reach+I.r-14};
+  K.pos(K.me,300,44);
+  let s0=null;
+  K.drag((t,p)=>{if(g.done||g.busy)return;if(t==='down'){s0=p;return}if(t!=='up'||!s0)return;
+    const dx=p.x-s0.x,dy=p.y-s0.y,len=Math.hypot(dx,dy),a=s0;s0=null;if(len<16){const f=fpos();if(Math.hypot(p.x-f.x,p.y-(f.y-8))<36)tapFrog();return}
+    g.gust++;g.idle=0;hud();try{CS.sfx('wind')}catch(e){}
+    const pw=Math.max(.3,Math.min(1,len/160)),ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx),L=Math.min(240,60+len);
+    if(typeof fx6ok==='function'&&fx6ok()){const w=K.add('sky6wind',`<img src="${fx6(pw<.45?'wind1':pw<.8?'wind2':'wind3')}" alt="">`,(a.x+p.x)/2,(a.y+p.y)/2);w.style.width=L/SKY_W*100+'%';w.style.transform=`translate(-50%,-50%) rotate(${ang}rad)${dx<0?' scaleY(-1)':''}`;setTimeout(()=>w.remove(),1000)}
+    else{const gl=K.add('skygust','',(a.x+p.x)/2,(a.y+p.y)/2);gl.style.width=L/SKY_W*100+'%';gl.style.transform=`translate(-50%,-50%) rotate(${ang}rad)`;setTimeout(()=>gl.remove(),800)}
+    K.me.classList.remove('puff');void K.me.offsetWidth;K.me.classList.add('puff');
+    /* 風吹過的路線附近的荷葉會被推走（青蛙坐著的那片比較重） */
+    pads.forEach((q,i)=>{const tx=q.x-a.x,ty=q.y-a.y,u=Math.max(0,Math.min(len,tx*ux+ty*uy)),d=Math.hypot(a.x+ux*u-q.x,a.y+uy*u-q.y);
+      if(d<64){const f=(1-d/64)*(50+pw*110)*(i===g.on?.45:1);q.vx+=ux*f;q.vy+=uy*f;
+        const r=K.add('skyrip','',q.x,q.y);r.style.setProperty('--rp',(i%2)*50+'%');setTimeout(()=>r.remove(),760)}})});
+  const hop=(x,y,cb)=>{g.busy=1;fe.classList.remove('hop');void fe.offsetWidth;fe.classList.add('hop');K.pos(fe,x,y);try{CS.sfx('soft')}catch(e){}setTimeout(()=>{fe.classList.remove('hop');g.busy=0;cb&&cb()},480)};
+  const tapFrog=()=>{if(g.done||g.busy)return;g.idle=0;
+    if(canIsl()){g.done=1;g.hops++;const ang=Math.atan2(fpos().y-I.y,fpos().x-I.x);hop(I.x+Math.cos(ang)*22,I.y+Math.sin(ang)*22,win);return}
+    const f=fpos(),R=reach();let best=-1,bd=Math.hypot(I.x-f.x,I.y-f.y)+1e-3;
+    R.forEach((ok,i)=>{if(!ok)return;const d=Math.hypot(I.x-pads[i].x,I.y-pads[i].y);if(d<bd){bd=d;best=i}});
+    if(best<0){const any=R.some(Boolean);fe.classList.remove('no');void fe.offsetWidth;fe.classList.add('no');
+      K.tip(any?'「呱……」那片荷葉離水晶更遠了。青蛙只想<b>往水晶靠近</b>。':'「呱……跳不到。」把荷葉<b>吹進綠色圈圈</b>裡再試試。');return}
+    g.on=best;g.hops++;hop(pads[best].x,pads[best].y,()=>{K.tip(canIsl()?'水晶就在前面了！<b>點青蛙</b>，跳過去！':['跳上去了！荷葉晃了一下。再幫牠找下一片。','青蛙回頭看了看天空。……牠好像知道是你在幫忙。','再一下下。水晶的光，已經照到牠的臉上了。'][Math.min(2,g.hops-1)])})};
+  $('sk4go').onclick=tapFrog;
+  const win=()=>{fe.classList.add('hug');K.st.classList.add('sk4win');try{CS.sfx('glass')}catch(e){}
+    K.tip('青蛙終於跳到了水晶旁邊，抱著水晶看了好久。');
+    K.later(()=>{const e=K.add('skysay',`${SPK('frog')}<span>青蛙：「呱……你不跟我搶嗎？」</span>`);setTimeout(()=>e.classList.add('out'),3000)},1400);
+    K.later(()=>{K.tip('牠低頭看了看水晶，又抬頭看了看天空。');const e=K.add('skysay',`${SPK('frog')}<span>青蛙：「那下次，我也幫你找天空裡的寶物好了。」</span>`);setTimeout(()=>e.classList.add('out'),3400)},4700);
+    const st=g.gust<=10?3:g.gust<=16?2:1;
+    K.later(()=>{K.stop=1;skyDone(st,`<p>青蛙抱著水晶，在小石頭上坐了好久。人類的時候，你們搶的是同一顆水晶；從天上看，才知道牠真正想要的，只是這一顆。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「原來牠想要的是那一顆呀。早說嘛……」</p></div><p class="sub">吹了 ${g.gust} 陣風（10 陣以內是三星）。</p>`,{inv:{clouddew:2},gold:20})},8600)};
+  K.loop(dt=>{if(!K.alive())return;g.t+=dt;g.idle+=dt;K.pos(K.me,300+Math.sin(g.t*.7)*8,44+Math.sin(g.t*1.4)*3);
+    const [x0,y0,x1,y1]=P.box;
+    pads.forEach((q,i)=>{const k=Math.exp(-1.5*dt);q.vx*=k;q.vy*=k;q.x+=q.vx*dt;q.y+=q.vy*dt;
+      if(q.x<x0){q.x=x0;q.vx=Math.abs(q.vx)*.4}if(q.x>x1){q.x=x1;q.vx=-Math.abs(q.vx)*.4}if(q.y<y0){q.y=y0;q.vy=Math.abs(q.vy)*.4}if(q.y>y1){q.y=y1;q.vy=-Math.abs(q.vy)*.4}
+      const di=Math.hypot(q.x-I.x,q.y-I.y),mi=I.r+q.r-4;if(di<mi){const nx=(q.x-I.x)/di,ny=(q.y-I.y)/di;q.x=I.x+nx*mi;q.y=I.y+ny*mi;const vn=q.vx*nx+q.vy*ny;if(vn<0){q.vx-=vn*1.4*nx;q.vy-=vn*1.4*ny}}});
+    for(let i=0;i<pads.length;i++)for(let j=i+1;j<pads.length;j++){const a=pads[i],b=pads[j],d=Math.hypot(a.x-b.x,a.y-b.y)||.01,m=a.r+b.r-6;if(d<m){const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d,o=(m-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o}}
+    const R=reach();pads.forEach((q,i)=>{K.pos(els[i],q.x,q.y+Math.sin(g.t*1.3+i)*1.2);els[i].classList.toggle('ok',!!R[i]);els[i].style.transform=`translate(-50%,-50%) rotate(${(i*47+q.x*.3)%360}deg)`});
+    if(g.on>=0&&!g.busy&&!g.done)K.pos(fe,pads[g.on].x,pads[g.on].y);
+    const f=g.busy||g.done?null:fpos();if(f){K.pos(re,f.x,f.y);re.style.width=re.style.height=(P.reach*2/SKY_W*100)+'%';re.classList.toggle('isl',canIsl())}re.style.opacity=g.busy||g.done?0:'';
+    if(g.idle>9&&!g.done){g.idle=0;K.tip(R.some(Boolean)||canIsl()?'有荷葉在綠色圈圈裡了。<b>點一下青蛙</b>吧。':'從荷葉的<b>外側</b>往青蛙的方向滑，風會把荷葉推過去。')}});
+  K.pos(fe,g.fx,g.fy);
 }
 /* ---------- 第 6 關：風帶來的種子（吹風） ----------
    在畫面上滑一下＝往那個方向吹一陣風。種子落在發光的鬆軟土上會發芽；落在草上會彈起來；掉進水窪會飄回蒲公英。 */
@@ -7636,6 +7713,7 @@ const RULES_MORE={
   sky1:{t:'森林的另一面',goal:'從天上找出石頭排成的符號。',how:['拖著雲在森林上空飄，地上的石頭會跟著你的位置移動。','飄到對的位置，石頭就會排成一個符號。'],win:'找到 3 個符號就過關。',lose:'不會失敗，也沒有時間限制。'},
   sky2:{t:'影子不會說謊',goal:'找出真正的貓。',how:['左右拖曳，把雲移到貓咪上面，陽光會從那裡照下來。','真的貓有影子，影子會跟著光走；幻象沒有影子，或影子不會動。','點你覺得是真的那一隻。'],win:'兩輪都找到真的貓就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   sky5:{t:'蘑菇們在等雨',goal:'讓蘑菇長成一個圖案。',how:['拖著雲移動，雲的影子底下看得到泥土裡淡淡的白色菌絲。','按住「下雨」，雨會落在影子中間那一格。','有菌絲的格子會長出蘑菇；沒有的會變成小水窪。'],win:'蘑菇排出圖案就過關。水窪越少星星越多。',lose:'不會失敗。雨用完可以再聚一朵雨雲。'},
+  sky4:{t:'青蛙想要的東西',goal:'吹動荷葉，替青蛙鋪一條路到水晶旁邊。',how:['在水面上滑一下＝一陣風，風吹過的荷葉會被推走。','荷葉進到青蛙的綠色圈圈裡，點青蛙就會跳過去。'],win:'青蛙跳到水晶旁邊就過關。風吹得越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   sky6:{t:'風帶來的種子',goal:'把蒲公英種子吹到發光的鬆軟土上。',how:['在畫面上滑一下，就會往那個方向吹一陣風。','種子落在草上會彈起來，可以再吹；掉進水窪會飄回蒲公英。'],win:'3 顆種子都發芽就過關。風吹得越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   fish:{t:'午後的小魚池',goal:'陪白貓撈魚。',how:['點水面，白貓就會伸爪去撈。','影子越大，可能越有料。'],win:'撈到越多越好。',lose:'不會失敗。'}
 };
@@ -7666,6 +7744,7 @@ const RULES={
   sky1:{g:"從天上找出石頭排成的符號",k:[["👆","拖著雲飄"],["👀","石頭會跟著移動"],["✨","排整齊就找到了"]],w:"找到 3 個符號",l:""},
   sky2:{g:"找出真正的貓",k:[["👆","左右拖曳雲"],["☀️","雲旁邊有陽光"],["🐈","真的貓有影子"]],tip:"真的影子會跟著光走。",w:"兩輪都找到真的",l:""},
   sky5:{g:"讓蘑菇長成一個圖案",k:[["👆","拖著雲移動"],["👀","影子下看得到菌絲"],["✋","按住下雨"]],tip:"沒有菌絲的地方，雨會變成水窪。",w:"蘑菇排出圖案",l:""},
+  sky4:{g:"幫青蛙跳到水晶旁邊",k:[["👆","滑一下＝吹動荷葉"],["🟢","荷葉進圈圈"],["🐸","點青蛙＝跳"]],tip:"青蛙只會往水晶靠近的荷葉跳。",w:"青蛙抱到水晶",l:""},
   sky6:{g:"把種子吹到發光的土上",k:[["👆","滑一下＝一陣風"],["🌱","發光的土會發芽"],["🌊","掉進水窪會飄回來"]],tip:"風往你滑的方向吹，滑越長風越大。",w:"3 顆種子都發芽",l:""}
 };
 let RULESNOW=null,rulesShowing=false;
