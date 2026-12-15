@@ -1750,6 +1750,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes sk4hug{50%{transform:translateY(-3px) rotate(-4deg)}}
 .sk4reach{transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #8fe08acc;background:#9dff9a14;z-index:2;pointer-events:none;transition:opacity .3s}
 .sk4reach.isl{border-color:#ffe48a;background:#ffe48a1f}
+.sk4art .sk4isl i{display:none}.sk4art .sk4isl img{bottom:24px;width:42px}.sk4art .sk4frog{width:58px;height:58px}.sk4art .sk4frog.hug{width:74px;height:74px}.sk4art.sk4win .sk4isl img{opacity:0;transition:opacity .4s}.sk4art .sk4frog.hug img{animation:sk4hug 1.6s ease-in-out infinite}
 .sk4win .sk4isl img{animation:sk4gem 1s ease-in-out infinite;filter:drop-shadow(0 0 16px #fff)}
 .sky8 .gcbg{filter:saturate(1.05) brightness(1.04)}
 .sk8hole{width:44px;height:30px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
@@ -2083,7 +2084,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.7'};
+const BUILD={devAllowed:true,ver:'v0.72.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6395,16 +6396,22 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
 }
 /* ---------- 第 4 關：青蛙想要的東西（浮雲・合作） ----------
    v0.72.0 使用者 spec：從天上看，青蛙一直盯著池塘中央的水晶。滑動吹風推荷葉，替青蛙鋪出一條路；點青蛙讓牠試跳。不限時、不會失敗。 */
-const SKY4={reach:82,isl:{x:180,y:168,r:30},start:{x:180,y:404},box:[44,50,316,372],
+/* v0.72.8 使用者畫的池塘背景（中央的石頭＝水晶小島）＋青蛙四張：坐 1／坐 2（待機輪流）、跳、抱水晶 */
+const FX4={};['frog_sit1','frog_sit2','frog_jump','frog_hug','pond_v1'].forEach(k=>{const f='sky4_'+k+'.webp',im=new Image();im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f;FX4[k]=im});
+const fx4=k=>FX4[k]&&FX4[k].src,fx4ok=()=>!!(FX4.frog_sit1&&FX4.frog_sit1.naturalWidth);
+const SKY4={reach:82,isl:{x:179,y:140,r:30},start:{x:180,y:398},box:[44,40,316,350],
   pads:[[78,318],[286,326],[66,206],[294,204],[118,96],[248,92]]};
 function roomSky4(){
   const P=SKY4,I=P.isl;
   const pads=P.pads.map(([x,y])=>({x,y,vx:0,vy:0,r:25}));
-  const inner=`<div class="sk4reach" id="sk4r"></div><div class="sk4isl" style="left:${I.x/SKY_W*100}%;top:${I.y/SKY_H*100}%"><i></i><img src="assets/tr_shinystone.webp" alt=""></div>`+pads.map((q,i)=>`<div class="sk4pad" id="sk4p${i}"><img src="assets/tile_lilypad.webp" alt=""></div>`).join('')+`<div class="sk4frog" id="sk4f"><img src="assets/fr_frog.webp" alt=""></div>`;
-  const K=skyStage({title:'青蛙想要的東西',intro:'從天上往下看，青蛙一直盯著池塘中央那顆水晶。原來牠想要的，是那一顆。只是找不到路過去。',bg:'assets/bg_cg_fish.webp',cls:'sky4',inner,me:58,
+  const art=fx4ok()&&FX4.pond_v1.naturalWidth;
+  const inner=(art?skyBgImg('sky4_pond_v1.webp'):'')+`<div class="sk4reach" id="sk4r"></div><div class="sk4isl" style="left:${I.x/SKY_W*100}%;top:${I.y/SKY_H*100}%"><i></i><img src="assets/tr_shinystone.webp" alt=""></div>`+pads.map((q,i)=>`<div class="sk4pad" id="sk4p${i}"><img src="assets/tile_lilypad.webp" alt=""></div>`).join('')+`<div class="sk4frog" id="sk4f"><img src="${art?fx4('frog_sit1'):'assets/fr_frog.webp'}" alt=""></div>`;
+  const K=skyStage({title:'青蛙想要的東西',intro:'從天上往下看，青蛙一直盯著池塘中央那顆水晶。原來牠想要的，是那一顆。只是找不到路過去。',bg:art?'':'assets/bg_cg_fish.webp',cls:'sky4'+(art?' sk4art':''),inner,me:58,
     tip:'在水面上<b>滑一下</b>吹風，把荷葉推到青蛙旁邊。荷葉進到<b>綠色圈圈</b>裡，就<b>點青蛙</b>讓牠跳。',below:`<div class="row"><button class="btn" id="sk4go" style="flex:1">${USE_ART?'<img src="assets/fr_frog_face.webp" alt="" style="width:22px;height:22px;vertical-align:-5px;border-radius:50%">':'🐸'} 讓青蛙試跳</button></div>`});
   fxVars(K.st);
   const els=pads.map((q,i)=>$('sk4p'+i)),fe=$('sk4f'),re=$('sk4r');
+  const fim=fe.querySelector('img'),fpic=k=>{if(art)fim.src=fx4(k)};let sitN=0;
+  if(art){const iv=setInterval(()=>{if(!document.body.contains(fe)){clearInterval(iv);return}if(g.busy||g.done)return;sitN^=1;fpic(sitN?'frog_sit2':'frog_sit1')},2600)}
   const g={on:-1,fx:P.start.x,fy:P.start.y,gust:0,hops:0,t:0,done:0,busy:0,idle:0};
   const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img src="assets/tr_shinystone.webp" alt="">':'💎'} 青蛙的路　🌬 風 ×${g.gust}`};hud();
   const fpos=()=>g.on>=0?pads[g.on]:{x:g.fx,y:g.fy};
@@ -6423,7 +6430,7 @@ function roomSky4(){
     pads.forEach((q,i)=>{const tx=q.x-a.x,ty=q.y-a.y,u=Math.max(0,Math.min(len,tx*ux+ty*uy)),d=Math.hypot(a.x+ux*u-q.x,a.y+uy*u-q.y);
       if(d<64){const f=(1-d/64)*(50+pw*110)*(i===g.on?.45:1);q.vx+=ux*f;q.vy+=uy*f;
         const r=K.add('skyrip','',q.x,q.y);r.style.setProperty('--rp',(i%2)*50+'%');setTimeout(()=>r.remove(),760)}})});
-  const hop=(x,y,cb)=>{g.busy=1;fe.classList.remove('hop');void fe.offsetWidth;fe.classList.add('hop');K.pos(fe,x,y);try{CS.sfx('soft')}catch(e){}setTimeout(()=>{fe.classList.remove('hop');g.busy=0;cb&&cb()},480)};
+  const hop=(x,y,cb)=>{g.busy=1;fpic('frog_jump');fe.classList.remove('hop');void fe.offsetWidth;fe.classList.add('hop');K.pos(fe,x,y);try{CS.sfx('soft')}catch(e){}setTimeout(()=>{fe.classList.remove('hop');g.busy=0;if(!g.done)fpic('frog_sit1');cb&&cb()},480)};
   const tapFrog=()=>{if(g.done||g.busy)return;g.idle=0;
     if(canIsl()){g.done=1;g.hops++;const ang=Math.atan2(fpos().y-I.y,fpos().x-I.x);hop(I.x+Math.cos(ang)*22,I.y+Math.sin(ang)*22,win);return}
     const f=fpos(),R=reach();let best=-1,bd=Math.hypot(I.x-f.x,I.y-f.y)+1e-3;
@@ -6432,7 +6439,7 @@ function roomSky4(){
       K.tip(any?'「呱……」那片荷葉離水晶更遠了。青蛙只想<b>往水晶靠近</b>。':'「呱……跳不到。」把荷葉<b>吹進綠色圈圈</b>裡再試試。');return}
     g.on=best;g.hops++;hop(pads[best].x,pads[best].y,()=>{K.tip(canIsl()?'水晶就在前面了！<b>點青蛙</b>，跳過去！':['跳上去了！荷葉晃了一下。再幫牠找下一片。','青蛙回頭看了看天空。……牠好像知道是你在幫忙。','再一下下。水晶的光，已經照到牠的臉上了。'][Math.min(2,g.hops-1)])})};
   $('sk4go').onclick=tapFrog;
-  const win=()=>{fe.classList.add('hug');K.st.classList.add('sk4win');try{CS.sfx('glass')}catch(e){}
+  const win=()=>{fpic('frog_hug');if(art)K.pos(fe,I.x,I.y-4);fe.classList.add('hug');K.st.classList.add('sk4win');try{CS.sfx('glass')}catch(e){}
     K.tip('青蛙終於跳到了水晶旁邊，抱著水晶看了好久。');
     K.later(()=>{const e=K.add('skysay',`${SPK('frog')}<span>青蛙：「呱……你不跟我搶嗎？」</span>`);setTimeout(()=>e.classList.add('out'),3000)},1400);
     K.later(()=>{K.tip('牠低頭看了看水晶，又抬頭看了看天空。');const e=K.add('skysay',`${SPK('frog')}<span>青蛙：「那下次，我也幫你找天空裡的寶物好了。」</span>`);setTimeout(()=>e.classList.add('out'),3400)},4700);
