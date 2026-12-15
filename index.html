@@ -1649,6 +1649,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:2}
 .skygrid i{position:relative;border-radius:42% 46% 40% 48%/46% 40% 48% 42%;background:radial-gradient(ellipse at 40% 35%,rgba(236,214,170,.42),rgba(205,170,120,.22) 70%);box-shadow:inset 0 0 0 1px rgba(255,240,210,.18);transition:background 1s}
 .skygrid i::before{content:'';position:absolute;inset:18%;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 12 l8 4 l3 -5 M22 30 l6 -3 l5 4 M18 18 l4 6' fill='none' stroke='%237a5c3a' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;transition:opacity 1s}
+.skygrid i .soil{position:absolute;inset:-3%;background:url(assets/soil_dry_v1.webp) center/contain no-repeat;transition:filter 1s}  /* v0.71.1 使用者畫的乾泥土；濕泥土還沒畫之前，用變深代替 */
+.sky5 .skygrid i{background:none;box-shadow:none}.sky5 .skygrid i::before{display:none}
+.skygrid i.wet .soil{filter:brightness(.58) saturate(1.25) contrast(1.05)}
+.sky5 .skygrid i.wet{background:none}
 .skygrid i.wet{background:radial-gradient(ellipse at 38% 30%,rgba(70,48,28,.5),rgba(50,32,18,.62) 70%)}.skygrid i.wet::before{opacity:0}
 .skygrid i.wet::after{content:'';position:absolute;left:22%;top:18%;width:30%;height:14%;border-radius:50%;background:#ffffff40;filter:blur(1px)}
 .skygrid i .sp2{position:absolute;inset:26%;opacity:0;transform:translateY(20%) scale(.3);background:url(assets/garden_sprout.webp) center/contain no-repeat;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
@@ -1667,6 +1671,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skygrid i.grow .th{opacity:0}
 .skygrid i.grow .mu{opacity:1;transform:none}
 .skygrid i.pud{background:radial-gradient(circle,#a9d3e8,#7fb2cf 60%,#a8875c 62%)}
+.sky5 .skygrid i.pud{background:none}.sky5 .skygrid i.pud::after{content:'';position:absolute;inset:20% 18%;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,#e2f2f8,#9cc8dc 55%,#7fb2cf 70%,transparent 72%);opacity:.9;filter:none;width:auto;height:auto;left:18%;top:20%}
 .skyshade{width:96px;height:62px;margin:-31px 0 0 -48px;border-radius:50%;background:radial-gradient(ellipse,#2c3b2a44,#2c3b2a00 70%);z-index:3;pointer-events:none}
 .skyaim{width:44px;height:44px;margin:-22px 0 0 -22px;border:2px dashed #fffb;border-radius:10px;z-index:4;pointer-events:none;display:none}
 .skyguard{right:4px;bottom:2px;width:70px;z-index:5}
@@ -1920,7 +1925,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.0'};
+const BUILD={devAllowed:true,ver:'v0.71.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6352,7 +6357,7 @@ function sk5Pop(){try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const
 function roomSky5(){
   const N=5,X0=50,Y0=83,CS_=52,CAP=16,RAIN1=.5;
   const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)cells.push({r,c,want:SKY5PAT[r][c]==='#',x:X0+c*CS_+CS_/2,y:Y0+r*CS_+CS_/2,w:0,st:0});
-  const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="th"></b><b class="sp2"></b><b class="mu"></b></i>`).join('')}</div><svg class="sk5deco" viewBox="0 0 360 432" preserveAspectRatio="none">${SK5DECO}</svg>${skyBgImg('sky5_garden_v1.webp')}<svg class="sk5line" id="sk5line" viewBox="0 0 360 432" preserveAspectRatio="none"></svg><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
+  const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="soil"></b><b class="th"></b><b class="sp2"></b><b class="mu"></b></i>`).join('')}</div><svg class="sk5deco" viewBox="0 0 360 432" preserveAspectRatio="none">${SK5DECO}</svg>${skyBgImg('sky5_garden_v1.webp')}<svg class="sk5line" id="sk5line" viewBox="0 0 360 432" preserveAspectRatio="none"></svg><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
   const K=skyStage({title:'蘑菇們在等雨',intro:'從天上看，菇菇守門員的地盤像一座乾掉的小花園。守門員自己，在旁邊睡著了。',bg:'',cls:'sky5',inner,me:66,
     tip:'陽光太亮了。<b>拖著雲</b>飄過去，雲的影子底下看得到泥土裡淡淡的白色菌絲。',below:'<div class="row"><button class="btn skyrainbtn" id="skyrain" style="flex:1">按住：下雨</button></div>'});
   const g={x:180,y:330,tx:180,ty:330,water:CAP,hold:false,t:0,refill:0,waste:0,done:0,dropT:0,grow:0};
