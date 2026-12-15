@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.39'};
+const BUILD={devAllowed:true,ver:'v0.67.40'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6700,7 +6700,7 @@ function walkHit(a){const pad=WALK.hitPad||14;let x0=Math.min(a.x-a.w/2,a.lx-40)
 function encIntro(k){
   const e=ENC[k];
   openSheet(`<div class="enter"><div class="encart${USE_ART&&e.game?' bgart':''}" style="background:${USE_ART&&e.game?`url(assets/bg_cg_${e.game}.webp) center ${e.game==='fly'?'70%':e.game==='roof'?'25%':'50%'}/cover`:TRAVEL.home.bg}"><span>${encIc(e)}</span>${USE_ART?`<img src="${ART.cat[e.game?'crouch':'playful']}" alt="">`:''}</div><p class="dh" style="margin-top:12px">CAT ENCOUNTER</p><h2 style="margin:0">${e.n}</h2></div>
-  <div class="bosstalk"><span>${SPK("cat")}</span><p>${e.say}</p></div><p class="sub">${e.game?'沒有失敗，只有收穫。玩完一定會帶點什麼回來。':'沒有失敗的懲罰。一顆星也會有獎勵。'}</p>
+  <div class="bosstalk"><span>${SPK("cat")}</span><p>${e.say}</p></div><p class="sub">${e.game?'沒有失敗，只有收穫。玩完一定會帶點什麼回來。<br>✦ 玩得好的話，Donut 也許會帶回一點小驚喜。':'沒有失敗的懲罰。一顆星也會有獎勵。'}</p>
   <div class="row"><button class="btn" id="encgo">開始</button><button class="btn ghost" id="encback">回散步地圖</button></div>`);
   $('encgo').onclick=()=>{S.run={enc:k,floor:0,form:'',data:null,room:e.mod||e.game,gold:0,gems:0};save();if(e.game)runCatGame(k);else runMod(e.mod,e.p)};
   $('encback').onclick=openEnc;
