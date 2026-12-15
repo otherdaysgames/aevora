@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.10'};
+const BUILD={devAllowed:true,ver:'v0.67.11'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3849,8 +3849,8 @@ const MUSIC={
   unlock(){if(!this.set.on)return;if(!this.t0)this.t0=Date.now();const a=this.ctx();if(!a)return;this.iosFix();if(a.state!=='running'){const r=a.resume();if(r&&r.then)r.then(()=>{this.applyVol();this.pick()},()=>{})}else if(this.silEl&&this.silEl.paused&&!document.hidden)this.silEl.play().catch(()=>{});this.applyVol();this.pick()},
   applyVol(){if(!this.ac)return;const m=this.set.mute?0:Math.pow(this.set.master==null?1:this.set.master,1.4);const v=this.set.on?Math.pow(this.set.vol,1.3)*2*m:0;this.master.gain.setTargetAtTime(v,this.ac.currentTime,.4);if(typeof AUD!=='undefined')AUD.applyVol()},
   toggle(on){this.set.on=on;this.save();if(on){this.unlock()}else this.applyVol()},
-  sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';if(this.entry&&(!this.t0||Date.now()-this.t0<45000))return 'title';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');
-    if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
+  sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');if(this.entry&&(open||S.run||(typeof townIsOpen==='function'&&townIsOpen())))this.entry=false;if(this.entry&&(!this.t0||Date.now()-this.t0<45000))return 'title';
+    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk'))return 'forest';if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
   themeNow(){return this.preview||this.styleOf(this.sceneNow())},
   stopSynth(){if(!this.ac)return;const t=this.ac.currentTime;if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}this.bus=null;this.cur=null},
@@ -3912,7 +3912,7 @@ const AUD={
   lib:{
     /* 外部授權（Aevora_External_Audio_Part1；非 Other Days 原創，署名見設定 → 音樂 → 授權與署名） */
     LIFE_MAIN:{g:0.4,src:'audio/life_main.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth — PeriTune'},
-    LIFE_COTTAGE30:{g:0.6,src:'audio/life_cottage_loop30_v1.mp3',cat:'bgm',lp:[0.5,26.474],t:'Pale Warmth（6.8–33.3 秒短循環）— PeriTune'},
+    LIFE_COTTAGE30:{g:0.6,src:'audio/life_cottage_loop30_v2.mp3',cat:'bgm',lp:[0.5,26.438],t:'Pale Warmth（5.8–32.3 秒短循環，從「哆來嗦咪」開始）— PeriTune'},
     LIFE_MAIN_LOOP:{g:0.4,src:'audio/life_main_loop_v2.mp3',cat:'bgm',lp:[0.5,110.059],cyc:[3,4],gap:[6,10],t:'Pale Warmth（11.7–121.7 秒循環段）— PeriTune'},
     GARDEN_LOOP:{g:0.59,src:'audio/garden_loop_v2.mp3',cat:'bgm',lp:[0.5,138.759],cyc:[3,4],gap:[6,10],t:'Amberlight（70.8–209.6 秒循環段）— Scott Buckley'},
     LIFE_DAWN:{g:0.62,src:'audio/life_dawn.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 0–40 秒）— PeriTune'},
@@ -4012,7 +4012,7 @@ window.AUD=AUD;setInterval(()=>{try{AUD.lbl()}catch(e){}},1500);
 function musNow(){const c=AUD.cur;if(MUSIC.set.mute)return '已靜音';if(!MUSIC.set.on)return '音樂已關閉';if(c&&c.id&&AUD.lib[c.id])return '正在播放：'+AUD.lib[c.id].t.replace(/（尚未啟用）/,'');return MUSIC.cur?'正在播放：'+MUSIC.themes[MUSIC.cur].n:'點一下畫面就會開始播放'}
 /* 授權與署名（外部授權音樂不標示為 Other Days 原創） */
 const AUD_CREDITS=[
-  ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋：節錄 6.8–33.3 秒做成循環；其他片段為節錄並加淡入淡出'],
+  ['Pale Warmth','PeriTune','https://peritune.com/','CC BY 4.0','小屋：節錄 5.8–32.3 秒做成循環；其他片段為節錄並加淡入淡出'],
   ['Gentle Brew (official loop)','PeriTune','https://peritune.com/','CC BY 4.0','商店、魔藥工作台'],
   ['Memories6 (Piano Solo)','PeriTune','https://peritune.com/','CC BY 4.0','閱讀、圖鑑'],
   ['Amberlight','Scott Buckley','https://www.scottbuckley.com.au/library/amberlight/','CC BY 4.0','花園：節錄 70.8–209.6 秒做成循環；窗邊午後、休息為節錄並加淡入淡出'],
@@ -4029,7 +4029,7 @@ function tapChirp(){const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a
   const g2=a.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(bp);o.connect(bp);bp.type='bandpass';bp.frequency.value=base*1.5;bp.Q.value=.9;bp.connect(g);
   /* v0.66.96 使用者：原本的聲音，只把音量調小（原本 .16；v0.66.97 調成約 37%） */const v=.06*Math.max(.15,st.sfxVol==null?.6:st.sfxVol)*(st.master==null?1:st.master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.16);
   g.connect(a.destination);[o,o2].forEach(x=>{x.start(t);x.stop(t+.18)})}
-document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.act,.hot,[data-ts],.tvhit'))tapChirp();if(MUSIC.entry&&MUSIC.t0&&Date.now()-MUSIC.t0>1500&&e.target.closest('.act,.hot,.tvhit,[data-ts]')){MUSIC.entry=false;setTimeout(()=>MUSIC.pick(),100)}},true);
+document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.act,.hot,[data-ts],.tvhit'))tapChirp();if(MUSIC.entry&&MUSIC.t0&&Date.now()-MUSIC.t0>1500&&e.target.closest('button,.act,.hot,.tvhit,[data-ts],.wart,[data-a]')){MUSIC.entry=false;setTimeout(()=>MUSIC.pick(),100)}},true);
 ['pointerdown','touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>MUSIC.unlock(),{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{const e=MUSIC.silEl;if(!e)return;if(document.hidden)e.pause()});
 
