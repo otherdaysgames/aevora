@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.96'};
+const BUILD={devAllowed:true,ver:'v0.66.97'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3923,7 +3923,7 @@ const AUD={
     TRAVEL_HOME:{g:0.7,src:'audio/travel_home.mp3',cat:'bgm',t:'Echoes Of Home（節錄 195–245 秒）— Scott Buckley'},
     AMBER_FULL:{src:null,cat:'bgm',t:'Amberlight 完整曲（備用，不預設載入）'},ECHOES_FULL:{src:null,cat:'bgm',t:'Echoes Of Home 完整曲（備用）'},BREW_FULL:{src:null,cat:'bgm',t:'Gentle Brew 完整曲（備用）'},
     /* Aevora 原創 */
-    CH01_01:{g:1,src:'audio/ch01_01_waking.mp3',cat:'bgm',repeat:1,t:'醒來的地方'},
+    CH01_01:{g:2.2,src:'audio/ch01_01_waking.mp3',cat:'bgm',repeat:1,t:'醒來的地方'},
     DEMO_B3:{g:0.6,src:'audio/demo_b3_forest_remembers.mp3',cat:'bgm',gap:[15,40],t:'森林記得她 B3・風的共鳴'},
     CH01_02:{src:null,cat:'bgm',t:'窗邊的小屋（保留，暫不播放）'},
     CH01_03B:{g:1,src:'audio/ch01_03b_pawprints_playful.mp3',cat:'story',t:'白色小腳印・俏皮版',cd:600000},
@@ -3950,6 +3950,8 @@ const AUD={
       if(n===0&&tt<.12)return 'LIFE_DAWN';
       if(prev==='LIFE_MAIN'&&Math.random()<.35)return 'LIFE_WINDOW';return 'LIFE_MAIN'}
   },
+  /* 日常音樂再小聲一點（v0.66.97 使用者：小屋音樂蓋過按鈕聲） */
+  pvol:{home:.6,shop:.6,read:.6},
   buf:{},load:{},last:{},cur:null,lock:0,gapT:0,
   ac(){return MUSIC.ac||null},
   has(id){return !!(id&&this.lib[id]&&this.lib[id].src)},
@@ -3976,7 +3978,7 @@ const AUD={
   bgm(pk){if(!this.init())return;if(pk&&this.cur&&this.cur.pk===pk)return;this.stopBgm(this.cur&&this.cur.pk==='title'?.7:.5);if(!pk)return;
     const rec={pk,n:0,id:null};this.cur=rec;
     const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}rec.k=(rec.k|0)+1;const L=this.lib[id];
-      this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;n.g.gain.setTargetAtTime((L.g||1)*(soft?.8:1),t,soft?2.2:.6);if(soft)rec.n.g.gain.setTargetAtTime(L.g||1,t+40,4);
+      this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;const pv=(this.pvol[pk]||1);n.g.gain.setTargetAtTime((L.g||1)*pv*(soft?.8:1),t,soft?2.2:.6);
         if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
         n.s.start(t+.05);
         n.s.onended=()=>{if(this.cur!==rec||rec.stopped)return;rec.n=null;const [x,y]=L.gap||[0,0];if(!L.gap)return;clearTimeout(this.gapT);this.gapT=setTimeout(()=>{if(this.cur===rec&&!this.lock){if(document.hidden){rec.wait=1;return}go()}},(x+Math.random()*(y-x))*1000)}})};
@@ -4014,7 +4016,7 @@ function tapChirp(){const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a
   o.frequency.setValueAtTime(base*.82,t);o.frequency.exponentialRampToValueAtTime(base*1.28,t+.045);o.frequency.exponentialRampToValueAtTime(base*.9,t+.13);
   o2.frequency.setValueAtTime(base*1.64,t);o2.frequency.exponentialRampToValueAtTime(base*2.5,t+.045);o2.frequency.exponentialRampToValueAtTime(base*1.8,t+.13);
   const g2=a.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(bp);o.connect(bp);bp.type='bandpass';bp.frequency.value=base*1.5;bp.Q.value=.9;bp.connect(g);
-  /* v0.66.96 使用者：原本的聲音，只把音量調小（原本 .16） */const v=.035*Math.max(.15,st.sfxVol==null?.6:st.sfxVol)*(st.master==null?1:st.master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.16);
+  /* v0.66.96 使用者：原本的聲音，只把音量調小（原本 .16；v0.66.97 調成約 37%） */const v=.06*Math.max(.15,st.sfxVol==null?.6:st.sfxVol)*(st.master==null?1:st.master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.16);
   g.connect(a.destination);[o,o2].forEach(x=>{x.start(t);x.stop(t+.18)})}
 document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.act,.hot,[data-ts],.tvhit'))tapChirp();if(MUSIC.entry&&MUSIC.t0&&Date.now()-MUSIC.t0>1500&&e.target.closest('.act,.hot,.tvhit,[data-ts]')){MUSIC.entry=false;setTimeout(()=>MUSIC.pick(),100)}},true);
 ['pointerdown','touchend','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>MUSIC.unlock(),{passive:true,capture:true}));
