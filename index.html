@@ -787,7 +787,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 #clbox.top .clpaper{z-index:3}
 /* v0.67.23 使用者：字再大一點 → 打開後信紙放大到幾乎整個寬度 */#clbox.s2 .clpaper{left:2%;top:24%;width:96%}
 #clbox .clpaper img{width:100%;height:auto;display:block}
-.cltxt{position:absolute;left:14%;top:17%;width:72%;height:64%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.7;letter-spacing:.03em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
+.cltxt{position:absolute;left:11%;top:15%;width:78%;height:69%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.5;letter-spacing:.01em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
 #clbox.done .cltxt{opacity:1}
 .clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;line-height:1.4}
 .cltap{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:var(--soft);font-size:13px;margin:0;transition:opacity .3s}
@@ -1556,7 +1556,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.23'};
+const BUILD={devAllowed:true,ver:'v0.67.24'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1844,7 +1844,7 @@ function openCatLetter(){if(!tvAway())return openTravel();
   <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
   <small class="zmtip">點信紙可以放大</small><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
   /* v0.67.15 使用者：信上的字太小 → 信紙圖片還沒載入時高度是 0，縮字迴圈會一路縮到很小；圖片先給尺寸、載入後重算、最小不低於 6 成 */
-  const box=$('clbox'),fit=()=>{if(!box)return;const pw=(box.querySelector('.clpaper')||box).clientWidth;let f=pw*0.072;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.6;let n=0;while(n++<30&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
+  const box=$('clbox'),fit=()=>{if(!box)return;const pw=(box.querySelector('.clpaper')||box).clientWidth;let f=pw*0.092;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.6;let n=0;while(n++<30&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
   let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
     box.classList.add('s1');try{CS.sfx('page')}catch(e){}
     setTimeout(()=>{box.classList.remove('s0','s1');box.classList.add('s2');setTimeout(fit,30);setTimeout(fit,400)},650);
@@ -3842,7 +3842,7 @@ const MUSIC={
     pizz:{n:'撥弦小品',bpm:100,beats:8,prog:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],scale:[0,2,3,5,7,9,10],root:62,mel:'pizz',dens:.55,oct:[69,86],pad:0,bass:'pluck',hold:1,bounce:1,swing:.1},
     kalimba:{n:'拇指琴午後',bpm:88,beats:8,prog:[[53,57,60],[55,58,62],[50,53,57],[48,52,55]],scale:[0,2,4,7,9],root:65,mel:'kal',dens:.42,oct:[72,89],pad:0,bass:'soft',hold:1,arp:1,swing:.12},
   },
-  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],walk:['白貓散步區','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
   hint:null,preview:null,
   styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
@@ -3916,7 +3916,7 @@ const MUSIC={
 };
 
 /* 音樂場景：打開這些畫面時換成對應的音樂（關掉畫面就回到小屋/小鎮的音樂） */
-[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['shop','openDoor',()=>openDoor,f=>openDoor=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['walk','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
+[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['shop','openDoor',()=>openDoor,f=>openDoor=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['catgame','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
 window.MUSIC=MUSIC;
 /* v0.67.12 低語森林：依關卡換音樂（使用者：可愛動物用俏皮音樂、挑戰要有緊張感） */
 /* v0.67.15 使用者定版：10F 長老對決＝0083、挑戰關（4F 青蛙、快速反應、孢子）＝0102、可愛動物房間＝0080 */
@@ -3976,7 +3976,7 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
   pools:{
     title:()=>'CH01_01',fboss:()=>'HILI_0083',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
@@ -7149,7 +7149,7 @@ function cgRoof(k){
     for(const p of plats)if(p.win&&!winDone&&Math.abs(pt.x-(p.win.x-scroll))<36&&Math.abs(pt.y-p.win.y)<36){winDone=true;p.win.el.classList.add('seen');cgEvent('window');cgSay('「……那張明信片，我好像看過。」',2200);return true}
     return false}
   c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();if(hitTap(ev))return;if(ride||recov||rainUntil>elapsed)return;
-    if(!air||(vy>=0&&performance.now()-offT<120&&!jumped)){air=true;jumped=true;vy=-C.jump*(NT.jump||1);hold=true;holdT=0;takeT=elapsed}});
+    if(!air||(vy>=0&&performance.now()-offT<120&&!jumped)){air=true;jumped=true;vy=-C.jump*(NT.jump||1);hold=true;holdT=0;takeT=elapsed;/* v0.67.24 屋頂音效 */try{CS.sfx('page')}catch(e){}}});
   const up=()=>{hold=false};c.stage.addEventListener('pointerup',up);c.stage.addEventListener('pointercancel',up);c.stage.addEventListener('pointerleave',up);
   cgSay(NT.t||'「走吧，去看星星。」',1800);
   if(NT.n)cgLater(()=>pop(NT.n,CG.W/2,120),200);
@@ -7159,12 +7159,12 @@ function cgRoof(k){
   // 星星在飛行路線上散成幾小團（輕輕的弧，不排成一直線）
   function rideStars(n,x0){for(let i=0;i<n;i++){const bx=x0+i*(150+Math.random()*50),by=X.walkY-34+(Math.random()*50-25),k=3;
     for(let j=0;j<k;j++)addStar(bx+j*28,by-Math.sin(j/(k-1)*Math.PI)*16+(Math.random()*8-4),'gold')}}
-  function startRide(o){o=o||{};const sh=!!o.short;if(!sh)walkN++;ride={t:0,y0:y,T:o.rain?3.8:sh?2.8:X.walkT,sh,cy:o.cy};air=false;vy=0;hold=false;if(!sh)setCombo(0);else setCombo(combo);
+  function startRide(o){o=o||{};try{CS.sfx('glass')}catch(e){}const sh=!!o.short;if(!sh)walkN++;ride={t:0,y0:y,T:o.rain?3.8:sh?2.8:X.walkT,sh,cy:o.cy};air=false;vy=0;hold=false;if(!sh)setCombo(0);else setCombo(combo);
     if(!sh)c.stage.classList.add('swalk');
     cgSay(o.rain?'「彩虹變成雲了！……我要坐。」':pick(X.ride),1600);rideStars(sh?(o.rain?2:1):2,scroll+C.catX+(sh?110:130));
     if(!sh&&walkN===3&&!cg.ev.includes('moonday')){cgEvent('moonday');pop('離月亮最近的那一天',CG.W/2,100)}}
   function endRide(){const sh=ride&&ride.sh;ride=null;c.stage.classList.remove('swalk');air=false;vy=0;jumped=false;if(!sh)setCombo(0)}
-  function getStar(it){it.got=true;it.el.classList.add('got');const K=X.kinds[it.kind];const sx=it.x-scroll;
+  function getStar(it){it.got=true;it.el.classList.add('got');try{tapChirp()}catch(e){}const K=X.kinds[it.kind];const sx=it.x-scroll;
     stars+=(K.p||1)*(inR?2:1);miss=0;lastStar=elapsed;if(air)reachT=elapsed+.28;
     if(it.kind==='spark')pop('+3',sx,it.y-24);
     else if(it.kind==='moon'){lowUntil=elapsed+X.lowT;pop(K.n,sx,it.y-26);catEl.classList.add('low')}
@@ -7176,7 +7176,7 @@ function cgRoof(k){
     $('rfst').textContent='⭐ '+stars}
   /* 掉下去：抓住下一棟的屋簷 0.3 秒 → 蹬腿爬上來 0.4 秒 → 坐下舔手 0.7 秒，期間時間和畫面都暫停，不扣分 */
   let recov=null;
-  function fallReact(cx){falls++;miss=0;catEl.classList.remove('low');lowUntil=0;
+  function fallReact(cx){try{CS.sfx('wind')}catch(e){}falls++;miss=0;catEl.classList.remove('low');lowUntil=0;
     const nx=plats.find(p=>!p.cloud&&!p.gone&&p.x+p.w>cx+20)||plats.find(p=>!p.cloud);
     scroll=nx.x+2-C.catX;vy=0;air=false;hold=false;recov={t:0,p:nx,s0:scroll};y=nx.top+30;cgSay(pick(X.fall),1300)}
   function loop(t){
