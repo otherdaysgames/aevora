@@ -797,7 +797,7 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 #clbox.top .clpaper{z-index:3}
 /* v0.67.23 使用者：字再大一點 → 打開後信紙放大到幾乎整個寬度 */#clbox.s2 .clpaper{left:2%;top:24%;width:96%}
 #clbox .clpaper img{width:100%;height:auto;display:block}
-.cltxt{position:absolute;left:11%;top:15%;width:78%;height:69%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.5;letter-spacing:.01em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
+.cltxt{position:absolute;left:15.5%;top:17.5%;width:71%;height:65%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.5;letter-spacing:.01em;transform:rotate(3.4deg);transform-origin:50% 50%;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
 #clbox.done .cltxt{opacity:1}
 .clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;line-height:1.4}
 .cltap{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:var(--soft);font-size:13px;margin:0;transition:opacity .3s}
@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.25'};
+const BUILD={devAllowed:true,ver:'v0.67.26'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
