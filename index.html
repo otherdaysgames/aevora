@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.35'};
+const BUILD={devAllowed:true,ver:'v0.67.36'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3957,43 +3957,43 @@ const AUD={
     LIFE_COTTAGE_AMB:{g:1,src:'audio/life_cottage_amber_v1.mp3',cat:'bgm',lp:[0.5,28.666],t:'Amberlight（從頭 0–29.5 秒循環，結尾淡出）— Scott Buckley'},
     LIFE_COTTAGE30:{g:0.6,src:'audio/life_cottage_loop30_v2.mp3',cat:'bgm',lp:[0.5,26.438],t:'Pale Warmth（5.8–32.3 秒短循環，從「哆來嗦咪」開始）— PeriTune'},
     LIFE_MAIN_LOOP:{g:0.4,src:'audio/life_main_loop_v2.mp3',cat:'bgm',lp:[0.5,110.059],cyc:[3,4],gap:[6,10],t:'Pale Warmth（11.7–121.7 秒循環段）— PeriTune'},
-    GARDEN_LOOP:{g:0.59,src:'audio/garden_loop_v2.mp3',cat:'bgm',lp:[0.5,138.759],cyc:[3,4],gap:[6,10],t:'Amberlight（70.8–209.6 秒循環段）— Scott Buckley'},
+    GARDEN_LOOP:{g:0.49,src:'audio/garden_loop_v2.mp3',cat:'bgm',lp:[0.5,138.759],cyc:[3,4],gap:[6,10],t:'Amberlight（70.8–209.6 秒循環段）— Scott Buckley'},
     LIFE_DAWN:{g:0.62,src:'audio/life_dawn.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 0–40 秒）— PeriTune'},
     LIFE_EVENING:{g:0.68,src:'audio/life_evening.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth（節錄 90–132 秒）— PeriTune'},
     LIFE_WINDOW:{g:0.95,src:'audio/life_window.mp3',cat:'bgm',gap:[1,2],t:'Amberlight（節錄 0–60 秒，小屋開場）— Scott Buckley'},
     LIFE_WARM:{g:0.58,src:'audio/life_warm.mp3',cat:'bgm',t:'Amberlight（節錄 105–150 秒）— Scott Buckley（尚未啟用）'},
-    LIFE_REST:{g:0.84,src:'audio/life_rest.mp3',cat:'story',t:'Amberlight（節錄 255–282 秒）— Scott Buckley'},
-    LIFE_SHOP:{g:0.28,src:'audio/life_shop.mp3',cat:'bgm',passes:2,gap:[15,40],t:'Gentle Brew (official loop) — PeriTune'},
-    LIFE_READ:{g:0.58,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',passes:2,gap:[15,40],t:'Memories6 (Piano Solo) — PeriTune'},
-    DONUT_THEME:{g:1,src:'audio/ch01_03b_pawprints_playful.mp3',cat:'bgm',gap:[0.5,0.5],t:'白色小腳印・俏皮版（Donut 主題曲；Donut 出現的畫面）'},
-    SEAL_ECHOES:{g:1,src:'audio/seal_echoes_loop_v1.mp3',cat:'bgm',lp:[0.5,41.28],t:'Echoes Of Home（開頭 0.7–42 秒循環，封印的房間）— Scott Buckley'},
-    TRAVEL_START:{g:1,src:'audio/travel_start.mp3',cat:'bgm',t:'Echoes Of Home（節錄 0–60 秒）— Scott Buckley'},
-    TRAVEL_VIEW:{g:0.44,src:'audio/travel_view.mp3',cat:'bgm',t:'Echoes Of Home（節錄 115–175 秒）— Scott Buckley（尚未啟用）'},
-    TRAVEL_HOME:{g:0.7,src:'audio/travel_home.mp3',cat:'bgm',t:'Echoes Of Home（節錄 195–245 秒）— Scott Buckley'},
+    LIFE_REST:{g:0.42,src:'audio/life_rest.mp3',cat:'story',t:'Amberlight（節錄 255–282 秒）— Scott Buckley'},
+    LIFE_SHOP:{g:0.23,src:'audio/life_shop.mp3',cat:'bgm',passes:2,gap:[15,40],t:'Gentle Brew (official loop) — PeriTune'},
+    LIFE_READ:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',passes:2,gap:[15,40],t:'Memories6 (Piano Solo) — PeriTune'},
+    DONUT_THEME:{g:0.68,src:'audio/ch01_03b_pawprints_playful.mp3',cat:'bgm',gap:[0.5,0.5],t:'白色小腳印・俏皮版（Donut 主題曲；Donut 出現的畫面）'},
+    SEAL_ECHOES:{g:0.74,src:'audio/seal_echoes_loop_v1.mp3',cat:'bgm',lp:[0.5,41.28],t:'Echoes Of Home（開頭 0.7–42 秒循環，封印的房間）— Scott Buckley'},
+    TRAVEL_START:{g:0.66,src:'audio/travel_start.mp3',cat:'bgm',t:'Echoes Of Home（節錄 0–60 秒）— Scott Buckley'},
+    TRAVEL_VIEW:{g:0.22,src:'audio/travel_view.mp3',cat:'bgm',t:'Echoes Of Home（節錄 115–175 秒）— Scott Buckley（尚未啟用）'},
+    TRAVEL_HOME:{g:0.35,src:'audio/travel_home.mp3',cat:'bgm',t:'Echoes Of Home（節錄 195–245 秒）— Scott Buckley'},
     AMBER_FULL:{src:null,cat:'bgm',t:'Amberlight 完整曲（備用，不預設載入）'},ECHOES_FULL:{src:null,cat:'bgm',t:'Echoes Of Home 完整曲（備用）'},BREW_FULL:{src:null,cat:'bgm',t:'Gentle Brew 完整曲（備用）'},
     /* こんとどぅふぇ（Conte de Fées）HiLi-ひぃ-：官方允許免費商業遊戲使用、剪輯、循環；v0.67.15 整首播完停 0.5 秒再從頭 */
-    HILI_0083:{g:0.59,src:'audio/bgm_hili_0083_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'妖精たちの演奏会 — HiLi-ひぃ-（こんとどぅふぇ）'},
-    HILI_0102:{g:0.44,src:'audio/bgm_hili_0102_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'はるのようせい — HiLi-ひぃ-（こんとどぅふぇ）'},
-    HILI_0080:{g:1,src:'audio/bgm_hili_0080_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'contedefees 0080 — HiLi-ひぃ-（こんとどぅふぇ）'},
+    HILI_0083:{g:0.19,src:'audio/bgm_hili_0083_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'妖精たちの演奏会 — HiLi-ひぃ-（こんとどぅふぇ）'},
+    HILI_0102:{g:0.14,src:'audio/bgm_hili_0102_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'はるのようせい — HiLi-ひぃ-（こんとどぅふぇ）'},
+    HILI_0080:{g:0.37,src:'audio/bgm_hili_0080_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'contedefees 0080 — HiLi-ひぃ-（こんとどぅふぇ）'},
     /* Aevora 原創 */
-    CH01_01:{g:2.2,src:'audio/ch01_01_waking.mp3',cat:'bgm',repeat:1,t:'醒來的地方'},
-    DEMO_B3:{g:1,src:'audio/demo_b3_forest_remembers.mp3',cat:'bgm',gap:[3,6],t:'森林記得她 B3・風的共鳴'},
+    CH01_01:{g:1.25,src:'audio/ch01_01_waking.mp3',cat:'bgm',repeat:1,t:'醒來的地方'},
+    DEMO_B3:{g:0.3,src:'audio/demo_b3_forest_remembers.mp3',cat:'bgm',gap:[3,6],t:'森林記得她 B3・風的共鳴'},
     CH01_02:{src:null,cat:'bgm',t:'窗邊的小屋（保留，暫不播放）'},
-    CH01_03B:{g:1,src:'audio/ch01_03b_pawprints_playful.mp3',cat:'story',t:'白色小腳印・俏皮版',cd:600000},
-    CH01_04:{g:1,src:'audio/ch01_04_glass_magic.mp3',cat:'story',t:'玻璃瓶裡的魔法'},
-    CH01_06:{g:1,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
-    DEMO_A:{g:0.44,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
-    DEMO_C:{g:0.41,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
-    SUCCESS:{g:1,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
-    PLANT_REVIVE:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
-    MYSTERY_VISITOR:{g:0.8,src:'audio/sfx_mystery_visitor_v1.mp3',cat:'sfx',t:'不尋常的訪客（Other Days 原創）',cd:4000,duck:1},
-    BREW_OK:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
+    CH01_03B:{g:0.68,src:'audio/ch01_03b_pawprints_playful.mp3',cat:'story',t:'白色小腳印・俏皮版',cd:600000},
+    CH01_04:{g:1.02,src:'audio/ch01_04_glass_magic.mp3',cat:'story',t:'玻璃瓶裡的魔法'},
+    CH01_06:{g:1.23,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
+    DEMO_A:{g:0.22,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
+    DEMO_C:{g:0.21,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
+    SUCCESS:{g:0.51,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
+    PLANT_REVIVE:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
+    MYSTERY_VISITOR:{g:0.15,src:'audio/sfx_mystery_visitor_v1.mp3',cat:'sfx',t:'不尋常的訪客（Other Days 原創）',cd:4000,duck:1},
+    BREW_OK:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
     /* Donut（暫用外部錄音；之後換成真實 Donut 的錄音） */
     CAT_MEOW:{g:1,src:'audio/cat_purr_meow_pixabay.mp3',cat:'cat',t:'Cat Purring and Meow — Pixabay',cd:180000},
-    CAT_PURR:{g:.55,src:'audio/donut_purr_real_v2.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_HMM:{g:.7,src:'audio/donut_hmm_real_v1.mp3',cat:'cat',t:'Donut 不太爽的「嗯」（真實錄音）— Other Days',cd:2000},CAT_EAT:{g:.35,src:'audio/donut_eat_real_v2.mp3',cat:'cat',t:'Donut 吃飯的聲音（真實錄音）— Other Days',cd:3000},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
+    CAT_PURR:{g:.55,src:'audio/donut_purr_real_v2.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_HMM:{g:0.5,src:'audio/donut_hmm_real_v1.mp3',cat:'cat',t:'Donut 不太爽的「嗯」（真實錄音）— Other Days',cd:2000},CAT_EAT:{g:.35,src:'audio/donut_eat_real_v2.mp3',cat:'cat',t:'Donut 吃飯的聲音（真實錄音）— Other Days',cd:3000},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
@@ -4005,6 +4005,7 @@ const AUD={
     /* v0.67.14 使用者：小屋＝Amberlight 從頭約 29 秒循環（取代 Pale Warmth）；開場進屋＋教學期間仍是「醒來的地方」 */
     home:()=>'LIFE_COTTAGE_AMB'
   },
+  /* v0.67.36 全部音樂／音效做過響度量測（檔案響度 × 遊戲內音量）：背景音樂、劇情音樂、音效都對齊到同一個聽感大小（約 -33 LUFS），貓咪聲音再小一點 */
   /* 日常音樂再小聲一點（v0.66.97 使用者：小屋音樂蓋過按鈕聲） */
   pvol:{home:.6,shop:.6,read:.6,garden:.6},
   buf:{},load:{},last:{},cur:null,lock:0,gapT:0,
