@@ -1665,7 +1665,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyguard.rub{animation:sk5rub .5s ease-in-out 3}.skyguard.hop{animation:sk5hop .5s ease-out 2}
 @keyframes sk5rub{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}
 @keyframes sk5hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-14px)}}
-.skygrid i .th{position:absolute;inset:16%;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 20 C12 14 16 26 24 18 S34 10 37 16'/%3E%3Cpath d='M20 4 C16 12 26 16 18 24 S12 34 18 37'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.skygrid i .th{position:absolute;inset:4%;opacity:0;background:url(assets/soil_myc_v1.webp) center/contain no-repeat;transition:opacity .25s}  /* v0.71.3 使用者畫的菌絲 */
 .skygrid i.my .th{opacity:calc(var(--see,.06)*1.1);filter:drop-shadow(0 0 2px #fff)}
 .skygrid i .mu{position:absolute;inset:6%;opacity:0;transform:scale(.2);transition:transform .6s cubic-bezier(.3,1.8,.5,1),opacity .3s,filter .4s;background:url(assets/plant6_kaku.webp) center/contain no-repeat}
 .skygrid i.grow{}
@@ -1926,7 +1926,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.2'};
+const BUILD={devAllowed:true,ver:'v0.71.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
