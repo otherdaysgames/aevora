@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.29'};
+const BUILD={devAllowed:true,ver:'v0.67.30'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7000,12 +7000,12 @@ function cgFly(k){
     for(const b of bs){if(Math.hypot(b.x-p.x,b.y-p.y)<70&&Math.random()<(b.v.dodge||FLYCFG.dodge))b.boost=1.6}
     const high=p.y<FLYCFG.low,mid=!high&&p.y<FLYCFG.mid;cx=Math.max(40,Math.min(CG.W-40,p.x));
     catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('walk');cgPos(catEl,cx,FLYCFG.ground);
-    cgLater(()=>{
+    cgLater(()=>{/* v0.67.29 使用者：撲蝴蝶時要有聲音（跟屋頂跳躍同一個） */try{CS.sfx('page')}catch(e){}
       if(mid){cgCat('stand_up');catEl.classList.add('tall');cgLater(()=>{cgCat('reach_up');const my=Math.min(FLYCFG.ground,p.y+118);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'leap':'reach');
       const jy=high?Math.max(p.y+70,150):FLYCFG.ground;if(high){catEl.style.transition='top .22s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,jy)}
       cgLater(()=>{
         let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
-        if(hit){touch++;$('fyn').textContent=`碰到 ${touch} 隻`;hit.boost=2.2;hit.dir=hit.x<CG.W/2?-1:1;
+        if(hit){touch++;$('fyn').textContent=`碰到 ${touch} 隻`;try{tapChirp()}catch(e){}hit.boost=2.2;hit.dir=hit.x<CG.W/2?-1:1;
           const sp=cgEl('flysp','✦',hit.x,hit.y);cgLater(()=>sp.remove(),700);
           got.push({id:hit.id,n:hit.v.n,ic:`<img class="fic" src="assets/bf_${hit.id}1.webp" alt="">`});
           if(hit.id==='gold'){cgEvent('goldfly');cgSay('「金色的！牠停在我鼻子上了！」',1800)}
