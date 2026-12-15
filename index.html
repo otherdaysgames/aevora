@@ -645,6 +645,12 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 #boot .bf{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#b9c99a,#d8b673);transition:width .25s}
 #boot .bp{font-size:12px;color:#a08566}
 @keyframes bootbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.agate{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:#f4ead8cc;transition:opacity .3s}
+.agate.out{opacity:0;pointer-events:none}
+.agbox{display:flex;flex-direction:column;align-items:center;gap:10px;color:#6b5440;font-family:Iansui,serif;font-size:14px;letter-spacing:.1em}
+.agbox img{width:84px;height:auto}
+.agate .bootbb{width:180px;height:11px;border-radius:99px;background:#fffaf0;border:1.5px solid #c49a62;overflow:hidden}
+.agate .bf{height:100%;border-radius:99px;background:linear-gradient(90deg,#b9c99a,#d8b673);transition:width .25s}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
@@ -1567,7 +1573,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.40'};
+const BUILD={devAllowed:true,ver:'v0.67.41'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4880,7 +4886,8 @@ function floorIntro(){if(window.MUSIC){/* v0.67.38 使用者：一走到第 10 �
   setTimeout(playFloor,1500);
 }
 function runMod(mod,p){rulesGate(mod==='seal'&&S.run&&!S.run.enc?sealRule():mod,()=>runMod0(mod,p),!!(S.run&&!S.run.enc))}  // 地下城：每次開始前都先看一眼規則卡（使用者 15:15）
-function runMod0(mod,p){
+function runMod0(mod,p){const RF={match:roomMatch,spot:roomSpot,potion:roomPotion,seal:roomSeal,river:roomRiver,simon:roomSimon,creature:roomCreature,choice:roomChoice,rush:roomRush,chest:roomChest,bj:roomBJ,tof:roomTOF,mind:roomMind,spore:roomSpore,frog:roomFrog,secret:roomSecret}[mod];
+  if(!runMod0.ok){const sc=S.run&&!S.run.enc?FMUS[mod]||'forest':'walk';return assetGate(assetsOf([RF],['.'+mod]).concat(catArtOf([RF])),musFor(sc),()=>{runMod0.ok=1;try{runMod0(mod,p)}finally{runMod0.ok=0}})}
   p=p||{};const r=S.run;if(r&&!r.enc&&window.MUSIC){MUSIC.fmod=mod;setTimeout(()=>MUSIC.pick(),60)}
   if(r&&!r.enc){p=chParams(mod,p);const d=r.data;if(d){d.busy=false;if(d.up&&d.up.length>=2)d.up=[]}}
   if(mod==='match')roomMatch(p.pairs,p.title,p);
@@ -5035,7 +5042,7 @@ function roomDone(html,reward){RULESNOW=null;
    badge:{h,t,s} 收錄提示　card:{en,t,sub,line} 章節卡（點擊繼續）
    音樂：目前沒有音檔，sfx 用 WebAudio 合成；之後有音檔再接 CS.music。 */
 const CS={live:false,
-  play(steps,o){o=o||{};this.steps=steps;this.i=-1;this.o=o;this.live=true;this.chars={};
+  play(steps,o){if(!o||!o.__g){const u=[];(steps||[]).forEach(s=>{if(s.bg)u.push(s.bg);if(s.pic)u.push(s.pic);if(s.ch&&s.ch.img)u.push(s.ch.img);if(s.pose&&s.pose.img)u.push(s.pose.img)});return assetGate(u,null,()=>this.play(steps,Object.assign({},o,{__g:1})))}o=o||{};this.steps=steps;this.i=-1;this.o=o;this.live=true;this.chars={};
     let el=$('cs');if(!el){el=document.createElement('div');el.id='cs';document.body.appendChild(el)}el.classList.remove('pic','light','mem');
     el.innerHTML=`<div class="csbg" id="csbg"></div><div class="cspic" id="cspic"></div><div class="csmem"></div><div class="csparts" id="csparts"></div><div class="cschars" id="cschars"></div>
       <div class="csnarr" id="csnarr"></div><div class="csdlg" id="csdlg"><b id="csname"></b><p id="cstext"></p><i class="csnext">▼</i></div>
@@ -5076,12 +5083,12 @@ const CS={live:false,
   end(){if(!this.live)return;this.live=false;clearTimeout(this.tm);this.typing=null;this.waitTap=null;const el=$('cs');el.classList.add('bye');
     setTimeout(()=>{el.className='';el.innerHTML=''},500);const f=this.o.onEnd;this.o={};f&&f()},
   ac:null,
-  sfx(k){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
+  sfx(k){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(window.MUSIC&&MUSIC.ctx&&MUSIC.ctx())||this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
     const tone=(f,st,dur,vol,type)=>{const o=A.createOscillator(),g=A.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+dur);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+dur+.05)};
     if(k==='glass'){/* v0.67.38 使用者：拿到金幣的「叮」太大聲 → 音量減半（約 -33 LUFS，跟其他音效一樣） */[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.03))}
     if(k==='soft'){/* v0.67.39 屋頂：變彩虹、坐上雲朵的輕輕一聲（比 glass 小很多） */[1568,2093,2637].forEach((f,i)=>tone(f,i*.08,1.2,.012))}
     if(k==='page'){tone(380,0,.12,.03,'triangle')}
-    if(k==='wind'){const n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5;n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.linearRampToValueAtTime(0,t+2);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t)}
+    if(k==='wind'){const n=A.createBufferSource();let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.linearRampToValueAtTime(0,t+2);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t)}
   }catch(e){}}
 };
 /* 第 10 關首次通關：蘑菇長老的劇情（使用者 16:41 的五幕；台詞沿用既有故事＋使用者新增） */
@@ -6776,7 +6783,27 @@ const CGEV={
   bottle:{i:fic('bottle','🍾'),n:'神祕漂流瓶',t:'瓶子裡捲著一張紙條，上面畫著一片很藍的海。好像是遠方的地圖……（魔晶石 +1）'},
   pinkshell:{i:fic('pinkshell','🌸'),n:'罕見的粉色貝殼',t:'粉紅色的，很少見。以後也許能做成白貓的小飾品。'}
 };
-function runCatGame(k){const g=ENC[k].game;if(g==='fish')cgFish(k);else if(g==='hide')cgHide(k);else if(g==='fly')cgFly(k);else if(g==='yarn')cgYarn(k);else if(g==='roof')cgRoof(k)}
+/* v0.67.41 使用者：「如果有遇到還沒有下載的話，就不要讓玩家玩，要有載入條」
+   assetGate(圖片,音樂,開始)：小遊戲／森林關卡／劇情開始前，先確認要用到的圖和音樂都下載好（已經下載過的會立刻開始）；
+   還沒好就蓋一層小小的載入條，好了才開始。最多等 15 秒。 */
+const ASSET_ALL=()=>ASSET_ALL.l||(ASSET_ALL.l=[...new Set(document.documentElement.innerHTML.match(/assets\/[\w\-./]+\.(?:webp|png|jpg)/g)||[])]);
+const ASSET_OK=new Set();
+function assetsOf(srcs,keys){const out=new Set(),all=ASSET_ALL(),RX=/assets\/[\w\-./]+\.(?:webp|png|jpg)/g;
+  srcs.forEach(t=>{t=String(t||'');(t.match(RX)||[]).forEach(u=>out.add(u));(t.match(/assets\/[\w\-.]*\$\{/g)||[]).forEach(q=>{const pre=q.slice(0,-2);if(pre.length>8)all.forEach(u=>{if(u.startsWith(pre))out.add(u)})})});
+  if(keys&&keys.length){const css=assetsOf.css||(assetsOf.css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n'));
+    css.split('}').forEach(r=>{if(keys.some(k=>r.split('{')[0].includes(k)))(r.match(RX)||[]).forEach(u=>out.add(u))})}
+  return [...out]}
+const catArtOf=srcs=>{const k=new Set(['sit','walk']);srcs.forEach(t=>{(String(t||'').match(/(?:cgCat\(|idle=|catFace\(|ART\.cat\.)['"]?(\w+)/g)||[]).forEach(m=>k.add(m.replace(/^.*?['"]?(\w+)$/,'$1')))});return [...k].map(x=>ART.cat&&ART.cat[x]).filter(u=>typeof u==='string'&&u.startsWith('assets/'))};
+function musFor(sc){try{const k=AUD.scene[sc];return k&&AUD.pools[k]?AUD.pools[k](0,null):null}catch(e){return null}}
+function assetGate(urls,aud,go){urls=[...new Set(urls)].filter(u=>u&&!ASSET_OK.has(u));if(aud&&!(window.AUD&&AUD.has(aud))||aud&&AUD.buf[aud])aud=null;
+  const tot=urls.length+(aud?1:0);if(!tot)return go();let done=0,fin=0,el=null;
+  const show=setTimeout(()=>{el=document.createElement('div');el.className='agate';el.innerHTML='<div class="agbox"><img src="assets/cat_sit.webp" alt=""><b>準備中……</b><div class="bootbb"><div class="bf" style="width:8%"></div></div></div>';document.body.appendChild(el);el.querySelector('.bf').style.width=(8+92*done/tot)+'%'},200);
+  const end=()=>{if(fin)return;fin=1;clearTimeout(show);clearTimeout(cap);if(el){const e=el;e.classList.add('out');setTimeout(()=>e.remove(),300)}go()};
+  const step=()=>{done++;if(el)el.querySelector('.bf').style.width=(8+92*done/tot)+'%';if(done>=tot)end()};
+  const cap=setTimeout(end,15000);
+  urls.forEach(u=>{const i=new Image();i.onload=()=>{ASSET_OK.add(u);(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(step)};i.onerror=step;i.src=u});
+  if(aud){const pr=AUD.ac()?AUD.get(aud):fetch(AUD.lib[aud].src).then(r=>r.arrayBuffer());Promise.race([Promise.resolve(pr).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]).then(step)}}
+function runCatGame(k){const g=ENC[k].game;const F={fish:cgFish,hide:cgHide,fly:cgFly,yarn:cgYarn,roof:cgRoof}[g];if(!F)return;assetGate(assetsOf([F],['.cgstage.'+g]).concat(catArtOf([F,cgOpen]),['assets/bg_cg_'+g+'.webp']),musFor('walk'),()=>{if(ENC[k])F(k)})}
 /* ===== 每個小遊戲第一次玩之前的規則頁（使用者 2026-12-12 15:04：「遊戲一開始就要明確的先寫出規則」） =====
    rulesGate(id,start)：沒看過這個遊戲的規則（S.rulesSeen2[id]）就先顯示規則頁，按「知道了」才開始。
    遊戲進行中，畫面右上角有「？規則」可以再打開（蓋在遊戲上面，不會重開遊戲）。
@@ -8202,7 +8229,8 @@ function bootRest(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.
   const seen=new Set(),q=[];const s=document.documentElement.innerHTML.match(/assets\/[\w\-./]+\.(webp|png|jpg|woff2)/g)||[];s.forEach(x=>{if(!seen.has(x)){seen.add(x);q.push(x)}});
   const lib=window.AUD&&AUD.lib||{};['GARDEN_LOOP','LIFE_SHOP','DEMO_B3','CH01_01','LIFE_COTTAGE_AMB'].forEach(k=>lib[k]&&q.push(lib[k].src));
   const idle=window.requestIdleCallback||(f=>setTimeout(f,200));let n=0;
-  const nx=()=>{if(!q.length||n>2)return;const u=q.shift();n++;fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{n--;idle(nx)})};
+  const busy=()=>(typeof cg!=='undefined'&&cg&&cg.alive)||(S&&S.run)||(typeof CS!=='undefined'&&CS.live);
+  const nx=()=>{if(!q.length||n>2)return;if(busy()){setTimeout(nx,3000);return}const u=q.shift();n++;fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{n--;idle(nx)})};
   setTimeout(()=>{nx();nx()},2500)}
 function boot(){const t0=performance.now(),B=document.getElementById('boot');
   window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
