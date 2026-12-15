@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.98'};
+const BUILD={devAllowed:true,ver:'v0.66.99'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8066,7 +8066,7 @@ const uiIc=(k,e)=>USE_ART&&UI_HAVE.includes(k)?`<img class="uiic" src="assets/ui
 /* ---------- 開場 ---------- */
 let tmpName='',tmpG=4,tmpAsk=false;
 function startIntro(){
-  S.intro=true;const o=$('intro');o.classList.add('on');
+  S.intro=true;if(window.MUSIC){MUSIC.inHome=0;MUSIC.firstHome=0;setTimeout(()=>MUSIC.pick(),60)}const o=$('intro');o.classList.add('on');
   const step=n=>{
     if(n===0)o.innerHTML=`<p class="sub" style="color:var(--soft)">雨夜</p><h1>遺忘之境</h1><p>你一直覺得，自己的人生好像少了些什麼。那天晚上，窗外下著雨。你在門口發現了一封沒有郵票、沒有寄件地址的信。</p><button class="btn" id="nx">打開信封</button>`+(clOn()?`<button class="covlogin" id="covin">☁ 登入</button>`:'');
     if(n===1)o.innerHTML=`<div class="letter"><b>致尚未完成命運的你</b><p>如果你有機會成為另一個自己，<br>你會選擇什麼樣的人生？<br>我們已經等候你很久了。<br>午夜之前，請找到那扇不屬於你家的門。</p><p class="sig">—— 無名的守門人</p></div><button class="btn" id="nx">……這是惡作劇嗎？</button>`;
