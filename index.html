@@ -622,12 +622,12 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .ptdone{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}.ptdone input{width:20px!important;height:20px;flex:none;margin:0}.ptmeta{font-size:12px;color:var(--soft);margin:6px 0 10px}
 
 /* v0.66.66 菇菇棋局「森林童話」配色：蜂蜜金 #D9B989 × 鼠尾草綠 #91AB98，水彩暈染、木紋透出來 */
-.spb{gap:3px;position:relative}.spb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(244,236,220,.5);pointer-events:none}.spb>.spc{position:relative;z-index:1}.spb .spc{background:rgba(255,248,230,.12);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,248,230,.18)}
-.spb .spc.op{background:radial-gradient(ellipse 75% 70% at 46% 42%,rgba(214,160,146,.97) 0,rgba(204,140,124,.9) 60%,rgba(186,118,102,.7) 100%);box-shadow:inset 0 0 6px rgba(130,60,50,.35)}
-.spb .spc.oe{background:radial-gradient(ellipse 75% 70% at 54% 44%,rgba(145,171,152,.95) 0,rgba(130,160,140,.85) 60%,rgba(110,142,122,.6) 100%);box-shadow:inset 0 0 6px rgba(60,90,70,.35)}
-.spb .spc.tg{background:rgba(255,246,214,.45);box-shadow:inset 0 0 0 2px #e2b450,0 0 6px rgba(226,180,80,.5);animation:sptg2 1.2s ease-in-out infinite alternate}
+.spb{gap:3px;position:relative}/* v0.67.51 使用者：棋盤像蓋了一層霧 → 霧膜拿掉、地盤顏色加深 */.spb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(244,236,220,.08);pointer-events:none}.spb>.spc{position:relative;z-index:1}.spb .spc{background:rgba(255,248,230,.16);border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(90,60,30,.28)}
+.spb .spc.op{background:radial-gradient(ellipse 75% 70% at 46% 42%,#e58b78 0,#d46f5c 60%,#bb5848 100%);box-shadow:inset 0 0 0 2px #9e4234,0 2px 3px rgba(80,30,20,.35)}
+.spb .spc.oe{background:radial-gradient(ellipse 75% 70% at 54% 44%,#7fb88c 0,#5f9e70 60%,#4a855b 100%);box-shadow:inset 0 0 0 2px #36694a,0 2px 3px rgba(20,60,35,.35)}
+.spb .spc.tg{background:rgba(255,226,120,.6);box-shadow:inset 0 0 0 3px #d99a1e,0 0 8px rgba(226,160,40,.7);animation:sptg2 1.2s ease-in-out infinite alternate}
 @keyframes sptg2{to{box-shadow:inset 0 0 0 2px #f0c45e,0 0 11px rgba(240,196,94,.85)}}
-.spb .spc.sel{box-shadow:inset 0 0 0 2px #fff4d0,0 0 8px #fff4d0}
+.spb .spc.sel{box-shadow:inset 0 0 0 3px #fff,0 0 10px #fff4d0}
 .spb .spc.last::after{border:1.5px solid rgba(255,250,235,.45);border-radius:8px;inset:4px}
 .spb .spc .bpc{width:76%;height:76%}.spc .bpc.spg{filter:hue-rotate(100deg) saturate(.9) brightness(.97)}
 .spsc span.op{background:#D6A092;color:#fff}.spsc span.oe{background:#91AB98;color:#fff}
@@ -1573,7 +1573,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.50'};
+const BUILD={devAllowed:true,ver:'v0.67.51'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
