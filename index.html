@@ -716,7 +716,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hrow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 12px 6px;min-width:0}#hrow>*{margin:0!important;min-width:0}#hrow #ptrib{flex:none;font-size:12px;padding:4px 10px}
 .gopen{animation:gfade 1.4s ease-in forwards}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
 #fatebox{min-width:0;flex:0 1 auto}.fateln .flic{width:15px;height:22px;object-fit:cover;border-radius:2px;flex:none;box-shadow:0 1px 2px #0003}.fateln{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;border:1px solid #e2cf9f;background:#fbf4e2;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;color:#5a4632}.fateln b{color:#8a5f1f;flex:none}.fateln span{color:#6b5a42;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}.fateln em{flex:none;font-style:normal;font-size:11px;color:#6f8c53;border:1px solid #b9cba0;border-radius:999px;padding:0 7px}.fateln em.used{color:#9a8a74;border-color:#d3c6ae}.fateln.none em{color:#b0862f;border-color:#e2c983}
-.fatemorn{text-align:center}.enctag{text-align:center;color:#b0862f;letter-spacing:.2em;font-size:12px;margin:0 0 2px}.encfoot{text-align:center;font-style:italic;margin-top:10px}.fatemorn .row{justify-content:center}
+.fatemorn{text-align:center}#catpic.ccome{transform-box:fill-box;transform-origin:50% 100%;animation:ccome 1.2s ease-out}#catpic.crun{transform-box:fill-box;transform-origin:50% 100%;animation:crun .9s ease-out}@keyframes ccome{0%{transform:translateY(-6px) scale(.86);opacity:.6}50%{transform:translateY(-3px) scale(.94)}100%{transform:none;opacity:1}}@keyframes crun{0%{transform:scale(.8);opacity:.5}30%{transform:translateY(-10px) scale(.92)}55%{transform:translateY(0) scale(.97)}75%{transform:translateY(-5px) scale(1)}100%{transform:none;opacity:1}}.enctag{text-align:center;color:#b0862f;letter-spacing:.2em;font-size:12px;margin:0 0 2px}.encfoot{text-align:center;font-style:italic;margin-top:10px}.fatemorn .row{justify-content:center}
 .act.new{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77833}
 .act.pulse{animation:pl 1.4s ease-in-out infinite}
 @keyframes pl{0%,100%{box-shadow:0 0 0 2px #d9b77833}50%{box-shadow:0 0 0 6px #d9b77866}}
@@ -8110,11 +8110,21 @@ function foodPop(f,t,sub){const F=CATFOOD[f];if(!USE_ART||!F||!F.ie){toast(t);re
   const o=document.getElementById('fpop');if(o)o.remove();
   const d=document.createElement('div');d.id='fpop';d.innerHTML=`<div class="fpc"><img src="assets/food_${f}.webp" alt=""><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>`;
   d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),350)},2000)}
+/* v0.69.7 使用者：叫 Donut 會不會過來，看親密度。Lv1–2 只遠遠看你；Lv3–5 慢慢走過來；Lv6 以上一叫就小跑步衝過來（呼嚕）。不加親密度、不扣任何東西 */
+function callCat(){if(catState()!=='home'){toast(`${catNm()}去旅行了，叫了也聽不到。`);return}
+  closeSheet();const lv=catLv(),night=S.phase>=2;
+  setTimeout(()=>{const c=document.getElementById('catpic');const anim=k=>{if(!c)return;c.classList.remove('ccome','crun');void c.getBoundingClientRect();c.classList.add(k);setTimeout(()=>c.classList.remove(k),1300)};
+    if(night&&lv<6){catFace('curl',2200);say('白貓',pick(['「……Zzz。」（牠翻了個身，沒有要起來的意思。）','「……現在？明天再說。」']));return}
+    if(lv<=2){catFace('sit_look',2200);say('白貓',pick(['（耳朵動了一下，但牠沒有過來。）','「……叫我嗎？我在這裡就好。」','（牠遠遠地看了你一眼，又轉回去看窗外。）']));return}
+    if(lv<=5){anim('ccome');catFace('happy',2400);if(Math.random()<.5)try{AUD.cat('CAT_PURR')}catch(e){}
+      say('白貓',pick([`（${catNm()}慢慢走過來，在你腳邊坐下。）「……幹嘛？」`,'「來了來了。有什麼事？」',`（牠伸了個懶腰，才晃過來。）「只是剛好想走走。」`]));return}
+    anim('crun');catFace('playful',900);setTimeout(()=>catFace('happy',2200),900);try{AUD.cat('CAT_PURR')}catch(e){}
+    say('白貓',pick([`（還沒叫完，${catNm()}就小跑步衝過來了！）`,'「我聽到了！是不是有零食？」',`（${catNm()}跑過來，用頭蹭了蹭你的腳。）「……我只是路過。」`]))},350)}
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
   save();catFace('eat',2200);/* v0.69.4 使用者：不同食物不同聲音：便當＝濕食，小魚乾／森林零食／貓草餅乾＝咬乾糧 */try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}
-  openCat();foodPop(f,tr?`${catNm()}吃得眼睛都瞇起來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2');
+  openCat();foodPop(f,tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2');
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
 const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] → Lv i+1（可直接調） */
@@ -8235,7 +8245,7 @@ let catTab='care';
 function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond'),hearts=Math.min(5,Math.ceil(bl/2)),pose=catPoseNow();
   const T={care:'陪伴',grow:'成長',kitchen:'廚房',travel:'旅行',friend:'朋友',wear:'衣櫥',album:'紀念冊'};
   let body='';
-  if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div>
+  if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div><button class="btn ghost" id="callcat" style="width:100%;margin-top:6px">${USE_ART?'<img class="ie" src="assets/ui_paw.webp" alt="">':'🐾'} 叫叫${catNm()}</button>
     <h3 style="margin:8px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_food.webp" alt="">':'🍽️'} 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
     ${['fish','treat'].map(f=>`<div class="item" data-food="${f}"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
@@ -8271,6 +8281,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     let src=im.src;const fk=it.dataset.food;if(fk&&CATFOOD[fk]&&CATFOOD[fk].ie)src='assets/food_'+fk+'.webp';
     sys(nm,`<div class="bigcard"><div class="bcimg"><img src="${src}" alt=""></div><b>${nm}</b>${ds[0]?`<small>${ds[0]}</small>`:''}</div>${ds.slice(1).map(t=>`<p class="sub" style="text-align:center">${t}</p>`).join('')}`)})}
   $('panel').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{openCat(b.dataset.ct);$('panel').scrollTop=0});
+  {const cc=$('callcat');if(cc)cc.onclick=callCat}
   $('panel').querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>feedCat(b.dataset.feed));
   $('panel').querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>playToy(b.dataset.toy));
   $('panel').querySelectorAll('[data-get]').forEach(b=>b.onclick=()=>b.dataset.get==='fish'?openShop('paw'):openCat('kitchen'));
