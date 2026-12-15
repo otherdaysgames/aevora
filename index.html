@@ -1489,7 +1489,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .tofsteps{display:flex;justify-content:center;gap:3px;font-size:10.5px;color:#cbb79a;margin-bottom:4px}.tofsteps span{padding:1px 5px;border-radius:8px}.tofsteps span.on{background:#D9B778;color:#3f2e22;font-weight:700}.bjtable .tofsteps span.on,.bjtable .bjc,.bjtable .tofc,.bjtable .bjc *,.bjtable .tofc *{text-shadow:none}
 .rulesq{float:right;margin:-4px 0 4px 8px;padding:2px 10px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c;font-family:inherit}
 .rgoal{font-size:19px;font-weight:700;text-align:center;margin:6px 0 10px;color:#3f2e22}
-.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}.rturn .rimg,.rgoal .rimg,.rwl .rimg{display:inline-block;vertical-align:-4px;margin:0 3px 0 0;flex:none}.rimg{display:block;margin:0 auto;background:url(assets/rules_v3.webp) no-repeat;font-style:normal}.rchip{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center}.rchip span{display:block;font-size:24px;margin-bottom:2px}
+.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}.rchips:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}.rturn .rimg,.rgoal .rimg,.rwl .rimg{display:inline-block;vertical-align:-4px;margin:0 3px 0 0;flex:none}.rimg{display:block;margin:0 auto;background:url(assets/rules_v3.webp) no-repeat;font-style:normal}.rchip{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center}.rchip span{display:block;font-size:24px;margin-bottom:2px}
 .rturn{text-align:center;font-size:13px;background:#efe3c8;border-radius:10px;padding:5px 8px;margin:-4px 0 8px}.rchip b{display:block;font-size:13px}.rchip small{display:block;font-size:11px;color:#6b5440;margin-top:2px;line-height:1.35}.rtip{font-size:12.5px;background:#fff7df;border:1px dashed #d9b778;border-radius:10px;padding:6px 8px;margin-top:8px}
 .btn.autogo{position:relative;overflow:hidden}.btn.autogo::after{content:'';position:absolute;left:0;bottom:0;height:3px;background:#fff8;animation:autogo 1.5s linear forwards}@keyframes autogo{from{width:0}to{width:100%}}
 .rwl{display:flex;gap:6px;margin:10px 0}.rwl span{flex:1;background:#fbf6ec;border-radius:10px;padding:6px;text-align:center;font-size:13px;display:flex;align-items:center;justify-content:center;gap:2px;line-height:1.35}
@@ -1620,9 +1620,20 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .float.art .fltme img{width:70px;height:70px;object-fit:contain;display:block;filter:drop-shadow(0 0 6px #fffbe8) drop-shadow(0 4px 8px #3e5a8a55);animation:fltbob 2.4s ease-in-out infinite}
 @keyframes fltbob{50%{transform:translateY(-3px) scale(1.02)}}
 .float.art .fit img{width:36px;height:36px;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #bfe8ff)}
-.float.art .fwind{opacity:.7;filter:hue-rotate(-8deg) saturate(.8)}
-.float.art .fwind::after{content:'';position:absolute;inset:10px;background:radial-gradient(circle,#fff 0 1.5px,#fff0 2px) 0 0/22px 18px;opacity:.6;animation:fltmote 1.6s linear infinite}
-@keyframes fltmote{to{background-position:0 -18px;opacity:.2}}
+.float.art .fwind{opacity:.85;width:70px;height:96px;border-radius:40%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2090%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22c%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2248%22%20rx%3D%2226%22%20ry%3D%2238%22%20fill%3D%22%23cfe8f6%22%20opacity%3D%22.55%22%20filter%3D%22url%28%23c%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20filter%3D%22url%28%23b%29%22%3E%3Cpath%20d%3D%22M26%2084%20Q18%2056%2028%2030%20Q32%2018%2030%208%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.8%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M42%2086%20Q50%2060%2042%2038%20Q38%2024%2044%2010%22%20stroke%3D%22%23a9d4ee%22%20stroke-opacity%3D%22.75%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M56%2082%20Q62%2062%2056%2046%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;animation:fwind3 2.2s ease-in-out infinite}
+@keyframes fwind3{0%,100%{transform:translate(-50%,-48%) scaleY(1);opacity:.7}50%{transform:translate(-50%,-54%) scaleY(1.05);opacity:.95}}
+.float.art .fwind::after{content:'';position:absolute;inset:8px 14px;background:radial-gradient(circle,#fff 0 1.4px,#fff0 2.2px) 0 0/18px 24px;opacity:.7;animation:fltmote 1.8s linear infinite;border-radius:50%}
+.float.art.bridge{background:#c9ddd8}
+.float.art.bridge .fltbr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.float.art.bridge .fltsky{background:url(assets/fx_cloud2_v1.webp) 0 100%/52% auto repeat-x;opacity:.5}
+.float.art.bridge .fltsky2{background:url(assets/fx_cloud_v1.webp) 0 30%/30% auto repeat-x;opacity:.28}
+.float.art.bridge::after{content:'';position:absolute;right:-30px;top:10%;width:120px;height:60%;background:radial-gradient(ellipse at 70% 40%,#fff3c8cc,#f7dfa255 45%,#0000 72%);animation:brglow 3.2s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes brglow{50%{opacity:.6}}
+/* 斷橋的荊棘從橋下的深谷長上來：底下拖著一條藤 */
+.float.art.bridge .fit.thorn::before{content:'';position:absolute;left:calc(44% - 7px);top:68%;width:16px;height:380px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2060%22%3E%3Cpath%20d%3D%22M8%200%20Q2%2015%208%2030%20Q14%2045%208%2060%22%20fill%3D%22none%22%20stroke%3D%22%235d6b45%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M8%2018%20q-7%20-2%20-7%20-7%20q6%200%207%207z%22%20fill%3D%22%237d9a62%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M9%2044%20q7%20-2%207%20-7%20q-6%200%20-7%207z%22%20fill%3D%22%237d9a62%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E") 0 0/16px 60px repeat-y;-webkit-mask:linear-gradient(#000 30%,#0000);mask:linear-gradient(#000 30%,#0000);opacity:.75;z-index:-1}
+.float.art.bridge .fit.dew{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fffdf2 0 3px,#fbe9b4cc 5px,#f4d78a55 11px,#f4d78a00 19px),radial-gradient(circle at 24% 30%,#fff 0 1.2px,#fff0 2px),radial-gradient(circle at 74% 26%,#fff8e0 0 1.4px,#fff0 2.2px),radial-gradient(circle at 68% 76%,#fff 0 1px,#fff0 1.8px),radial-gradient(circle at 30% 72%,#fdf0c8 0 1.2px,#fff0 2px);filter:blur(.3px)}
+.float.art.bridge .fit.dew>*{display:none}
+@keyframes fltmote{to{background-position:0 -24px;opacity:.15}}
 .sheet h2,.sys h2{text-wrap:balance}
 .sheet h2.flth{text-wrap:nowrap}
 .flth{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:19px;letter-spacing:0}.flth .fltic.h{width:28px;height:28px}
@@ -1803,20 +1814,29 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyhud .mspr.sm{display:inline-block;width:18px;height:18px;vertical-align:-4px}
 .sky9{--g:0}
 .sk9p{width:70px;height:92px;transform:translate(-50%,-100%);z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sk9p .sk9img{position:absolute;left:50%;bottom:8px;width:66px;transform:translateX(-50%);transform-origin:50% 100%;transition:transform 1s,filter 1s;filter:drop-shadow(0 2px 2px #0004)}
+.sk9p .sk9img{position:absolute;left:50%;bottom:8px;width:66px;transform:translateX(-50%);transform-origin:50% 100%;transition:transform 1.6s cubic-bezier(.3,1.4,.5,1),filter 1.6s;filter:drop-shadow(0 2px 2px #0004)}
 .sk9p .sk9svg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%) scale(.75);transform-origin:50% 100%}
-.sk9soil{position:absolute;left:50%;bottom:0;width:74px;height:18px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#8a6a44,#6f5233 60%,#6f523300 72%)}
+.sk9soil{position:absolute;left:50%;bottom:-2px;width:92px;height:30px;transform:translateX(-50%);z-index:2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2090%2034%22%3E%3Cg%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M6%2034%20Q10%2020%204%2010%22%20stroke%3D%22%237fa65a%22%20stroke-width%3D%222.4%22%2F%3E%3Cpath%20d%3D%22M14%2034%20Q16%2018%2022%208%22%20stroke%3D%22%2394b86a%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M24%2034%20Q22%2022%2016%2016%22%20stroke%3D%22%236f9a50%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M34%2034%20Q38%2018%2032%206%22%20stroke%3D%22%2388b062%22%20stroke-width%3D%222.4%22%2F%3E%3Cpath%20d%3D%22M44%2034%20Q44%2020%2050%2010%22%20stroke%3D%22%237aa458%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M54%2034%20Q52%2020%2058%2012%22%20stroke%3D%22%239cc070%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M62%2034%20Q66%2022%2060%208%22%20stroke%3D%22%237fa65a%22%20stroke-width%3D%222.4%22%2F%3E%3Cpath%20d%3D%22M72%2034%20Q72%2022%2080%2014%22%20stroke%3D%22%238cb466%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M84%2034%20Q82%2024%2086%2016%22%20stroke%3D%22%236f9a50%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center bottom/100% 100% no-repeat,radial-gradient(ellipse 50% 40% at 50% 85%,#4f6e3a66,#4f6e3a00 70%);filter:blur(.3px)}
+.sk9p .sk9img,.sk9p .sk9svg{z-index:1}
 .sk9p.sel{filter:drop-shadow(0 0 6px #fff6c0)}
 .sk9p.sel::before{content:'';position:absolute;left:50%;bottom:-6px;width:84px;height:26px;transform:translateX(-50%);border-radius:50%;border:2px dashed #fff6c0;pointer-events:none}
 .sk9p.n-rain:not(.ok) .sk9img{transform:translateX(-50%) rotate(-14deg) scaleY(.82);filter:saturate(.45) sepia(.35) drop-shadow(0 2px 2px #0004)}
-.sk9p.n-rain:not(.ok) .sk9soil{background:radial-gradient(ellipse,#c9a878,#a8875a 60%,#a8875a00 72%)}
+.sk9p.n-rain:not(.ok) .sk9soil{filter:sepia(.7) saturate(.7) brightness(1.05) blur(.3px)}
 .sk9p.n-sun:not(.ok) .sk9img{transform:translateX(-50%) scale(.62);filter:brightness(.62) saturate(.6) drop-shadow(0 2px 2px #0004)}
 .sk9p.n-sun:not(.ok)::after{content:'';position:absolute;inset:-14px -10px 0;border-radius:40%;background:radial-gradient(ellipse,#1e2a3a55,#1e2a3a00 70%);pointer-events:none}
 .sk9p.n-shade:not(.ok) .sk9img{transform:translateX(-50%) scaleX(.78) rotate(4deg);filter:sepia(.55) saturate(1.3) hue-rotate(-12deg) drop-shadow(0 0 6px #ffcf6a)}
 .sk9p.n-shade:not(.ok)::after{content:'';position:absolute;left:50%;top:-26px;width:110px;height:110px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#ffd86a66,#ffd86a00 65%);pointer-events:none;animation:skyspot 1.4s ease-in-out infinite}
-.sk9p.ok .sk9img{transform:translateX(-50%) scale(1.06);animation:sk9grow .9s ease-out}
+.sk9p.ok .sk9img{transform:translateX(-50%) scale(1.06)}
+.sk9p.ok.n-sun .sk9img{animation:sk9grow 1.5s ease-out}
+/* 答對：花開（金光放大）、抬頭（水珠閃一下）、雲影（舒展） */
+.sk9p.ok.n-sun::after{content:'';position:absolute;left:50%;top:-10px;width:120px;height:120px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff3c0aa,#fff3c000 62%);animation:sk9bloom 1.8s ease-out forwards;pointer-events:none}
+@keyframes sk9bloom{0%{opacity:0;transform:translateX(-50%) scale(.4)}40%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.3)}}
+.sk9p.ok.n-rain::after{content:'';position:absolute;left:50%;top:0;width:70px;height:70px;transform:translateX(-50%);background:radial-gradient(circle at 30% 40%,#fff 0 1.6px,#fff0 2.4px),radial-gradient(circle at 70% 30%,#e8f6ff 0 1.8px,#fff0 2.6px),radial-gradient(circle at 55% 65%,#fff 0 1.4px,#fff0 2.2px);animation:sk9sp 1.6s ease-out forwards;pointer-events:none}
+@keyframes sk9sp{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+.sk9p.ok.n-shade .sk9img{animation:sk9unf 1.6s ease-out}
+@keyframes sk9unf{0%{transform:translateX(-50%) scaleX(.78) rotate(4deg)}60%{transform:translateX(-50%) scaleX(1.08)}100%{transform:translateX(-50%) scale(1.06)}}
 .sk9p.ok::before{content:'✦';position:absolute;left:50%;top:-12px;transform:translateX(-50%);color:#ffe48a;text-shadow:0 0 8px #fff;font-size:16px}
-@keyframes sk9grow{0%{transform:translateX(-50%) scale(.7)}60%{transform:translateX(-50%) scale(1.15)}100%{transform:translateX(-50%) scale(1.06)}}
+@keyframes sk9grow{0%{transform:translateX(-50%) scale(.62);filter:brightness(.62)}60%{transform:translateX(-50%) scale(1.15)}100%{transform:translateX(-50%) scale(1.06)}}
 .sk9p.no .sk9img{animation:sk9no .5s}
 @keyframes sk9no{25%{margin-left:-4px}75%{margin-left:4px}}
 .sk9fx{position:absolute;left:50%;top:-70px;width:90px;height:150px;transform:translateX(-50%);pointer-events:none;opacity:0}
@@ -1835,7 +1855,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .sky9~.skytip,.sheet .skytip{margin:4px 0}
 .sk9w{flex-direction:row!important;justify-content:center;gap:4px!important;padding:6px 2px!important}.sk9w small{display:none}.sk9w b{font-size:17px!important}.sk9w b img{width:20px;height:20px}.sk9w span{font-size:13.5px!important}
 .sk9w{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:var(--r-btn,12px);border:1px solid var(--ui-gold-soft,#e2cf9a);background:var(--ui-paper,#fbf6ec);color:var(--ui-wood,#5a3f2c);font:inherit}
-.sk9w b{font-size:20px;line-height:1.1}.sk9w span{font-size:14px;font-weight:700}.sk9w small{font-size:10.5px;opacity:.75;line-height:1.3}
+.sk9w b{font-size:20px;line-height:1.1}.sk9w .sk9ic{width:26px;height:22px;object-fit:contain;display:block}
+.rimgw{display:inline-block;width:28px;height:24px;object-fit:contain;vertical-align:middle}
+.rhole{border-radius:50%;background:radial-gradient(ellipse 50% 42% at 50% 55%,#3e2f22 0 35%,#6b5338 55%,#7fa65a 72%,#7fa65a00 80%);height:20px}.sk9w span{font-size:14px;font-weight:700}.sk9w small{font-size:10.5px;opacity:.75;line-height:1.3}
 .sk9w.on{background:#fff2c8;border-color:#c9a24f;box-shadow:0 0 0 2px #c9a24f55}
 .brgic{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none}
 .rkic{display:flex;align-items:center;justify-content:center;width:42px;flex:none}
@@ -1963,6 +1985,17 @@ img.rkpic{height:auto}
 .skymap{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:6px;border-radius:8px;overflow:hidden}
 .skymap i{aspect-ratio:16/9;background:#e6dcc8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#b3a487}
 .skymap i.on{background-image:url(assets/tv_scene_forest.webp);background-size:500% 200%}
+.skymemo.full{text-align:center}
+.skyfull{position:relative;margin-top:8px;border-radius:10px;overflow:hidden}
+.skymap.conv{animation:skygap 1.8s ease-in-out 1s forwards;margin:0}
+.skymap.conv i{animation:skyconv 1.7s cubic-bezier(.3,.8,.4,1) both}
+@keyframes skyconv{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.86);opacity:.5}to{transform:none;opacity:1}}
+@keyframes skygap{to{gap:0}}
+.skyfullimg{position:absolute;inset:0;background:url(assets/tv_scene_forest.webp) center/cover;opacity:0;animation:skyfin 1.6s ease 2.3s forwards;box-shadow:inset 0 0 24px #fff6d8}
+@keyframes skyfin{from{opacity:0;filter:brightness(1.4) blur(2px)}to{opacity:1;filter:none}}
+.skyfulltx{margin:10px 0 2px;font-size:16px;letter-spacing:1px;color:var(--ui-wood,#5a3f2c);opacity:0;animation:skytx 1.4s ease 3.4s forwards}
+@keyframes skytx{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.skymap.conv,.skymap.conv i,.skyfullimg,.skyfulltx{animation-duration:.01s;animation-delay:0s}}
 .skymap i.new{outline:2px solid #f3d46b;outline-offset:-2px;animation:skytip .8s ease}
 @media(prefers-reduced-motion:reduce){.skydew,.skyspot>img{animation:none}}
 
@@ -2129,7 +2162,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.16'};
+const BUILD={devAllowed:true,ver:'v0.72.17'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4575,6 +4608,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     DEMO_A:{g:0.22,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
+    MOTIF4_SKY:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'sfx',t:'主旋律前四音・天空記憶拼滿（長笛，Other Days 原創）',cd:4000,duck:1},
     MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v1.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版（長笛，Other Days 原創）'},
     /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
     AMB_FOREST:{g:0.24,src:'audio/amb_forest_whispers_v1.mp3',cat:'amb',lp:[0.026,26.5],t:'森林的低語 Whispers of the Forest（環境聲，Other Days 原創）'},
@@ -5177,7 +5211,7 @@ function roomChoice(){
   $('glow').onclick=roomChest;
   const rk=$('rainkid');if(rk)rk.onclick=()=>rkMeet(r);
   const s=$('secret');if(s)s.onclick=()=>{if(r.form==='catform'&&!r.sneakOK){sneakGame({quit:roomChoice,win:()=>{r.sneakOK=true;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
-    if(r.form==='cloudform'&&r.floatGot==null){floatGame({title:'斷掉的橋',intro:'斷橋下面的風很亂，還卡著好多荊棘。穿過去，橋的另一邊在發光。',lv:'hard',quit:roomChoice,win:got=>{r.floatGot=got;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
+    if(r.form==='cloudform'&&r.floatGot==null){floatGame({title:'斷掉的橋',scene:'bridge',intro:'斷橋下面的風很亂，還卡著好多荊棘。穿過去，橋的另一邊在發光。',lv:'hard',quit:roomChoice,win:got=>{r.floatGot=got;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     let catBonus=null;if(r.form==='catform'){const dup=secHad('tree');secMark('tree');if(!dup)catBonus=1}
     const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,catBonus===1?{catnip:1}:catBonus);h+=catBonus===1?'<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>':'<p class="sub formperk">☁ 斷橋下的亂流裡，閃著好多星屑。</p>'}rd(h,rw);if(catBonus&&catBonus!==1)setTimeout(()=>popItems(rwItems({inv:catBonus}),'雲裡找到的東西'),400)};
     if(r.form==='cloudform'){const dup=secHad('bridge');secMark('bridge');if(!dup&&r.floatGot!=null)catBonus={stardust:floatAmt(r.floatGot,FLOAT.hard)}}
@@ -6335,13 +6369,29 @@ function crossNew(a,b){const A=PL(a),B=PL(b),at={};const add=(x,n)=>at[x]=(at[x]
     S.seeds[id]=(S.seeds[id]||0)+2;skGain('bot',SKILL.bot.xp.cross);fst('variety',{n});save();closeSheet();toast(`🌟 得到「${n}」種子 ×2`)}}
 const FLOAT={easy:{len:16,spd:70,thorn:.16,item:'clouddew',need:5},river:{len:14,spd:75,thorn:.2,item:'clouddew',need:4},hard:{len:20,spd:88,thorn:.32,item:'stardust',need:6}};
 const cloudPic=(s)=>`<svg viewBox="0 0 64 44" width="${s}" height="${s*44/64}" aria-hidden="true"><ellipse cx="32" cy="40" rx="20" ry="3" fill="#0001"/><circle cx="20" cy="26" r="12" fill="#f7fbfd"/><circle cx="44" cy="26" r="13" fill="#f7fbfd"/><circle cx="32" cy="18" r="14" fill="#fff"/><rect x="12" y="24" width="42" height="14" rx="7" fill="#f7fbfd"/><circle cx="27" cy="25" r="1.8" fill="#4a4266"/><circle cx="38" cy="25" r="1.8" fill="#4a4266"/><path d="M30 29 q2.5 2 5 0" stroke="#4a4266" stroke-width="1.3" fill="none"/><circle cx="23" cy="29" r="2.2" fill="#f3b4c4" opacity=".6"/><circle cx="42" cy="29" r="2.2" fill="#f3b4c4" opacity=".6"/></svg>`;
+/* v0.72.17 使用者：第 7 關斷橋要像森林峽谷。兩邊崖壁、斷掉的木橋垂下來、遠端淡淡金光、底下雲霧（暫代水彩，之後換使用者的 sky7_bridge 圖） */
+const FLT_BRIDGE=`<svg class="fltbr" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<filter id="brb"><feGaussianBlur stdDeviation="1.4"/></filter><filter id="brb2"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="brsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e9ef"/><stop offset=".55" stop-color="#c3dcd6"/><stop offset="1" stop-color="#9fbfb8"/></linearGradient>
+<radialGradient id="brgold" cx="1" cy=".3" r=".55"><stop offset="0" stop-color="#fff1c2" stop-opacity=".95"/><stop offset=".45" stop-color="#f6dc9a" stop-opacity=".45"/><stop offset="1" stop-color="#f6dc9a" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="300" fill="url(#brsky)"/>
+<g filter="url(#brb2)" opacity=".55"><path d="M60 300 L80 150 Q120 120 150 160 L170 300Z" fill="#8eb3a4"/><path d="M200 300 L220 170 Q260 130 300 165 L310 300Z" fill="#94b8a8"/></g>
+<rect width="360" height="300" fill="url(#brgold)"/>
+<g filter="url(#brb)"><path d="M0 0 H42 Q58 60 40 120 Q60 190 34 300 H0Z" fill="#5f7a5c"/><path d="M0 0 H30 Q40 70 26 140 Q40 220 20 300 H0Z" fill="#4c6650"/>
+<path d="M360 0 H316 Q300 70 320 130 Q298 200 326 300 H360Z" fill="#62805f"/><path d="M360 0 H334 Q324 80 340 150 Q322 230 344 300 H360Z" fill="#506b52"/>
+<g fill="#7ea36f" opacity=".8"><circle cx="40" cy="22" r="9"/><circle cx="48" cy="36" r="6"/><circle cx="318" cy="30" r="9"/><circle cx="310" cy="44" r="6"/></g></g>
+<g filter="url(#brb)" stroke-linecap="round"><path d="M38 34 Q80 40 112 58" stroke="#7a5a3e" stroke-width="2" fill="none"/><path d="M38 44 L108 70" stroke="#8a6646" stroke-width="7" fill="none"/>
+<g stroke="#6b4c34" stroke-width="2"><path d="M52 48 v8"/><path d="M68 54 v8"/><path d="M84 60 v8"/><path d="M98 65 v8"/></g><path d="M106 70 L116 104" stroke="#8a6646" stroke-width="5"/><path d="M112 60 q4 30 -2 54" stroke="#7a5a3e" stroke-width="1.6" fill="none"/>
+<path d="M322 34 Q284 40 254 56" stroke="#7a5a3e" stroke-width="2" fill="none"/><path d="M322 44 L262 66" stroke="#8a6646" stroke-width="7" fill="none"/>
+<g stroke="#6b4c34" stroke-width="2"><path d="M306 50 v8"/><path d="M290 55 v8"/><path d="M276 60 v8"/></g><path d="M262 66 L256 90" stroke="#8a6646" stroke-width="5"/></g>
+<g fill="#fff" opacity=".55" filter="url(#brb2)"><ellipse cx="90" cy="290" rx="120" ry="26"/><ellipse cx="270" cy="296" rx="140" ry="30"/></g></svg>`;
 function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),60)}
   const c=FLOAT[o.lv||'easy'],W=360,H=220,X=70;
   const g={y:110,vy:0,hold:false,t:0,got:0,hit:0,items:[],winds:[],done:false,next:600,nextW:1500,inv:0};
   const sfx=k=>{try{AUD.play(k)}catch(e){}};
   /* v0.72.12 使用者：雲縫要像在天空中游泳。浮雲用變身畫面那張水彩浮雲；天空換成水彩雲層；遊戲區變高；說明變短（碰撞細節放在「規則」） */
   openSheet(`<h2 class="flth">${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'}<span>${o.title}</span></h2><p class="sub">${o.lead||o.intro+'<br><b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的'+MATS[c.item].n+'。'}</p>
-  <div class="float art" id="flt"><div class="fltsky"></div><div class="fltsky2"></div><div class="fltme" id="fltme">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
+  <div class="float art${o.scene?' '+o.scene:''}" id="flt">${o.scene==='bridge'?FLT_BRIDGE:''}<div class="fltsky"></div><div class="fltsky2"></div><div class="fltme" id="fltme">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
   <div class="row"><button class="btn" id="flthold" style="flex:1">按住：往上飄</button><button class="btn ghost" id="fltq">不飄了</button></div>`);
   const st=$('flt'),me=$('fltme'),btn=$('flthold');
   const pos=(el,x,y)=>{el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%'};
@@ -6408,7 +6458,12 @@ const SKYMAPSEC={bridge:7};  /* v0.72.2 第 4、8 關有自己的浮雲玩法，
 const skyMapAdd=f=>{S.sky=S.sky||{clr:{},st:{}};S.sky.map=S.sky.map||{};const n=!S.sky.map[f];S.sky.map[f]=1;return n};
 const skyMapN=()=>Object.keys((S.sky||{}).map||{}).length;
 const skyMapHTML=hi=>{const m=(S.sky||{}).map||{};return `<div class="skymap">${Array.from({length:10},(_,i)=>i+1).map(i=>`<i class="${m[i]?'on':''} ${i===hi?'new':''}" style="background-position:${((i-1)%5)*25}% ${Math.floor((i-1)/5)*100}%">${m[i]?'':i}</i>`).join('')}</div>`};
-const skyMapLine=f=>`<div class="skymemo"><b>☁ 天空記憶 +1 片</b>（${skyMapN()} / 10）${skyMapHTML(f)}<small>從天上看見的森林，會一片一片拼起來。之後可以在森林入口的「記憶琉璃珠」再看。</small></div>`;
+/* v0.72.17 使用者：第一次拼滿 10/10 → 碎片慢慢靠攏、接縫淡去、整張森林出現，配主旋律前四音 Do Re Sol Mi，一句「原來，森林一直都記得。」。之後重玩不再播。 */
+const skyFullCeremony=()=>{S.sky.full=1;save();
+  setTimeout(()=>{try{AUD.play('MOTIF4_SKY')}catch(e){}},2300);
+  const m=Array.from({length:10},(_,i)=>{const a=(i*137)%360*Math.PI/180;return `<i class="on" style="background-position:${(i%5)*25}% ${Math.floor(i/5)*100}%;--dx:${(Math.cos(a)*26).toFixed(0)}px;--dy:${(Math.sin(a)*18).toFixed(0)}px;--r:${((i%3)-1)*6}deg;animation-delay:${(i*.07).toFixed(2)}s"></i>`}).join('');
+  return `<div class="skymemo full"><b>${RIC_CLOUD} 天空記憶 10 / 10</b><div class="skyfull"><div class="skymap conv">${m}</div><div class="skyfullimg"></div></div><p class="skyfulltx">原來，森林一直都記得。</p></div>`};
+const skyMapLine=f=>(skyMapN()>=10&&!(S.sky||{}).full)?skyFullCeremony():`<div class="skymemo"><b>${RIC_CLOUD} 天空記憶 +1 片</b>（${skyMapN()} / 10）${skyMapHTML(f)}<small>從天上看見的森林，會一片一片拼起來。之後可以在森林入口的「記憶琉璃珠」再看。</small></div>`;
 const skyStars=f=>((S.sky||{}).st||{})[f]||0;
 const SKY_W=360,SKY_H=432;
 const skyMe=s=>USE_ART?`<img src="assets/form_cloud.webp" alt="" style="width:${s}px">`:cloudPic(s);
@@ -6552,22 +6607,24 @@ function roomSky8(){
 /* ---------- 第 9 關：植物喜歡的天氣（浮雲・綜合） ----------
    v0.72.2 使用者 spec：四株植物，觀察狀態，給它需要的天氣（雨水／陽光／微風／雲影）。給對了會長大、開花或散播種子。不會失敗、不扣冒險力。
    原本第 9 關的紙條（第三隻角）移到這裡的通關獎勵。 */
-const SKY9W={rain:{n:'雨水',d:'滋潤乾渴的植物',ic:'🌧'},sun:{n:'陽光',d:'喚醒還沒開的花',ic:'☀'},wind:{n:'微風',d:'幫成熟的種子遠行',ic:'🍃'},shade:{n:'雲影',d:'保護怕曬的植物',ic:'☁'}};
+/* v0.72.17 使用者：天氣按鈕只寫名字，不寫「給誰用」（那是答案）；圖示改成同一套水彩 */
+const SKY9W={rain:{n:'雨水',ic:'🌧',img:'tr_rain'},sun:{n:'陽光',ic:'☀',img:'ui_sun'},wind:{n:'微風',ic:'🍃',img:'tr_windfeather'},shade:{n:'雲影',ic:'☁',img:'fx_cloud_v1'}};
+const sk9ic=(k,cls)=>USE_ART?`<img class="${cls||'sk9ic'}" src="assets/${SKY9W[k].img}.webp" alt="">`:SKY9W[k].ic;
 const SKY9OBS={rain:'葉子垂了下來，泥土乾得裂開了。',sun:'花苞緊緊閉著，這裡被大樹擋住，照不到光。',wind:'種子已經成熟了，毛茸茸地等著出發。',shade:'葉子被太陽曬得捲了起來，好像很燙。'};
 const SKY9OK={rain:'雨水落下，葉子一片一片抬起頭來。',sun:'陽光照進來，花苞慢慢打開了。',wind:'一陣微風，種子們飛起來，去找新的地方了。',shade:'雲影蓋住了它，捲起來的葉子慢慢舒展開。'};
 function roomSky9(){
   const need=shuf(['rain','sun','wind','shade']),sp=shuf(['plant6_bell','plant6_star','plant6_moon','plant6_cat']);
-  const X=[52,136,222,306],GY=318;
+  const X=[52,136,222,306],GY=346;
   const pic=k=>k==='wind'?(typeof fx6ok==='function'&&fx6ok()?`<img class="sk9img" src="${fx6('d_full')}" alt="">`:`<span class="sk9svg">${SKY_DANDE}</span>`):`<img class="sk9img" src="assets/${sp.pop()}.webp" alt="">`;
   const inner=need.map((k,i)=>`<div class="sk9p n-${k}" id="sk9p${i}" style="left:${X[i]/SKY_W*100}%;top:${GY/SKY_H*100}%"><i class="sk9soil"></i>${pic(k)}<i class="sk9fx"></i></div>`).join('');
   const K=skyStage({title:'植物喜歡的天氣',intro:'四株植物各自在等一種天氣。誰需要什麼，其實寫在它們身上。',bg:'assets/bg_cg_fly.webp',cls:'sky9',inner,me:56,
-    tip:'先<b>點一株植物</b>看看它的樣子，再從下面選一種天氣，點它。',below:`<div class="sk9bar">${Object.entries(SKY9W).map(([k,w])=>`<button class="sk9w" data-w="${k}"><b>${w.ic}</b><span>${w.n}</span><small>${w.d}</small></button>`).join('')}</div>`});
+    tip:'先<b>點一株植物</b>看看它的樣子，再從下面選一種天氣，點它。',below:`<div class="sk9bar">${Object.entries(SKY9W).map(([k,w])=>`<button class="sk9w" data-w="${k}"><b>${sk9ic(k)}</b><span>${w.n}</span></button>`).join('')}</div>`});
   const g={w:null,sel:-1,ok:[0,0,0,0],miss:0,done:0,t:0};
   const ps=need.map((k,i)=>$('sk9p'+i));
   const hud=()=>{K.hud.innerHTML=`🌱 <b>${g.ok.filter(Boolean).length}</b> / 4`};hud();
   K.pos(K.me,180,70);
   const bar=[...document.querySelectorAll('.sk9w')];
-  bar.forEach(b=>b.onclick=()=>{if(g.done)return;g.w=b.dataset.w;bar.forEach(x=>x.classList.toggle('on',x===b));if(g.sel>=0)give(g.sel);else K.tip(`選了<b>${SKY9W[g.w].n}</b>（${SKY9W[g.w].d}）。點一株植物，把天氣給它。`)});
+  bar.forEach(b=>b.onclick=()=>{if(g.done)return;g.w=b.dataset.w;bar.forEach(x=>x.classList.toggle('on',x===b));if(g.sel>=0)give(g.sel);else K.tip(`選了<b>${SKY9W[g.w].n}</b>。點一株植物，把天氣給它。`)});
   const give=i=>{const k=need[i],w=g.w,pe=ps[i];g.sel=-1;ps.forEach(x=>x.classList.remove('sel'));K.pos(K.me,X[i],GY-150);
     const fx=pe.querySelector('.sk9fx');fx.className='sk9fx f-'+w;void fx.offsetWidth;fx.classList.add('go');
     if(w==='rain')try{sk5Snd.start();setTimeout(()=>sk5Snd.stop(),1300)}catch(e){}else if(w==='wind')try{CS.sfx('wind')}catch(e){}
@@ -7585,7 +7642,7 @@ function openFormBook(){
   <div class="fbhd">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<div><b>貓咪型態・Truffle</b><small>貓鼻子、貓耳朵、鑽得進小洞。找到 ${nC} / ${Object.keys(CATSEC).length}</small></div></div>
   <div class="list">${Object.entries(CATSEC).map(([k,c])=>ent(k,c)).join('')}</div>
   <div class="fbhd">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme" style="font-size:40px">☁</span>'}<div><b>浮雲型態</b><small>按住往上飄、放開往下。找到 ${Object.keys(CLOUDSEC2).filter(k=>fs[k]).length} / ${Object.keys(CLOUDSEC2).length}</small></div></div>
-  <p class="sub">☁ 天空記憶放在「記憶琉璃珠」裡。</p>
+  <p class="sub">${RIC_CLOUD} 天空記憶放在「記憶琉璃珠」裡。</p>
   <div class="list">${Object.entries(CLOUDSEC2).map(([k,c])=>ent(k,c)).join('')}</div>
   <h2 style="margin-top:14px;font-size:18px">變身材料</h2><div class="list">${Object.entries(MATS).map(([k,m])=>`<div class="item">${plantIcon(k,36)}<div class="t"><b>${m.n}</b><small>${ingAttr(k)}・${m.d}</small></div><span class="n">×${S.inv[k]||0}</span></div>`).join('')}</div>
   <p style="margin-top:12px"><button class="btn ghost" id="fbb">回到魔法書</button></p>`);
@@ -7597,7 +7654,7 @@ function openBeads(back){
   openSheet(`<h2>記憶琉璃珠</h2><p class="sub">白貓遺失的記憶，會變成一顆顆琉璃珠。已收集 ${Object.keys(have).length} / 10</p>
   <div class="beads">${Array.from({length:10},(_,i)=>{const f=(i+1)*10;return `<button class="beadslot" data-bd="${f}" ${have[f]?'':'disabled'}><span class="bead ${have[f]?'':'off'}"></span><small>${f===10?'低語森林':'？'}</small></button>`}).join('')}</div>
   <div class="tinfo" id="bdtx">${Object.keys(have).length?'點一顆琉璃珠，重看那段記憶。':'還沒有任何一顆。去低語森林深處，找蘑菇長老看看吧。'}</div>
-  <div class="skymemo"><b>☁ 天空記憶</b>（${skyMapN()} / 10）${skyMapHTML()}<small>浮雲篇每過一關、每找到一個天空的祕密，就會多一片森林風景。十片都找齊，就能從天上看見整座低語森林。</small><small>浮雲篇：${Object.entries(SKYFL).map(([f,d])=>`第 ${f} 關 ${skyStars(f)?starTxt(skyStars(f)):'未完成'}`).join('・')}</small></div>  <!-- v0.69.2 使用者：天空記憶跟記憶琉璃珠放在一起 -->
+  <div class="skymemo"><b>${RIC_CLOUD} 天空記憶</b>（${skyMapN()} / 10）${skyMapHTML()}<small>浮雲篇每過一關、每找到一個天空的祕密，就會多一片森林風景。十片都找齊，就能從天上看見整座低語森林。</small><small>浮雲篇：${Object.entries(SKYFL).map(([f,d])=>`第 ${f} 關 ${skyStars(f)?starTxt(skyStars(f)):'未完成'}`).join('・')}</small></div>  <!-- v0.69.2 使用者：天空記憶跟記憶琉璃珠放在一起 -->
   ${Object.entries(FORM10).filter(([fm,x])=>(S.sceneSeen||{})[x.k]).map(([fm,x])=>`<div class="skymemo"><b>${fm==='cloudform'?'☁ 天空記得':'🐾 白貓的過去'}</b><span class="mem" style="display:block;margin-top:4px">${x.mem.replace(/^（[^）]*）/,'')}</span><button class="btn ghost sm" data-fm="${fm}" style="margin-top:6px">▶ 重看劇情</button></div>`).join('')}
   <p><button class="btn ghost" id="bdb">返回</button></p>`);
   $('panel').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>formScene10(b.dataset.fm,()=>openBeads(back)));
@@ -8047,6 +8104,9 @@ const RULES_MORE={
   sky6:{t:'風帶來的種子',goal:'把蒲公英種子吹到發光的鬆軟土上。',how:['在畫面上滑一下，就會往那個方向吹一陣風。','種子落在草上會彈起來，可以再吹；掉進水窪會飄回蒲公英。'],win:'3 顆種子都發芽就過關。風吹得越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   fish:{t:'午後的小魚池',goal:'陪白貓撈魚。',how:['點水面，白貓就會伸爪去撈。','影子越大，可能越有料。'],win:'撈到越多越好。',lose:'不會失敗。'}
 };
+/* v0.72.17 規則卡的水彩小圖（不用黑色 emoji） */
+const RIC_CLOUD=USE_ART?'<img class="rimgw" src="assets/form_cloud.webp" alt="">':'☁';
+const RIC_HOLE='<i class="rimgw rhole"></i>';
 const RULES={
   match:{g:"找出成對的印記",k:[["👆", "翻兩張"], ["✅", "一樣就留下"], ["🧠", "記住位置"]],w:"全部配完",l:"翻牌次數用完"},
   spot:{g:"找出不一樣的那一個",k:[["👀", "慢慢看"], ["👆", "點不一樣的"]],w:"找到它",l:"點錯太多次"},
@@ -8075,8 +8135,8 @@ const RULES={
   sky2:{g:"找出真正的貓",k:[["👆","左右拖曳雲"],["☀️","雲旁邊有陽光"],["🐈","真的貓有影子"]],tip:"真的影子會跟著光走。",w:"兩輪都找到真的",l:""},
   sky5:{g:"讓蘑菇長成一個圖案",k:[["👆","拖著雲移動"],["👀","影子下看得到菌絲"],["✋","按住下雨"]],tip:"沒有菌絲的地方，雨會變成水窪。",w:"蘑菇排出圖案",l:""},
   sky4:{g:"幫青蛙跳到水晶旁邊",k:[["👆","拖曳荷葉"],["✨","荷葉發光"],["🐸","點青蛙＝跳"]],tip:"青蛙只會往水晶靠近的荷葉跳。",w:"青蛙抱到水晶",l:""},
-  sky8:{g:"帶小蘑菇回洞裡",k:[["☁","拖著雲走"],["🍄","影子裡的蘑菇會跟著"],["🕳","走到洞口就回家"]],tip:"小蘑菇喜歡陰涼的地方。",w:"3 隻都回家",l:""},
-  sky9:{g:"給植物需要的天氣",k:[["🌧","雨水：乾渴"],["☀","陽光：花苞"],["🍃","微風：種子"],["☁","雲影：怕曬"]],tip:"先點植物看它的樣子。",w:"4 株都長好",l:""},
+  sky8:{g:"帶小蘑菇回洞裡",k:[[RIC_CLOUD,"拖著雲走"],["🍄","影子裡的蘑菇會跟著"],[RIC_HOLE,"走到洞口就回家"]],tip:"小蘑菇喜歡陰涼的地方。",w:"3 隻都回家",l:""},
+  sky9:{g:"給植物需要的天氣",k:[[sk9ic("rain","rimgw"),"雨水"],[sk9ic("sun","rimgw"),"陽光"],[sk9ic("wind","rimgw"),"微風"],[sk9ic("shade","rimgw"),"雲影"]],tip:"先點植物，看看它現在的樣子。",w:"4 株都長好",l:""},
   sky6:{g:"把種子吹到發光的土上",k:[["👆","滑一下＝一陣風"],["🌱","發光的土會發芽"],["🌊","掉進水窪會飄回來"]],tip:"風往你滑的方向吹，滑越長風越大。",w:"3 顆種子都發芽",l:""}
 };
 let RULESNOW=null,rulesShowing=false;
