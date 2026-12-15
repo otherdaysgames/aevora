@@ -4086,7 +4086,7 @@ const MUSIC={
     pizz:{n:'撥弦小品',bpm:100,beats:8,prog:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],scale:[0,2,3,5,7,9,10],root:62,mel:'pizz',dens:.55,oct:[69,86],pad:0,bass:'pluck',hold:1,bounce:1,swing:.1},
     kalimba:{n:'拇指琴午後',bpm:88,beats:8,prog:[[53,57,60],[55,58,62],[50,53,57],[48,52,55]],scale:[0,2,4,7,9],root:65,mel:'kal',dens:.42,oct:[72,89],pad:0,bass:'soft',hold:1,arp:1,swing:.12},
   },
-  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],forest_brew:['森林・魔藥推理','swing'],forest_mush:['森林・蘑菇與青蛙的關卡','march'],forest_kaku1:['森林・第一次遇見角角菇獸','pizz'],forest_kaku:['森林・餵角角菇獸','pizz'],forest_frog:['森林・青蛙的水晶之戰','march'],forest_cloud:['森林・變成小雲','pizz'],shop_general:['小鎮・一般商店（預留）','swing'],shop_bakery:['小鎮・麵包店','swing'],shop_paw:['小鎮・肉球雜貨鋪','swing'],shop_post:['小鎮・風信郵局','swing'],shop_seeds:['小鎮・種子屋','swing'],shop_furn:['小鎮・橡木工坊','swing'],shop_myst:['小鎮・月影奇物店','swing'],shop_potion:['異世界魔藥鋪（預留）','swing'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],forest_brew:['森林・魔藥推理','swing'],forest_mush:['森林・蘑菇與青蛙的關卡','march'],forest_kaku1:['森林・第一次遇見角角菇獸','pizz'],forest_kaku:['森林・餵角角菇獸','pizz'],forest_frog:['森林・青蛙的水晶之戰','march'],forest_cloud:['森林・變成小雲','pizz'],forest_csoft:['浮雲・蘑菇們在等雨','pizz'],forest_cecho:['浮雲・雲端下的林地','pizz'],forest_cpiano:['浮雲・影子不會說謊','pizz'],shop_general:['小鎮・一般商店（預留）','swing'],shop_bakery:['小鎮・麵包店','swing'],shop_paw:['小鎮・肉球雜貨鋪','swing'],shop_post:['小鎮・風信郵局','swing'],shop_seeds:['小鎮・種子屋','swing'],shop_furn:['小鎮・橡木工坊','swing'],shop_myst:['小鎮・月影奇物店','swing'],shop_potion:['異世界魔藥鋪（預留）','swing'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
   hint:null,preview:null,
   styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
@@ -4165,7 +4165,7 @@ window.MUSIC=MUSIC;
 /* v0.67.12 低語森林：依關卡換音樂（使用者：可愛動物用俏皮音樂、挑戰要有緊張感） */
 /* v0.67.15 使用者定版：10F 長老對決＝0083、挑戰關（4F 青蛙、快速反應、孢子）＝0102、可愛動物房間＝0080 */
 /* 使用者規則（2026-12-15）：古老的封印、封印的石頭、之後故事裡類似的封印橋段，一律用 Echoes of Home 開頭循環（SEAL_ECHOES / forest_seal） */
-const FMUS={creature:'forest_kaku',kakufirst:'forest_kaku1',/* v0.67.50 使用者：4F 青蛙＝0176 */frog:'forest_frog',spot:'forest_mush',spotcat:'forest_fast',seal:'forest_seal',potion:'forest_seal',sealdonut:'forest_donut',rush:'forest_mush',spore:'forest_mush',boss:'forest_boss',tof:'forest_boss',md:'forest_boss',/* v0.67.42 使用者：魔藥推理＝魔藥的歌 Gentle Brew */mind:'forest_brew'};
+const FMUS={sky2:'forest_cpiano',sky5:'forest_csoft',grovec:'forest_cecho',creature:'forest_kaku',kakufirst:'forest_kaku1',/* v0.67.50 使用者：4F 青蛙＝0176 */frog:'forest_frog',spot:'forest_mush',spotcat:'forest_fast',seal:'forest_seal',potion:'forest_seal',sealdonut:'forest_donut',rush:'forest_mush',spore:'forest_mush',boss:'forest_boss',tof:'forest_boss',md:'forest_boss',/* v0.67.42 使用者：魔藥推理＝魔藥的歌 Gentle Brew */mind:'forest_brew'};
 /* v0.67.45 使用者：春之妖精 0102＝Donut 的歌（散步地圖、屋頂跳跳），只在 Donut 玩的時候出現。蘑菇／青蛙這些非 Donut 關卡＝妖精たちの演奏会 0083；觀察力挑戰的「找假 Donut」版仍是 Donut 的歌 */
 const fmodOf=(mod,p)=>mod==='spot'&&p&&p.theme==='cat'?'spotcat':mod==='creature'&&!(S.kakuLog&&S.kakuLog.n)?'kakufirst':mod;
 /* ===== v0.66.92 Audio Manager（第一章音樂與聲音系統 v1.0）=====
@@ -4204,6 +4204,9 @@ const AUD={
     HILI_0014:{g:1.3,src:'audio/bgm_hili_0014_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'風の道 0014 — HiLi-ひぃ-（こんとどぅふぇ）（風信郵局）'},
     HILI_0176:{g:0.359,src:'audio/bgm_hili_0176_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'contedefees 0176 — HiLi-ひぃ-（こんとどぅふぇ）（4F 青蛙的水晶之戰）'},
     HILI_0073:{g:0.302,src:'audio/bgm_hili_0073_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'シルフの森 0073 — HiLi-ひぃ-（こんとどぅふぇ）（浮雲形態）'},
+HILI_0073_SOFT:{g:0.302,src:'audio/bgm_hili_0073_soft_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'シルフの森 0073 輕柔版 — HiLi-ひぃ-（こんとどぅふぇ）'},
+SKY_ECHO:{g:1.23,src:'audio/ch01_06_forest_echo.mp3',cat:'bgm',gap:[3,6],t:'森林深處的回音（浮雲・雲端下的林地）'},
+SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:'Memories6 (Piano Solo) — PeriTune（浮雲・影子不會說謊）'},
     HILI_0080:{g:0.37,src:'audio/bgm_hili_0080_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'前往妖精居住的地方 0080 — HiLi-ひぃ-（こんとどぅふぇ）（M2，暫時保留給之後的小遊戲）'},
     /* v0.67.46 使用者：角角菇獸／蘑菇音樂（M3 蘑菇的秘密聚會＝蘑菇小遊戲；M4 森林裡的小傢伙＝第一次遇見角角菇獸；M5 今天吃什麼？＝餵角角菇獸）。使用者原創（Other Days），檔案尾端的安靜剪到 0.4 秒 */
     MUSH_M3:{g:0.2,src:'audio/bgm_mush_m3_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'M3 蘑菇的秘密聚會'},
@@ -4231,9 +4234,9 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',forest_brew:'shop',forest_mush:'fmush',forest_kaku1:'fkaku1',forest_kaku:'fkaku',forest_frog:'ffrog',forest_cloud:'fcloud',shop_general:'sgen',shop_bakery:'sbake',shop_paw:'spaw',shop_post:'spost',shop_seeds:'sseed',shop_furn:'sfurn',shop_myst:'smyst',shop_potion:'spot',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',forest_brew:'shop',forest_mush:'fmush',forest_kaku1:'fkaku1',forest_kaku:'fkaku',forest_frog:'ffrog',forest_cloud:'fcloud',forest_csoft:'fcsoft',forest_cecho:'fcecho',forest_cpiano:'fcpiano',shop_general:'sgen',shop_bakery:'sbake',shop_paw:'spaw',shop_post:'spost',shop_seeds:'sseed',shop_furn:'sfurn',shop_myst:'smyst',shop_potion:'spot',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
   pools:{
-    title:()=>'CH01_01',fboss:()=>'HILI_0083',fmush:()=>AUD.has('MUSH_M3')?'MUSH_M3':'HILI_0083',fkaku1:()=>AUD.has('KAKU_M4')?'KAKU_M4':AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',sgen:()=>'HILI_0083',sbake:()=>'HILI_0114',spaw:()=>'HILI_0067',spost:()=>'HILI_0014',sseed:()=>'HILI_0080',sfurn:()=>'LIFE_WARM',smyst:()=>'KAKU_M4',spot:()=>'MUSH_M3',ffrog:()=>'HILI_0176',fcloud:()=>'HILI_0073',fkaku:()=>AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    title:()=>'CH01_01',fboss:()=>'HILI_0083',fmush:()=>AUD.has('MUSH_M3')?'MUSH_M3':'HILI_0083',fkaku1:()=>AUD.has('KAKU_M4')?'KAKU_M4':AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',sgen:()=>'HILI_0083',sbake:()=>'HILI_0114',spaw:()=>'HILI_0067',spost:()=>'HILI_0014',sseed:()=>'HILI_0080',sfurn:()=>'LIFE_WARM',smyst:()=>'KAKU_M4',spot:()=>'MUSH_M3',ffrog:()=>'HILI_0176',fcloud:()=>'HILI_0073',/* v0.69.4 使用者：A–E 都可以當浮雲音樂；A《消失的最後一音》＝Elara 專屬 */fcsoft:()=>'HILI_0073_SOFT',fcecho:()=>'SKY_ECHO',fcpiano:()=>'SKY_PIANO',fkaku:()=>AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
     /* v0.67.14 使用者：小屋＝Amberlight 從頭約 29 秒循環（取代 Pale Warmth）；開場進屋＋教學期間仍是「醒來的地方」 */
@@ -6189,7 +6192,7 @@ const RAINKID=RAINKID5[0].t;
 const rkN=()=>S.rainKid!=null?S.rainKid:((S.formSec||{}).rainkid?1:0);
 function rkShow(r){if(r.form!=='cloudform'||!S.rain||rkN()>=5||S.rainKidDay===S.day)return false;
   if(r.rkRoll==null){r.rkRoll=rkN()===0||Math.random()<.6?1:0;save()}return !!r.rkRoll}
-function rkMeet(r){const n=rkN(),L=RAINKID5[n];secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
+function rkMeet(r){const n=rkN(),L=RAINKID5[n];/* v0.69.4 雨雲小孩：前 4 次《未曾寄出的信》，第 5 次（想起她的歌）＝Elara 的主題《消失的最後一音》 */try{AUD.story(n+1>=5?'DEMO_C':'DEMO_A',{pre:300})}catch(e){}secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
   S.mems.push(`（雨雲小孩 ${n+1}/5）`+L.t.replace(/<br>/g,' '));
   const done=n+1>=5;if(done)S.rainSong=S.day;save();
   sys('雨雲小孩',`<span class="mem">${L.t}</span>${L.cat?`<br><br>${catNm()}：${L.cat}`:''}<br><br>${done?'它在你頭頂下了一場亮晶晶的小雨，然後慢慢散成了一道很淡的彩虹。':'它在你身邊下了一場很小的雨，然後開心地飄走了。'}`,'story');sys('✦ 小提示',`${done?'<b>得到《雨還記得的歌》</b>：它已經夾進了《寫給異世界的詩》裡。<br>':''}得到記憶碎片。魔法書裡可以重看。`);roomChoice()}
@@ -6810,6 +6813,7 @@ const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483
 function groveNote(f,at){try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a=MUSIC.ctx();if(!a)return;const t=a.currentTime+(at||0),v=.2*(st.sfxVol??1);
   [1,2.01].forEach((m,j)=>{const o=a.createOscillator(),g=a.createGain();o.type=j?'sine':'triangle';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*(j?.35:1),t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+1.6);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.7)})}catch(e){}}
 function groveCloud(d,firstCards){
+  if(window.MUSIC){MUSIC.fmod='grovec';setTimeout(()=>MUSIC.pick(),60)}
   const K=skyStage({title:'雲端下的林地',intro:'從天上往下看，長老的林地蓋著一層慢慢飄動的雲霧。那個人留下的東西，就藏在樹冠底下。',bg:'',cls:'skyc10',me:54,
     inner:GROVEC_BG+GROVEC_IT.map((q,i)=>`<div class="gcit ${d.got.includes(i+1)?'got':''}" id="gcit${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><img src="${q.img}" alt=""></div>`).join('')+'<canvas class="gcfog" id="gcfog" width="180" height="216"></canvas>',
     tip:'用手指在雲霧上<b>輕輕滑過</b>，就會撥開。陽光照到的地方，也許會有東西在發光。'});
