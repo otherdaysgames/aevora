@@ -1624,7 +1624,7 @@ body{font-family:var(--ui-font)}
 .rulesov.out{animation:uifadeout var(--t-out) ease forwards}.rulesov.out .rulesbox{animation:uipopout var(--t-out) ease forwards}
 @keyframes uifadeout{to{opacity:0}}@keyframes uipopout{to{opacity:0;transform:scale(.97)}}
 .signart{position:relative;display:inline-block;width:200px;line-height:1}.signart img{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(58,40,27,.18))}
-.signart i{position:absolute;left:29%;right:9.5%;top:35.5%;height:18%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.25 var(--ui-font);font-style:normal;color:#5a3f2c;letter-spacing:.02em;transform:rotate(-.6deg)}
+.signart i{position:absolute;left:30%;right:11%;top:31%;height:17%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 14px/1.25 var(--ui-font);font-style:normal;color:#5a3f2c;letter-spacing:.02em;transform:rotate(-.6deg)}
 @media (prefers-reduced-motion:reduce){.rulesov.out,.rulesov.out .rulesbox{animation-duration:1ms}}
 @keyframes uifade{from{opacity:0}}
 @keyframes uipop{from{opacity:0;transform:scale(.96)}}
@@ -1665,7 +1665,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.68.6'};
+const BUILD={devAllowed:true,ver:'v0.68.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
