@@ -5972,7 +5972,7 @@ const SKYMAPSEC={over:4,bridge:7,sky:8};
 const skyMapAdd=f=>{S.sky=S.sky||{clr:{},st:{}};S.sky.map=S.sky.map||{};const n=!S.sky.map[f];S.sky.map[f]=1;return n};
 const skyMapN=()=>Object.keys((S.sky||{}).map||{}).length;
 const skyMapHTML=hi=>{const m=(S.sky||{}).map||{};return `<div class="skymap">${Array.from({length:10},(_,i)=>i+1).map(i=>`<i class="${m[i]?'on':''} ${i===hi?'new':''}" style="background-position:${((i-1)%5)*25}% ${Math.floor((i-1)/5)*100}%">${m[i]?'':i}</i>`).join('')}</div>`};
-const skyMapLine=f=>`<div class="skymemo"><b>☁ 天空記憶 +1 片</b>（${skyMapN()} / 10）${skyMapHTML(f)}<small>從天上看見的森林，會一片一片拼起來。</small></div>`;
+const skyMapLine=f=>`<div class="skymemo"><b>☁ 天空記憶 +1 片</b>（${skyMapN()} / 10）${skyMapHTML(f)}<small>從天上看見的森林，會一片一片拼起來。之後可以在 魔法書 → 變身圖鑑 再看。</small></div>`;
 const skyStars=f=>((S.sky||{}).st||{})[f]||0;
 const SKY_W=360,SKY_H=432;
 const skyMe=s=>USE_ART?`<img src="assets/form_cloud.webp" alt="" style="width:${s}px">`:cloudPic(s);
@@ -6828,6 +6828,7 @@ function openFormBook(){
   <div class="fbhd">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<div><b>貓咪型態・Truffle</b><small>貓鼻子、貓耳朵、鑽得進小洞。找到 ${nC} / ${Object.keys(CATSEC).length}</small></div></div>
   <div class="list">${Object.entries(CATSEC).map(([k,c])=>ent(k,c)).join('')}</div>
   <div class="fbhd">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme" style="font-size:40px">☁</span>'}<div><b>浮雲型態</b><small>按住往上飄、放開往下。找到 ${Object.keys(CLOUDSEC2).filter(k=>fs[k]).length} / ${Object.keys(CLOUDSEC2).length}</small></div></div>
+  <div class="skymemo"><b>☁ 天空記憶</b>（${skyMapN()} / 10）${skyMapHTML()}<small>浮雲篇每過一關、每找到一個天空的祕密，就會多一片森林風景。十片都找齊，就能從天上看見整座低語森林。</small><small>浮雲篇：${Object.entries(SKYFL).map(([f,d])=>`第 ${f} 關 ${skyStars(f)?starTxt(skyStars(f)):'未完成'}`).join('・')}</small></div>  <!-- v0.69.1 使用者：天空記憶要去哪裡看 -->
   <div class="list">${Object.entries(CLOUDSEC2).map(([k,c])=>ent(k,c)).join('')}</div>
   <h2 style="margin-top:14px;font-size:18px">變身材料</h2><div class="list">${Object.entries(MATS).map(([k,m])=>`<div class="item">${plantIcon(k,36)}<div class="t"><b>${m.n}</b><small>${ingAttr(k)}・${m.d}</small></div><span class="n">×${S.inv[k]||0}</span></div>`).join('')}</div>
   <p style="margin-top:12px"><button class="btn ghost" id="fbb">回到魔法書</button></p>`);
