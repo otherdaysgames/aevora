@@ -1607,6 +1607,17 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 
 /* v0.69.3 雲端下的林地 */
 .skyc10 .skyme{opacity:.55;pointer-events:none}
+.gcbg{inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none}
+.skyc10 .skyhud{left:auto;right:8px}
+.gchint{left:50%;top:64%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;background:rgba(251,246,236,.94);border:1px solid var(--ui-gold-soft,#e2cf9a);border-radius:999px;padding:5px 12px 5px 8px;font-size:14px;color:var(--ui-wood,#5a3f2c);white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(58,40,27,.18);transition:opacity var(--t-out,180ms)}
+.gchint img{width:24px;height:24px;object-fit:contain;animation:gcswipe 1.6s ease-in-out infinite}
+.gchint.out{opacity:0}
+@keyframes gcswipe{0%,100%{transform:translateX(-6px) rotate(-8deg)}50%{transform:translateX(8px) rotate(6deg)}}
+.gctray{display:flex;justify-content:center;gap:12px;margin:2px auto 4px}
+.gcslot{width:56px;height:56px;border-radius:var(--r-card,16px);background:var(--ui-paper,#fbf6ec);border:2px dashed var(--ui-gold-soft,#e2cf9a);display:flex;align-items:center;justify-content:center;transition:all var(--t-pop,250ms)}
+.gcslot img{width:40px;height:40px;object-fit:contain;filter:brightness(0) opacity(.18);transition:filter var(--t-big,350ms)}
+.gcslot.got{border:2px solid var(--ui-gold,#c9a24f);box-shadow:0 0 10px #fff3a0}
+.gcslot.got img{filter:none;animation:skyspot 1.4s ease-in-out 1}
 .gcfog{inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
 .gcit{transform:translate(-50%,-50%);width:38px;z-index:5;opacity:.85;filter:brightness(.7) saturate(.6)}
 .gcit img{width:100%;display:block}
@@ -1784,7 +1795,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.69.6'};
+const BUILD={devAllowed:true,ver:'v0.69.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6804,7 +6815,10 @@ function roomSecret(){
    長老的往事不變；林地改成從天上俯瞰：森林上面蓋著慢慢飄動的雲霧，手指滑過就撥開。
    東西藏在樹冠下，雲霧散開、陽光照到才會發出微光，點一下就找到。每找到一樣響一個音，三樣都找到串成一小段旋律，接回長老和《天空記得》。
    沒有時間限制、不計分。找到的東西和獎勵跟人類版一樣（groveFind）。 */
-const GROVEC_IT=[{x:78,y:300,img:'assets/loot_eldercards.webp'},{x:262,y:116,img:'assets/ui_letter.webp'},{x:226,y:344,img:'assets/tr_glass.webp'}];
+const GROVEC_IT=[{x:86,y:328,img:'assets/loot_eldercards.webp'},{x:246,y:44,img:'assets/ui_letter.webp'},{x:175,y:160,img:'assets/tr_glass.webp'}];
+/* v0.69.5 暫代背景：從使用者給的示意圖裁下的俯瞰森林（等正式俯瞰圖）。網頁版找不到檔案時改抓 Pages，再不行就用下面的 SVG。 */
+const GROVEC_IMG='assets/grove_cloud_tmp.webp',GROVEC_IMG2='https://otherdaysgames.github.io/aevora/assets/grove_cloud_tmp.webp';
+window.gcBgErr=e=>{if(e.dataset.f){e.remove();return}e.dataset.f=1;e.src=GROVEC_IMG2};
 const GROVEC_NOTE=[523.25,659.25,783.99];
 const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
   for(let i=0;i<95;i++){const x=rnd()*390-15,y=rnd()*470-20,R=16+rnd()*24,c=['#557f45','#64914f','#48703d','#6f9c56','#5a8648'][i%5];
@@ -6814,23 +6828,24 @@ function groveNote(f,at){try{const st=MUSIC.set;if(st.sfx===false||st.mute)retur
   [1,2.01].forEach((m,j)=>{const o=a.createOscillator(),g=a.createGain();o.type=j?'sine':'triangle';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*(j?.35:1),t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+1.6);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.7)})}catch(e){}}
 function groveCloud(d,firstCards){
   if(window.MUSIC){MUSIC.fmod='grovec';setTimeout(()=>MUSIC.pick(),60)}
-  const K=skyStage({title:'雲端下的林地',intro:'從天上往下看，長老的林地蓋著一層慢慢飄動的雲霧。那個人留下的東西，就藏在樹冠底下。',bg:'',cls:'skyc10',me:54,
-    inner:GROVEC_BG+GROVEC_IT.map((q,i)=>`<div class="gcit ${d.got.includes(i+1)?'got':''}" id="gcit${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><img src="${q.img}" alt=""></div>`).join('')+'<canvas class="gcfog" id="gcfog" width="180" height="216"></canvas>',
-    tip:'用手指在雲霧上<b>輕輕滑過</b>，就會撥開。陽光照到的地方，也許會有東西在發光。'});
+  const K=skyStage({title:'雲端下的林地',intro:'撥開雲霧，從天空尋找 <b>3 個發光的東西</b>。',bg:'',cls:'skyc10',me:54,
+    inner:GROVEC_BG+`<img class="gcbg" src="${GROVEC_IMG}" alt="" onerror="gcBgErr(this)">`+GROVEC_IT.map((q,i)=>`<div class="gcit ${d.got.includes(i+1)?'got':''}" id="gcit${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><img src="${q.img}" alt=""></div>`).join('')+'<canvas class="gcfog" id="gcfog" width="180" height="216"></canvas>'+(d.got.length?'':`<div class="gchint" id="gchint">${USE_ART?'<img src="assets/ui_hand.webp" alt="">':'👆'}<span>滑動畫面，撥開雲霧吧！</span></div>`),
+    below:`<div class="gctray">${GROVEC_IT.map((q,i)=>`<div class="gcslot ${d.got.includes(i+1)?'got':''}" id="gcsl${i}"><img src="${q.img}" alt=""></div>`).join('')}</div>`,
+    tip:'陽光照到的地方，也許會有東西在發光。發光時<b>點一下</b>就找到了。'});
   const cv=$('gcfog'),cx=cv.getContext('2d'),W=180,H=216,sc=W/SKY_W;
   const paintFog=a=>{for(let i=0;i<26;i++){const x=Math.random()*W,y=Math.random()*H,r=20+Math.random()*34,gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(246,248,250,${a})`);gr.addColorStop(1,'rgba(246,248,250,0)');cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2)}};
   cx.fillStyle='rgba(240,244,247,.8)';cx.fillRect(0,0,W,H);paintFog(.55);
   const g={t:0,drift:0,done:0,found:d.got.length};
-  const hud=()=>{K.hud.innerHTML=`✨ 找到 <b>${d.got.length}</b> / 3`};hud();
+  const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img src="assets/form_cloud.webp" alt="">':'☁'} 已找到 <b>${d.got.length}</b>/3`};hud();
   K.pos(K.me,182,214);
   const clear=(x,y)=>{x*=sc;y*=sc;cx.save();cx.globalCompositeOperation='destination-out';const r=22,gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2);cx.restore()};
   const fogAt=(x,y)=>{const p=cx.getImageData(Math.max(0,(x*sc|0)-6),Math.max(0,(y*sc|0)-6),12,12).data;let s=0;for(let i=3;i<p.length;i+=4)s+=p[i];return s/(p.length/4)/255};
   let last=null,moved=0;
   K.drag((t,p)=>{if(g.done)return;if(t==='down'){last=p;moved=0;return}
     if(t==='move'&&last){const n=Math.max(1,Math.hypot(p.x-last.x,p.y-last.y)/6|0);for(let i=1;i<=n;i++)clear(last.x+(p.x-last.x)*i/n,last.y+(p.y-last.y)*i/n);moved+=Math.hypot(p.x-last.x,p.y-last.y);last=p;
-      if(!g.swept&&moved>60){g.swept=1;K.tip('雲霧散開了一點。樹冠底下，好像有什麼在閃……')}return}
+      if(moved>20){const h=$('gchint');if(h)h.classList.add('out')}if(!g.swept&&moved>60){g.swept=1;K.tip('雲霧散開了一點。樹冠底下，好像有什麼在閃……')}return}
     if(t==='up'){last=null;if(moved<10){const i=GROVEC_IT.findIndex((q,i)=>!d.got.includes(i+1)&&Math.hypot(q.x-p.x,q.y-p.y)<30&&$('gcit'+i).classList.contains('lit'));if(i>=0)find(i);else if(moved<10)K.tip(pick(['只有樹葉，在風裡沙沙響。','一隻小鳥從樹梢飛走了。','雲霧底下，是長老的蘑菇們在午睡。']))}}});
-  function find(i){const k=i+1;d.got.push(k);save();$('gcit'+i).classList.add('got');hud();groveNote(GROVEC_NOTE[d.got.length-1]);
+  function find(i){const k=i+1;d.got.push(k);save();$('gcit'+i).classList.add('got');{const sl=$('gcsl'+i);if(sl)sl.classList.add('got')}hud();groveNote(GROVEC_NOTE[d.got.length-1]);
     const L=['一個舊舊的木盒，被樹冠藏得好好的。','一張紙條，夾在最高的那根樹枝上。','一個玻璃小罐，在陽光底下閃閃發亮。'];K.tip(L[i]+'　♪');
     groveFindQ(k,firstCards);
     if(d.got.length>=3){g.done=1;K.later(()=>{GROVEC_NOTE.concat([1046.5]).forEach((f,j)=>groveNote(f,j*.42));K.tip('三個音連在一起，變成一小段旋律。……好像在哪裡聽過。');K.st.classList.add('glow');
