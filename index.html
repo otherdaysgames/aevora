@@ -106,6 +106,8 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .fx-rvfog{transform-box:fill-box;transform-origin:center;animation:fxrvfog 2.4s ease-out forwards}@keyframes fxrvfog{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
 .fx-rvspark{fill:#ffd86a;opacity:0;animation:fxrvspark 1.8s ease-out forwards}@keyframes fxrvspark{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty))}}
 @media (prefers-reduced-motion:reduce){.wmbg.wnight,.wtint::before,.wtint::after{transition:none}}
+.tfintro{text-align:center;margin:14px 4px 14px}.tfpoem{font-size:15px;line-height:1.9;color:var(--ui-wood,#5a3f2c);margin:0 0 14px;letter-spacing:.04em}
+.tfpts{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:#7a6450}.tfpts i{font-style:normal;color:var(--ui-gold,#c9a24f);margin-right:8px}.tfrain{text-align:center;color:#5f86a0}
 .formfx .formpic{width:140px;height:140px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#fff8e0,#f3e3bf 60%,#f3e3bf00 72%);animation:formin 1.1s ease-out}
 .formfx .formpic img{width:110px;height:110px;object-fit:contain;animation:formbob 2.6s ease-in-out 1.1s infinite}.cloudme{font-size:84px;color:#cfe9ee;text-shadow:0 2px 8px #7aa5b8;animation:formbob 3s ease-in-out infinite}
 @keyframes formin{0%{transform:scale(.2) rotate(-40deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.12) rotate(6deg);opacity:1;filter:brightness(1.6)}100%{transform:none;filter:none}}
@@ -2081,7 +2083,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.6'};
+const BUILD={devAllowed:true,ver:'v0.72.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4533,6 +4535,8 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     SUCCESS:{g:0.51,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
     PLANT_REVIVE:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
     MYSTERY_VISITOR:{g:0.15,src:'audio/sfx_mystery_visitor_v1.mp3',cat:'sfx',t:'不尋常的訪客（Other Days 原創）',cd:4000,duck:1},
+    /* v0.72.7 使用者：變身畫面的專屬短音效（約 2 秒：柔和氣流 → 三個輕盈的玻璃泛音 → 自然消散）；之後每種形態可以有自己的一個（FORMS[k].sfx） */
+    TF_CLOUD:{g:0.12,src:'audio/sfx_transform_cloud_v1.mp3',cat:'sfx',t:'變身音效・浮雲（Other Days 原創）',cd:1500},
     BREW_OK:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
@@ -4975,6 +4979,8 @@ const FORMS={
     room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
   cloudform:{n:'一朵小雲',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cloud.webp" alt="">浮雲形態':'☁ 浮雲形態'},pic:()=>USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
     perk:'浮雲看得見整座森林。每一關都有只有天空才看得見的事，不會失敗，也沒有時間限制。下雨天，也許會遇到誰。變成浮雲的這一趟，不扣冒險力。',
+    /* v0.72.7 使用者：變身畫面不列關卡玩法，改成進入魔法世界的文字 */
+    intro:{poem:['從天空望下去，','熟悉的森林似乎有了不一樣的模樣。','風會帶你去一些從未抵達的地方。'],pts:['從天空探索自然的秘密','沒有時間限制，也不會失敗','這趟旅程不消耗冒險力'],go:'隨風出發'},sfx:'TF_CLOUD',
     room:()=>({gold:6,txt:'☁ 風把一把亮晶晶的金幣吹到你身邊。'})}
 };
 function enterForest(start){
@@ -4995,7 +5001,7 @@ function beginRun(formKey,start){
   S.run={floor:start||1,start:start||1,diff:S.dgDiff||'normal',paid:{},form,secretDone:false,data:null,room:null,gold:0,gems:0,got:{},sec:{},pick:{}};
   save();
   if(form){const F=FORMS[form];openSheet(`<div class="enter formfx ${form}"><div class="formpic">${F.pic()}</div><p class="dh" style="margin-top:10px">TRANSFORM</p><h2 style="margin:0">你變成了${F.n}！</h2></div>
-    <div class="bosstalk"><span>${SPK("cat")}</span><p>${F.say()}</p></div><p class="sub">✦ ${F.perk}</p>${form==='cloudform'&&S.rain&&rkN()<5&&S.rainKidDay!==S.day?'<p class="sub" style="color:#5f86a0">☔ 今天下雨。第 7 關的岔路上，好像有誰在等一朵會飄的雲。</p>':''}<button class="btn" id="formgo" style="width:100%">出發</button>`);$('formgo').onclick=floorIntro}
+    <div class="bosstalk"><span>${SPK("cat")}</span><p>${F.say()}</p></div>${F.intro?`<div class="tfintro"><p class="tfpoem">${F.intro.poem.join('<br>')}</p><ul class="tfpts">${F.intro.pts.map(x=>`<li><i>✧</i>${x}</li>`).join('')}</ul></div>`:`<p class="sub">✦ ${F.perk}</p>`}${form==='cloudform'&&S.rain&&rkN()<5&&S.rainKidDay!==S.day?'<p class="sub tfrain">☔ 今天下雨。第 7 關的岔路上，好像有誰在等一朵會飄的雲。</p>':''}<button class="btn" id="formgo" style="width:100%">${F.intro&&F.intro.go||'出發'}</button>`);$('formgo').onclick=floorIntro;if(F.sfx)setTimeout(()=>{try{AUD.play(F.sfx)}catch(e){}},250)}
   else floorIntro();
 }
 const nextDoors=floorIntro;
