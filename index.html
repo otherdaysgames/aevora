@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.92'};
+const BUILD={devAllowed:true,ver:'v0.66.93'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3919,7 +3919,7 @@ const AUD={
     TRAVEL_HOME:{src:'audio/travel_home.mp3',cat:'bgm',t:'Echoes Of Home（節錄 195–245 秒）— Scott Buckley'},
     AMBER_FULL:{src:null,cat:'bgm',t:'Amberlight 完整曲（備用，不預設載入）'},ECHOES_FULL:{src:null,cat:'bgm',t:'Echoes Of Home 完整曲（備用）'},BREW_FULL:{src:null,cat:'bgm',t:'Gentle Brew 完整曲（備用）'},
     /* Aevora 原創 */
-    CH01_01:{src:'audio/ch01_01_waking.mp3',cat:'bgm',t:'醒來的地方'},
+    CH01_01:{src:'audio/ch01_01_waking.mp3',cat:'bgm',repeat:1,t:'醒來的地方'},
     DEMO_B3:{src:'audio/demo_b3_forest_remembers.mp3',cat:'bgm',gap:[15,40],t:'森林記得她 B3・風的共鳴'},
     CH01_02:{src:null,cat:'bgm',t:'窗邊的小屋（保留，暫不播放）'},
     CH01_03B:{src:'audio/ch01_03b_pawprints_playful.mp3',cat:'story',t:'白色小腳印・俏皮版',cd:600000},
@@ -3972,7 +3972,7 @@ const AUD={
     const rec={pk,n:0,id:null};this.cur=rec;
     const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;rec.k=(rec.k|0)+1;const L=this.lib[id];
       this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;n.g.gain.setTargetAtTime(1,t,.6);
-        if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
+        if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
         n.s.start(t+.05);
         n.s.onended=()=>{if(this.cur!==rec||rec.stopped)return;rec.n=null;const [x,y]=L.gap||[0,0];if(!L.gap)return;clearTimeout(this.gapT);this.gapT=setTimeout(()=>{if(this.cur===rec&&!this.lock){if(document.hidden){rec.wait=1;return}go()}},(x+Math.random()*(y-x))*1000)}})};
     rec.go=go;go()},
