@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.36'};
+const BUILD={devAllowed:true,ver:'v0.67.37'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3896,7 +3896,7 @@ const MUSIC={
     if(typeof AUD!=='undefined'){AUD.init();if(AUD.lock){this.stopSynth();return}const fid=this.preview?null:AUD.idFor(this.sceneNow());if(fid){this.stopSynth();AUD.bgm(fid);return}AUD.bgm(null)}
     const w=this.themeNow();if(w===this.cur)return;const a=this.ac,t=a.currentTime;
     if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}
-    const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(1,t+.3,1.2);g.connect(this.dry);const rs=a.createGain();rs.gain.value=1;g.connect(rs);rs.connect(this.rev);
+    /* v0.67.37 使用者：晨霧小鎮（程式音樂）稍微太大聲 → 每首程式音樂可以各自調音量 */const g=a.createGain();g.gain.value=0;g.gain.setTargetAtTime(({town:.6})[w]||1,t+.3,1.2);g.connect(this.dry);const rs=a.createGain();rs.gain.value=1;g.connect(rs);rs.connect(this.rev);
     this.bus={g};this.cur=w;this.step=0;this.bar=0;this.next=t+.4;this.last=null;const T=this.themes[w];
     if(T.rain){const n=a.createBufferSource(),len=a.sampleRate*3,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*4}
       n.buffer=b;n.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const rg=a.createGain();rg.gain.value=.16;n.connect(f);f.connect(rg);rg.connect(g);n.start();this.bus.rainSrc=n}},
