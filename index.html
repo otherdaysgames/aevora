@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.99'};
+const BUILD={devAllowed:true,ver:'v0.67.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3932,7 +3932,7 @@ const AUD={
     CH01_06:{g:1,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
     DEMO_A:{g:0.44,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
     DEMO_C:{g:0.41,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
-    SUCCESS:{g:0.53,src:'audio/ch01_05b_first_star.mp3',cat:'sfx',t:'第一道星光（研究成功）',cd:1500,duck:1},
+    SUCCESS:{g:1,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（研究成功；v0.67.0 使用者選 B）',cd:1500,duck:1},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
