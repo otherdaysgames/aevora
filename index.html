@@ -4455,7 +4455,7 @@ function itemIc(kind,k){
 function rwItems(rw){if(!rw)return [];const L=[];
   if(rw.gold)L.push({ic:itemIc('gold'),n:'金幣',c:rw.gold});
   if(rw.gems)L.push({ic:itemIc('gems'),n:'魔晶石',c:rw.gems});
-  for(const [k,n] of Object.entries(rw.inv||{}))L.push({ic:itemIc('inv',k),n:ING(k).n,c:n,d:'放進背包了，可以拿去實驗桌'});
+  for(const [k,n] of Object.entries(rw.inv||{}))L.push({ic:itemIc('inv',k),n:ING(k).n,c:n,d:MATS[k]?`${MATS[k].d}<br>屬性：${MATS[k].a.map(x=>ATTR[x]).join('・')}。放進背包了，可以拿去實驗桌當魔藥材料。`:'放進背包了，可以拿去實驗桌'});
   for(const [k,n] of Object.entries(rw.seeds||{}))L.push({ic:itemIc('seeds',k),n:PLANTS[k].n+'種子',c:n,d:'可以到花園種下'});
   for(const [k,n] of Object.entries(rw.food||{}))L.push({ic:itemIc('food',k),n:CATFOOD[k].n,c:n});
   if(rw.paw)L.push({ic:itemIc('paw'),n:'貓咪幣',c:rw.paw});
@@ -4668,7 +4668,7 @@ function roomChoice(){
   const s=$('secret');if(s)s.onclick=()=>{if(r.form==='catform'&&!r.sneakOK){sneakGame({quit:roomChoice,win:()=>{r.sneakOK=true;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     if(r.form==='cloudform'&&r.floatGot==null){floatGame({title:'斷掉的橋',intro:'斷橋下面的風很亂，還卡著好多荊棘。穿過去，橋的另一邊在發光。',lv:'hard',quit:roomChoice,win:got=>{r.floatGot=got;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     let catBonus=null;if(r.form==='catform'){const dup=secHad('tree');secMark('tree');if(!dup)catBonus=1}
-    const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,catBonus===1?{catnip:1}:catBonus);h+=catBonus===1?'<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>':'<p class="sub formperk">☁ 斷橋下的亂流裡，閃著好多星屑。</p>'}rd(h,rw)};
+    const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,catBonus===1?{catnip:1}:catBonus);h+=catBonus===1?'<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>':'<p class="sub formperk">☁ 斷橋下的亂流裡，閃著好多星屑。</p>'}rd(h,rw);if(catBonus&&catBonus!==1)setTimeout(()=>popItems(rwItems({inv:catBonus}),'雲裡找到的東西'),400)};
     if(r.form==='cloudform'){const dup=secHad('bridge');secMark('bridge');if(!dup&&r.floatGot!=null)catBonus={stardust:floatAmt(r.floatGot,FLOAT.hard)}}
     r.secretDone=true;if(S.secret){roomDone_(r.form==='catform'?'<p>你又鑽進了那個小洞。小房間裡多了一個沒見過的小鈴鐺，和一小袋發亮的石頭。白貓聞了聞：「……有人來過。」</p>':'<p>你又飄過了斷橋。橋的另一邊，雲裡藏著一個小小的星星罐子。</p>',{gold:20,gems:1});return}S.secret=true;roomDone_(`<p>${r.form==='catform'?'你鑽過小洞，':'你飄過斷橋，'}來到一間很小的房間。牆上掛著一幅畫：這間小屋、一隻白貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">✦ 找到隱藏房間！</p>`,{gold:80,gems:5,seeds:{kaku:2}})};
 }
@@ -5836,6 +5836,7 @@ function cloudSecDone(id,html,rw){
   openSheet(`<div class="dh">CLOUD SECRET</div><h2>☁ ${CLOUDSEC2[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}
   <div class="row" style="margin-top:12px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;$('home').onclick=leaveTower;
+  /* v0.68.5 使用者：拿到雲之露、星屑要跳出來說明，不然不知道是什麼 */if(rw)setTimeout(()=>popItems(rwItems(rw),'雲裡找到的東西'),400);
 }
 function playCloudSecret(id){
   const back=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
