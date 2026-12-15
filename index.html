@@ -1631,6 +1631,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes skyshake{0%,100%{margin-left:0}25%{margin-left:-2px}75%{margin-left:2px}}
 .skyfocus{inset:0;z-index:2;pointer-events:none;opacity:var(--focus,0);background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(40,50,30,.35) 100%);transition:opacity .3s}
 .skystone{width:13px;height:11px;border-radius:45% 55% 50% 50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sc,#aab) 55%,#6b6a62);box-shadow:0 2px 2px #0005;transform:translate(-50%,-50%);z-index:3;transition:box-shadow .3s}
+.fxok-pebbles .skystone{width:17px;height:17px;border-radius:0;background:var(--fxpebbles) var(--pp,0) 0/300% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 2px 1.5px #0006);transform:translate(-50%,-50%) rotate(var(--pr,0deg))}
+.fxok-pebbles .skystone.near{box-shadow:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 2px 1.5px #0006)}
+.fxok-pebbles .skystone.ok{box-shadow:none;filter:drop-shadow(0 0 5px #fffbe0) drop-shadow(0 0 2px #fff)}
+.skyrune.moon{background-size:contain;background-position:center}
 .skystone.near{box-shadow:0 0 0 3px #fff7,0 2px 2px #0005}
 .skystone.ok{box-shadow:0 0 8px 3px #fffbe0,0 2px 2px #0004}
 .skysymn{transform:translate(-50%,-50%);z-index:4;font-size:13px;color:#fff;text-shadow:0 1px 3px #2d4a22,0 0 6px #2d4a22;white-space:nowrap;animation:skytip .5s ease}
@@ -1930,7 +1934,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.7'};
+const BUILD={devAllowed:true,ver:'v0.71.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6247,7 +6251,7 @@ const SKY1SYM=[
 /* v0.70.6 找到符號時連起來的線（點的順序） */
 const SKY1LN=[[[0,1,2,3,4,5,6,7,8,12,11,10,9,0]],[[0,1,2,3,4,5,6,7,8,9,0]],[[0,6,8,10,12,13,11,9,7,0],[0,1,2,3,4,5]]];
 /* v0.70.8 使用者：符文石已經畫過了 → 用 seal_art.webp 上排的符文石（0 葉、3 星；月＝水晶裡的月亮 4） */
-const SKY1RUNE=[4,3,0],skyRune=i=>`<i class="skyrune" style="background-position:${SKY1RUNE[i]*12.5}% 0"></i>`;
+const SKY1RUNE=[4,3,0],skyRune=i=>i===0&&FXI.moon&&FXI.moon.naturalWidth?`<i class="skyrune moon" style="background-image:url(${FXI.moon.src})"></i>`:`<i class="skyrune" style="background-position:${SKY1RUNE[i]*12.5}% 0"></i>`;/* v0.71.8 月之印＝使用者畫的月之石 */
 const SKY1CAT=['「咦……這個形狀，好像在哪裡見過。」','「等等，那扇石門上……是不是也有這個？」','「原來不是石門上的圖案藏在森林裡……是有人把森林畫在了石門上。」'];
 const SKY1TIP={'月之印':'你停下來的那一刻，石頭排成了一彎月亮。','星之印':'石頭慢慢對齊，變成一顆星星。……從地上走過的時候，根本看不出來。','葉之印':'石頭沿著一條線排開，長出了葉脈。是一片葉子。'};
 const SKY1BG=(()=>{let r=0x2a7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
@@ -6269,7 +6273,7 @@ function roomSky1(){
     tip:'用手指<b>拖著自己</b>在森林上空飄。石頭會跟著你的位置移動，找找看從哪裡看過去，它們會排成一個形狀。'});
   const g={x:180,y:380,tx:180,ty:380,t:0,found:0,done:0,lock:0,miss:0};
   const SYM=SKY1SYM.map((s,si)=>({...s,ok:0,st:s.pts.map((q,i)=>{const d=(i%2?1:-1)*(.45+((i*37+si*11)%7)/12);return {q,d,el:K.add('skystone','',s.c[0]+q[0],s.c[1]+q[1])}})}));
-  SYM.forEach(s=>s.st.forEach(o=>o.el.style.setProperty('--sc',s.col)));
+  fxVars(K.st);SYM.forEach((s,si)=>s.st.forEach((o,oi)=>{o.el.style.setProperty('--sc',s.col);o.el.style.setProperty('--pp',[100,50,0][si]*1+'%');o.el.style.setProperty('--pr',((oi*53+si*29)%40-20)+'deg')}));
   const hud=()=>{K.hud.innerHTML=`🔍 找到符號 <b>${g.found}</b> / 3`};hud();
   K.drag((t,p)=>{if(g.lock)return;g.tx=p.x;g.ty=p.y-34});
   const ln=$('sky1ln');
@@ -6395,8 +6399,8 @@ function roomSky5(){
         K.later(()=>{g.ty=40;g.tx=180;K.st.classList.add('sk5fin');K.tip('雲往上飄高了一點……');
           cells.filter(q=>q.want).forEach((q,j)=>setTimeout(()=>{if(q.el)q.el.classList.add('shine');if(j%3===0)groveNote([523.25,587.33,659.25,783.99,880][j/3%5|0],0)},300+j*110))},1300);
         K.later(()=>{$('sk5line').innerHTML=`<path class="skydraw" d="${SK5OUT}" pathLength="100" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linejoin="round"/>`;K.tip('原來，這座花園本身就是一個圖案。');K.st.classList.add('glow')},3200);
-        K.later(()=>{const gi=$('sk5g');gi.src='assets/guard_awake.webp';gi.parentNode.classList.add('rub');K.tip('菇菇守門員揉揉眼睛，看看四周……');},5000);
-        K.later(()=>{$('sk5g').parentNode.classList.remove('rub');$('sk5g').parentNode.classList.add('hop');const e=K.add('skysay',`${SPK('guard')}<span>菇菇守門員：「咦……我才睡了一下下呀？」</span>`);setTimeout(()=>e.classList.add('out'),3600)},6300);
+        K.later(()=>{const gi=$('sk5g');gi.onerror=()=>{gi.onerror=()=>{gi.onerror=null;gi.src='assets/guard_awake.webp'};gi.src='https://otherdaysgames.github.io/aevora/assets/guard_rub_v1.webp'};gi.src='assets/guard_rub_v1.webp';gi.parentNode.classList.add('rub');K.tip('菇菇守門員揉揉眼睛，看看四周……');},5000);
+        K.later(()=>{{const gi=$('sk5g');gi.onerror=()=>{gi.onerror=()=>{gi.onerror=null;gi.src='assets/guard_awake.webp'};gi.src='https://otherdaysgames.github.io/aevora/assets/guard_happy_v1.webp'};gi.src='assets/guard_happy_v1.webp'}$('sk5g').parentNode.classList.remove('rub');$('sk5g').parentNode.classList.add('hop');const e=K.add('skysay',`${SPK('guard')}<span>菇菇守門員：「咦……我才睡了一下下呀？」</span>`);setTimeout(()=>e.classList.add('out'),3600)},6300);
         K.later(()=>{K.stop=1;unbind();skyDone(st,`<p>雨停了。一朵一朵小蘑菇排成了一朵大大的蘑菇。從地上看只是一片蘑菇田，只有從天上，才看得出它的形狀。</p><div class="bosstalk"><span>${SPK('guard')}</span><p>菇菇守門員：「這個圖案……是我們菇菇族很老很老的記號。我小時候，好像在哪裡看過……」</p></div><p class="sub">${g.waste?`有 ${g.waste} 格變成了小水窪（全部下對是三星）。`:'每一滴雨都落在對的地方。'}</p>`,{inv:{kaku:2},gold:30})},9600)}}
     else{cur.st=2;g.waste++;cur.el.classList.add('pud');K.tip('這裡沒有菌絲，雨水積成了一個小水窪。')}
   });
@@ -7034,9 +7038,9 @@ const gcSlotBg=q=>{const z=7.5;return `background-image:url(${GROVEC_IMG});backg
 const gcPvBg=q=>{const D=.13;return `background-image:url(${GROVEC_IMG});background-size:${100/D}% ${100/D}%;background-position:${(q.fx-D/2)/(1-D)*100}% ${(q.fy-D/2)/(1-D)*100}%`};
 window.gcBgErr=e=>{if(e.dataset.f){e.remove();return}e.dataset.f=1;e.src='https://otherdaysgames.github.io/aevora/'+e.getAttribute('src')};
 const FXCL=['fx_cloud_v1.webp','fx_cloud2_v1.webp'].map(f=>{const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f;return im});
-const FXI={};['drops','ripple'].forEach(k=>{const f='fx_'+k+'_v1.webp',im=new Image();im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f;FXI[k]=im});
+const FXI={};['drops','ripple','pebbles','moon'].forEach(k=>{const f=k==='moon'?'rune_moon_v1.webp':'fx_'+k+'_v1.webp',im=new Image();im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f;FXI[k]=im});
 /* v0.71.6 使用者畫的雨滴／水波：載入成功才換成圖（Claude 預覽版沒有這兩張圖時保留原本的畫法） */
-const fxVars=el=>Object.keys(FXI).forEach(k=>{const im=FXI[k],set=()=>{if(im.naturalWidth)el.style.setProperty('--fx'+k,`url(${im.src})`)};if(im.complete)set();else im.addEventListener('load',set,{once:true})});
+const fxVars=el=>Object.keys(FXI).forEach(k=>{const im=FXI[k],set=()=>{if(im.naturalWidth){el.style.setProperty('--fx'+k,`url(${im.src})`);el.classList.add('fxok-'+k)}};if(im.complete)set();else im.addEventListener('load',set,{once:true})});
 const skyBgImg=f=>`<img class="gcbg" src="assets/${f}" alt="" onerror="gcBgErr(this)">`;  /* v0.71 使用者畫的浮雲關卡背景 */
 const GROVEC_NOTE=[523.25,659.25,783.99];
 const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
