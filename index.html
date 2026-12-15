@@ -1610,6 +1610,20 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .float{position:relative;height:220px;border-radius:16px;overflow:hidden;margin:8px 0;background:radial-gradient(ellipse 60% 40% at 85% 8%,#fff4d8aa,#0000 70%),radial-gradient(ellipse 50% 30% at 10% 95%,#f6e4ec99,#0000 70%),linear-gradient(180deg,#a7cde9 0%,#cfe6f2 58%,#eef5ef 100%);touch-action:none;user-select:none}
 .fltsky{position:absolute;inset:0;background:radial-gradient(ellipse 60px 18px at 20% 30%,#fff9 60%,#fff0),radial-gradient(ellipse 80px 20px at 75% 18%,#fff8 60%,#fff0),radial-gradient(ellipse 70px 16px at 55% 70%,#fff7 60%,#fff0);background-size:360px 220px;animation:fltsky 14s linear infinite}
 @keyframes fltsky{from{background-position:0 0}to{background-position:-360px 0}}
+
+/* v0.72.12 雲縫：遊戲區變高、水彩天空、水彩浮雲、淡藍氣流 */
+.float.art{height:clamp(280px,42vh,340px);background:url(assets/bg_cg_fly.webp) center 30%/cover,#cfe2ee}
+.float.art .fltsky{background:url(assets/fx_cloud2_v1.webp) 0 70%/46% auto repeat-x;opacity:.55;animation:fltskx 22s linear infinite}
+.float.art .fltsky2{position:absolute;inset:0;background:url(assets/fx_cloud_v1.webp) 0 8%/34% auto repeat-x;opacity:.5;animation:fltskx 34s linear infinite;pointer-events:none}
+@keyframes fltskx{from{background-position-x:0}to{background-position-x:-360px}}
+.float.art .fltme img{width:70px;height:70px;object-fit:contain;display:block;filter:drop-shadow(0 0 6px #fffbe8) drop-shadow(0 4px 8px #3e5a8a55);animation:fltbob 2.4s ease-in-out infinite}
+@keyframes fltbob{50%{transform:translateY(-3px) scale(1.02)}}
+.float.art .fit img{width:36px;height:36px;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #bfe8ff)}
+.float.art .fwind{opacity:.7;filter:hue-rotate(-8deg) saturate(.8)}
+.float.art .fwind::after{content:'';position:absolute;inset:10px;background:radial-gradient(circle,#fff 0 1.5px,#fff0 2px) 0 0/22px 18px;opacity:.6;animation:fltmote 1.6s linear infinite}
+@keyframes fltmote{to{background-position:0 -18px;opacity:.2}}
+.flth{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:19px;letter-spacing:0}.flth .fltic.h{width:28px;height:28px}
+@media(prefers-reduced-motion:reduce){.float.art .fltsky2,.float.art .fltme img{animation:none}}
 .fltme{position:absolute;transform:translate(-50%,-50%);z-index:3;transition:filter .2s}
 .fltme.ouch{filter:drop-shadow(0 0 6px #e08a8a) brightness(.95);animation:shk .4s}
 .fit{position:absolute;transform:translate(-50%,-50%);z-index:2;font-size:24px;line-height:1}
@@ -2087,7 +2101,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.11'};
+const BUILD={devAllowed:true,ver:'v0.72.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4542,6 +4556,8 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     MYSTERY_VISITOR:{g:0.15,src:'audio/sfx_mystery_visitor_v1.mp3',cat:'sfx',t:'不尋常的訪客（Other Days 原創）',cd:4000,duck:1},
     /* v0.72.7 使用者：變身畫面的專屬短音效（約 2 秒：柔和氣流 → 三個輕盈的玻璃泛音 → 自然消散）；之後每種形態可以有自己的一個（FORMS[k].sfx） */
     TF_CLOUD:{g:0.12,src:'audio/sfx_transform_cloud_v1.mp3',cat:'sfx',t:'變身音效・浮雲（Other Days 原創）',cd:1500},
+    /* v0.72.12 使用者：雲縫（飄浮小遊戲）的輕盈回饋音（Other Days 原創） */
+    FL_RISE:{g:0.054,src:'audio/sfx_float_rise_v1.mp3',cat:'sfx',t:'浮雲上升・氣流',cd:900},FL_DEW:{g:0.1,src:'audio/sfx_float_dew_v1.mp3',cat:'sfx',t:'收集雲之露・玻璃水滴',cd:120},FL_WIND:{g:0.066,src:'audio/sfx_float_updraft_v1.mp3',cat:'sfx',t:'進入上升氣流',cd:1200},FL_BOUNCE:{g:0.055,src:'audio/sfx_float_bounce_v1.mp3',cat:'sfx',t:'碰到荊棘・輕輕彈開',cd:400},FL_CLEAR:{g:0.095,src:'audio/sfx_float_clear_v1.mp3',cat:'sfx',t:'雲縫完成・柔和魔法音',cd:1500},
     BREW_OK:{g:0.6,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
@@ -6294,35 +6310,37 @@ const cloudPic=(s)=>`<svg viewBox="0 0 64 44" width="${s}" height="${s*44/64}" a
 function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),60)}
   const c=FLOAT[o.lv||'easy'],W=360,H=220,X=70;
   const g={y:110,vy:0,hold:false,t:0,got:0,hit:0,items:[],winds:[],done:false,next:600,nextW:1500,inv:0};
-  openSheet(`<h2>${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'} ${o.title}</h2><p class="sub">${o.intro}<br><b>按住</b>往上飄，<b>放開</b>慢慢往下。收集${MATS[c.item].n}，躲開荊棘（碰到只會被彈開、掉一點）。藍色的氣流會把你往上推。</p>
-  <div class="float" id="flt"><div class="fltsky"></div><div class="fltme" id="fltme">${cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
+  const sfx=k=>{try{AUD.play(k)}catch(e){}};
+  /* v0.72.12 使用者：雲縫要像在天空中游泳。浮雲用變身畫面那張水彩浮雲；天空換成水彩雲層；遊戲區變高；說明變短（碰撞細節放在「規則」） */
+  openSheet(`<h2 class="flth">${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'}<span>${o.title}</span></h2><p class="sub">${o.lead||o.intro+'<br><b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的'+MATS[c.item].n+'。'}</p>
+  <div class="float art" id="flt"><div class="fltsky"></div><div class="fltsky2"></div><div class="fltme" id="fltme">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
   <div class="row"><button class="btn" id="flthold" style="flex:1">按住：往上飄</button><button class="btn ghost" id="fltq">不飄了</button></div>`);
   const st=$('flt'),me=$('fltme'),btn=$('flthold');
   const pos=(el,x,y)=>{el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%'};
-  const unbind=holdBind([btn,st],v=>{g.hold=v;btn.classList.toggle('on',v)});
+  const unbind=holdBind([btn,st],v=>{if(v&&!g.hold)sfx('FL_RISE');g.hold=v;btn.classList.toggle('on',v)});
   $('fltq').onclick=()=>{g.done=true;unbind();o.quit()};
   const spawn=()=>{const thorn=Math.random()<c.thorn;const y=20+Math.random()*(H-40);
-    const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn?'<svg viewBox="0 0 48 44" width="46" height="42"><path d="M4 30 C12 18 22 30 30 20 S42 10 45 14" fill="none" stroke="#7d5a4f" stroke-width="3.2" stroke-linecap="round"/><path d="M8 33 C16 26 24 36 34 28" fill="none" stroke="#9a7064" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><g fill="#6b4a42"><path d="M12 24 l-2 -7 l5 5z"/><path d="M21 27 l1 7 l-5 -4z"/><path d="M27 21 l-1 -7 l5 5z"/><path d="M36 16 l4 -6 l0 7z"/><path d="M33 23 l5 4 l-6 0z"/><path d="M17 31 l-3 6 l-1 -6z"/></g><path d="M38 15 q5 -8 9 -3 q-4 5 -9 3z" fill="#8fa77a" opacity=".85"/><path d="M6 31 q-5 -6 0 -9 q3 5 0 9z" fill="#a3b78c" opacity=".8"/><circle cx="25" cy="24" r="2.2" fill="#c98aa0" opacity=".9"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':'<svg viewBox="0 0 24 30" width="24" height="30"><defs><radialGradient id="dwg" cx=".38" cy=".62" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9f1fb"/><stop offset="1" stop-color="#8fcbe8"/></radialGradient></defs><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="url(#dwg)" stroke="#fff" stroke-width="1.3" stroke-opacity=".9"/><ellipse cx="8.6" cy="18.5" rx="1.8" ry="3.4" fill="#fff" opacity=".9"/><circle cx="15" cy="24" r="1.1" fill="#fff" opacity=".7"/></svg>';
+    const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn?'<svg viewBox="0 0 48 44" width="46" height="42"><path d="M4 30 C12 18 22 30 30 20 S42 10 45 14" fill="none" stroke="#6e5640" stroke-width="3.2" stroke-linecap="round"/><path d="M8 33 C16 26 24 36 34 28" fill="none" stroke="#9a7064" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><g fill="#5e4a3a"><path d="M12 24 l-2 -7 l5 5z"/><path d="M21 27 l1 7 l-5 -4z"/><path d="M27 21 l-1 -7 l5 5z"/><path d="M36 16 l4 -6 l0 7z"/><path d="M33 23 l5 4 l-6 0z"/><path d="M17 31 l-3 6 l-1 -6z"/></g><path d="M38 15 q5 -8 9 -3 q-4 5 -9 3z" fill="#8fa77a" opacity=".85"/><path d="M6 31 q-5 -6 0 -9 q3 5 0 9z" fill="#a3b78c" opacity=".8"/><circle cx="25" cy="24" r="2.2" fill="#c98aa0" opacity=".9"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':(USE_ART&&MATS[c.item].img?`<img src="${MATS[c.item].img}" alt="">`:'<svg viewBox="0 0 24 30" width="24" height="30"><defs><radialGradient id="dwg" cx=".38" cy=".62" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9f1fb"/><stop offset="1" stop-color="#8fcbe8"/></radialGradient></defs><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="url(#dwg)" stroke="#fff" stroke-width="1.3" stroke-opacity=".9"/><ellipse cx="8.6" cy="18.5" rx="1.8" ry="3.4" fill="#fff" opacity=".9"/><circle cx="15" cy="24" r="1.1" fill="#fff" opacity=".7"/></svg>');
     st.appendChild(el);g.items.push({el,x:W+20,y,thorn});pos(el,W+20,y)};
   const spawnW=()=>{const el=document.createElement('div');el.className='fwind';st.appendChild(el);const y=60+Math.random()*120;g.winds.push({el,x:W+40,y});pos(el,W+40,y)};
   let last=performance.now();
   const tick=()=>{
     if(g.done||!document.body.contains(st)){unbind();return}
     const now=performance.now(),dt=Math.min(60,now-last)/1000;last=now;g.t+=dt;
-    let lift=0;g.winds.forEach(w=>{w.x-=c.spd*dt*.8;pos(w.el,w.x,w.y);if(Math.abs(w.x-X)<40&&Math.abs(w.y-g.y)<45)lift=-160});
+    let lift=0;g.winds.forEach(w=>{w.x-=c.spd*dt*.8;pos(w.el,w.x,w.y);if(Math.abs(w.x-X)<40&&Math.abs(w.y-g.y)<45){lift=-160;if(!w.in){w.in=1;sfx('FL_WIND')}}});
     g.vy+=(g.hold?-420:260)*dt+lift*dt;g.vy=Math.max(-170,Math.min(150,g.vy));g.y+=g.vy*dt;
     if(g.y<16){g.y=16;g.vy=0}if(g.y>H-18){g.y=H-18;g.vy=0}
-    pos(me,X,g.y);me.style.transform=`translate(-50%,-50%) rotate(${g.vy/14}deg)`;g.inv=Math.max(0,g.inv-dt);me.classList.toggle('ouch',g.inv>0);
+    pos(me,X,g.y);me.style.transform=`translate(-50%,-50%) rotate(${(g.vy/22).toFixed(1)}deg)`;g.inv=Math.max(0,g.inv-dt);me.classList.toggle('ouch',g.inv>0);
     if(g.t*1000>g.next&&g.t<c.len-1.5){spawn();g.next=g.t*1000+520+Math.random()*520}
     if(g.t*1000>g.nextW&&g.t<c.len-2){spawnW();g.nextW=g.t*1000+2600+Math.random()*1600}
     for(let i=g.items.length-1;i>=0;i--){const it=g.items[i];it.x-=c.spd*dt;pos(it.el,it.x,it.y);
       if(Math.abs(it.x-X)<26&&Math.abs(it.y-g.y)<24){
-        if(it.thorn){if(g.inv<=0){g.hit++;g.inv=1;g.vy=it.y>g.y?-150:150;if(g.got>0){g.got--;}cgFloatTxt(st,X,g.y,'-1')}}
-        else{g.got++;cgFloatTxt(st,X,g.y-20,'+1');it.el.remove();g.items.splice(i,1);continue}}
+        if(it.thorn){if(g.inv<=0){sfx('FL_BOUNCE');g.hit++;g.inv=1;g.vy=it.y>g.y?-150:150;if(g.got>0){g.got--;}cgFloatTxt(st,X,g.y,'-1')}}
+        else{g.got++;sfx('FL_DEW');cgFloatTxt(st,X,g.y-20,'+1');it.el.remove();g.items.splice(i,1);continue}}
       if(it.x<-30){it.el.remove();g.items.splice(i,1)}}
     g.winds=g.winds.filter(w=>{if(w.x<-60){w.el.remove();return false}return true});
     $('fltgot').textContent=g.got;$('fltbar').style.width=Math.min(100,g.t/c.len*100)+'%';
-    if(g.t>=c.len){g.done=true;unbind();st.classList.add('win');setTimeout(()=>o.win(g.got,c),600);return}
+    if(g.t>=c.len){g.done=true;unbind();st.classList.add('win');sfx('FL_CLEAR');setTimeout(()=>o.win(g.got,c),600);return}
     setTimeout(tick,30);
   };
   setTimeout(tick,30);
@@ -6678,7 +6696,7 @@ function roomSky2(){
 /* ---------- 第 3 關：封印之上的雲縫（沿用原本的飄浮小遊戲） ---------- */
 function roomSky3(){
   if(S.rulesSeen2)delete S.rulesSeen2.float;  /* 每次進關都先看規則卡（專案規則）；floatGame 自己會顯示 float 規則 */
-  floatGame({title:'封印之上的雲縫',intro:'地上的封印過不去。可是封印上方，還留著一道細細的雲縫，裡面飄著亮晶晶的露水。',lv:'easy',quit:leaveTower,
+  floatGame({title:'封印之上的雲縫',intro:'地上的封印過不去。可是封印上方，還留著一道細細的雲縫，裡面飄著亮晶晶的露水。',lead:'地上的封印阻擋了去路，但天空還留著一道小小的縫隙。<b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的雲之露。',lv:'easy',quit:leaveTower,
     win:(got,c)=>{secMark('seam');const st=got>=c.need?3:got>=Math.ceil(c.need/2)?2:1;
       skyDone(st,`<p>你從封印上方的雲縫飄了過去，收集到 ${got} 顆露水，它們在你身體裡凝成一小瓶。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你下來的時候，記得不要下雨在我頭上。」</p></div>`,{inv:{clouddew:floatAmt(got,c)}})}});
 }
@@ -7957,7 +7975,7 @@ const RULES_MORE={
   paw:{t:'肉球石板',goal:'把每一塊石板都踩過一次。',how:['從任一塊開始，只能往上下左右旁邊那一塊走。','踩過的不能再踩，要一筆走完全部。'],win:'全部踩完寶箱就會打開。',lose:'沒有失敗，走錯可以重來。'},
   pad:{t:'河邊的魚影',goal:'眼睛跟好魚影，猜牠躲在哪片荷葉下面。',how:['魚影會躲進荷葉，荷葉會換來換去。','停下來後，點你覺得魚影在的那片荷葉。'],win:'猜中越多輪，拿到的越多。',lose:'沒有失敗，只是拿到的比較少。'},
   sneak:{t:'樹洞潛行',goal:'不被菇菇守衛發現，走到樹洞裡。',how:['<b>按住「悄悄前進」</b>往前走。','守衛的眼睛睜開時（會先出現 ❗），要放手不要動。'],win:'走到樹洞就成功。',lose:'被看到只會退回入口，可以一直再試。'},
-  float:{t:'浮雲飄飄',goal:'變成浮雲獸飄過去，順便收集露水。',how:['<b>按住</b>往上飄，<b>放開</b>往下降。','風會把你往上吹，碰到荊棘會被彈開。'],win:'飄到另一邊就完成，收集越多越好。',lose:'不會失敗，只是收集得比較少。'},
+  float:{t:'浮雲飄飄',goal:'變成浮雲獸飄過去，順便收集露水。',how:['<b>按住</b>往上飄，<b>放開</b>往下降。','淡藍色的氣流會把你往上推。','碰到荊棘會被輕輕彈開，並掉 1 顆已經收集的露水（掉完就不會再掉）。'],win:'飄到另一邊就完成，收集越多越好。',lose:'不會失敗，只是收集得比較少。'},
   hide:{t:'蘑菇捉迷藏',goal:'找出躲起來的白貓。',how:['仔細看：耳朵、尾巴、粉紅肉球會偷偷露出來，草叢也可能會動。找不到可以搖一次零食袋。','點你覺得白貓躲著的地方。'],win:'找得越快，收穫越好。',lose:'不會失敗，找不到白貓也會自己跑出來。'},
   yarn:{t:'毛線球大冒險',goal:'拿著毛線球陪白貓玩。',how:['拖著毛線球跑，白貓就會追。','動得快牠會撲；放在牠旁邊不動，牠可能會抱住。'],win:'時間到時，玩得越開心收穫越好。',lose:'不會失敗。'},
   roof:{t:'屋頂散步',goal:'陪 Donut 在屋頂上撿星星。',how:['Donut 會自己往前走。','點一下＝跳，按久一點＝跳更高。','每收集 10 顆星星，會出現一朵雲，Donut 會趴在雲上飛一下，附近的星星會自己飛過來。吃到彩虹星星，Donut 會變成彩虹貓：加速往前衝 4 秒，不會掉下去。'],win:'星星越多，收穫越好。',lose:'踩空也沒關係，牠會自己爬上來。'},
