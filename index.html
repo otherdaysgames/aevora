@@ -622,15 +622,15 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .ptdone{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}.ptdone input{width:20px!important;height:20px;flex:none;margin:0}.ptmeta{font-size:12px;color:var(--soft);margin:6px 0 10px}
 
 /* v0.66.66 菇菇棋局「森林童話」配色：蜂蜜金 #D9B989 × 鼠尾草綠 #91AB98，水彩暈染、木紋透出來 */
-.spb{gap:3px;position:relative}/* v0.67.51 使用者：棋盤像蓋了一層霧 → 霧膜拿掉、地盤顏色加深 */.spb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(244,236,220,.08);pointer-events:none}.spb>.spc{position:relative;z-index:1}.spb .spc{background:rgba(255,250,236,.42);border-radius:10px;box-shadow:inset 0 0 0 2px rgba(110,72,36,.45)}
-.spb .spc.op{background:radial-gradient(ellipse 75% 70% at 46% 42%,#f07a55 0,#dc5a36 60%,#c2462a 100%);box-shadow:inset 0 0 0 2px #8f2f18,0 2px 3px rgba(80,30,20,.4)}
-.spb .spc.oe{background:radial-gradient(ellipse 75% 70% at 54% 44%,#5aa3d8 0,#3a84bd 60%,#2a6a9e 100%);box-shadow:inset 0 0 0 2px #1c4a73,0 2px 3px rgba(15,40,70,.4)}
-.spb .spc.tg{background:rgba(255,226,120,.6);box-shadow:inset 0 0 0 3px #d99a1e,0 0 8px rgba(226,160,40,.7);animation:sptg2 1.2s ease-in-out infinite alternate}
+.spb{gap:5px;position:relative}/* v0.67.51 使用者：棋盤像蓋了一層霧 → 霧膜拿掉、地盤顏色加深 */.spb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(244,236,220,.08);pointer-events:none}.spb>.spc{position:relative;z-index:1}/* v0.68.3 使用者配色：未佔領 #FFFCF3 不透明、玩家 #D59B90、守門員 #8BAE98、可走 2px 金框 #D8AA42（保留底色）、細框 1px #C7B391 */.spb .spc{background:#FFFCF3;border-radius:10px;box-shadow:inset 0 0 0 1px #C7B391}
+.spb .spc.op{background:#D59B90;box-shadow:inset 0 0 0 1px #C7B391}
+.spb .spc.oe{background:#8BAE98;box-shadow:inset 0 0 0 1px #C7B391}
+.spb .spc.tg{box-shadow:inset 0 0 0 2px #D8AA42,0 0 6px rgba(216,170,66,.55);animation:sptg2 1.2s ease-in-out infinite alternate}
 @keyframes sptg2{to{box-shadow:inset 0 0 0 2px #f0c45e,0 0 11px rgba(240,196,94,.85)}}
 .spb .spc.sel{box-shadow:inset 0 0 0 3px #fff,0 0 10px #fff4d0}
 .spb .spc.last::after{border:1.5px solid rgba(255,250,235,.45);border-radius:8px;inset:4px}
-.spb .spc .bpc{width:76%;height:76%}.spc .bpc.spg{filter:hue-rotate(200deg) saturate(1.1) brightness(1.05)}
-.spsc span.op{background:#d8573a;color:#fff}.spsc span.oe{background:#2f74a8;color:#fff}
+.spb .spc .bpc{width:76%;height:76%}.spc .bpc.spg{filter:hue-rotate(100deg) saturate(.9) brightness(.97)}
+.spsc span.op{background:#D59B90;color:#fff}.spsc span.oe{background:#8BAE98;color:#fff}
 .fltic{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.fltic.h{width:34px;height:34px;vertical-align:-7px}.flthud #fltgot{font-weight:400}
 @keyframes etgt0{}.frc.etgt::after{content:'';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#fff url(assets/fr_frog_face.webp) center/cover;box-shadow:0 0 0 2px #2f8a4c;z-index:5}
 .frc.etgt::before{content:'';position:absolute;inset:-1px;border-radius:50%;border:3px dashed #2f8a4c;box-shadow:0 0 6px #2f8a4c99;z-index:4;pointer-events:none;animation:etgt 3s linear infinite}@keyframes etgt{to{transform:rotate(360deg)}}
@@ -1658,7 +1658,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.68.2'};
+const BUILD={devAllowed:true,ver:'v0.68.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6392,7 +6392,7 @@ function spDraw(){const B=spore,n=SPORE.n;const pc=spCount(B,'p'),ec=spCount(B,'
   openSheet(`<h2>菇菇棋局</h2><div class="bosstalk"><span>${SPK("guard")}</span><p>${B.line}</p></div>
   <div class="spsc"><span class="op">你 ${pc}</span><small>第 ${Math.min(B.turn+1,SPORE.turns)} / ${SPORE.turns} 步</small><span class="oe">${ec} 守門員</span></div>
   <div class="spb">${cells}</div>
-  <p class="sub">${B.over?'':B.busy?'守門員在想……':B.sel<0?'點一朵<b>你的蘑菇</b>（橘紅色地盤那邊），再點發亮的格子。直線或斜線走 1～2 格，走過的格子都變成你的地盤，也可以蓋掉守門員的。':'點發亮的格子移動。點別的蘑菇可以換一朵。'}</p>
+  <p class="sub">${B.over?'':B.busy?'守門員在想……':B.sel<0?'點一朵<b>你的蘑菇</b>（玫瑰色地盤那邊），再點發亮的格子。直線或斜線走 1～2 格，走過的格子都變成你的地盤，也可以蓋掉守門員的。':'點發亮的格子移動。點別的蘑菇可以換一朵。'}</p>
   <div class="row" id="spend"></div>`);
   if(B.over||B.busy)return;
   $('panel').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp,pi=B.p.findIndex(x=>x.join()===k);
