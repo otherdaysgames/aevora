@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.8'};
+const BUILD={devAllowed:true,ver:'v0.67.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3850,7 +3850,7 @@ const MUSIC={
   applyVol(){if(!this.ac)return;const m=this.set.mute?0:Math.pow(this.set.master==null?1:this.set.master,1.4);const v=this.set.on?Math.pow(this.set.vol,1.3)*2*m:0;this.master.gain.setTargetAtTime(v,this.ac.currentTime,.4);if(typeof AUD!=='undefined')AUD.applyVol()},
   toggle(on){this.set.on=on;this.save();if(on){this.unlock()}else this.applyVol()},
   sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';if(this.entry&&(!this.t0||Date.now()-this.t0<45000))return 'title';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');
-    if(open&&this.hint&&this.hint!=='town')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(S.run)return 'forest';
+    if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
   themeNow(){return this.preview||this.styleOf(this.sceneNow())},
   stopSynth(){if(!this.ac)return;const t=this.ac.currentTime;if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}this.bus=null;this.cur=null},
