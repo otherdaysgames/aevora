@@ -1619,7 +1619,7 @@ body{font-family:var(--ui-font)}
 .updbar .ugo{min-height:var(--btn-h);border-radius:var(--r-btn);font-family:var(--ui-font)}
 .zmv{background:var(--ui-veil-dark)}
 
-/* v0.68.5 門口招牌小圖（使用者手繪）、連續提示重新進場、規則卡關閉淡出 */
+/* v0.68.6 門口招牌小圖（使用者手繪）、連續提示重新進場、規則卡關閉淡出 */
 .sysov.keep{visibility:visible;opacity:1;transition:none}
 .rulesov.out{animation:uifadeout var(--t-out) ease forwards}.rulesov.out .rulesbox{animation:uipopout var(--t-out) ease forwards}
 @keyframes uifadeout{to{opacity:0}}@keyframes uipopout{to{opacity:0;transform:scale(.97)}}
@@ -1665,7 +1665,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.68.5'};
+const BUILD={devAllowed:true,ver:'v0.68.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
