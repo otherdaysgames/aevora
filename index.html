@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.4'};
+const BUILD={devAllowed:true,ver:'v0.67.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3899,7 +3899,7 @@ const MUSIC={
 };
 
 /* 音樂場景：打開這些畫面時換成對應的音樂（關掉畫面就回到小屋/小鎮的音樂） */
-[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['walk','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
+[['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['shop','openDoor',()=>openDoor,f=>openDoor=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['walk','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
 window.MUSIC=MUSIC;
 /* ===== v0.66.92 Audio Manager（第一章音樂與聲音系統 v1.0）=====
    分類：BGM 背景配樂／AMBIENCE 自然環境聲／SFX 一般音效／CAT Donut 聲音／STORY 劇情音樂
@@ -3934,7 +3934,7 @@ const AUD={
     DEMO_A:{g:0.44,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
     DEMO_C:{g:0.41,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
     SUCCESS:{g:1,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
-    PLANT_REVIVE:{g:0.8,src:'audio/sfx_plant_revive_v1.mp3',cat:'sfx',t:'枯萎植物復活（Other Days 程式合成）',cd:1500},
+    PLANT_REVIVE:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
     BREW_OK:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
@@ -3951,7 +3951,7 @@ const AUD={
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     home:(n,prev)=>{const ph=(typeof S!=='undefined'&&S)?S.phase|0:0,tt=(S&&S.t||0)/(typeof DAYLEN!=='undefined'?DAYLEN:1);
       if(n===0&&MUSIC.firstHome)return 'LIFE_DAWN';
-      if(n===0&&ph<2&&tt<.12)return 'LIFE_DAWN';
+      if(n===0&&ph<2&&tt<.12&&MUSIC.dawnDay!==S.day)return 'LIFE_DAWN';
       if(ph>=2&&prev!=='LIFE_EVENING'&&(n===0||Math.random()<.4))return 'LIFE_EVENING';
       if(prev==='LIFE_MAIN_LOOP'&&Math.random()<.6)return 'LIFE_WINDOW';return 'LIFE_MAIN_LOOP'}
   },
@@ -3982,9 +3982,9 @@ const AUD={
   /* 背景音樂：同一組歌單不重播；換組淡出淡入；播完留一段安靜再選下一首（片段只播一次，官方 loop 檔連播 2 遍） */
   bgm(pk){if(!this.init())return;if(pk&&this.cur&&this.cur.pk===pk)return;this.stopBgm(this.cur&&this.cur.pk==='title'?.7:.5);if(!pk)return;
     const rec={pk,n:0,id:null};this.cur=rec;
-    const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}rec.k=(rec.k|0)+1;const L=this.lib[id];
+    const go=()=>{const id=this.pools[pk](rec.k|0,rec.id);if(!this.has(id)){rec.done=1;return}rec.id=id;if(pk==='home'&&MUSIC.firstHome){MUSIC.firstHome=0;rec.soft=1}if(id==='LIFE_DAWN'&&S)MUSIC.dawnDay=S.day;rec.k=(rec.k|0)+1;const L=this.lib[id];
       this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;const pv=(this.pvol[pk]||1);n.g.gain.setTargetAtTime((L.g||1)*pv*(soft?.8:1),t,soft?2.2:.6);
-        if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;n.g.gain.setTargetAtTime(0,t+T-3,.8);n.s.start(t+.05,L.lp[0]);n.s.stop(t+.05+T+1);n.s.onended=()=>end();return}
+        if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;n.g.gain.setTargetAtTime(0,t+T-3,.8);n.s.start(t+.05,L.lp[0]+1.25);n.s.stop(t+.05+T+1);n.s.onended=()=>end();return}
         if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
         n.s.start(t+.05);
         n.s.onended=()=>end();
