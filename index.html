@@ -635,6 +635,16 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 @keyframes etgt0{}.frc.etgt::after{content:'';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#fff url(assets/fr_frog_face.webp) center/cover;box-shadow:0 0 0 2px #2f8a4c;z-index:5}
 .frc.etgt::before{content:'';position:absolute;inset:-1px;border-radius:50%;border:3px dashed #2f8a4c;box-shadow:0 0 6px #2f8a4c99;z-index:4;pointer-events:none;animation:etgt 3s linear infinite}@keyframes etgt{to{transform:rotate(360deg)}}
 .springart{position:relative;display:inline-block;width:190px;line-height:0}.springart img{width:100%;height:auto;filter:drop-shadow(0 4px 8px #0002)}.sprize .springart{width:76px;flex:none}.spk2{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #bfeaff;animation:spk2 2.6s ease-in-out infinite;opacity:0}.spk2.b{animation-delay:.9s}.spk2.c{animation-delay:1.7s}@keyframes spk2{0%,100%{opacity:0;transform:translateY(4px) scale(.5)}50%{opacity:1;transform:translateY(-6px) scale(1)}}.springsvg{width:120px;height:90px;filter:drop-shadow(0 0 10px #d8f2ff)}.sprize .springsvg{width:64px;height:48px;flex:none}.sprp{transform-origin:58px 54px;animation:sprp 2.4s ease-out infinite}.sprp.b{animation-delay:1.2s}@keyframes sprp{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3);opacity:0}}.spsk{transform-box:fill-box;transform-origin:center;animation:twk 1.4s ease-in-out infinite}.spsk.b{animation-delay:.7s}
+#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 38%,#fbf3e4 0%,#efe2c9 70%,#e6d7bc 100%);color:#6b5440;font-family:Iansui,serif;transition:opacity .45s}
+#boot.out{opacity:0;pointer-events:none}
+#boot img{width:132px;height:auto;opacity:0;transition:opacity .5s;animation:bootbob 2.4s ease-in-out infinite}
+#boot img.on{opacity:1}
+#boot h1{margin:0;font-size:26px;letter-spacing:.2em;color:#8a5a2b;font-weight:700}
+#boot .bt{font-size:13px;letter-spacing:.08em;min-height:1.2em}
+#boot .bootbb{width:210px;height:12px;border-radius:99px;background:#fffaf0;border:1.5px solid #c49a62;box-shadow:inset 0 1px 3px #0001;overflow:hidden}
+#boot .bf{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#b9c99a,#d8b673);transition:width .25s}
+#boot .bp{font-size:12px;color:#a08566}
+@keyframes bootbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
@@ -1529,6 +1539,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 </style>
 </head>
 <body>
+<div id="boot"><img src="assets/cat_sit.webp" alt="" onload="this.classList.add('on')"><h1>遺忘之境</h1><div class="bootbb"><div class="bf" id="bootf"></div></div><div class="bt" id="boott">正在打開小屋的門……</div></div>
 <div class="app" id="app">
   <div class="bar" id="bar"></div>
   <div class="goal" id="goal"></div>
@@ -1556,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.24'};
+const BUILD={devAllowed:true,ver:'v0.67.25'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7148,7 +7159,7 @@ function cgRoof(k){
     for(const it of items)if(it.shoot&&!it.got&&Math.hypot(pt.x-it.sx,pt.y-it.y)<46){it.got=true;it.el.classList.add('caught');cgEvent('shoot');cgSay('「快許願！」',1400);return true}
     for(const p of plats)if(p.win&&!winDone&&Math.abs(pt.x-(p.win.x-scroll))<36&&Math.abs(pt.y-p.win.y)<36){winDone=true;p.win.el.classList.add('seen');cgEvent('window');cgSay('「……那張明信片，我好像看過。」',2200);return true}
     return false}
-  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();if(hitTap(ev))return;if(ride||recov||rainUntil>elapsed)return;
+  c.stage.addEventListener('pointerdown',ev=>{if(ended)return;ev.preventDefault();if(hitTap(ev))return;if(ride||recov)return;/* v0.67.25 使用者：彩虹貓也要能跳 */
     if(!air||(vy>=0&&performance.now()-offT<120&&!jumped)){air=true;jumped=true;vy=-C.jump*(NT.jump||1);hold=true;holdT=0;takeT=elapsed;/* v0.67.24 屋頂音效 */try{CS.sfx('page')}catch(e){}}});
   const up=()=>{hold=false};c.stage.addEventListener('pointerup',up);c.stage.addEventListener('pointercancel',up);c.stage.addEventListener('pointerleave',up);
   cgSay(NT.t||'「走吧，去看星星。」',1800);
@@ -8167,7 +8178,31 @@ function start(d){
   if(S.intro)startIntro();
   else{render();/* v0.67.15 使用者：打招呼時畫面上的 Donut 還在睡 → 說話時先換成醒著的樣子（晚上就用睡覺的台詞） */const hl=S.phase>=2?pick([['curl','「……嗯？你回來了啊。」牠翻了個身，又睡著了。'],['curl','「……zzz」']]):pick([['happy',`「${call()}，你回來了。」`],['sit','「我剛剛沒有在睡覺。」'],['sit_look','「今天想做什麼？」']]);say('白貓',hl[1]);if(catState()==='home')setTimeout(()=>catFace(hl[0],4000),60)}
 }
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* v0.67.25 使用者：開遊戲時先顯示載入條，第一個畫面需要的圖和音樂下載好再開始；其他的之後在背景慢慢下載 */
+function bootList(){const u=new Set(),add=x=>{if(x&&typeof x==='string'&&!/^(data|blob):/.test(x))u.add(x)};
+  document.querySelectorAll('img').forEach(i=>add(i.getAttribute('src')));
+  document.querySelectorAll('#app *').forEach(e=>{const b=getComputedStyle(e).backgroundImage;if(b&&b!=='none')(b.match(/url\(["']?[^"')]+/g)||[]).forEach(m=>add(m.replace(/^url\(["']?/,'')))});
+  if(S.intro){(ART.intro||[]).forEach(add);['assets/cottage_bg2_day.webp','assets/cottage_bg2_night.webp','assets/cat_sit.webp'].forEach(add)}
+  const lib=window.AUD&&AUD.lib||{},mu=S.intro?['CH01_01']:['LIFE_COTTAGE_AMB'];
+  return{img:[...u].filter(x=>!/^https?:/.test(x)||x.startsWith(location.origin)),aud:mu.map(k=>lib[k]&&lib[k].src).filter(Boolean)}}
+function bootRest(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+  const seen=new Set(),q=[];const s=document.documentElement.innerHTML.match(/assets\/[\w\-./]+\.(webp|png|jpg|woff2)/g)||[];s.forEach(x=>{if(!seen.has(x)){seen.add(x);q.push(x)}});
+  const lib=window.AUD&&AUD.lib||{};['GARDEN_LOOP','LIFE_SHOP','DEMO_B3','CH01_01','LIFE_COTTAGE_AMB'].forEach(k=>lib[k]&&q.push(lib[k].src));
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,200));let n=0;
+  const nx=()=>{if(!q.length||n>2)return;const u=q.shift();n++;fetch(u,{priority:'low'}).then(r=>r.blob()).catch(()=>{}).finally(()=>{n--;idle(nx)})};
+  setTimeout(()=>{nx();nx()},2500)}
+function boot(){const t0=performance.now(),B=document.getElementById('boot');
+  window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+  if(!B)return;const f=document.getElementById('bootf'),tx=document.getElementById('boott');let done=0,fin=0;
+  const L=bootList(),tot=L.img.length+L.aud.length||1;
+  const step=()=>{done++;const p=done/tot;f.style.width=(8+92*p)+'%';if(p>.5&&tx)tx.textContent=S.intro?'雨聲越來越近了……':'Donut 正在伸懶腰……';if(done>=tot)end()};
+  const end=()=>{if(fin)return;fin=1;clearTimeout(cap);f.style.width='100%';const ms=performance.now()-t0;window.__bootMs=Math.round(ms);
+    setTimeout(()=>{B.classList.add('out');setTimeout(()=>B.remove(),500)},ms<300?0:250);bootRest()};
+  const cap=setTimeout(end,12000);
+  L.img.forEach(u=>{const i=new Image();i.onload=i.onerror=step;i.src=u});
+  L.aud.forEach(u=>fetch(u).then(r=>r.arrayBuffer()).catch(()=>{}).finally(step));
+  if(tot===1&&!L.img.length&&!L.aud.length)end()}
+boot();
 }
 </script>
 </body>
