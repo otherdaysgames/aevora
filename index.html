@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.11'};
+const BUILD={devAllowed:true,ver:'v0.67.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3828,7 +3828,7 @@ const MUSIC={
     pizz:{n:'撥弦小品',bpm:100,beats:8,prog:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],scale:[0,2,3,5,7,9,10],root:62,mel:'pizz',dens:.55,oct:[69,86],pad:0,bass:'pluck',hold:1,bounce:1,swing:.1},
     kalimba:{n:'拇指琴午後',bpm:88,beats:8,prog:[[53,57,60],[55,58,62],[50,53,57],[48,52,55]],scale:[0,2,4,7,9],root:65,mel:'kal',dens:.42,oct:[72,89],pad:0,bass:'soft',hold:1,arp:1,swing:.12},
   },
-  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],walk:['白貓散步區','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],walk:['白貓散步區','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
   hint:null,preview:null,
   styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
@@ -3850,7 +3850,7 @@ const MUSIC={
   applyVol(){if(!this.ac)return;const m=this.set.mute?0:Math.pow(this.set.master==null?1:this.set.master,1.4);const v=this.set.on?Math.pow(this.set.vol,1.3)*2*m:0;this.master.gain.setTargetAtTime(v,this.ac.currentTime,.4);if(typeof AUD!=='undefined')AUD.applyVol()},
   toggle(on){this.set.on=on;this.save();if(on){this.unlock()}else this.applyVol()},
   sceneNow(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');if(this.entry&&(open||S.run||(typeof townIsOpen==='function'&&townIsOpen())))this.entry=false;if(this.entry&&(!this.t0||Date.now()-this.t0<45000))return 'title';
-    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk'))return 'forest';if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
+    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk')){const m=this.fmod;return FMUS[m]||'forest'}if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
   themeNow(){return this.preview||this.styleOf(this.sceneNow())},
   stopSynth(){if(!this.ac)return;const t=this.ac.currentTime;if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}this.bus=null;this.cur=null},
@@ -3902,6 +3902,8 @@ const MUSIC={
 /* 音樂場景：打開這些畫面時換成對應的音樂（關掉畫面就回到小屋/小鎮的音樂） */
 [['lab','openLab',()=>openLab,f=>openLab=f],['garden','openGarden',()=>openGarden,f=>openGarden=f],['out','openOut',()=>openOut,f=>openOut=f],['shop','openShop',()=>openShop,f=>openShop=f],['shop','openDoor',()=>openDoor,f=>openDoor=f],['travel','openTravel',()=>openTravel,f=>openTravel=f],['walk','openEnc',()=>openEnc,f=>openEnc=f],['walk','runCatGame',()=>runCatGame,f=>runCatGame=f],['travelback','openReturn',()=>openReturn,f=>openReturn=f]].forEach(([sc,nm,get,set])=>{const o=get(),w=function(...a){MUSIC.hint=sc;const r=o.apply(this,a);setTimeout(()=>MUSIC.pick(),50);return r};set(w);window[nm]=w});
 window.MUSIC=MUSIC;
+/* v0.67.12 低語森林：依關卡換音樂（使用者：可愛動物用俏皮音樂、挑戰要有緊張感） */
+const FMUS={creature:'forest_cute',frog:'forest_cute',rush:'forest_fast',spore:'forest_fast',boss:'forest_boss',tof:'forest_boss',md:'forest_boss'};
 /* ===== v0.66.92 Audio Manager（第一章音樂與聲音系統 v1.0）=====
    分類：BGM 背景配樂／AMBIENCE 自然環境聲／SFX 一般音效／CAT Donut 聲音／STORY 劇情音樂
    ・音樂 ID 和檔案路徑分開（AUD.lib），場景只寫 ID（AUD.scene）。換音檔＝改 lib 裡的 src。
@@ -3912,6 +3914,7 @@ const AUD={
   lib:{
     /* 外部授權（Aevora_External_Audio_Part1；非 Other Days 原創，署名見設定 → 音樂 → 授權與署名） */
     LIFE_MAIN:{g:0.4,src:'audio/life_main.mp3',cat:'bgm',gap:[15,40],t:'Pale Warmth — PeriTune'},
+    DEMO_C_LOOP:{g:0.5,src:'audio/demo_c_last_note.mp3',cat:'bgm',repeat:1,t:'消失的最後一音（長老試煉時重複）'},
     LIFE_COTTAGE30:{g:0.6,src:'audio/life_cottage_loop30_v2.mp3',cat:'bgm',lp:[0.5,26.438],t:'Pale Warmth（5.8–32.3 秒短循環，從「哆來嗦咪」開始）— PeriTune'},
     LIFE_MAIN_LOOP:{g:0.4,src:'audio/life_main_loop_v2.mp3',cat:'bgm',lp:[0.5,110.059],cyc:[3,4],gap:[6,10],t:'Pale Warmth（11.7–121.7 秒循環段）— PeriTune'},
     GARDEN_LOOP:{g:0.59,src:'audio/garden_loop_v2.mp3',cat:'bgm',lp:[0.5,138.759],cyc:[3,4],gap:[6,10],t:'Amberlight（70.8–209.6 秒循環段）— Scott Buckley'},
@@ -3928,7 +3931,7 @@ const AUD={
     AMBER_FULL:{src:null,cat:'bgm',t:'Amberlight 完整曲（備用，不預設載入）'},ECHOES_FULL:{src:null,cat:'bgm',t:'Echoes Of Home 完整曲（備用）'},BREW_FULL:{src:null,cat:'bgm',t:'Gentle Brew 完整曲（備用）'},
     /* Aevora 原創 */
     CH01_01:{g:2.2,src:'audio/ch01_01_waking.mp3',cat:'bgm',repeat:1,t:'醒來的地方'},
-    DEMO_B3:{g:0.6,src:'audio/demo_b3_forest_remembers.mp3',cat:'bgm',gap:[15,40],t:'森林記得她 B3・風的共鳴'},
+    DEMO_B3:{g:1,src:'audio/demo_b3_forest_remembers.mp3',cat:'bgm',gap:[3,6],t:'森林記得她 B3・風的共鳴'},
     CH01_02:{src:null,cat:'bgm',t:'窗邊的小屋（保留，暫不播放）'},
     CH01_03B:{g:1,src:'audio/ch01_03b_pawprints_playful.mp3',cat:'story',t:'白色小腳印・俏皮版',cd:600000},
     CH01_04:{g:1,src:'audio/ch01_04_glass_magic.mp3',cat:'story',t:'玻璃瓶裡的魔法'},
@@ -3948,9 +3951,9 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:null,story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:null,forest_fast:null,forest_boss:'fboss',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:null,story:null},
   pools:{
-    title:()=>'CH01_01',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    title:()=>'CH01_01',fboss:()=>'DEMO_C_LOOP',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
     home:()=>'LIFE_COTTAGE30'
@@ -4815,7 +4818,7 @@ const BOSSES={
     win:'長老的鬍子抖了抖，笑得菇傘都歪了：「好判斷，好眼力。${name}，你走得比我想的還要快。」'}
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
-function floorIntro(){
+function floorIntro(){if(window.MUSIC){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),60)}
   RULESNOW=null;const r=S.run;r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
@@ -4829,7 +4832,7 @@ function floorIntro(){
 }
 function runMod(mod,p){rulesGate(mod==='seal'&&S.run&&!S.run.enc?sealRule():mod,()=>runMod0(mod,p),!!(S.run&&!S.run.enc))}  // 地下城：每次開始前都先看一眼規則卡（使用者 15:15）
 function runMod0(mod,p){
-  p=p||{};const r=S.run;
+  p=p||{};const r=S.run;if(r&&!r.enc&&window.MUSIC){MUSIC.fmod=mod;setTimeout(()=>MUSIC.pick(),60)}
   if(r&&!r.enc){p=chParams(mod,p);const d=r.data;if(d){d.busy=false;if(d.up&&d.up.length>=2)d.up=[]}}
   if(mod==='match')roomMatch(p.pairs,p.title,p);
   else if(mod==='spot')roomSpot(p);
