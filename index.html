@@ -1643,7 +1643,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyshadow{width:62px;height:18px;margin-top:-4px;border-radius:50%;background:radial-gradient(ellipse,#1d1c2cf2,#1d1c2c00 72%);transform:translate(-50%,-50%);opacity:0;transform-origin:50% 50%}
 .skyveil{inset:0;z-index:300;pointer-events:none}
 .sky2::after{content:'';position:absolute;inset:0;z-index:600;pointer-events:none;background:url(assets/fx_cloud_v1.webp) -34% -9%/58% auto no-repeat,url(assets/fx_cloud2_v1.webp) 128% -5%/60% auto no-repeat,url(assets/fx_cloud2_v1.webp) -52% 113%/50% auto no-repeat,url(assets/fx_cloud_v1.webp) 152% 113%/44% auto no-repeat,radial-gradient(ellipse 72% 62% at 50% 60%,rgba(232,238,242,0) 60%,rgba(232,238,242,.5) 100%)}
-.skybeam{top:0;bottom:0;width:120px;margin-left:-60px;z-index:499;pointer-events:none;background:linear-gradient(90deg,#fff2c000,#fff2c055 40%,#fff2c055 60%,#fff2c000)}
+.skybeam{top:0;bottom:0;width:150px;margin-left:-75px;z-index:499;pointer-events:none;background:url(assets/fx_sunbeam_v1.webp) center top/100% 100% no-repeat;opacity:.85;mix-blend-mode:screen}
 /* 5F 降雨 */
 .sky5{background:linear-gradient(#b9cf92,#a3bd7c)}
 .skygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:2}
@@ -1741,7 +1741,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .gcfog.gone{opacity:0}
 .gcpuff{width:54px;height:40px;background:url(assets/fx_cloud2_v1.webp) center/contain no-repeat,radial-gradient(#fff,#fff0 70%);transform:translate(-50%,-50%);z-index:25;pointer-events:none;animation:gcpuff .9s ease-out forwards}
 @keyframes gcpuff{to{transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) scale(1.6);opacity:0}}
-.gcbeam{width:22%;height:70%;transform:translate(-50%,-100%);margin-top:4%;z-index:22;pointer-events:none;background:linear-gradient(180deg,#fff6c000,#fff6c0aa 70%,#fff6c000);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);animation:gcbeam 1.6s ease-out;transition:opacity 1.2s}
+.gcbeam{width:30%;height:66%;transform:translate(-50%,-100%);margin-top:4%;z-index:22;pointer-events:none;background:url(assets/fx_sunbeam_v1.webp) center/100% 100% no-repeat;mix-blend-mode:screen;animation:gcbeam 1.6s ease-out;transition:opacity 1.2s}
 .gcbeam.out{opacity:0}
 @keyframes gcbeam{from{opacity:0}to{opacity:1}}
 .gcmote{width:7px;height:7px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 8px 3px #fff3a0;transform:translate(-50%,-50%);z-index:40;pointer-events:none;opacity:0;animation:gcmote 2.6s ease-in forwards}
@@ -1926,7 +1926,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.4'};
+const BUILD={devAllowed:true,ver:'v0.71.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
