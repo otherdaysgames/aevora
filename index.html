@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.28'};
+const BUILD={devAllowed:true,ver:'v0.67.29'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3990,7 +3990,7 @@ const AUD={
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
     /* Donut（暫用外部錄音；之後換成真實 Donut 的錄音） */
     CAT_MEOW:{g:1,src:'audio/cat_purr_meow_pixabay.mp3',cat:'cat',t:'Cat Purring and Meow — Pixabay',cd:180000},
-    CAT_PURR:{src:null,cat:'cat'},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
+    CAT_PURR:{g:1,src:'audio/donut_purr_real_v1.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_EAT:{g:1,src:'audio/donut_eat_real_v1.mp3',cat:'cat',t:'Donut 吃飯的聲音（真實錄音）— Other Days',cd:3000},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
@@ -7558,7 +7558,7 @@ function foodPop(f,t,sub){const F=CATFOOD[f];if(!USE_ART||!F||!F.ie){toast(t);re
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
-  save();catFace('eat',2200);
+  save();catFace('eat',2200);try{AUD.cat('CAT_EAT')}catch(e){}
   openCat();foodPop(f,tr?`${catNm()}吃得眼睛都瞇起來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2');
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
@@ -7885,7 +7885,7 @@ function catTapCtx(){const ph=S.phase;
 function catTap(){
   track('cat');
   const now=Date.now();CATTAP.n=now-CATTAP.t<5000?CATTAP.n+1:1;CATTAP.t=now;
-  if(CATTAP.n===1&&Math.random()<.2)AUD.cat('CAT_MEOW');else if(CATTAP.n===6&&Math.random()<.35)AUD.story('CH01_03B',{pre:300});
+  if(CATTAP.n===1&&Math.random()<.2)AUD.cat('CAT_PURR');/* v0.67.29 改用真實 Donut 呼嚕聲 */else if(CATTAP.n===6&&Math.random()<.35)AUD.story('CH01_03B',{pre:300});
   if(CATTAP.n>=2&&USE_ART){const st=TAPSTEP[Math.min(CATTAP.n,TAPSTEP.length-1)];const [fc,ln]=pick(st);catFace(fc,CATTAP.n>=7?6000:CATTAP.n>=5?5000:2600);
     if(CATTAP.n>=7)CATTAP.n=0;
     say('白貓',`${ln.replace(/Donut/g,catNm())}<span class="catmenu"><button data-cm="pet">${uiSm('hand','🤚')} 摸摸</button><button data-cm="care">${uiSm('food','🍽️')} 照顧</button></span>`);
@@ -7909,7 +7909,7 @@ function catTap(){
     else if(m==='care')openCat('care');else if(m==='travel')openTravel();else openAlbum()});
 }
 
-function catPet(){const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
+function catPet(){try{AUD.cat('CAT_PURR')}catch(e){}const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
   c.petN=(c.petN||0)+1;track('cat');save();const plus=bond?'（親密度 +1）':'';
   const st=PETSTEP[Math.min(c.petN,PETSTEP.length-1)];
   if(st==='trap'){catFace('belly_up',1800);say('白貓','「……肚子？你確定？」');
