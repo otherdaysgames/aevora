@@ -688,7 +688,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .dnpk img{position:absolute;left:0;top:0;width:100%;animation:dnpkin .9s ease-out both}
 .dnpk.out img{animation:dnpkout .6s ease-in both}
 .dnpk.pat img{animation:dntw .4s}
-.dnpk.inbook{right:16px;bottom:0;width:100px;height:76px;z-index:8}
+.dnpk.inbook{right:16px;bottom:0;width:100px;height:76px;z-index:8}.dnpk.art{height:auto!important}.dnpk.art img{position:relative;display:block}.dnpk.art.inbook{width:130px}
 .dnpk:not(.out) img{transform-origin:60% 60%}
 @keyframes dnpkin{0%{transform:translateY(100%)}70%{transform:translateY(-3%)}85%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(0)}}
 @keyframes dnpkout{to{transform:translateY(105%)}}
@@ -8403,6 +8403,10 @@ function catToSpot(sill){const cn=catNm(),pl=sill?'窗邊的小睡墊':'牠的�
    隱藏座標：A 窗邊睡墊／B 貓窩（原本的 catpic）、C 魔法書桌、E 玩家陪伴區（畫面最下方，畫大一點＝靠近玩家）。
    新美術到了：DNFR 填影格（ART.cat 的 key 或圖檔路徑），就會取代程式動畫的替代版。 */
 var DNFR={blink:null,knead:null,belly:null,rub:null,peek:null};
+/* v0.70.6 使用者的踩奶 4 張＋探頭 2 張：assets/dn_kp_v1.webp（上排踩奶 394×299 ×4，下排探頭 408×256 ×2），載入後切成 ART.cat.knead_1–4 / peek_1–2 */
+(()=>{const im=new Image();im.onload=()=>{const cut=(x,y,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,-x,-y);return c.toDataURL('image/png')};
+  try{for(let i=0;i<4;i++){ART.cat['knead_'+(i+1)]=cut(i*394,0,394,299);CATAR['knead_'+(i+1)]=394/299;CATMUL['knead_'+(i+1)]=1.45}
+    for(let i=0;i<2;i++)ART.cat['peek_'+(i+1)]=cut(i*408,299,408,256)}catch(e){}};im.src='assets/dn_kp_v1.webp'})();
 function dhAdd(k,n){S.dh=S.dh||{};S.dh[k]=(S.dh[k]||0)+(n||1)}
 function dhLv(k){const v=((S&&S.dh||{})[k])||0;return v>=60?3:v>=25?2:v>=8?1:0}
 var DSPOT={C:[160,190]};
@@ -8431,7 +8435,7 @@ async function dnMove(t,x,y,base,ms,gait){const e=dnEl();dnCls('g-'+gait,true);e
 async function dnBlink(t,n){const e=dnEl();if(DNFR.blink){for(const f of DNFR.blink){e.querySelector('img').src=ART.cat[f]||f;await dnW(260,t)}dnPose('sit');return}
   if(e._k!=='sit')dnPose('sit');for(let i=0;i<(n||1);i++){dnCls('blink',false);void e.offsetWidth;dnCls('blink',true);await dnW(1350,t);dnCls('blink',false)}}
 async function dnFlip(t){dnCls('turn',true);await dnW(700,t);dnCls('turn',false)}
-async function dnKnead(t,ms){dnPose('sit');dnCls('knead',true);dnPurr();await dnW(ms||2600,t);dnCls('knead',false)}
+async function dnKnead(t,ms){if(ART.cat.knead_1){dnPurr();const end=Date.now()+(ms||2600);let i=0;while(Date.now()<end){dnPose('knead_'+(i%4+1));i++;await dnW(400,t)}return}dnPose('sit');dnCls('knead',true);dnPurr();await dnW(ms||2600,t);dnCls('knead',false)}
 async function dnRub(t){dnPose('happy');dnCls('rub',true);dnPurr();await dnW(1800,t);dnCls('rub',false)}
 async function dnBelly(t,lv){dnPose('belly',300);await dnW(500,t);dnPose('belly_up');dnCls('wig',true);let i=0;const iv=setInterval(()=>{if(!$('dnx')||!$('dnx').classList.contains('wig')){clearInterval(iv);return}dnPose(++i%2?'belly':'belly_up')},460);
   await dnW(3000,t).finally(()=>clearInterval(iv));dnCls('wig',false);
@@ -8460,12 +8464,12 @@ function dnAsk(){dnRun(async t=>{dnFromHome();await dnToE(t,catLv()>=6?'trot':'w
 function dnGroom(){dnRun(async t=>{dnFromHome('sit');if(Math.random()<.4){dnPose('bow',200);await dnW(1600,t)}else{dnCls('groom',true);await dnW(2600,t);dnCls('groom',false)}dnHome()})}
 /* 從畫面邊緣探頭（Lv10：螢幕底部／看魔法書時：書的下緣） */
 function dnPeek(host,opt){opt=opt||{};if($('dnpk'))return;const d=document.createElement('div');d.id='dnpk';d.className='dnpk'+(opt.cls?' '+opt.cls:'');
-  d.innerHTML=`<img src="${DNFR.peek?(ART.cat[DNFR.peek]||DNFR.peek):ART.cat.paw_up}" alt="">`;Object.assign(d.style,opt.style||{});host.appendChild(d);
+  const art=!!ART.cat.peek_1;if(art)d.classList.add('art');d.innerHTML=`<img src="${art?ART.cat.peek_1:ART.cat.paw_up}" alt="">`;Object.assign(d.style,opt.style||{});host.appendChild(d);
   const bye=()=>{d.classList.add('out');setTimeout(()=>d.remove(),600)};let done=0;
-  d.onclick=e=>{e.stopPropagation();if(done)return;done=1;dnPurr();d.querySelector('img').src=ART.cat.happy;d.classList.add('pat');dhAdd('pet');setTimeout(bye,1500)};
+  d.onclick=e=>{e.stopPropagation();if(done)return;done=1;dnPurr();d.querySelector('img').src=ART.cat.peek_2||ART.cat.happy;d.classList.add('pat');dhAdd('pet');setTimeout(bye,1500)};
   setTimeout(()=>{if(!done)bye()},opt.ms||7000)}
-function dnPeekBottom(){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp(),w=Math.min(110,s.width*.3);
-  dnPeek($('app'),{style:{left:(s.left-r.left+s.width*.62)+'px',top:(s.bottom-r.top+a.scrollTop-w*.74)+'px',width:w+'px',height:(w*.74)+'px'}})}
+function dnPeekBottom(){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp(),art=!!ART.cat.peek_1,w=Math.min(art?140:110,s.width*(art?.38:.3)),hh=art?w*256/408:w*.74;
+  dnPeek($('app'),{style:{left:(s.left-r.left+s.width*.55)+'px',top:(s.bottom-r.top+a.scrollTop-hh)+'px',width:w+'px',height:hh+'px'}})}
 /* 看魔法書時，Donut 偶爾來打擾：從書的下緣探頭伸出貓掌；Lv8 以上偶爾直接坐到書上 */
 function dnBook(){if(!dnOk())return;const lv=catLv();if(lv<3)return;clearTimeout(dnBook.t);
   dnBook.t=setTimeout(()=>{if(!dnSheet()||!$('fbook')||$('dnpk'))return;const ch=(lv>=8?.45:lv>=6?.3:.15)+dhLv('home')*.05;if(Math.random()>ch)return;
