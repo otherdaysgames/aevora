@@ -637,7 +637,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .springart{position:relative;display:inline-block;width:190px;line-height:0}.springart img{width:100%;height:auto;filter:drop-shadow(0 4px 8px #0002)}.sprize .springart{width:76px;flex:none}.spk2{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #bfeaff;animation:spk2 2.6s ease-in-out infinite;opacity:0}.spk2.b{animation-delay:.9s}.spk2.c{animation-delay:1.7s}@keyframes spk2{0%,100%{opacity:0;transform:translateY(4px) scale(.5)}50%{opacity:1;transform:translateY(-6px) scale(1)}}.springsvg{width:120px;height:90px;filter:drop-shadow(0 0 10px #d8f2ff)}.sprize .springsvg{width:64px;height:48px;flex:none}.sprp{transform-origin:58px 54px;animation:sprp 2.4s ease-out infinite}.sprp.b{animation-delay:1.2s}@keyframes sprp{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3);opacity:0}}.spsk{transform-box:fill-box;transform-origin:center;animation:twk 1.4s ease-in-out infinite}.spsk.b{animation-delay:.7s}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE occasion: a cozy, slightly mysterious game, hushed not loud
    IDEA a dusk-lit cottage diorama you tap like a pop-up storybook
@@ -1550,7 +1550,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.66.79'};
+const BUILD={devAllowed:true,ver:'v0.66.80'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1896,7 +1896,14 @@ const ART={cardBack:'assets/card_back.webp',elder:'assets/elder_knowing.webp',bg
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
 const USE_ART=true;
-if(USE_ART){[...Object.values(ART.bg),...Object.values(ART.cat),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,...ART.obj.bottle,...ART.obj.collar,ART.obj.table[0],'assets/fate_back.webp','assets/fate_blank.webp'].forEach(u=>{const i=new Image();i.src=u})}
+/* v0.66.80 載入優化：畫面需要的圖先載；其他圖等首頁出現後，再一張一張在背景慢慢載（不跟畫面搶網路） */
+const BGQ={q:[],seen:new Set(),run:0,add(l){l.forEach(u=>{if(u&&!this.seen.has(u)){this.seen.add(u);this.q.push(u)}});this.go()},
+  go(){if(!this.ok)return;while(this.run<2&&this.q.length){const u=this.q.shift(),i=new Image();this.run++;const done=()=>{this.run--;setTimeout(()=>this.go(),120)};i.onload=i.onerror=done;i.src=u}}};
+if(USE_ART){const later=()=>{BGQ.ok=1;
+  BGQ.add([...Object.values(ART.bg),...ART.obj.book,...ART.obj.plant,...ART.obj.cards,...ART.obj.bottle,...ART.obj.collar,ART.obj.table[0],'assets/fate_back.webp','assets/fate_blank.webp',ART.cat.sit,ART.cat.lie,ART.cat.walk]);
+  BGQ.add(['assets/map_life.webp','assets/town_map4.webp','assets/forest_door.webp',...[...new Set(Object.values(ROOMIMG))].map(k=>`assets/room_${k}.webp`)]);
+  BGQ.add(Object.values(ART.cat))};
+  if(document.readyState==='complete')setTimeout(later,1500);else addEventListener('load',()=>setTimeout(later,1500))}
 const TBL={x:109,y:157,w:170},CLR={x:111,b:158,w:37};
 function winRain(){const R=(a,b)=>a+Math.random()*(b-a);let st='',dr='';
   for(let i=0;i<38;i++){const x=R(46,146),y=R(40,150),l=R(5,13),w=R(.35,.8).toFixed(2);st+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x-l*.18).toFixed(1)}" y2="${(y+l).toFixed(1)}" stroke="#eef6ff" stroke-width="${w}" stroke-linecap="round" opacity="${R(.22,.6).toFixed(2)}" style="animation-duration:${R(.55,.95).toFixed(2)}s;animation-delay:${-R(0,1).toFixed(2)}s"/>`}
@@ -3134,8 +3141,8 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
     <svg class="tvbirds" viewBox="0 0 100 20"><g><path d="M0 5q2-2 4 0q2-2 4 0" /><path d="M7 1q1.5-1.5 3 0q1.5-1.5 3 0"/><path d="M-4 9q1.5-1.5 3 0q1.5-1.5 3 0"/></g></svg>
     ${S.rain?'<div class="tvrain"></div>':''}`;
   v.className=`on ${night?'night':eve?'eve':''} ${S.rain?'rain':''}`;
-  v.innerHTML=`<div class="tvback"><img src="assets/town_map4${night?'_night':eve?'_eve':''}.webp" alt=""></div>
-    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><img class="tvi eve" src="assets/town_map4_eve.webp" alt="" draggable="false"><img class="tvi night" src="assets/town_map4_night2.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
+  v.innerHTML=`<div class="tvback"><img src="assets/town_map4${night?'_night2':eve?'_eve':''}.webp" alt=""></div>
+    <div class="tvvp" id="tvvp"><div class="tvin" id="tvin"><img src="assets/town_map4.webp" alt="" draggable="false"><img class="tvi eve" data-src="assets/town_map4_eve.webp" alt="" draggable="false"><img class="tvi night" data-src="assets/town_map4_night2.webp" alt="" draggable="false"><div class="tvtint"></div>${fx}${ks.map(hit).join('')}<button class="tvhit" data-ts="plaza" style="left:40%;top:52%;width:22%;height:11%" aria-label="委託告示板"></button></div></div>
     <div class="tvlbls" id="tvlbls">${ks.map(k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k];
       return `<button class="tvlbl ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" data-k="${k}">${t.sn||t.n}${!o?`<small>籌備中・${townNeed(k)}</small>`:t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`}).join('')}</div>
     <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">${uiSm('map','🗺️','tvic')}</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">${uiSm('home','🏠','tvic')}</button></div>
@@ -3144,9 +3151,11 @@ function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN
   save();
   $('tvmap').onclick=()=>{townClose();openOut()};$('tvhome').onclick=()=>{townClose()};
   v.querySelectorAll('[data-ts]').forEach(b=>b.onclick=e=>{if(TV.moved)return;const k=b.dataset.ts;if(!townOpen(k)){toast(`${TOWN[k].n}還在籌備中（${townNeed(k)}）`);return}S.townSeen[k]=1;openShop(k)});
-  tvFit();tvBind();
-  clearInterval(TV.tm);TV.tm=setInterval(()=>{const v=$('townv');if(!v||!v.classList.contains('on')){clearInterval(TV.tm);return}v.classList.toggle('night',S.phase>=2);v.classList.toggle('eve',tvEve());v.classList.toggle('rain',!!S.rain)},4000);
+  tvFit();tvBind();tvLazy(v);
+  clearInterval(TV.tm);TV.tm=setInterval(()=>{const v=$('townv');if(!v||!v.classList.contains('on')){clearInterval(TV.tm);return}v.classList.toggle('night',S.phase>=2);v.classList.toggle('eve',tvEve());v.classList.toggle('rain',!!S.rain);tvLazy(v)},4000);
 }
+/* 晚上／黃昏的小鎮圖用到時才下載 */
+function tvLazy(v){v.querySelectorAll('img[data-src]').forEach(i=>{if(['eve','night'].some(c=>i.classList.contains(c)&&v.classList.contains(c))){i.src=i.dataset.src;i.removeAttribute('data-src')}})}
 const TOWNL={bakery:[37,30],seeds:[65,26.2],oak:[80,30],books:[18,38.6],paw:[89,41.6],moon:[24,68.6],post:[74,61.6],plaza:[50,47.5]};  /* 店名小字的位置（招牌旁邊） */
 const tvEve=()=>S.phase<2&&(S.t||0)>=600;  /* 16:00–18:00 黃昏 */
 function townClose(){const v=$('townv');if(v){v.className='';v.innerHTML=''}closeSheet()}
@@ -3743,6 +3752,8 @@ function openProfile(){
   $('rnb').onclick=()=>{const v=$('rn').value.trim();if(!v)return;S.name=v;save();render();toast('名字改好了');openProfile()};
 }
 /* 測試頁（claude.ai artifact）專用：跳到第一章各段落。正式網址（GitHub Pages / itch）不顯示。 */
+/* v0.66.80 把遊戲存在手機裡，第二次打開幾乎不用再下載（只在正式網址開，測試頁不開） */
+if('serviceWorker' in navigator&&/github\.io$|itch\.zone$|hwcdn\.net$/.test(location.hostname)){addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 const TESTHOST=!/github\.io$|itch\.io$|itch\.zone$|hwcdn\.net$/.test(location.hostname);
 const CH1JUMP=[
   ['① 準備第一次進森林','書、植物、2 位客人、命運牌都完成了',0],
