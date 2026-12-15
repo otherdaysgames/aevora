@@ -1647,9 +1647,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 /* 5F 降雨 */
 .sky5{background:linear-gradient(#b9cf92,#a3bd7c)}
 .skygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:2}
-.skygrid i{position:relative;border-radius:42% 46% 40% 48%/46% 40% 48% 42%;background:radial-gradient(ellipse at 38% 32%,#e2cfa6 0,#cfb486 45%,#b8976a 100%);box-shadow:inset 0 -2px 4px #8a6c4555,0 1px 2px #5a3f2c33;transition:background 1s}
+.skygrid i{position:relative;border-radius:42% 46% 40% 48%/46% 40% 48% 42%;background:radial-gradient(ellipse at 40% 35%,rgba(236,214,170,.42),rgba(205,170,120,.22) 70%);box-shadow:inset 0 0 0 1px rgba(255,240,210,.18);transition:background 1s}
 .skygrid i::before{content:'';position:absolute;inset:18%;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 12 l8 4 l3 -5 M22 30 l6 -3 l5 4 M18 18 l4 6' fill='none' stroke='%237a5c3a' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;transition:opacity 1s}
-.skygrid i.wet{background:radial-gradient(ellipse at 38% 30%,#9c8564 0,#7a6346 55%,#5e4a33 100%)}.skygrid i.wet::before{opacity:0}
+.skygrid i.wet{background:radial-gradient(ellipse at 38% 30%,rgba(70,48,28,.5),rgba(50,32,18,.62) 70%)}.skygrid i.wet::before{opacity:0}
 .skygrid i.wet::after{content:'';position:absolute;left:22%;top:18%;width:30%;height:14%;border-radius:50%;background:#ffffff40;filter:blur(1px)}
 .skygrid i .sp2{position:absolute;inset:26%;opacity:0;transform:translateY(20%) scale(.3);background:url(assets/garden_sprout.webp) center/contain no-repeat;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
 .skygrid i.sprout .sp2{opacity:1;transform:none}.skygrid i.grow .sp2{opacity:0}
@@ -1920,7 +1920,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.70.9'};
+const BUILD={devAllowed:true,ver:'v0.71.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6231,9 +6231,9 @@ function roomSky6(){
    地上的石頭散落一地；每組石頭都有一個「看得出形狀的位置」（V）。浮雲越靠近那個位置，石頭就越對齊，到了就拼成符號。
    視差：每顆石頭位置 = 原本的點 + (雲 − V) × 深度 d。三個符號＝入口石門上的印記（第 1 關人類版的翻牌）。 */
 const SKY1SYM=[
-  {n:'月之印',c:[96,128],v:[262,330],col:'#9fb3c8',pts:(()=>{const p=[];for(let i=0;i<9;i++){const a=(70+i*27.5)*Math.PI/180;p.push([Math.cos(a)*34,-Math.sin(a)*34])}for(let i=0;i<4;i++){const a=(110+i*46)*Math.PI/180;p.push([10+Math.cos(a)*24,-Math.sin(a)*24])}return p})()},
-  {n:'星之印',c:[262,138],v:[92,318],col:'#d9c27a',pts:(()=>{const p=[];for(let i=0;i<5;i++){const a=(-90+i*72)*Math.PI/180,b=(-54+i*72)*Math.PI/180;p.push([Math.cos(a)*38,Math.sin(a)*38],[Math.cos(b)*15,Math.sin(b)*15])}return p})()},
-  {n:'葉之印',c:[180,300],v:[184,96],col:'#9cc28a',pts:[[0,-40],[0,-26],[0,-12],[0,2],[0,16],[0,30],[-14,-26],[14,-26],[-22,-6],[22,-6],[-20,14],[20,14],[-8,32],[8,32]]}];
+  {n:'月之印',c:[90,146],v:[262,330],col:'#9fb3c8',pts:(()=>{const p=[];for(let i=0;i<9;i++){const a=(70+i*27.5)*Math.PI/180;p.push([Math.cos(a)*34,-Math.sin(a)*34])}for(let i=0;i<4;i++){const a=(110+i*46)*Math.PI/180;p.push([10+Math.cos(a)*24,-Math.sin(a)*24])}return p})()},
+  {n:'星之印',c:[269,167],v:[92,318],col:'#d9c27a',pts:(()=>{const p=[];for(let i=0;i<5;i++){const a=(-90+i*72)*Math.PI/180,b=(-54+i*72)*Math.PI/180;p.push([Math.cos(a)*38,Math.sin(a)*38],[Math.cos(b)*15,Math.sin(b)*15])}return p})()},
+  {n:'葉之印',c:[176,310],v:[184,96],col:'#9cc28a',pts:[[0,-40],[0,-26],[0,-12],[0,2],[0,16],[0,30],[-14,-26],[14,-26],[-22,-6],[22,-6],[-20,14],[20,14],[-8,32],[8,32]]}];
 /* v0.70.6 找到符號時連起來的線（點的順序） */
 const SKY1LN=[[[0,1,2,3,4,5,6,7,8,12,11,10,9,0]],[[0,1,2,3,4,5,6,7,8,9,0]],[[0,6,8,10,12,13,11,9,7,0],[0,1,2,3,4,5]]];
 /* v0.70.8 使用者：符文石已經畫過了 → 用 seal_art.webp 上排的符文石（0 葉、3 星；月＝水晶裡的月亮 4） */
@@ -6255,7 +6255,7 @@ function sky1Reveal(K){const d=K.add('skyreveal',`<div class="srdoor"></div><div
     const l=K.add('srfly',skyRune(i),x,y);requestAnimationFrame(()=>requestAnimationFrame(()=>K.pos(l,s.c[0],s.c[1])))});try{CS.sfx('glass')}catch(e){}[523.25,659.25,783.99,1046.5].forEach((f,j)=>groveNote(f,j*.3))},2600);
   K.later(()=>skySay(K,SKY1CAT[2]),3800)}
 function roomSky1(){
-  const K=skyStage({title:'森林的另一面',intro:'地上的石頭散落得亂七八糟。可是從天上看……也許不一樣。',bg:'',cls:'sky1',inner:SKY1BG+'<div class="skyfocus"></div><svg class="skylines" id="sky1ln" viewBox="0 0 360 432" preserveAspectRatio="none"><defs><radialGradient id="skyg"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs></svg>',me:58,
+  const K=skyStage({title:'森林的另一面',intro:'地上的石頭散落得亂七八糟。可是從天上看……也許不一樣。',bg:'',cls:'sky1',inner:SKY1BG+skyBgImg('sky1_forest_v1.webp')+'<div class="skyfocus"></div><svg class="skylines" id="sky1ln" viewBox="0 0 360 432" preserveAspectRatio="none"><defs><radialGradient id="skyg"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs></svg>',me:58,
     tip:'用手指<b>拖著自己</b>在森林上空飄。石頭會跟著你的位置移動，找找看從哪裡看過去，它們會排成一個形狀。'});
   const g={x:180,y:380,tx:180,ty:380,t:0,found:0,done:0,lock:0,miss:0};
   const SYM=SKY1SYM.map((s,si)=>({...s,ok:0,st:s.pts.map((q,i)=>{const d=(i%2?1:-1)*(.45+((i*37+si*11)%7)/12);return {q,d,el:K.add('skystone','',s.c[0]+q[0],s.c[1]+q[1])}})}));
@@ -6350,9 +6350,9 @@ const sk5Snd={n:null,start(){try{const st=MUSIC.set;if(st.sfx===false||st.mute||
   stop(){const n=this.n;if(!n)return;this.n=null;try{n.g.gain.linearRampToValueAtTime(0,n.a.currentTime+.3);n.src.stop(n.a.currentTime+.35)}catch(e){}}};
 function sk5Pop(){try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a=MUSIC.ctx();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(260,t+.12);g.gain.setValueAtTime(.22*(st.sfxVol??1),t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.18)}catch(e){}}
 function roomSky5(){
-  const N=5,X0=50,Y0=96,CS_=52,CAP=16,RAIN1=.5;
+  const N=5,X0=50,Y0=83,CS_=52,CAP=16,RAIN1=.5;
   const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)cells.push({r,c,want:SKY5PAT[r][c]==='#',x:X0+c*CS_+CS_/2,y:Y0+r*CS_+CS_/2,w:0,st:0});
-  const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="th"></b><b class="sp2"></b><b class="mu"></b></i>`).join('')}</div><svg class="sk5deco" viewBox="0 0 360 432" preserveAspectRatio="none">${SK5DECO}</svg><svg class="sk5line" id="sk5line" viewBox="0 0 360 432" preserveAspectRatio="none"></svg><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
+  const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="th"></b><b class="sp2"></b><b class="mu"></b></i>`).join('')}</div><svg class="sk5deco" viewBox="0 0 360 432" preserveAspectRatio="none">${SK5DECO}</svg>${skyBgImg('sky5_garden_v1.webp')}<svg class="sk5line" id="sk5line" viewBox="0 0 360 432" preserveAspectRatio="none"></svg><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
   const K=skyStage({title:'蘑菇們在等雨',intro:'從天上看，菇菇守門員的地盤像一座乾掉的小花園。守門員自己，在旁邊睡著了。',bg:'',cls:'sky5',inner,me:66,
     tip:'陽光太亮了。<b>拖著雲</b>飄過去，雲的影子底下看得到泥土裡淡淡的白色菌絲。',below:'<div class="row"><button class="btn skyrainbtn" id="skyrain" style="flex:1">按住：下雨</button></div>'});
   const g={x:180,y:330,tx:180,ty:330,water:CAP,hold:false,t:0,refill:0,waste:0,done:0,dropT:0,grow:0};
@@ -7022,7 +7022,8 @@ const GROVEC_IT=[{fx:.133,fy:.709,n:'橡實',k:'open',m:'尚未長大的願望',
 const GROVEC_IMG='assets/grove_cloud_v1.webp',GROVEC_IMG2='https://otherdaysgames.github.io/aevora/assets/grove_cloud_v1.webp';
 const gcSlotBg=q=>{const z=7.5;return `background-image:url(${GROVEC_IMG});background-size:${z*100}% ${z*100}%;background-position:${(q.fx*z-.5)/(z-1)*100}% ${(q.fy*z-.5)/(z-1)*100}%`};
 const gcPvBg=q=>{const D=.13;return `background-image:url(${GROVEC_IMG});background-size:${100/D}% ${100/D}%;background-position:${(q.fx-D/2)/(1-D)*100}% ${(q.fy-D/2)/(1-D)*100}%`};
-window.gcBgErr=e=>{if(e.dataset.f){e.remove();return}e.dataset.f=1;e.src=GROVEC_IMG2};
+window.gcBgErr=e=>{if(e.dataset.f){e.remove();return}e.dataset.f=1;e.src='https://otherdaysgames.github.io/aevora/'+e.getAttribute('src')};
+const skyBgImg=f=>`<img class="gcbg" src="assets/${f}" alt="" onerror="gcBgErr(this)">`;  /* v0.71 使用者畫的浮雲關卡背景 */
 const GROVEC_NOTE=[523.25,659.25,783.99];
 const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
   for(let i=0;i<95;i++){const x=rnd()*390-15,y=rnd()*470-20,R=16+rnd()*24,c=['#557f45','#64914f','#48703d','#6f9c56','#5a8648'][i%5];
