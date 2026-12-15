@@ -2405,8 +2405,9 @@ function say(who,text,hint){
   if(isCat&&catState()==='home')window.__sayCat=null;
   if(who==='白貓')who=catNm();text=catTx(text);if(isCat)text=text.replace(/Donut/g,catNm());
   /* v0.72.0 Donut 2.0：在小屋看得到 Donut 時，牠的話變成身邊的小泡泡；動作描述變成旁白 */
-  if(isCat&&!window.__sayFull&&dnBubOk()&&dnSpeak(text))return;
-  $('story').classList.remove('amb');
+  /* v0.72.2 使用者的全域規則：彈窗、小遊戲、劇情、結算、換場時，Donut 的日常話直接取消（不排隊）；故事台詞用 sayFull 不受影響 */
+  if(isCat&&!window.__sayFull&&!S.intro&&catState()==='home'&&!/<small|<br/.test(text.replace(/<span class="catmenu">[\s\S]*$/,''))){if(dnBlocked())return;if(dnBubOk()&&dnSpeak(text))return}
+  $('story').classList.remove('amb');if(window.__sayFull)try{dnBubHide()}catch(e){}
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text
   /* v0.64.5：選單開著時，首頁的對話框被蓋住，按了像沒反應 → 同時在畫面上方顯示 */
   if($('sheet').classList.contains('on')&&!window.__sayQuiet&&window.__inTap&&!$('cnin')&&!window.__sayCat&&!$('sheet').querySelector('.fatemorn')&&!$('cs')?.classList.contains('on')){const d=document.createElement('div');d.innerHTML=text;const plain=d.textContent.trim();if(plain)sayPop((who?who+'：':'')+plain)}}
@@ -8891,14 +8892,16 @@ function dnZone(o,z){const C=DCLOSE[z],lv=catLv(),A=o.querySelector('.dff.a'),B=
    說話 → Donut 身邊的小泡泡（dnSay，只在真的說話時出現）；動作描述 → 主畫面對話框的一行旁白（dnAmb）；點 Donut 的選單也放在旁白那一行，不跟泡泡同時擠在一起；
    故事台詞 → sayFull 才用大對話框。沒有美術的動作（舔毛、甩尾巴、耳朵動、拍牌、坐椅子…）先不觸發，不用文字假裝。 */
 function sayFull(who,t,h){window.__sayFull=1;try{say(who,t,h)}finally{window.__sayFull=0}}
+function dnBlocked(){try{return $('sheet').classList.contains('on')||$('sys').classList.contains('on')||$('cs')?.classList.contains('on')||(typeof CS!=='undefined'&&CS.live)||$('intro')?.classList.contains('on')||!!$('dnface')||!!S.run||!!document.querySelector('.celeb,.bigcard')}catch(e){return true}}
 function dnBubOk(){try{return USE_ART&&S&&!S.intro&&catState()==='home'&&!!$('catpic')&&!$('sheet').classList.contains('on')&&!(typeof CS!=='undefined'&&CS.live)&&!$('cs')?.classList.contains('on')&&!$('dnface')}catch(e){return false}}
 function dnBubPos(){const {a,r}=dnApp(),e=$('dnx');if(DN.at&&e&&e.style.display==='block'){const b=e.getBoundingClientRect();return [b.left+b.width/2-r.left,b.top-r.top+a.scrollTop+b.height*.08]}
   const c=$('catpic');if(!c)return null;const b=c.getBoundingClientRect();if(!b.width)return null;return [b.left+b.width/2-r.left,b.top-r.top+a.scrollTop+b.height*.08]}
 function dnBubHide(){const e=$('dnbub');if(e&&e.classList.contains('on')){e.classList.add('out');clearTimeout(dnSay.t);dnSay.t=setTimeout(()=>{e.className=''},400)}}
 /* 同一句短話 8 分鐘內不重複（長的提示句不算，免得玩家找不到提示） */
-const DNSAID={};
-function dnSay(t,o){o=o||{};if(!t)return false;const plain=t.replace(/<[^>]*>/g,''),key=plain.trim(),now=Date.now();
-  if(key.length<=16&&!o.force&&DNSAID[key]&&now-DNSAID[key]<48e4)return false;DNSAID[key]=now;
+/* v0.72.2 日常短話：共用冷卻 60 秒（DNCD，可調）；長的提示句（教學、還沒開放的功能）不受限制 */
+const DNSAID={},DNCD=60000;
+function dnSay(t,o){o=o||{};if(!t)return false;const plain=t.replace(/<[^>]*>/g,''),key=plain.trim(),now=Date.now(),daily=key.length<=16&&!o.force;
+  if(daily&&((DNSAID[key]&&now-DNSAID[key]<48e4)||now-(DN.said||0)<DNCD))return false;DNSAID[key]=now;if(daily)DN.said=now;
   const p=dnBubPos();if(!p)return false;let e=$('dnbub');if(!e){e=document.createElement('div');e.id='dnbub';$('app').appendChild(e)}
   clearTimeout(dnSay.t);e.innerHTML=`<span>${t}</span>`;e.className='on';
   const {r}=dnApp(),w=e.offsetWidth,h=e.offsetHeight,x=Math.max(6,Math.min(r.width-6-w,p[0]-w/2));
@@ -8910,7 +8913,9 @@ function dnSpeak(text){let menu='';const m=text.match(/<span class="catmenu">[\s
   const sp=[],nr=[],tag=[];text.replace(/「([^」]*)」|（([^）]*)）|([^「（]+)/g,(a,q,pp,o)=>{if(q!=null)sp.push(q);else if(pp!=null)(/親密度|\d+\s*\/\s*\d+/.test(pp)?tag:nr).push(pp);else if(o.trim())nr.push(o.trim());return a});
   const said=sp.length?dnSay(sp.join(' ')+(tag.length?`<small>${tag.join('・')}</small>`:'')):false;
   if(!said)dnBubHide();
-  dnAmb(nr.join(' '),(!said&&tag.length?` <small style="color:var(--gold)">${tag.join('・')}</small>`:'')+menu);return true}
+  /* 純動作描述不再寫成文字：有對應的圖就直接換姿勢，沒有就安靜 */
+  if(nr.length&&!(catFace.cur&&Date.now()<catFace.cur.u)){const a=nr.join('');const k=/懶腰/.test(a)?'bow':/哈欠/.test(a)?'laugh':/睡|縮成/.test(a)?'curl':/看/.test(a)?'sit_look':/呼嚕/.test(a)?'lie_smile':null;if(k)catFace(k,3000);if(/呼嚕/.test(a))dnPurr()}
+  if(menu||tag.length)dnAmb('',(!said&&tag.length?`<small style="color:var(--gold)">${tag.join('・')}</small> `:'')+menu);return true}
 function dnAmbTxt(){const t=S.t||0;if(S.rain)return pick(['雨滴輕輕敲著窗。','窗外下著雨，小屋裡很安靜。','雨聲沙沙的，像有人在外面翻書。']);
   if(t<90)return pick(['清晨的光從圓窗照進來。','天剛亮，窗外有鳥在叫。']);if(t<360)return pick(['早上的小屋很安靜。','風從窗縫吹進來，帶著青草的味道。']);
   if(t<660)return pick(['午後的陽光曬在地板上，暖暖的。','桌上的書頁被風吹動了一下。']);if(t<840)return pick(['傍晚了，窗外的天空變成橘色。','太陽慢慢落到樹林後面了。']);
@@ -8946,10 +8951,9 @@ function dnLine(sl){const lv=catLv(),L=[];
 function dnLife(){const sl=dnSlot(),lv=catLv(),now=Date.now();
   if(DN.zz&&now<DN.zz)return;                                  /* 睡著了：不吵醒 */
   if(Math.random()>.3+.065*lv)return;                          /* 允許什麼都不發生；越親密越常自己找事做 */
-  if(lv>=3&&Math.random()<(lv>=7?.06:.1)){const l=dnLine(sl);if(l&&dnSay(l))return}
   const W=DNLIFE[sl],ks=Object.keys(W).filter(k=>{const a=DNACT[k];return (a.lv||0)<=lv&&(!a.ok||a.ok())});if(!ks.length)return;
   let r=Math.random()*ks.reduce((n,k)=>n+W[k],0),k=ks[0];for(const x of ks){r-=W[x];if(r<=0){k=x;break}}
-  const a=DNACT[k];a.run();const n=a.n();if(n)dnAmb(n);DN.life=k}
+  const a=DNACT[k];a.run();DN.life=k}   /* v0.72.2 日常自主活動預設不說話、不寫旁白 */
 /* 看旅行紀念冊時，偶爾湊過來一起看（Lv5+，用探頭的美術） */
 function dnAlbum(){if(!dnOk()||catLv()<5||!ART.cat.peek_1)return;clearTimeout(dnAlbum.t);
   dnAlbum.t=setTimeout(()=>{const sh=$('sheet');if(!dnSheet()||$('dnpk')||!/紀念冊/.test(sh.textContent))return;if(Math.random()>(catLv()>=8?.4:.25))return;dnPeek(sh,{cls:'inbook',ms:8000})},4000+Math.random()*4000)}
@@ -8964,7 +8968,7 @@ function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(
   if(lv>=7&&idle>=(lv>=8?50:70)-hb*5&&cd('nap')&&!(DN.zz>now)){set('nap',420);return dnNapE()}
   if(lv>=7&&idle>=35&&cd('ask')&&!(DN.zz>now)&&Math.random()<(dhLv('pet')>=1?.5:.3)){set('ask',300);return dnAsk()}
   if(lv>=9&&idle>=25&&cd('peek')&&Math.random()<(lv>=10?.25:.15)){set('peek',300);return dnPeekBottom()}
-  if(dhLv('yarn')>=1&&idle>=30&&cd('yarn')&&!(DN.zz>now)&&Math.random()<.3){set('yarn',240);catFace('belly_ball2',6000);dnAmb(`${dnN()}抱著毛線球滾來滾去。`);return}
+  if(dhLv('yarn')>=1&&idle>=30&&cd('yarn')&&!(DN.zz>now)&&Math.random()<.3){set('yarn',240);catFace('belly_ball2',6000);return}
   if(window.__dnFail&&now-window.__dnFail<6e5){window.__dnFail=0;if(Math.random()<.6){catFace('sit_look',3000);dnSay('不是我弄的。');return}}
   if(idle>=12&&cd('life')){set('life',20+Math.random()*25);return dnLife()}}
 setInterval(()=>{try{dnTick();localStorage.setItem('aev_dnlast',Date.now())}catch(e){}},4000);
@@ -9297,7 +9301,7 @@ const TAPSTEP=[null,null,
   [['belly_ball2','（Donut 抱著毛線球，在地板上翻來翻去）']],
   [['sleep_ball2','（Donut 玩累了，抱著毛線球睡著了）']]];
 const PETSTEP=[null,
-  [['lie_smile','（Donut 瞇起眼睛，發出呼嚕聲）'],['lie_smile','「……再一下。」'],['loaf','「呼嚕……我才沒有呼嚕。」'],['lie_smile','（Donut 瞇著眼睛，享受地趴著）']],
+  [['lie_smile','（Donut 瞇起眼睛）'],['loaf','（Donut 瞇著眼睛趴著）'],['lie_smile','「……再一下。」'],['loaf','「呼嚕……我才沒有呼嚕。」']],
   [['belly','（Donut 瞇著眼睛，呼嚕聲變大了）'],['belly','「……左邊一點。」'],['lie_smile','（Donut 慢慢眨了眨眼）']],
   'trap',
   [['annoyed','「你今天很閒嗎？」'],['paw_up','「今天的份結束了。」'],['stretch','「再摸要收費。一條小魚乾。」'],['curl','（Donut 縮成一團，不給摸了）']]];
@@ -9344,7 +9348,7 @@ function catTap(){
 function catPet(){const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
   c.petN=(c.petN||0)+1;track('cat');save();const plus=bond?'（親密度 +1）':'';
   const st=PETSTEP[Math.min(c.petN,PETSTEP.length-1)];
-  try{AUD.cat(st==='trap'?'':'CAT_PURR')}catch(e){}
+  try{AUD.cat(st==='trap'?'':Math.random()<.12?'CAT_HMM':'CAT_PURR')}catch(e){}
   if(st==='trap'){catFace('belly_up',1800);say('白貓',`（${catNm()}翻過身，露出肚子）`);
     setTimeout(()=>{catFace('annoyed',2200);try{AUD.cat('CAT_HMM')}catch(e){}/* v0.67.33 呼嚕聲尾巴剪下來的「嗯」 */say('白貓',`「騙你的。」（啪！${catNm()}用肉球拍了你的手一下）`)},1700);return}
   let [fc,ln]=pick1(st);const lv=catLv();
