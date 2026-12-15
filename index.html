@@ -785,8 +785,9 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 #clbox .clpaper{position:absolute;left:29.2%;top:37.8%;width:69%;z-index:1;transition:transform 1s cubic-bezier(.25,.8,.3,1),opacity .5s;filter:drop-shadow(0 4px 8px #0002)}
 #clbox.s0 .clpaper,#clbox.s1 .clpaper{transform:translate(-14%,-24%) scale(.7) rotate(-6deg);opacity:0}
 #clbox.top .clpaper{z-index:3}
+/* v0.67.23 使用者：字再大一點 → 打開後信紙放大到幾乎整個寬度 */#clbox.s2 .clpaper{left:2%;top:24%;width:96%}
 #clbox .clpaper img{width:100%;height:auto;display:block}
-.cltxt{position:absolute;left:21%;top:19%;width:61%;height:58%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.7;letter-spacing:.03em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
+.cltxt{position:absolute;left:14%;top:17%;width:72%;height:64%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.7;letter-spacing:.03em;transform:rotate(3.4deg);transform-origin:0 0;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
 #clbox.done .cltxt{opacity:1}
 .clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;line-height:1.4}
 .cltap{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:var(--soft);font-size:13px;margin:0;transition:opacity .3s}
@@ -1555,7 +1556,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.22'};
+const BUILD={devAllowed:true,ver:'v0.67.23'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1843,10 +1844,10 @@ function openCatLetter(){if(!tvAway())return openTravel();
   <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
   <small class="zmtip">點信紙可以放大</small><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
   /* v0.67.15 使用者：信上的字太小 → 信紙圖片還沒載入時高度是 0，縮字迴圈會一路縮到很小；圖片先給尺寸、載入後重算、最小不低於 6 成 */
-  const box=$('clbox'),fit=()=>{if(!box)return;let f=box.clientWidth*0.052;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.6;let n=0;while(n++<30&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
+  const box=$('clbox'),fit=()=>{if(!box)return;const pw=(box.querySelector('.clpaper')||box).clientWidth;let f=pw*0.072;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.6;let n=0;while(n++<30&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
   let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
     box.classList.add('s1');try{CS.sfx('page')}catch(e){}
-    setTimeout(()=>{box.classList.remove('s0','s1');box.classList.add('s2')},650);
+    setTimeout(()=>{box.classList.remove('s0','s1');box.classList.add('s2');setTimeout(fit,30);setTimeout(fit,400)},650);
     setTimeout(()=>box.classList.add('top'),1100);
     setTimeout(()=>{box.classList.add('done');const c=$('clcap');if(c)c.classList.add('on')},1500)};
   if(first){box.onclick=open;setTimeout(open,1800)}else{letterKeep();box.classList.add('top')}
