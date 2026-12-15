@@ -1642,7 +1642,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skycat.real{transform:translate(-50%,-108%) scale(1.12);filter:drop-shadow(0 0 8px #fff6b0)}
 .skyshadow{width:62px;height:18px;margin-top:-4px;border-radius:50%;background:radial-gradient(ellipse,#1d1c2cf2,#1d1c2c00 72%);transform:translate(-50%,-50%);opacity:0;transform-origin:50% 50%}
 .skyveil{inset:0;z-index:300;pointer-events:none}
-.sky2::after{content:'';position:absolute;inset:0;z-index:600;pointer-events:none;background:radial-gradient(ellipse 72% 62% at 50% 60%,rgba(232,238,242,0) 55%,rgba(232,238,242,.75) 100%)}
+.sky2::after{content:'';position:absolute;inset:0;z-index:600;pointer-events:none;background:url(assets/fx_cloud_v1.webp) -34% -9%/58% auto no-repeat,url(assets/fx_cloud2_v1.webp) 128% -5%/60% auto no-repeat,url(assets/fx_cloud2_v1.webp) -52% 113%/50% auto no-repeat,url(assets/fx_cloud_v1.webp) 152% 113%/44% auto no-repeat,radial-gradient(ellipse 72% 62% at 50% 60%,rgba(232,238,242,0) 60%,rgba(232,238,242,.5) 100%)}
 .skybeam{top:0;bottom:0;width:120px;margin-left:-60px;z-index:499;pointer-events:none;background:linear-gradient(90deg,#fff2c000,#fff2c055 40%,#fff2c055 60%,#fff2c000)}
 /* 5F 降雨 */
 .sky5{background:linear-gradient(#b9cf92,#a3bd7c)}
@@ -1739,7 +1739,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes gcfly{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(-30%,-420%) rotate(40deg);opacity:0}}
 .gcfog{filter:drop-shadow(0 4px 5px rgba(90,100,130,.28));transition:opacity 2.2s ease}
 .gcfog.gone{opacity:0}
-.gcpuff{width:46px;height:30px;border-radius:50%;background:radial-gradient(#fff,#fff0 70%);transform:translate(-50%,-50%);z-index:25;pointer-events:none;animation:gcpuff .9s ease-out forwards}
+.gcpuff{width:54px;height:40px;background:url(assets/fx_cloud2_v1.webp) center/contain no-repeat,radial-gradient(#fff,#fff0 70%);transform:translate(-50%,-50%);z-index:25;pointer-events:none;animation:gcpuff .9s ease-out forwards}
 @keyframes gcpuff{to{transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py))) scale(1.6);opacity:0}}
 .gcbeam{width:22%;height:70%;transform:translate(-50%,-100%);margin-top:4%;z-index:22;pointer-events:none;background:linear-gradient(180deg,#fff6c000,#fff6c0aa 70%,#fff6c000);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);animation:gcbeam 1.6s ease-out;transition:opacity 1.2s}
 .gcbeam.out{opacity:0}
@@ -1926,7 +1926,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.71.3'};
+const BUILD={devAllowed:true,ver:'v0.71.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7029,6 +7029,7 @@ const GROVEC_IMG='assets/grove_cloud_v1.webp',GROVEC_IMG2='https://otherdaysgame
 const gcSlotBg=q=>{const z=7.5;return `background-image:url(${GROVEC_IMG});background-size:${z*100}% ${z*100}%;background-position:${(q.fx*z-.5)/(z-1)*100}% ${(q.fy*z-.5)/(z-1)*100}%`};
 const gcPvBg=q=>{const D=.13;return `background-image:url(${GROVEC_IMG});background-size:${100/D}% ${100/D}%;background-position:${(q.fx-D/2)/(1-D)*100}% ${(q.fy-D/2)/(1-D)*100}%`};
 window.gcBgErr=e=>{if(e.dataset.f){e.remove();return}e.dataset.f=1;e.src='https://otherdaysgames.github.io/aevora/'+e.getAttribute('src')};
+const FXCL=['fx_cloud_v1.webp','fx_cloud2_v1.webp'].map(f=>{const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f;return im});
 const skyBgImg=f=>`<img class="gcbg" src="assets/${f}" alt="" onerror="gcBgErr(this)">`;  /* v0.71 使用者畫的浮雲關卡背景 */
 const GROVEC_NOTE=[523.25,659.25,783.99];
 const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
@@ -7045,21 +7046,25 @@ function groveCloud(d,firstCards){
   if(window.MUSIC){MUSIC.fmod='grovec';setTimeout(()=>MUSIC.pick(),60)}
   const r=S.run;r.c10=r.c10||[];
   const K=skyStage({title:'雲端下的林地',intro:'撥開雲霧，從天空尋找 <b>3 個發光的東西</b>。',bg:'',cls:'skyc10',me:54,
-    inner:GROVEC_BG+`<img class="gcbg" src="${GROVEC_IMG}" alt="" onerror="gcBgErr(this)">`+GROVEC_IT.map((q,i)=>`<div class="gcit ${d.got.includes(i+1)?'got':''}" id="gcit${i}" style="left:${q.fx*100}%;top:${q.fy*100}%"></div><div class="gcpv k${i} ${d.got.includes(i+1)?'gone':''}" id="gcpv${i}" style="left:${q.fx*100}%;top:${q.fy*100}%;${gcPvBg(q)}"></div>`).join('')+'<canvas class="gcfog" id="gcfog" width="180" height="216"></canvas>'+(d.got.length?'':`<div class="gchint" id="gchint">${USE_ART?'<img src="assets/ui_hand.webp" alt="">':'👆'}<span>滑動畫面，撥開雲霧吧！</span></div>`),
+    inner:GROVEC_BG+`<img class="gcbg" src="${GROVEC_IMG}" alt="" onerror="gcBgErr(this)">`+GROVEC_IT.map((q,i)=>`<div class="gcit ${d.got.includes(i+1)?'got':''}" id="gcit${i}" style="left:${q.fx*100}%;top:${q.fy*100}%"></div><div class="gcpv k${i} ${d.got.includes(i+1)?'gone':''}" id="gcpv${i}" style="left:${q.fx*100}%;top:${q.fy*100}%;${gcPvBg(q)}"></div>`).join('')+'<canvas class="gcfog" id="gcfog" width="360" height="432"></canvas>'+(d.got.length?'':`<div class="gchint" id="gchint">${USE_ART?'<img src="assets/ui_hand.webp" alt="">':'👆'}<span>滑動畫面，撥開雲霧吧！</span></div>`),
     below:`<div class="gctray">${GROVEC_IT.map((q,i)=>`<button class="gcslot ${d.got.includes(i+1)?'got':''}" id="gcsl${i}"><i style="${gcSlotBg(q)}"></i><span>${d.got.includes(i+1)?q.m:q.n}</span></button>`).join('')}</div>`,
     tip:'雲團底下藏著森林。陽光照到的地方，也許會有東西在發光。'});
-  const cv=$('gcfog'),cx=cv.getContext('2d'),W=180,H=216,sc=W/SKY_W;
+  const cv=$('gcfog'),cx=cv.getContext('2d'),W=360,H=432,sc=W/SKY_W;
   /* 雲團：每樣東西上面一定蓋一團，其他隨機補到大約 6 成 */
   {let rs=0x2c9+S.day;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
     const C=GROVEC_IT.map(q=>({x:q.x+(rnd()-.5)*30,y:q.y+(rnd()-.5)*30,R:58+rnd()*18}));
     for(let i=0;i<9;i++)C.push({x:rnd()*360,y:rnd()*432,R:40+rnd()*42});
     const blob=(x,y,R,a)=>{const g=cx.createRadialGradient(x,y,R*.15,x,y,R);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.45,`rgba(248,248,252,${a*.75})`);g.addColorStop(1,'rgba(240,242,248,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R,0,7);cx.fill()};
-    C.forEach(c=>{for(let j=0;j<7;j++){const a=rnd()*6.3,dd=rnd()*c.R*.55;blob((c.x+Math.cos(a)*dd)*sc,(c.y+Math.sin(a)*dd*.8)*sc,c.R*(.5+rnd()*.4)*sc,.85)}})}
+    const art=FXCL.every(im=>im.complete&&im.naturalWidth);
+    if(art){/* v0.71.4 使用者畫的雲團（兩種，隨機翻轉、大小） */
+      C.forEach((c,ci)=>{for(let j=0;j<2;j++){const im=FXCL[(ci+j)%2],a=rnd()*6.3,dd=rnd()*c.R*.35,w=c.R*(2.1+rnd()*.7)*sc,h=w*im.naturalHeight/im.naturalWidth;
+        cx.save();cx.translate((c.x+Math.cos(a)*dd)*sc,(c.y+Math.sin(a)*dd*.8)*sc);if(rnd()<.5)cx.scale(-1,1);cx.rotate((rnd()-.5)*.3);cx.globalAlpha=.94;cx.drawImage(im,-w/2,-h/2,w,h);cx.restore()}})}
+    else C.forEach(c=>{for(let j=0;j<7;j++){const a=rnd()*6.3,dd=rnd()*c.R*.55;blob((c.x+Math.cos(a)*dd)*sc,(c.y+Math.sin(a)*dd*.8)*sc,c.R*(.5+rnd()*.4)*sc,.85)}})}
   const g={t:0,done:0,me:{x:182,y:214},tg:{x:182,y:214},rev:[0,0,0],lit:[0,0,0],wind:[0,0,0]};
   const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img src="assets/form_cloud.webp" alt="">':'☁'} 已找到 <b>${d.got.length}</b>/3`};hud();
   K.pos(K.me,g.me.x,g.me.y);
-  const clear=(x,y)=>{x*=sc;y*=sc;cx.save();cx.globalCompositeOperation='destination-out';const R=26,gr=cx.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(x-R,y-R,R*2,R*2);cx.restore()};
-  const fogAt=(x,y)=>{const p=cx.getImageData(Math.max(0,(x*sc|0)-6),Math.max(0,(y*sc|0)-6),12,12).data;let s=0;for(let i=3;i<p.length;i+=4)s+=p[i];return s/(p.length/4)/255};
+  const clear=(x,y)=>{x*=sc;y*=sc;cx.save();cx.globalCompositeOperation='destination-out';const R=52*sc,gr=cx.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(x-R,y-R,R*2,R*2);cx.restore()};
+  const fogAt=(x,y)=>{const p=cx.getImageData(Math.max(0,(x*sc|0)-(12*sc|0)),Math.max(0,(y*sc|0)-(12*sc|0)),24*sc|0,24*sc|0).data;let s=0;for(let i=3;i<p.length;i+=4)s+=p[i];return s/(p.length/4)/255};
   const puff=(x,y,dx,dy)=>{if(fogAt(x,y)<.15)return;const L=Math.hypot(dx,dy)||1;[1,-1].forEach(sd=>{const e=K.add('gcpuff','',x,y);e.style.setProperty('--px',(-dy/L*sd*46)+'px');e.style.setProperty('--py',(dx/L*sd*46)+'px');setTimeout(()=>e.remove(),950)})};
   const light=i=>{if(g.lit[i])return;g.lit[i]=1;$('gcit'+i).classList.add('lit');$('gcpv'+i).classList.add('show')};
   let last=null,moved=0,acc=0;
