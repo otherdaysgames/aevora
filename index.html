@@ -1573,7 +1573,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.41'};
+const BUILD={devAllowed:true,ver:'v0.67.42'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4885,10 +4885,11 @@ function floorIntro(){if(window.MUSIC){/* v0.67.38 使用者：一走到第 10 �
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
-function runMod(mod,p){rulesGate(mod==='seal'&&S.run&&!S.run.enc?sealRule():mod,()=>runMod0(mod,p),!!(S.run&&!S.run.enc))}  // 地下城：每次開始前都先看一眼規則卡（使用者 15:15）
+function runMod(mod,p){/* v0.67.42 規則卡出現時就換成這一關的音樂 */if(S.run&&!S.run.enc&&window.MUSIC&&MUSIC.fmod!==mod){MUSIC.fmod=mod;setTimeout(()=>MUSIC.pick(),60)}rulesGate(mod==='seal'&&S.run&&!S.run.enc?sealRule():mod,()=>runMod0(mod,p),!!(S.run&&!S.run.enc))}  // 地下城：每次開始前都先看一眼規則卡（使用者 15:15）
 function runMod0(mod,p){const RF={match:roomMatch,spot:roomSpot,potion:roomPotion,seal:roomSeal,river:roomRiver,simon:roomSimon,creature:roomCreature,choice:roomChoice,rush:roomRush,chest:roomChest,bj:roomBJ,tof:roomTOF,mind:roomMind,spore:roomSpore,frog:roomFrog,secret:roomSecret}[mod];
   if(!runMod0.ok){const sc=S.run&&!S.run.enc?FMUS[mod]||'forest':'walk';return assetGate(assetsOf([RF],['.'+mod]).concat(catArtOf([RF])),musFor(sc),()=>{runMod0.ok=1;try{runMod0(mod,p)}finally{runMod0.ok=0}})}
   p=p||{};const r=S.run;if(r&&!r.enc&&window.MUSIC){MUSIC.fmod=mod;setTimeout(()=>MUSIC.pick(),60)}
+  /* v0.67.42 使用者：散步地圖裡的森林玩法（蘑菇大暴走等）用跟森林裡同一首，不用 Donut 主題曲 */if(r&&r.enc&&window.MUSIC&&FMUS[mod]){MUSIC.hint=FMUS[mod];setTimeout(()=>MUSIC.pick(),60)}
   if(r&&!r.enc){p=chParams(mod,p);const d=r.data;if(d){d.busy=false;if(d.up&&d.up.length>=2)d.up=[]}}
   if(mod==='match')roomMatch(p.pairs,p.title,p);
   else if(mod==='spot')roomSpot(p);
@@ -6705,7 +6706,7 @@ function openEnc(){
 function walkHit(a){const pad=WALK.hitPad||14;let x0=Math.min(a.x-a.w/2,a.lx-40)-pad,x1=Math.max(a.x+a.w/2,a.lx+40)+pad,y0=a.y-a.h/2-pad,y1=Math.max(a.y+a.h/2,a.ly+12)+pad*.6;
   if(a.hy0!=null)y0=Math.max(y0,a.hy0);if(a.hy1!=null)y1=Math.min(y1,a.hy1);return {x0:Math.max(0,x0),x1:Math.min(WALK.W,x1),y0:Math.max(0,y0),y1:Math.min(WALK.H,y1)}}
 function encIntro(k){
-  const e=ENC[k];
+  const e=ENC[k];if(!e.game&&e.mod&&FMUS[e.mod]&&window.MUSIC){MUSIC.hint=FMUS[e.mod];setTimeout(()=>MUSIC.pick(),80)}
   openSheet(`<div class="enter"><div class="encart${USE_ART&&e.game?' bgart':''}" style="background:${USE_ART&&e.game?`url(assets/bg_cg_${e.game}.webp) center ${e.game==='fly'?'70%':e.game==='roof'?'25%':'50%'}/cover`:TRAVEL.home.bg}"><span>${encIc(e)}</span>${USE_ART?`<img src="${ART.cat[e.game?'crouch':'playful']}" alt="">`:''}</div><p class="dh" style="margin-top:12px">CAT ENCOUNTER</p><h2 style="margin:0">${e.n}</h2></div>
   <div class="bosstalk"><span>${SPK("cat")}</span><p>${e.say}</p></div><p class="sub">${e.game?'沒有失敗，只有收穫。玩完一定會帶點什麼回來。<br>✦ 玩得好的話，Donut 也許會帶回一點小驚喜。':'沒有失敗的懲罰。一顆星也會有獎勵。'}</p>
   <div class="row"><button class="btn" id="encgo">開始</button><button class="btn ghost" id="encback">回散步地圖</button></div>`);
