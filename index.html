@@ -4783,6 +4783,18 @@ function beginRun(formKey,start){
 }
 const nextDoors=floorIntro;
 function drawRun(){if(!S.run)return;if(S.run.enc){S.run.data=null;const e=ENC[S.run.enc];if(e.game)runCatGame(S.run.enc);else runMod(e.mod,e.p);return}if(S.run.room)playFloor();else floorIntro()}
+/* v0.70.5 使用者：冒險途中可以直接選關（通過的關卡、和下一個還沒過的關），不用一關一關往下走。
+   換關不另外扣冒險力；只有第一次走到的新樓層，照原本規則在門口扣。變身狀態保留。 */
+function runPick(back){const r=S.run;if(!r||r.enc)return;dgInit();const best=towerBest(),dk=r.diff||'normal',D=dgRec(dk);
+  const ok=f=>D.clr[f]||f<=best+1;
+  const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1,cls=D.clr[f]?'done':ok(f)?'here':'lock',st=starsOfFloor(f,dk),ri=roomIc(curDef(f).mod,32)||(curDef(f).sky&&USE_ART?'<img src="assets/form_cloud.webp" width="30" alt="">':'');
+    return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===r.floor?'sel':''}" data-pf="${f}" ${ok(f)?'':'disabled'}>${ri}${ri?`<b class="tfn">${f}</b>`:f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
+  openSheet(`<div class="tower"><div class="dh">THE WHISPERING WOODS</div><h2>選擇關卡</h2><p class="sub">通過的關卡可以直接去，不用從頭走。換關不扣冒險力${r.form?'，變身狀態也會保留':''}。</p><div class="tgrid">${tiles}</div></div>
+  <div class="row" style="margin-top:8px">${back?'<button class="btn ghost" id="pfb">返回</button>':''}<button class="btn ghost" id="pfh">回家休息</button></div>`);
+  $('panel').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const f=+b.dataset.pf;if(!ok(f))return;RULESNOW=null;r.floor=f;r.room=null;r.data=null;r.boss=null;r.chal=null;if(r.pick)delete r.pick[f];save();floorIntro()});
+  const bb=$('pfb');if(bb)bb.onclick=back;$('pfh').onclick=leaveTower}
+const pickBtn='<button class="btn ghost" id="pfo">選擇關卡</button>';
+const pickBind=back=>{const b=$('pfo');if(b)b.onclick=()=>runPick(back)};
 function leaveTower(){RULESNOW=null;
   const r=S.run;if(!r)return;S.run=null;save();
   if(r.enc){closeSheet();render();return}
@@ -5368,13 +5380,13 @@ function roomDone(html,reward){RULESNOW=null;
   const sk=r.form==='catform'?secAfter(f):r.form==='cloudform'&&f===CLOUDSEC2.seam.f?'seam':'';
   const secB=sk&&!(r.sec||{})[sk]?`<button class="btn secbtn ${r.form==='cloudform'?'cloud':''}" id="sec">${r.form==='cloudform'?'☁ '+CLOUDSEC2[sk].tease:'🐾 '+CATSEC[sk].tease}</button>`:'';
   if(qe){openSheet(`<div class="c10end"><div class="dh">低語森林・浮雲篇</div><h2>天空記得</h2>${qe.first?'<p class="c10gem">✧ 一段自然的記憶已被尋回 ✧</p><p class="c10poem">有些事情，大地忘記了。<br>但天空一直記得。</p>':''}<p class="sub">低語森林・浮雲篇已完成</p></div>${html}${lootHtml(reward)}${bonus}
-    <div class="resbtns"><div class="row"><button class="btn" id="home">帶著記憶回家</button><button class="btn ghost" id="again">再來一次</button></div></div>`);
+    <div class="resbtns"><div class="row"><button class="btn" id="home">帶著記憶回家</button><button class="btn ghost" id="again">再來一次</button>${pickBtn}</div></div>`);pickBind();
     $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};$('home').onclick=leaveTower;return}
   openSheet(`<h2>第 ${f} 關・過關！</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!floorFree(r.floor)&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>
-  <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row" style="margin-top:${secB?6:0}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再挑戰一次</button><button class="btn ghost" id="home">回家休息</button></div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
+  <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row" style="margin-top:${secB?6:0}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再挑戰一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
   const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
   $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
-  $('home').onclick=leaveTower;
+  $('home').onclick=leaveTower;pickBind();
 }
 /* ===== 劇情演出系統 Cutscene Engine（2026-12-12，使用者規格）=====
    CS.play(steps,{onEnd,skip}) 依序執行 steps。每個 step 是一個物件，常用欄位：
@@ -6132,7 +6144,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
   openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}
-  <div class="row" style="margin-top:14px"><button class="btn" id="go">前往第 ${r.floor} 關</button><button class="btn ghost" id="again">再玩一次</button><button class="btn ghost" id="home">回家休息</button></div>`);
+  <div class="row" style="margin-top:14px"><button class="btn" id="go">前往第 ${r.floor} 關</button><button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   $('go').onclick=floorIntro;$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
 }
