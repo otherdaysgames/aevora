@@ -1658,7 +1658,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.68.3'};
+const BUILD={devAllowed:true,ver:'v0.68.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3960,7 +3960,7 @@ const MUSIC={
     pizz:{n:'撥弦小品',bpm:100,beats:8,prog:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],scale:[0,2,3,5,7,9,10],root:62,mel:'pizz',dens:.55,oct:[69,86],pad:0,bass:'pluck',hold:1,bounce:1,swing:.1},
     kalimba:{n:'拇指琴午後',bpm:88,beats:8,prog:[[53,57,60],[55,58,62],[50,53,57],[48,52,55]],scale:[0,2,4,7,9],root:65,mel:'kal',dens:.42,oct:[72,89],pad:0,bass:'soft',hold:1,arp:1,swing:.12},
   },
-  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],forest_brew:['森林・魔藥推理','swing'],forest_mush:['森林・蘑菇與青蛙的關卡','march'],forest_kaku1:['森林・第一次遇見角角菇獸','pizz'],forest_kaku:['森林・餵角角菇獸','pizz'],forest_frog:['森林・青蛙的水晶之戰','march'],shop_general:['小鎮・一般商店（預留）','swing'],shop_bakery:['小鎮・麵包店','swing'],shop_paw:['小鎮・肉球雜貨鋪','swing'],shop_post:['小鎮・風信郵局','swing'],shop_seeds:['小鎮・種子屋','swing'],shop_furn:['小鎮・橡木工坊','swing'],shop_myst:['小鎮・月影奇物店','swing'],shop_potion:['異世界魔藥鋪（預留）','swing'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
+  scenes:{title:['進入遊戲・開場','theme'],day:['小屋・白天','day'],night:['小屋・夜晚','night'],rain:['小屋・雨天','rain'],lab:['實驗桌','bubble'],garden:['花園','garden'],out:['出門・地圖','march'],town:['晨霧小鎮','town'],shop:['小鎮的店裡','swing'],forest:['低語森林','forest'],forest_cute:['森林・可愛的動物','pizz'],forest_seal:['森林・封印的房間','forest'],forest_donut:['森林・Donut 出現','forest'],forest_fast:['森林・反應與對戰','march'],forest_boss:['森林・長老的試煉','story'],forest_brew:['森林・魔藥推理','swing'],forest_mush:['森林・蘑菇與青蛙的關卡','march'],forest_kaku1:['森林・第一次遇見角角菇獸','pizz'],forest_kaku:['森林・餵角角菇獸','pizz'],forest_frog:['森林・青蛙的水晶之戰','march'],forest_cloud:['森林・變成小雲','pizz'],shop_general:['小鎮・一般商店（預留）','swing'],shop_bakery:['小鎮・麵包店','swing'],shop_paw:['小鎮・肉球雜貨鋪','swing'],shop_post:['小鎮・風信郵局','swing'],shop_seeds:['小鎮・種子屋','swing'],shop_furn:['小鎮・橡木工坊','swing'],shop_myst:['小鎮・月影奇物店','swing'],shop_potion:['異世界魔藥鋪（預留）','swing'],walk:['白貓散步區','stroll'],catgame:['Donut 的小遊戲','stroll'],travel:['Donut 的旅行','travel'],story:['開場與劇情','story']},
   hint:null,preview:null,
   styleOf(sc){const p=(this.set.pick||{})[sc];return this.themes[p]?p:(this.scenes[sc]||this.scenes.day)[1]},
   cur:null,want:null,bus:null,step:0,bar:0,next:0,last:null,
@@ -3984,7 +3984,7 @@ const MUSIC={
   /* v0.67.14 開場：進屋後到教學結束都維持「醒來的地方」，第一次離開小屋（花園、出門…）後回來才換小屋音樂 */
   sceneNow(){const s=this.sceneRaw();if(this.hold){if(s==='story')return s;if(['title','day','night','rain','read','lab','shop'].includes(s))return 'title';this.hold=0}return s},
   sceneRaw(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');if(this.entry&&(open||S.run||(typeof townIsOpen==='function'&&townIsOpen())))this.entry=false;
-    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk')){const m=this.fmod;return FMUS[m]||'forest'}if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
+    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk')){const m=this.fmod,sc=FMUS[m]||'forest';/* v0.68.4 使用者：變成小雲之後換雲的歌（走廊、關卡開場、變身畫面、飄的小遊戲；各關卡自己的音樂不變） */return S.run.form==='cloudform'&&sc==='forest'?'forest_cloud':sc}if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
   themeNow(){return this.preview||this.styleOf(this.sceneNow())},
   stopSynth(){if(!this.ac)return;const t=this.ac.currentTime;if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}this.bus=null;this.cur=null},
@@ -4077,6 +4077,7 @@ const AUD={
     HILI_0067:{g:0.427,src:'audio/bgm_hili_0067_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'やっちゃた！ 0067 — HiLi-ひぃ-（こんとどぅふぇ）（肉球雜貨鋪）'},
     HILI_0014:{g:1.3,src:'audio/bgm_hili_0014_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'風の道 0014 — HiLi-ひぃ-（こんとどぅふぇ）（風信郵局）'},
     HILI_0176:{g:0.359,src:'audio/bgm_hili_0176_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'contedefees 0176 — HiLi-ひぃ-（こんとどぅふぇ）（4F 青蛙的水晶之戰）'},
+    HILI_0073:{g:0.302,src:'audio/bgm_hili_0073_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'シルフの森 0073 — HiLi-ひぃ-（こんとどぅふぇ）（浮雲形態）'},
     HILI_0080:{g:0.37,src:'audio/bgm_hili_0080_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'前往妖精居住的地方 0080 — HiLi-ひぃ-（こんとどぅふぇ）（M2，暫時保留給之後的小遊戲）'},
     /* v0.67.46 使用者：角角菇獸／蘑菇音樂（M3 蘑菇的秘密聚會＝蘑菇小遊戲；M4 森林裡的小傢伙＝第一次遇見角角菇獸；M5 今天吃什麼？＝餵角角菇獸）。使用者原創（Other Days），檔案尾端的安靜剪到 0.4 秒 */
     MUSH_M3:{g:0.2,src:'audio/bgm_mush_m3_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'M3 蘑菇的秘密聚會'},
@@ -4104,9 +4105,9 @@ const AUD={
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
-  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',forest_brew:'shop',forest_mush:'fmush',forest_kaku1:'fkaku1',forest_kaku:'fkaku',forest_frog:'ffrog',shop_general:'sgen',shop_bakery:'sbake',shop_paw:'spaw',shop_post:'spost',shop_seeds:'sseed',shop_furn:'sfurn',shop_myst:'smyst',shop_potion:'spot',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
+  scene:{title:'title',day:'home',night:'home',rain:'home',garden:'garden',lab:'shop',shop:'shop',forest:'forest',forest_cute:'fcute',forest_seal:'fseal',forest_donut:'fdonut',forest_fast:'ffast',forest_boss:'fboss',forest_brew:'shop',forest_mush:'fmush',forest_kaku1:'fkaku1',forest_kaku:'fkaku',forest_frog:'ffrog',forest_cloud:'fcloud',shop_general:'sgen',shop_bakery:'sbake',shop_paw:'spaw',shop_post:'spost',shop_seeds:'sseed',shop_furn:'sfurn',shop_myst:'smyst',shop_potion:'spot',read:'read',travel:'travel',travelback:'travelback',town:null,out:'title',walk:'walk',catgame:'fdonut',story:null},
   pools:{
-    title:()=>'CH01_01',fboss:()=>'HILI_0083',fmush:()=>AUD.has('MUSH_M3')?'MUSH_M3':'HILI_0083',fkaku1:()=>AUD.has('KAKU_M4')?'KAKU_M4':AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',sgen:()=>'HILI_0083',sbake:()=>'HILI_0114',spaw:()=>'HILI_0067',spost:()=>'HILI_0014',sseed:()=>'HILI_0080',sfurn:()=>'LIFE_WARM',smyst:()=>'KAKU_M4',spot:()=>'MUSH_M3',ffrog:()=>'HILI_0176',fkaku:()=>AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
+    title:()=>'CH01_01',fboss:()=>'HILI_0083',fmush:()=>AUD.has('MUSH_M3')?'MUSH_M3':'HILI_0083',fkaku1:()=>AUD.has('KAKU_M4')?'KAKU_M4':AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',sgen:()=>'HILI_0083',sbake:()=>'HILI_0114',spaw:()=>'HILI_0067',spost:()=>'HILI_0014',sseed:()=>'HILI_0080',sfurn:()=>'LIFE_WARM',smyst:()=>'KAKU_M4',spot:()=>'MUSH_M3',ffrog:()=>'HILI_0176',fcloud:()=>'HILI_0073',fkaku:()=>AUD.has('KAKU_M5')?'KAKU_M5':'HILI_0080',ffast:()=>'HILI_0102',fcute:()=>'HILI_0080',fseal:()=>'SEAL_ECHOES',/* 使用者規則：Donut 出現的畫面＝Donut 主題曲「白色小腳印 俏皮版」 */fdonut:()=>'DONUT_THEME',/* v0.67.21 使用者：白貓散步地圖＝春之妖精 */walk:()=>'HILI_0102',garden:()=>'GARDEN_LOOP',forest:()=>'DEMO_B3',shop:()=>'LIFE_SHOP',read:()=>'LIFE_READ',travel:n=>n?null:'TRAVEL_START',travelback:n=>n?null:'TRAVEL_HOME',
     /* v0.66.98 使用者：小屋＝一段耐聽的 Pale Warmth 循環（約 110 秒），連播 3～4 遍後，換一段 Amberlight 或安靜幾秒，再回來 */
     /* v0.67.10 使用者：小屋＝Pale Warmth 開頭一句（約 26 秒）一直無縫重複，不插別首、不留白 */
     /* v0.67.14 使用者：小屋＝Amberlight 從頭約 29 秒循環（取代 Pale Warmth）；開場進屋＋教學期間仍是「醒來的地方」 */
@@ -5783,7 +5784,7 @@ function crossNew(a,b){const A=PL(a),B=PL(b),at={};const add=(x,n)=>at[x]=(at[x]
     S.seeds[id]=(S.seeds[id]||0)+2;skGain('bot',SKILL.bot.xp.cross);fst('variety',{n});save();closeSheet();toast(`🌟 得到「${n}」種子 ×2`)}}
 const FLOAT={easy:{len:16,spd:70,thorn:.16,item:'clouddew',need:5},river:{len:14,spd:75,thorn:.2,item:'clouddew',need:4},hard:{len:20,spd:88,thorn:.32,item:'stardust',need:6}};
 const cloudPic=(s)=>`<svg viewBox="0 0 64 44" width="${s}" height="${s*44/64}" aria-hidden="true"><ellipse cx="32" cy="40" rx="20" ry="3" fill="#0001"/><circle cx="20" cy="26" r="12" fill="#f7fbfd"/><circle cx="44" cy="26" r="13" fill="#f7fbfd"/><circle cx="32" cy="18" r="14" fill="#fff"/><rect x="12" y="24" width="42" height="14" rx="7" fill="#f7fbfd"/><circle cx="27" cy="25" r="1.8" fill="#4a4266"/><circle cx="38" cy="25" r="1.8" fill="#4a4266"/><path d="M30 29 q2.5 2 5 0" stroke="#4a4266" stroke-width="1.3" fill="none"/><circle cx="23" cy="29" r="2.2" fill="#f3b4c4" opacity=".6"/><circle cx="42" cy="29" r="2.2" fill="#f3b4c4" opacity=".6"/></svg>`;
-function floatGame(o){
+function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),60)}
   const c=FLOAT[o.lv||'easy'],W=360,H=220,X=70;
   const g={y:110,vy:0,hold:false,t:0,got:0,hit:0,items:[],winds:[],done:false,next:600,nextW:1500,inv:0};
   openSheet(`<h2>${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'} ${o.title}</h2><p class="sub">${o.intro}<br><b>按住</b>往上飄，<b>放開</b>慢慢往下。收集${MATS[c.item].n}，躲開荊棘（碰到只會被彈開、掉一點）。藍色的氣流會把你往上推。</p>
