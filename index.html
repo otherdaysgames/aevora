@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.32'};
+const BUILD={devAllowed:true,ver:'v0.67.33'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3993,7 +3993,7 @@ const AUD={
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
     /* Donut（暫用外部錄音；之後換成真實 Donut 的錄音） */
     CAT_MEOW:{g:1,src:'audio/cat_purr_meow_pixabay.mp3',cat:'cat',t:'Cat Purring and Meow — Pixabay',cd:180000},
-    CAT_PURR:{g:1,src:'audio/donut_purr_real_v1.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_EAT:{g:1,src:'audio/donut_eat_real_v1.mp3',cat:'cat',t:'Donut 吃飯的聲音（真實錄音）— Other Days',cd:3000},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
+    CAT_PURR:{g:.55,src:'audio/donut_purr_real_v2.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_HMM:{g:.7,src:'audio/donut_hmm_real_v1.mp3',cat:'cat',t:'Donut 不太爽的「嗯」（真實錄音）— Other Days',cd:2000},CAT_EAT:{g:.8,src:'audio/donut_eat_real_v1.mp3',cat:'cat',t:'Donut 吃飯的聲音（真實錄音）— Other Days',cd:3000},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
   },
   /* 場景 → 一組歌單（同一組＝換頁不重播）。小屋日常：主曲 Pale Warmth；早上先放清晨短段、晚上放夜晚短段；
      偶爾（約 3 次 1 次）換成窗邊 Amberlight。每首播完留 15～40 秒安靜，再選下一首。 */
@@ -7912,11 +7912,12 @@ function catTap(){
     else if(m==='care')openCat('care');else if(m==='travel')openTravel();else openAlbum()});
 }
 
-function catPet(){try{AUD.cat('CAT_PURR')}catch(e){}const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
+function catPet(){const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
   c.petN=(c.petN||0)+1;track('cat');save();const plus=bond?'（親密度 +1）':'';
   const st=PETSTEP[Math.min(c.petN,PETSTEP.length-1)];
+  try{AUD.cat(st==='trap'?'':'CAT_PURR')}catch(e){}
   if(st==='trap'){catFace('belly_up',1800);say('白貓','「……肚子？你確定？」');
-    setTimeout(()=>{catFace('annoyed',2200);say('白貓',`「騙你的。」（啪！${catNm()}用肉球拍了你的手一下）`)},1700);return}
+    setTimeout(()=>{catFace('annoyed',2200);try{AUD.cat('CAT_HMM')}catch(e){}/* v0.67.33 呼嚕聲尾巴剪下來的「嗯」 */say('白貓',`「騙你的。」（啪！${catNm()}用肉球拍了你的手一下）`)},1700);return}
   let [fc,ln]=pick(st);
   if(c.petN===1&&catLv()>=3&&Math.random()<.4){fc='lie_smile';ln=`「${call()}的手……很溫暖。」`}
   if(c.petN===1&&S.rain&&Math.random()<.5){fc='loaf';ln='「雨天被摸摸……好像也不錯。」'}
