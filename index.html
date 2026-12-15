@@ -1551,7 +1551,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.7'};
+const BUILD={devAllowed:true,ver:'v0.67.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2750,6 +2750,7 @@ function openDoor(){
   if(!list.length){openSheet(`<h2>門口</h2><p>今天的客人都來過了。明天再說吧。</p><button class="btn ghost" onclick="window.__close()">關門</button>`);return}
   if(tutOn())tutTopUp();
   const who=list[0],c=custOf(who),cn=catNm();
+  if((c.trv||c.want==='midnight')&&!(AUD.mv||(AUD.mv={}))[S.day+'|'+who]){AUD.mv[S.day+'|'+who]=1;setTimeout(()=>AUD.play('MYSTERY_VISITOR'),300)}  /* v0.67.8 神祕客人來訪提示音（每位客人每天一次） */
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
   const all=Object.entries(S.pots).filter(([k,n])=>n>0&&k!=='fail'&&!FUNPOT[k.split(':')[0]]&&!(POTIONS[k.split(':')[0]]||{}).form&&!(POTIONS[k.split(':')[0]]||{}).ae);
   const ord=(x,y)=>(+y[0].split(':')[1]-+x[0].split(':')[1])||(potTier(y[0])-potTier(x[0]))||(y[1]-x[1]);
@@ -3935,6 +3936,7 @@ const AUD={
     DEMO_C:{g:0.41,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
     SUCCESS:{g:1,src:'audio/ch01_05_first_star.mp3',cat:'sfx',t:'第一道星光・原版（新配方；v0.67.2 使用者）',cd:1500,duck:1},
     PLANT_REVIVE:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'枯萎植物復活（同一般魔藥完成聲；v0.67.5 使用者）',cd:1500},
+    MYSTERY_VISITOR:{g:0.8,src:'audio/sfx_mystery_visitor_v1.mp3',cat:'sfx',t:'不尋常的訪客（Other Days 原創）',cd:4000,duck:1},
     BREW_OK:{g:1,src:'audio/sfx_brew_short_v1.mp3',cat:'sfx',t:'第一道星光・短版（一般魔藥；v0.67.2 使用者）',cd:1200},
     /* 音效（還沒提供的先空著，不自己亂加） */
     SFX_GLASS:{src:null,cat:'sfx'},SFX_POUR:{src:null,cat:'sfx'},SFX_BUBBLE:{src:null,cat:'sfx'},SFX_STIR:{src:null,cat:'sfx'},SFX_SPARKLE:{src:null,cat:'sfx'},SFX_PAGE:{src:null,cat:'sfx'},SFX_PAWSTEP:{src:null,cat:'sfx'},
