@@ -1567,7 +1567,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.67.27'};
+const BUILD={devAllowed:true,ver:'v0.67.28'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -1799,10 +1799,17 @@ const address=()=>Math.random()<.5?call():S.gender===0?'小伙子':S.gender===1?
 let toastT;
 const catTx=x=>typeof x==='string'&&typeof S!=='undefined'&&S&&S.catNamed&&S.cat&&S.cat.name?x.replace(/(?<!《)白貓(?!奇遇|散步區|專屬|資源|的祕密)/g,S.cat.name):x;
 const TOASTIC={'🏠':'ui_rep','📖':'ui_journal','🏷':'ui_showcase','🌟':'garden_seedbag','🎟':'enc_star'};
-function toast(t){t=catTx(t);const e=$('toast');const m=USE_ART&&/^(\S+?)\uFE0F?\s/.exec(t),k=m&&TOASTIC[m[1]];if(k){e.textContent='';const i=document.createElement('img');i.src='assets/'+k+'.webp';i.className='tsic';e.append(i,t.slice(m[0].length))}else e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(t){if(storyOn()){toast.q=(toast.q||[]).concat([t]);storyAfter(toastFlush);return}t=catTx(t);const e=$('toast');const m=USE_ART&&/^(\S+?)\uFE0F?\s/.exec(t),k=m&&TOASTIC[m[1]];if(k){e.textContent='';const i=document.createElement('img');i.src='assets/'+k+'.webp';i.className='tsic';e.append(i,t.slice(m[0].length))}else e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 let sysQ=[];
-function sys(title,html){sysQ.push([title,html]);if(sysQ.length===1)showSys()}
-function showSys(){let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
+/* v0.67.28 試玩回饋：「劇情歸劇情」。劇情（過場、開場、劇情彈窗）播放時，系統提示、升級、獲得物品、小通知都先排隊，劇情結束後再一個一個出現。
+   sys(標題,內容,'story') = 劇情彈窗：會排在還沒出現的系統提示前面。sysN(標題,劇情,提示) = 劇情和提示拆成兩個視窗。 */
+function storyOn(){return !!((typeof CS!=='undefined'&&CS.live)||(typeof S!=='undefined'&&S&&S.intro&&$('intro')&&$('intro').classList.contains('on'))||($('sys').classList.contains('on')&&sysQ[0]&&sysQ[0][2]==='story'))}
+function storyAfter(fn){if(storyAfter.w&&storyAfter.w.includes(fn))return;(storyAfter.w=storyAfter.w||[]).push(fn);if(storyAfter.t)return;
+  const tick=()=>{if(storyOn()){storyAfter.t=setTimeout(tick,400);return}storyAfter.t=0;const w=storyAfter.w;storyAfter.w=[];w.forEach((f,i)=>setTimeout(f,350+i*50))};storyAfter.t=setTimeout(tick,400)}
+function toastFlush(){const q=toast.q||[];toast.q=[];q.forEach((t,i)=>setTimeout(()=>toast(t),i*2000))}
+function sys(title,html,kind){const it=[title,html,kind];if(kind==='story'){let j=1;while(j<sysQ.length&&sysQ[j][2]==='story')j++;sysQ.splice(Math.max(j,sysQ.length?1:0),0,it)}else sysQ.push(it);if(sysQ.length===1)showSys()}
+function sysN(title,story,note,noteT){sys(title,story,'story');if(note)sys(noteT||'✦ 小提示',note)}
+function showSys(){if(!sysQ.length)return;if(sysQ[0][2]!=='story'&&((typeof CS!=='undefined'&&CS.live)||(S&&S.intro&&$('intro').classList.contains('on')))){clearTimeout(showSys.t);showSys.t=setTimeout(showSys,400);return}let [t,h]=sysQ[0];t=catTx(t);h=catTx(h);const e=$('sys');e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn" id="sysOk">知道了</button>`;e.classList.add('on');$('sysOk').onclick=()=>{e.classList.remove('on');sysQ.shift();if(sysQ.length)showSys();render()}}
 /* Donut 出門時留下的信：傲嬌語氣，每趟旅行固定一句 */
 const CAT_LETTER={
   a:['我出去走走。<br>才不是因為想帶禮物給你。<br>……記得等我回來。','不用太想我。<br>真的很想的話，也不是不可以。','我不在的時候，記得吃飯。<br>別以為沒有人管你。<br>……我才沒有在擔心。','今天的天氣很適合旅行。<br>所以我決定暫時不陪你了。<br>不准偷偷養別的貓。','聽說遠方有很漂亮的花。<br>如果剛好撿到，就分你一朵吧。','我帶了便當。<br>如果回來時還有剩下的話……<br>算了，應該不會有。','出去一下。<br>窗邊的位置幫我留著。<br>還有，不准坐我的墊子。'],
@@ -2142,9 +2149,9 @@ function bindScene(){
 function fix(i){
   S.fixed[i]=true;const o=OBJ[i];fst('fix_'+o.id,{n:o.n});fst('fix',{id:o.id,n:o.n});
   const nb=['lab','garden','fate','lab',null][i];if(nb)S.newBtn[nb]=true;
-  gainExp(15);
   save();render();
-  sys('被遺忘的記憶',`<span class="mem">${o.mem}</span><br><br>解鎖：${o.unl}`);
+  sysN('被遺忘的記憶',`<span class="mem">${o.mem}</span>`,`解鎖：${o.unl}`,'✦ 解鎖了新的東西');
+  gainExp(15);save();
 }
 function hot(h){
   const f=S.fixed;
@@ -2187,7 +2194,7 @@ function hot(h){
     ].filter(Boolean);
     say('白貓',pick(lines.slice(0,2)));render();
   }else if(h==='ecards'){
-    sys('長老的舊撲克牌','一副被摸得很光滑的舊撲克牌，聞起來有蘑菇茶的味道。牌盒內側刻著一行小字：「第三十三局，下次一定贏。」<br><br>白貓：「……那個老頭子，大概是想要你常常去找他打牌。」'+(((S.tower||{}).boss||{})[10]?'<br><br>（低語森林頁面可以「找長老打牌」）':''));return
+    sysN('長老的舊撲克牌','一副被摸得很光滑的舊撲克牌，聞起來有蘑菇茶的味道。牌盒內側刻著一行小字：「第三十三局，下次一定贏。」<br><br>白貓：「……那個老頭子，大概是想要你常常去找他打牌。」',((S.tower||{}).boss||{})[10]?'低語森林頁面可以「找長老打牌」。':'');return
   }else if(h==='shelf'&&USE_ART&&!window.__shelfStory){openSlotPick('shelf');
   }else if(h==='shelf'){window.__shelfStory=0;
     const s=STORIES[S.read%STORIES.length];S.read++;
@@ -2825,7 +2832,7 @@ function give(c,key){
   fst('customer',{n:c.n,pot:potName(key)});S.custN=S.custN||{};S.custN[c.n]=(S.custN[c.n]||0)+1;if(S.custN[c.n]===3)fst('regular',{n:c.n});
   {const G=REPCFG.gain,tr=potTier(key);let rp=right?G.right:G.near,why=[];if(cExact){rp+=G.combo;why.push('主副屬性都對')}if(tr&&right){rp+=G.tier[tr];why.push(PERFCFG.tierN[tr])}if(c.trv||c.want==='midnight'){rp+=G.rare;why.push('特別的客人')}if(S.custN[c.n]===3){rp+=G.regular;why.push(c.n+'成了熟客')}repGain(rp,why.join('、'))}
   if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>popItems([{ic:itemIc('gems'),n:'魔晶石',c:g,d:'收藏家多送的謝禮'}],'謝禮'),800)}
-  if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sys('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span><br><br>得到記憶碎片（魔法書可以重看）`),300)}
+  if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sysN('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span>`,'得到記憶碎片。魔法書裡可以重看。'),300)}
   const tg=c.trv?travGift():'',tl=c.trv&&Math.random()<TRAV.lore?pick(TRAV.lore):'';if(c.trv)skGain('alc',10);
   gainExp(12);save();closeSheet();
   if(c.trv)setTimeout(()=>popItems([{ic:itemIc('gold'),n:'金幣',c:pay},travGift.it],'無名旅人的謝禮'),500);
@@ -3102,7 +3109,7 @@ function openFar(){
    第一次通過低語森林第 10 關 → 蘑菇長老給第一條線索（S.towerClue）。 */
 function towerClue(){
   if(S.towerClue)return;S.towerClue=1;save();
-  sys('遺忘之塔的線索',`蘑菇長老望向森林外的地平線：「看到那座塔了嗎？你們叫它<b>遺忘之塔</b>。」<br><br>「被這個世界忘掉的東西，最後都會到那裡去。上一個走進去的人……我已經想不起她的名字了。」<br><br>白貓沒有說話，只是把尾巴捲得緊緊的。`);
+  sys('遺忘之塔的線索',`蘑菇長老望向森林外的地平線：「看到那座塔了嗎？你們叫它<b>遺忘之塔</b>。」<br><br>「被這個世界忘掉的東西，最後都會到那裡去。上一個走進去的人……我已經想不起她的名字了。」<br><br>白貓沒有說話，只是把尾巴捲得緊緊的。`,'story');
 }
 function openOblivion(){
   openSheet(`<div class="dh">THE TOWER OF OBLIVION</div><h2>🏰 遺忘之塔</h2>
@@ -4335,7 +4342,7 @@ function rwItems(rw){if(!rw)return [];const L=[];
   if(rw.paw)L.push({ic:itemIc('paw'),n:'貓咪幣',c:rw.paw});
   if(rw.furn)L.push({ic:itemIc('furn',rw.furn),n:FURN[rw.furn].n,c:1,d:'可以在小屋擺設'});
   return L}
-function popItems(list,title){list=(list||[]).filter(Boolean);if(!list.length)return;list.forEach((x,i)=>POPQ.push(Object.assign({t:title,k:i,tot:list.length},x)));if(!popOn)popNext()}
+function popItems(list,title){list=(list||[]).filter(Boolean);if(!list.length)return;if(storyOn()){storyAfter(()=>popItems(list,title));return}list.forEach((x,i)=>POPQ.push(Object.assign({t:title,k:i,tot:list.length},x)));if(!popOn)popNext()}
 function popNext(){const it=POPQ.shift();if(!it){popOn=false;return}popOn=true;
   const o=document.createElement('div');o.className='ipop';
   o.innerHTML=`<div class="ipbox"><small class="ipt">${it.t||'獲得'}${it.tot>1?`<i>${it.k+1}/${it.tot}</i>`:''}</small><b class="ipic">${it.ic}</b><h3>${it.n}${it.c>1||it.c===1&&it.n==='金幣'?` <span>×${it.c}</span>`:''}</h3>${it.d?`<p>${it.d}</p>`:''}<button class="btn">${POPQ.length?'下一個':'收下'}</button></div>`;
@@ -4393,7 +4400,7 @@ function openTower(sel){
   ${pbLine()}<div class="row"><button class="btn" data-st="${pick_}" ${(!aeInf()&&S.energy<runCost()&&!catPot())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>${(S.catMems||{})[10]?'<button class="btn ghost" id="replay10">🎬 重看長老的劇情</button>':''}`:''}<button class="btn ghost" id="beads">記憶琉璃珠 ${Object.keys(S.catMems||{}).length}/10</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
   $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
   $('beads').onclick=()=>openBeads();const rp=$('replay10');if(rp)rp.onclick=()=>elderScene(()=>openTower());const tb=$('tea');if(tb)tb.onclick=openElderTea;
-  if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sys('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」<br><br>（低語森林頁面多了「找長老打牌」，不用冒險力。）')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
+  if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sysN('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」','低語森林頁面多了「找長老打牌」，不用冒險力。')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
   $('panel').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>openTower(+b.dataset.tf));
   $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>enterForest(+b.dataset.st));
   const sb=$('panel').querySelector('.tf.sel');if(sb)sb.scrollIntoView({block:'nearest'});
@@ -5182,7 +5189,7 @@ function bossClear(){
   if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();elderScene(fs||show);return}
   if(fs){fs();return}
   show();
-  if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sys('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span><br><br>得到第 1 顆記憶琉璃珠。可以在森林地圖或個人資料裡重看。`),600)}
+  if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sysN('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span>`,'得到第 1 顆記憶琉璃珠。可以在森林地圖或個人資料裡重看。'),600)}
   if(first&&f===OPEN_FLOORS&&!S.towerClue){const _c=()=>{if($('sys').classList.contains('on'))return setTimeout(_c,400);towerClue()};setTimeout(_c,1400)}
 }
 /* ==========================================================
@@ -5550,7 +5557,7 @@ function xpFloat(t,el){const f=document.createElement('div');f.className='xpf';f
   const k=document.querySelectorAll('.xpf').length;f.style.left=x+'px';f.style.top=(y-k*22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1600)}
 SKILL.bot.img='assets/ui_skill_bot.webp';SKILL.alc.img='assets/ui_skill_alc.webp';
 const skIc=d=>USE_ART&&d.img?`<img class="skic" src="${d.img}" alt="">`:d.i;
-function lvBanner(s,l){const d=SKILL[s];const e=document.createElement('div');e.className='lvban';
+function lvBanner(s,l){if(storyOn()){storyAfter(()=>lvBanner(s,l));return}const d=SKILL[s];const e=document.createElement('div');e.className='lvban';
   e.innerHTML=`<b>${skIc(d)} ${d.n} Lv${l}「${d.t[l]}」</b><small>✦ ${d.unl[l]}${upFor(s,l)}</small>`;document.body.appendChild(e);
   e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),4200);setTimeout(()=>e.remove(),4800)}
 function upFor(s,l){const u=Object.entries(SKILL.up).find(([k,x])=>x.sk===s&&x.lv===l);return u&&!hasUp(u[0])?`<br>去${s==='bot'?'花園':'實驗桌'}就能${u[1].n}（${u[1].g.toLocaleString()} G）`:''}
@@ -5727,7 +5734,7 @@ function rkShow(r){if(r.form!=='cloudform'||!S.rain||rkN()>=5||S.rainKidDay===S.
 function rkMeet(r){const n=rkN(),L=RAINKID5[n];secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
   S.mems.push(`（雨雲小孩 ${n+1}/5）`+L.t.replace(/<br>/g,' '));
   const done=n+1>=5;if(done)S.rainSong=S.day;save();
-  sys('雨雲小孩',`<span class="mem">${L.t}</span>${L.cat?`<br><br>${catNm()}：${L.cat}`:''}<br><br>${done?'它在你頭頂下了一場亮晶晶的小雨，然後慢慢散成了一道很淡的彩虹。<br><b>得到《雨還記得的歌》</b>：它已經夾進了《寫給異世界的詩》裡。':'它在你身邊下了一場很小的雨，然後開心地飄走了。'}<br>得到記憶碎片（魔法書可以重看）`);roomChoice()}
+  sys('雨雲小孩',`<span class="mem">${L.t}</span>${L.cat?`<br><br>${catNm()}：${L.cat}`:''}<br><br>${done?'它在你頭頂下了一場亮晶晶的小雨，然後慢慢散成了一道很淡的彩虹。':'它在你身邊下了一場很小的雨，然後開心地飄走了。'}`,'story');sys('✦ 小提示',`${done?'<b>得到《雨還記得的歌》</b>：它已經夾進了《寫給異世界的詩》裡。<br>':''}得到記憶碎片。魔法書裡可以重看。`);roomChoice()}
 /* ---------- 魔法 21 點（蘑菇長老的專屬遊戲） ----------
    52 張牌，A=1 或 11，JQK=10。長老不到 17 一定抽。平手重打，三戰兩勝。不下注、不扣任何東西，輸了可以馬上重來。 */
 const BJ={dealer:17,need:2};
@@ -6312,7 +6319,7 @@ function roomSecret(){
       const i=+b.dataset.g;
       if(d.glow.includes(i)&&!d.got.includes(i)){d.got.push(i);const k=d.got.length;groveFind(k,firstCards);save();return}
       if(i===d.cat&&!d.catGot){d.catGot=true;save();const dup=secHad('grovecat');secMark('grovecat');if(!dup)giveReward({gems:2});
-        sys('只有貓聞得到的東西','樹根底下，一小撮白色的貓毛被細心地綁在緞帶上。<br>白貓聞了聞，安靜了很久：「……這是我的味道。」<br><br>'+(dup?'':'（魔晶石 +2）'));roomSecret();return}
+        sysN('只有貓聞得到的東西','樹根底下，一小撮白色的貓毛被細心地綁在緞帶上。<br>白貓聞了聞，安靜了很久：「……這是我的味道。」',dup?'':'魔晶石 +2','✦ 得到');roomSecret();return}
       $('gmsg').textContent=pick(GROVE_JUNK);
     });
     const dn=$('gdone');if(dn)dn.onclick=()=>{d.stage=2;save();roomSecret()};return}
@@ -6322,7 +6329,7 @@ function roomSecret(){
     <div class="list"><button class="item" data-rp="back" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「我想，他已經回來了。」</b></div></button>
     <button class="item" data-rp="wait" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「我會陪你一起等。」</b></div></button></div>`);
     $('panel').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{S.elderReply=b.dataset.rp;save();
-      sys('蘑菇長老',S.elderReply==='back'?'長老的菇傘輕輕抖了一下：「……是嗎。那老頭子就再多活幾年，等他想起來。」':'長老笑出聲來：「呵呵，好、好。那以後打牌，三缺一的時候就找你。」');roomDone('',null)});
+      sys('蘑菇長老',S.elderReply==='back'?'長老的菇傘輕輕抖了一下：「……是嗎。那老頭子就再多活幾年，等他想起來。」':'長老笑出聲來：「呵呵，好、好。那以後打牌，三缺一的時候就找你。」','story');roomDone('',null)});
   }
 }
 function groveFind(k,firstCards){
@@ -6332,7 +6339,7 @@ function groveFind(k,firstCards){
   if(k===2){const fs=S.formSec||{};if(!fs.clue){S.formSec=Object.assign({},fs,{clue:true});t='一張夾在樹根裡的紙條：「輸了三十二局。下次回來，一定贏回來。」<br>署名的地方被茶漬暈開了，只看得出第一個字的一筆。'}else{t='樹洞裡有幾顆亮晶晶的種子。';rw={seeds:{[randPlant()]:2}}}}
   if(k===3){t='一個玻璃小罐，裡面裝著發光的薄荷和幾片銀色的鱗。';rw={inv:{catnip:1,scale:1}}}
   if(rw&&!dup)giveReward(rw);
-  sys(['','第一個發光的地方','第二個發光的地方','第三個發光的地方'][k],t+(rw&&!dup?`<br><br>（${rewardTxtX(rw)}）`:''));
+  sysN(['','第一個發光的地方','第二個發光的地方','第三個發光的地方'][k],t,rw&&!dup?rewardTxtX(rw):'','✦ 得到');
   roomSecret();
 }
 const rewardTxtX=rw=>[rw.gold?`${rw.gold} 金幣`:'',rw.gems?`${rw.gems} 魔晶石`:'',...Object.entries(rw.inv||{}).map(([k,n])=>`${ING(k).n} ×${n}`),...Object.entries(rw.seeds||{}).map(([k,n])=>`${PLANTS[k].n}種子 ×${n}`)].filter(Boolean).join('、');
