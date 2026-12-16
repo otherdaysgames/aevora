@@ -1774,6 +1774,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c2intro p{position:absolute;left:8%;right:8%;bottom:12%;margin:0;padding:8px 12px;border-radius:12px;background:#fffaf0e6;color:#5a3f2c;font-size:15px;text-align:center;box-shadow:0 2px 8px #0002}
 .c2intro small{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#fff;text-shadow:0 1px 3px #0008;font-size:12px}
 .c2intro.out{opacity:0;pointer-events:none}
+
+.scic{display:inline-block;width:20px;height:20px;vertical-align:-4px;background-size:400% 200%;background-repeat:no-repeat}
+.c2s.bb .scic{width:25px;height:25px;vertical-align:0}.c2s.bb{width:30px!important;height:30px!important}
+.skyme img.fl{transform:scaleX(-1)}
 /* v0.74.0 大地記憶／松露的祕密寶盒 */
 .emnew.emone{display:flex;gap:10px;align-items:center;margin:8px auto 4px;max-width:320px;padding:8px 10px;border:1px solid #c9a87a;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);text-align:left;width:100%}
 .emnew.emone .empic{width:52px;height:52px}.emnew.emone em{display:block;font-style:normal;font-size:12px;color:#8a6a48;font-weight:700}
@@ -2525,7 +2529,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.5'};
+const BUILD={devAllowed:true,ver:'v0.74.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7004,7 +7008,10 @@ function roomCat9(){catQuit();CATG0.paw({inFloor:1,title:'第四個寶箱',intro
    一排白色的貓。點一隻＝走過去聞，頭上會出現牠身上的三種味道。Donut 身上的味道寫在上面。找到味道完全一樣的那隻，點「就是牠」。 */
 const SC2={sun:{n:'窗邊的陽光',i:'☀️'},blk:{n:'曬過的毯子',i:'🧺'},fish:{n:'小魚乾',i:'🐟'},milk:{n:'牛奶',i:'🥛'},flower:{n:'野花',i:'🌼'},wool:{n:'毛線',i:'🧶'},magic:{n:'魔法粉',i:'✨'},mud:{n:'濕泥巴',i:'🍂'}};
 const SC2REAL=['sun','blk','fish'],SC2LIKE={sun:'flower',blk:'wool',fish:'milk'};
-const sc2ic=k=>`<b class="c2s" title="${SC2[k].n}">${SC2[k].i}</b>`;
+/* v0.74.6 使用者的氣味圖示（assets/scent_v1.webp，4×2：陽光 毯子 小魚乾 野花／毛線 牛奶 魔法粉 濕泥巴） */
+const SC2ORD=['sun','blk','fish','flower','wool','milk','magic','mud'];
+const sc2art=k=>{const i=SC2ORD.indexOf(k);return `<i class="scic" style="background-image:url(${EBASE}scent_v1.webp);background-position:${(i%4)/3*100}% ${(i/4|0)*100}%"></i>`};
+const sc2ic=k=>`<b class="c2s" title="${SC2[k].n}">${USE_ART?sc2art(k):SC2[k].i}</b>`;
 function roomCat2(){
   const g={round:0,miss:0,sniff:0,done:0};
   const round=()=>{
@@ -7019,12 +7026,12 @@ function roomCat2(){
     const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
     if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>林地裡坐著好多隻白色的貓。<br>每一隻，看起來都像${catNm()}。</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋松露背影，當開場圖 */
     const sel=i=>{if(g.done)return;cats.forEach((c,j)=>$('c2c'+j).classList.toggle('sel',j===i));const c=cats[i];
-      K.pos(K.me,X[i]+(i<N/2?30:-30),Y+70);K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');  /* v0.74.5 使用者：走過去，低頭聞兩下 */
-      if(!c.seen){c.seen=1;g.sniff++;const b=$('c2b'+i);b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${SC2[k].i}</b>`).join('');b.classList.add('on')}
+      K.pos(K.me,X[i]+(i<N/2?30:-30),Y+70);K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v1.webp';mi.classList.toggle('fl',X[i]>=180);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
+      if(!c.seen){c.seen=1;g.sniff++;const b=$('c2b'+i);b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');b.classList.add('on')}
       K.tip(`這隻聞起來是：${c.s.map(k=>SC2[k].n).join('、')}。<br><small>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}</small>`)};
     cats.forEach((c,i)=>{$('c2c'+i).onclick=e=>{if(e.target.closest('.c2pick'))return;sel(i)};
       $('c2p'+i).onclick=e=>{e.stopPropagation();if(g.done||c.gone)return;
-        if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src='assets/cat_story_happy.webp';im.classList.remove('fl')}
+        if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src=EBASE+'cat2_donut_happy_v1.webp';im.classList.remove('fl')}
           K.later(()=>{const mx=parseFloat(K.me.style.left)||50;el.classList.add('walk');el.style.left=(Math.max(14,Math.min(86,mx+(X[i]<180?-14:14))))+'%';el.style.top=(Y+66)/SKY_H*100+'%';if(im&&X[i]<180)im.classList.add('fl')},900);  /* 閉眼微笑，再走向松露 */try{AUD.play('CAT_PURR')}catch(_){try{CS.sfx('soft')}catch(__){}}
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
           K.tip(g.round?'就是牠。窗邊的陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
