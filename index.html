@@ -1816,6 +1816,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c2cat.sel .c2bub{z-index:800}
 .c2cat.seen:not(.sel)::after{content:'';position:absolute;left:50%;top:8%;width:8px;height:8px;border-radius:50%;translate:-50% 0;background:#c9a24f;box-shadow:0 0 0 2px #fffaf0;opacity:.8}
 .c2go{margin-top:6px;min-height:34px;padding:4px 18px}
+
+.c2nosepic{position:absolute;z-index:700;width:50%;translate:-50% -88%;pointer-events:none;filter:drop-shadow(0 3px 3px #0002);animation:c2np .6s ease-out both}
+.c2nosepic.fl{transform:scaleX(-1)}
+@keyframes c2np{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+#skyme{transition:opacity .3s}
 /* v0.74.0 大地記憶／松露的祕密寶盒 */
 .emnew.emone{display:flex;gap:10px;align-items:center;margin:8px auto 4px;max-width:320px;padding:8px 10px;border:1px solid #c9a87a;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);text-align:left;width:100%}
 .emnew.emone .empic{width:52px;height:52px}.emnew.emone em{display:block;font-style:normal;font-size:12px;color:#8a6a48;font-weight:700}
@@ -2567,7 +2572,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.9'};
+const BUILD={devAllowed:true,ver:'v0.74.10'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6416,7 +6421,7 @@ function sniffGame(o){
     $('snm').innerHTML=msg};
   const walk=(i,cb)=>{if(!tr){cb();return}const b=bush(i),fr=field.getBoundingClientRect(),br=b.getBoundingClientRect();const cx=br.left-fr.left+br.width/2,side=cx<fr.width/2?1:-1;
     const im=tr.querySelector('img');tr.className='sntr walk';im.classList.toggle('fl',side<0);tr.style.left=(cx+side*br.width*0.62)+'px';tr.style.top=(br.bottom-fr.top-2)+'px';
-    setTimeout(()=>{tr.className='sntr sniffing';im.src=EBASE+'cat2_truffle_sniff_v1.webp';im.classList.toggle('fl',side>0);setTimeout(()=>{cb();},800)},620)};
+    setTimeout(()=>{tr.className='sntr sniffing';im.src=EBASE+'cat2_truffle_sniff_v2.webp';im.classList.toggle('fl',side>0);setTimeout(()=>{cb();},800)},620)};
   const ripple=(i,l)=>{const b=bush(i);if(l>2)return;const r=document.createElement('i');r.className='snrip s'+l;b.appendChild(r);setTimeout(()=>r.remove(),1600)};
   const stand=()=>{if(!tr)return;const im=tr.querySelector('img');im.src='assets/form_cat.webp';tr.className='sntr'};
   field.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
@@ -7064,7 +7069,7 @@ const SC2={sun:{n:'窗邊的陽光',i:'☀️'},blk:{n:'曬過的毯子',i:'🧺
 const SC2REAL=['sun','blk','fish'],SC2LIKE={sun:'flower',blk:'wool',fish:'milk'};
 /* v0.74.6 使用者的氣味圖示（assets/scent_v1.webp，4×2：陽光 毯子 小魚乾 野花／毛線 牛奶 魔法粉 濕泥巴） */
 const SC2ORD=['sun','blk','fish','flower','wool','milk','magic','mud'];
-const sc2art=k=>{const i=SC2ORD.indexOf(k);return `<i class="scic" style="background-image:url(${EBASE}scent_v1.webp);background-position:${(i%4)/3*100}% ${(i/4|0)*100}%"></i>`};
+const sc2art=k=>{const i=SC2ORD.indexOf(k);return `<i class="scic" style="background-image:url(${EBASE}scent_v2.webp);background-position:${(i%4)/3*100}% ${(i/4|0)*100}%"></i>`};
 const sc2ic=k=>`<b class="c2s" title="${SC2[k].n}">${USE_ART?sc2art(k):SC2[k].i}</b>`;
 function roomCat2(){
   const g={round:0,miss:0,sniff:0,done:0};
@@ -7082,11 +7087,11 @@ function roomCat2(){
     const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
     if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>林地裡坐著好多隻白色的貓。<br>每一隻，看起來都像${catNm()}。</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋松露背影，當開場圖 */
     const sel=i=>{if(g.done||cats[i].gone)return;cats.forEach((c,j)=>{$('c2c'+j).classList.toggle('sel',j===i);if(j!==i)$('c2b'+j).classList.remove('on')});const c=cats[i];  /* v0.74.9 使用者：泡泡會擋到 → 只顯示正在聞的那隻 */
-      K.pos(K.me,X[i]+(i<N/2?30:-30),YS[i]+46);K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v1.webp';mi.classList.toggle('fl',X[i]>=180);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
+      K.pos(K.me,X[i]+(i<N/2?30:-30),YS[i]+46);K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v2.webp';mi.classList.toggle('fl',X[i]>=180);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
       {const b=$('c2b'+i);if(!c.seen){c.seen=1;g.sniff++;$('c2c'+i).classList.add('seen')}b.classList.remove('on');void b.offsetWidth;b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');b.classList.add('on')}
       K.tip(`這隻聞起來是：${c.s.map(k=>SC2[k].n).join('、')}。<br><small>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}</small><br><button class="btn sm c2go" id="c2go">就是牠！</button>`);$('c2go').onclick=()=>pickCat(i)};
     const pickCat=i=>{const c=cats[i];if(g.done||c.gone)return;
-        if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src=EBASE+'cat2_donut_happy_v1.webp';im.classList.remove('fl')}
+        if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src=EBASE+'cat2_donut_happy_v2.webp';im.classList.remove('fl')}
           K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88,dl=X[i]<180;el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(12,Math.min(88,mx+(dl?-11:11))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向松露 */
           K.later(()=>{c2nose(el,X[i]<180)},2300);  /* v0.74.8 使用者：兩隻貓靠近、碰碰鼻子 */  /* 閉眼微笑，再走向松露 */try{AUD.play('CAT_PURR')}catch(_){try{CS.sfx('soft')}catch(__){}}
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
@@ -7098,8 +7103,12 @@ function roomCat2(){
   const finish=()=>{const st=g.miss===0?3:g.miss===1?2:1;
     catDone(st,`<p>幻象們一隻一隻散成了霧。剩下的那一隻，打了個呵欠，走過來用頭頂了頂你。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你剛剛一直在聞我？」</p></div><p class="sub">${g.miss?`認錯了 ${g.miss} 次（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{gold:20,inv:{catnip:1}})};
   /* 碰鼻子：之後有使用者的 cat2_nose 角色圖再換上；現在先用聞嗅圖＋Donut 往前靠 */
-  function c2nose(el,dl){const K=window.__c2K;const me=$('skyme');if(!me)return;const mi=me.querySelector('img');if(mi&&USE_ART){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v1.webp';mi.classList.toggle('fl',!dl)}
-    me.classList.add('c2nosem');el.classList.add('nose');const st=$('skyst');if(st){const h=document.createElement('i');h.className='c2heart';h.textContent='♥';h.style.left=`calc((${me.style.left} + ${el.style.left}) / 2)`;h.style.top=`calc(${me.style.top} - 34px)`;st.appendChild(h);setTimeout(()=>h.remove(),1600)}
+  function c2nose(el,dl){const K=window.__c2K;const me=$('skyme');if(!me)return;const mi=me.querySelector('img');if(mi&&USE_ART){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v2.webp';mi.classList.toggle('fl',!dl)}
+    const st=$('skyst');
+    if(USE_ART&&st){/* v0.74.10 使用者畫的碰鼻子圖（透明背景）：兩隻貓先淡出，換成這張 */const pic=document.createElement('img');pic.className='c2nosepic';pic.src=EBASE+'cat2_nose_touch_v2.webp';
+      const lx=(parseFloat(me.style.left)+parseFloat(el.style.left))/2,ty=Math.max(parseFloat(me.style.top)||88,parseFloat(el.style.top)||88);pic.style.left=Math.max(26,Math.min(74,lx))+'%';pic.style.top=ty+'%';if(!dl)pic.classList.add('fl');
+      pic.onload=()=>{st.appendChild(pic);me.style.opacity=0;el.style.opacity=0};return}
+    me.classList.add('c2nosem');el.classList.add('nose');if(st){const h=document.createElement('i');h.className='c2heart';h.textContent='♥';h.style.left=`calc((${me.style.left} + ${el.style.left}) / 2)`;h.style.top=`calc(${me.style.top} - 34px)`;st.appendChild(h);setTimeout(()=>h.remove(),1600)}
     setTimeout(()=>{me.classList.remove('c2nosem');if(mi)mi.src='assets/form_cat.webp',mi.classList.remove('fl')},1700)}
   /* 幻象化成淡紫色的霧散掉 */
   function c2fog(j){const el=$('c2c'+j);if(!el)return;el.classList.add('mist');for(let n=0;n<3;n++){const q=document.createElement('i');q.className='c2fog';q.style.animationDelay=n*.12+'s';q.style.left=`calc(${el.style.left} + ${(n-1)*14}px)`;q.style.top=el.style.top;el.parentNode.appendChild(q);setTimeout(()=>q.remove(),2200)}}
