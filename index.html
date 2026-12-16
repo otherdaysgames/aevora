@@ -1802,6 +1802,15 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes snup{0%{transform:translateY(10px) scale(.8);opacity:0}30%{opacity:1}100%{transform:translateY(-34px) scale(1.25);opacity:1}}
 .snpt{position:absolute;bottom:30%;width:5px;height:5px;border-radius:50%;background:#dffaf6;box-shadow:0 0 6px 2px #9fe8e0;pointer-events:none;animation:snpt 1.3s ease-out both;z-index:4}
 @keyframes snpt{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}
+
+/* v0.74.8 貓咪第 2 關：前後錯開、碰鼻子 */
+.c2cat img{scale:var(--sc,1);transform-origin:50% 100%}
+.c2cat.nose img{animation:c2lean 1.4s ease-in-out}
+@keyframes c2lean{30%,70%{translate:var(--ln,-6px) 2px;rotate:var(--lr,-5deg)}}
+.c2cat.nose img.fl{--ln:6px;--lr:5deg}
+.c2nosem img{animation:c2lean2 1.4s ease-in-out}
+@keyframes c2lean2{30%,70%{translate:0 3px}}
+.c2heart{position:absolute;z-index:700;color:#ff8fa6;font-style:normal;font-size:20px;translate:-50% 0;text-shadow:0 0 6px #fff;pointer-events:none;animation:kht 1.5s ease-out forwards}
 /* v0.74.0 大地記憶／松露的祕密寶盒 */
 .emnew.emone{display:flex;gap:10px;align-items:center;margin:8px auto 4px;max-width:320px;padding:8px 10px;border:1px solid #c9a87a;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);text-align:left;width:100%}
 .emnew.emone .empic{width:52px;height:52px}.emnew.emone em{display:block;font-style:normal;font-size:12px;color:#8a6a48;font-weight:700}
@@ -2553,7 +2562,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.7'};
+const BUILD={devAllowed:true,ver:'v0.74.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7058,28 +7067,35 @@ function roomCat2(){
     const N=g.round?5:4,real=rnd(N);
     const cats=Array.from({length:N},(_,i)=>{if(i===real)return {s:shuf(SC2REAL.slice()),real:1};
       const s=SC2REAL.slice();const j=rnd(3);s[j]=g.round?SC2LIKE[s[j]]:pick(['magic','mud']);if(g.round&&Math.random()<.35){const j2=(j+1)%3;s[j2]=SC2LIKE[s[j2]]}return {s:shuf(s)}});
-    const X=N===4?cats.map((_,i)=>66+i*76):cats.map((_,i)=>48+i*66),Y=318;
-    const inner='<div class="c2floor"></div>'+cats.map((c,i)=>`<div class="c2cat" id="c2c${i}" style="left:${X[i]/SKY_W*100}%;top:${Y/SKY_H*100}%">${USE_ART?`<img src="assets/cat_sit.webp" alt=""${i%2?' class="fl"':''}>`:'🐈'}<div class="c2bub" id="c2b${i}"></div><button class="c2pick" id="c2p${i}">就是牠</button></div>`).join('');
+    /* v0.74.8 使用者：像開場插畫那樣散坐在林地上（坐著、趴著、蜷著、舔爪），前後有遠近，不排成一直線 */
+    const SP=shuf([[92,270],[196,252],[292,274],[120,336],[258,340]]).slice(0,N),POSE=shuf(['sit','loaf','curl','sit_look','lie_smile']);
+    const X=SP.map(q=>q[0]+(Math.random()*10-5|0)),Y=318,YS=SP.map(q=>q[1]+(Math.random()*8-4|0));
+    const inner='<div class="c2floor"></div>'+cats.map((c,i)=>`<div class="c2cat" id="c2c${i}" style="left:${X[i]/SKY_W*100}%;top:${YS[i]/SKY_H*100}%;z-index:${YS[i]};--sc:${YS[i]>300?1:.86};width:${/loaf|curl|lie/.test(POSE[i])?25:19}%">${USE_ART?`<img src="${catImg(POSE[i])}" alt=""${Math.random()<.5?' class="fl"':''}>`:'🐈'}<div class="c2bub" id="c2b${i}"></div><button class="c2pick" id="c2p${i}">就是牠</button></div>`).join('');
     const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'又來了。這次的幻象更像了……味道只差一點點。':'一排白色的貓坐得整整齊齊。眼睛會被騙，鼻子不會。',cls:'cat2',inner,me:50,
       tip:`<b>點一隻貓</b>走過去聞聞看。<br>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}`});
-    K.pos(K.me,180,404);
+    K.pos(K.me,180,390);
     const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
     if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>林地裡坐著好多隻白色的貓。<br>每一隻，看起來都像${catNm()}。</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋松露背影，當開場圖 */
     const sel=i=>{if(g.done)return;cats.forEach((c,j)=>$('c2c'+j).classList.toggle('sel',j===i));const c=cats[i];
-      K.pos(K.me,X[i]+(i<N/2?30:-30),Y+70);K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v1.webp';mi.classList.toggle('fl',X[i]>=180);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
+      K.pos(K.me,X[i]+(i<N/2?30:-30),YS[i]+46);K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v1.webp';mi.classList.toggle('fl',X[i]>=180);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
       if(!c.seen){c.seen=1;g.sniff++;const b=$('c2b'+i);b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');b.classList.add('on')}
       K.tip(`這隻聞起來是：${c.s.map(k=>SC2[k].n).join('、')}。<br><small>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}</small>`)};
     cats.forEach((c,i)=>{$('c2c'+i).onclick=e=>{if(e.target.closest('.c2pick'))return;sel(i)};
       $('c2p'+i).onclick=e=>{e.stopPropagation();if(g.done||c.gone)return;
         if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src=EBASE+'cat2_donut_happy_v1.webp';im.classList.remove('fl')}
-          K.later(()=>{const mx=parseFloat(K.me.style.left)||50;el.classList.add('walk');el.style.left=(Math.max(14,Math.min(86,mx+(X[i]<180?-14:14))))+'%';el.style.top=(Y+66)/SKY_H*100+'%';if(im&&X[i]<180)im.classList.add('fl')},900);  /* 閉眼微笑，再走向松露 */try{AUD.play('CAT_PURR')}catch(_){try{CS.sfx('soft')}catch(__){}}
+          K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88,dl=X[i]<180;el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(12,Math.min(88,mx+(dl?-11:11))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向松露 */
+          K.later(()=>{c2nose(el,X[i]<180)},2300);  /* v0.74.8 使用者：兩隻貓靠近、碰碰鼻子 */  /* 閉眼微笑，再走向松露 */try{AUD.play('CAT_PURR')}catch(_){try{CS.sfx('soft')}catch(__){}}
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
           K.tip(g.round?'就是牠。窗邊的陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
-          K.later(()=>{if(g.round){try{AUD.play('CAT_MEOW_SOFT')}catch(_){}K.later(()=>{K.stop=1;finish()},1100)}else{g.round=1;g.done=0;round()}},2900)}
+          K.later(()=>{if(g.round){try{AUD.play('CAT_MEOW_SOFT')}catch(_){}K.later(()=>{K.stop=1;finish()},1100)}else{g.round=1;g.done=0;round()}},4200)}
         else{g.miss++;c.gone=1;c2fog(i);K.tip(`不是牠……一靠近，${c.s.includes('magic')?'魔法粉的味道':'有一個味道不對'}，幻象就像霧一樣散掉了。`)}}});
   };
   const finish=()=>{const st=g.miss===0?3:g.miss===1?2:1;
     catDone(st,`<p>幻象們一隻一隻散成了霧。剩下的那一隻，打了個呵欠，走過來用頭頂了頂你。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你剛剛一直在聞我？」</p></div><p class="sub">${g.miss?`認錯了 ${g.miss} 次（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{gold:20,inv:{catnip:1}})};
+  /* 碰鼻子：之後有使用者的 cat2_nose 角色圖再換上；現在先用聞嗅圖＋Donut 往前靠 */
+  function c2nose(el,dl){const K=window.__c2K;const me=$('skyme');if(!me)return;const mi=me.querySelector('img');if(mi&&USE_ART){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v1.webp';mi.classList.toggle('fl',!dl)}
+    me.classList.add('c2nosem');el.classList.add('nose');const st=$('skyst');if(st){const h=document.createElement('i');h.className='c2heart';h.textContent='♥';h.style.left=`calc((${me.style.left} + ${el.style.left}) / 2)`;h.style.top=`calc(${me.style.top} - 34px)`;st.appendChild(h);setTimeout(()=>h.remove(),1600)}
+    setTimeout(()=>{me.classList.remove('c2nosem');if(mi)mi.src='assets/form_cat.webp',mi.classList.remove('fl')},1700)}
   /* 幻象化成淡紫色的霧散掉 */
   function c2fog(j){const el=$('c2c'+j);if(!el)return;el.classList.add('mist');for(let n=0;n<3;n++){const q=document.createElement('i');q.className='c2fog';q.style.animationDelay=n*.12+'s';q.style.left=`calc(${el.style.left} + ${(n-1)*14}px)`;q.style.top=el.style.top;el.parentNode.appendChild(q);setTimeout(()=>q.remove(),2200)}}
   round();
