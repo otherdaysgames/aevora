@@ -1638,6 +1638,29 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .float.art.bridge .fit.thorn::before{content:'';position:absolute;left:calc(44% - 7px);top:68%;width:16px;height:380px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2060%22%3E%3Cpath%20d%3D%22M8%200%20Q2%2015%208%2030%20Q14%2045%208%2060%22%20fill%3D%22none%22%20stroke%3D%22%235d6b45%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M8%2018%20q-7%20-2%20-7%20-7%20q6%200%207%207z%22%20fill%3D%22%237d9a62%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M9%2044%20q7%20-2%207%20-7%20q-6%200%20-7%207z%22%20fill%3D%22%237d9a62%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E") 0 0/16px 60px repeat-y;-webkit-mask:linear-gradient(#000 30%,#0000);mask:linear-gradient(#000 30%,#0000);opacity:.75;z-index:-1}
 .float.art.bridge .fit.dew{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fffdf2 0 3px,#fbe9b4cc 5px,#f4d78a55 11px,#f4d78a00 19px),radial-gradient(circle at 24% 30%,#fff 0 1.2px,#fff0 2px),radial-gradient(circle at 74% 26%,#fff8e0 0 1.4px,#fff0 2.2px),radial-gradient(circle at 68% 76%,#fff 0 1px,#fff0 1.8px),radial-gradient(circle at 30% 72%,#fdf0c8 0 1.2px,#fff0 2px);filter:blur(.3px)}
 .float.art.bridge .fit.dew>*{display:none}
+.float.art.seam .seamfx{position:absolute;inset:0;pointer-events:none;z-index:1}
+.seamfx>*{position:absolute}
+.seamglow{right:-40px;top:-30px;width:200px;height:160px;border-radius:50%;background:radial-gradient(ellipse,#fff1c4cc,#f6dfa055 45%,#f6dfa000 70%);animation:brglow 4s ease-in-out infinite}
+.seamgap{left:50%;top:-10%;width:70px;height:75%;transform:translateX(-50%) rotate(8deg);background:linear-gradient(90deg,#fff8e000,#fff8e0aa 45%,#fffdf2dd 50%,#fff8e0aa 55%,#fff8e000);filter:blur(6px);opacity:.8;transition:width 2.4s ease,opacity 2.4s}
+.seamdoor{left:50%;bottom:-14%;height:52%;transform:translateX(-50%);opacity:.22;filter:sepia(.3) saturate(.6) blur(.6px);-webkit-mask:linear-gradient(#000 40%,#0000 92%);mask:linear-gradient(#000 40%,#0000 92%)}
+.seamring{left:50%;bottom:8%;width:150px;height:40px;transform:translateX(-50%);border-radius:50%;border:2px solid #f4dc9c99;box-shadow:0 0 14px #f4dc9c88,inset 0 0 10px #f4dc9c66;opacity:.55;animation:brglow 3.4s ease-in-out infinite}
+.seamcl{top:-6%;width:62%;opacity:.85;transition:transform 2.8s cubic-bezier(.4,.1,.3,1),opacity 2.8s}
+.seamcl.l{left:-14%}.seamcl.r{right:-14%;transform:scaleX(-1)}
+.float.open .seamcl.l{transform:translateX(-60%);opacity:.4}.float.open .seamcl.r{transform:scaleX(-1) translateX(-60%);opacity:.4}
+.float.open .seamgap{width:220px;opacity:1}
+/* 雲之露：淡紫光暈、慢慢浮動 */
+.float.art.seam .fit.dew img{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #c9b2f0aa)}
+.float.art.seam .fit.dew{animation:seambob 2.2s ease-in-out infinite}
+@keyframes seambob{50%{margin-top:-6px}}
+.seambot{position:absolute;left:50%;top:50%;width:84px;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:6;animation:seambot .6s ease forwards;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #cdb6f2)}
+.seambot img{width:100%;display:block;opacity:.55;transition:opacity .8s,filter .8s;filter:saturate(.4)}
+.seambot.full img{opacity:1;filter:none}.seambot.full{animation:seambot .6s ease forwards,seampop .7s ease}
+@keyframes seambot{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes seampop{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.seamdrop{position:absolute;left:50%;top:50%;width:26px;z-index:7;opacity:0;animation:seamdrop .7s ease-in forwards}
+.seamdrop img{width:100%;display:block}
+@keyframes seamdrop{0%{opacity:1;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.float.art.seam .fit.dew,.seamglow,.seamring{animation:none}}
 @keyframes fltmote{to{background-position:0 -24px;opacity:.15}}
 .sheet h2,.sys h2{text-wrap:balance}
 .sheet h2.flth{text-wrap:nowrap}
@@ -1812,7 +1835,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes sk4hug{50%{transform:translateY(-3px) rotate(-4deg)}}
 .sk4reach{transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #8fe08acc;background:#9dff9a14;z-index:2;pointer-events:none;transition:opacity .3s}
 .sk4reach.isl{border-color:#ffe48a;background:#ffe48a1f}
-.sk4art .sk4isl i{display:none}.sk4art .sk4isl img{bottom:24px;width:42px}.sk4art .sk4frog{width:58px;height:58px}.sk4art .sk4frog.hug{width:74px;height:74px}.sk4art.sk4win .sk4isl img{opacity:0;transition:opacity .4s}.sk4art .sk4frog.hug img{animation:sk4hug 1.6s ease-in-out infinite}
+.sk4art .sk4isl i{display:none}.sk4art .sk4isl img{bottom:24px;width:42px}.sk4art .sk4frog{width:58px;height:58px}.sk4art .sk4frog.hug{width:74px;height:74px}.sk4art.sk4win .sk4pad::after{opacity:0!important}
+.sk4frog.hug::after{content:'';position:absolute;left:58%;top:52%;width:16px;height:16px;background:radial-gradient(circle,#fff 0 1.5px,#fff0 2.5px),conic-gradient(from 45deg,#fff0 0 20%,#fffbe6 25%,#fff0 30% 45%,#fffbe6 50%,#fff0 55% 70%,#fffbe6 75%,#fff0 80%);border-radius:50%;opacity:0;animation:sk4spk 3.2s ease-in-out 1s infinite;pointer-events:none}
+@keyframes sk4spk{0%,70%,100%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:scale(1.1) rotate(20deg)}90%{opacity:.6}}
+.sk4win .sk4isl img{opacity:0;transition:opacity .4s}.sk4art .sk4frog.hug img{animation:sk4hug 1.6s ease-in-out infinite}
 .sk4win .sk4isl img{animation:sk4gem 1s ease-in-out infinite;filter:drop-shadow(0 0 16px #fff)}
 .sky8 .gcbg{filter:saturate(1.05) brightness(1.04)}
 .sk8hole{width:44px;height:30px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
@@ -2180,7 +2206,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.25'};
+const BUILD={devAllowed:true,ver:'v0.72.26'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5773,6 +5799,11 @@ const CS={live:false,
     if(k==='glass'){/* v0.67.38 使用者：拿到金幣的「叮」太大聲 → 音量減半（約 -33 LUFS，跟其他音效一樣） */[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.03))}
     if(k==='soft'){/* v0.67.39 屋頂：變彩虹、坐上雲朵的輕輕一聲（比 glass 小很多） */[1568,2093,2637].forEach((f,i)=>tone(f,i*.08,1.2,.012))}
     if(k==='page'){tone(380,0,.12,.03,'triangle')}
+    /* v0.72.26 第 4 關池塘：水波「啵」、跳進水邊的水花、開心的呱呱 */
+    if(k==='plip'){const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(1700,t+.09);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+.2)}
+    if(k==='splash'||k==='croak'){let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}
+      if(k==='splash'){const n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(1800,t);fl.frequency.exponentialRampToValueAtTime(600,t+.3);fl.Q.value=.9;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.35);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t);n.stop(t+.4);[0,.06].forEach(st=>{const o=A.createOscillator(),q=A.createGain();o.frequency.setValueAtTime(700,t+st);o.frequency.exponentialRampToValueAtTime(1400,t+st+.08);q.gain.setValueAtTime(0,t+st);q.gain.linearRampToValueAtTime(.015,t+st+.01);q.gain.exponentialRampToValueAtTime(.0001,t+st+.14);o.connect(q);q.connect(A.destination);o.start(t+st);o.stop(t+st+.16)})}
+      else [0,.26].forEach(st=>{const o=A.createOscillator(),g=A.createGain(),fl=A.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(150,t+st);o.frequency.linearRampToValueAtTime(115,t+st+.16);fl.type='lowpass';fl.frequency.value=900;const lfo=A.createOscillator(),lg=A.createGain();lfo.frequency.value=34;lg.gain.value=.02;lfo.connect(lg);lg.connect(g.gain);g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(.035,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+.2);o.connect(fl);fl.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+.22);lfo.start(t+st);lfo.stop(t+st+.22)})}
     if(k==='wind'){const n=A.createBufferSource();let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.linearRampToValueAtTime(0,t+2);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t)}
     if(k==='bag'){/* v0.72.24 零食袋沙沙聲：三下短短的噪音 */let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}
       [0,.17,.34].forEach((st,i)=>{const n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2600+i*300;fl.Q.value=.8;const g=A.createGain();g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(.09,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+.13);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t+st,Math.random());n.stop(t+st+.15)})}
@@ -6414,13 +6445,15 @@ const FLT_BRIDGE=`<svg class="fltbr" viewBox="0 0 360 300" preserveAspectRatio="
 <path d="M322 34 Q284 40 254 56" stroke="#7a5a3e" stroke-width="2" fill="none"/><path d="M322 44 L262 66" stroke="#8a6646" stroke-width="7" fill="none"/>
 <g stroke="#6b4c34" stroke-width="2"><path d="M306 50 v8"/><path d="M290 55 v8"/><path d="M276 60 v8"/></g><path d="M262 66 L256 90" stroke="#8a6646" stroke-width="5"/></g>
 <g fill="#fff" opacity=".55" filter="url(#brb2)"><ellipse cx="90" cy="290" rx="120" ry="26"/><ellipse cx="270" cy="296" rx="140" ry="30"/></g></svg>`;
+/* v0.72.26 使用者：第 3 關要看得出「封印」和「雲縫」，而且是浮雲篇最安靜、最放鬆的一關（跟第 7 關的亂流做出區別） */
+const FLT_SEAM=()=>`<div class="seamfx"><i class="seamglow"></i><i class="seamgap"></i><img class="seamdoor" src="assets/forest_door.webp" alt=""><i class="seamring"></i><img class="seamcl l" src="assets/fx_cloud_v1.webp" alt=""><img class="seamcl r" src="assets/fx_cloud2_v1.webp" alt=""></div>`;
 function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),60)}
-  const c=FLOAT[o.lv||'easy'],W=360,H=220,X=70;
+  const c=Object.assign({},FLOAT[o.lv||'easy'],o.scene==='seam'?{thorn:FLOAT.easy.thorn*.35}:{}),W=360,H=220,X=70,CALM=o.scene==='seam';  /* 第 3 關：荊棘少很多、飄得更輕更穩 */
   const g={y:110,vy:0,hold:false,t:0,got:0,hit:0,items:[],winds:[],done:false,next:600,nextW:1500,inv:0};
   const sfx=k=>{try{AUD.play(k)}catch(e){}};
   /* v0.72.12 使用者：雲縫要像在天空中游泳。浮雲用變身畫面那張水彩浮雲；天空換成水彩雲層；遊戲區變高；說明變短（碰撞細節放在「規則」） */
   openSheet(`<h2 class="flth">${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'}<span>${o.title}</span></h2><p class="sub">${o.lead||o.intro+'<br><b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的'+MATS[c.item].n+'。'}</p>
-  <div class="float art${o.scene?' '+o.scene:''}" id="flt">${o.scene==='bridge'?FLT_BRIDGE:''}<div class="fltsky"></div><div class="fltsky2"></div><div class="fltme" id="fltme">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
+  <div class="float art${o.scene?' '+o.scene:''}" id="flt">${o.scene==='bridge'?FLT_BRIDGE:o.scene==='seam'&&USE_ART?FLT_SEAM():''}<div class="fltsky"></div><div class="fltsky2"></div><div class="fltme" id="fltme">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
   <div class="row"><button class="btn" id="flthold" style="flex:1">按住：往上飄</button><button class="btn ghost" id="fltq">不飄了</button></div>`);
   const st=$('flt'),me=$('fltme'),btn=$('flthold');
   const pos=(el,x,y)=>{el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%'};
@@ -6435,7 +6468,8 @@ function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fm
     if(g.done||!document.body.contains(st)){unbind();return}
     const now=performance.now(),dt=Math.min(60,now-last)/1000;last=now;g.t+=dt;
     let lift=0;g.winds.forEach(w=>{w.x-=c.spd*dt*.8;pos(w.el,w.x,w.y);if(Math.abs(w.x-X)<40&&Math.abs(w.y-g.y)<45){lift=-160;if(!w.in){w.in=1;sfx('FL_WIND')}}});
-    g.vy+=(g.hold?-420:260)*dt+lift*dt;g.vy=Math.max(-170,Math.min(150,g.vy));g.y+=g.vy*dt;
+    g.vy+=(g.hold?(CALM?-300:-420):(CALM?175:260))*dt+lift*(CALM?.7:1)*dt;g.vy=Math.max(CALM?-125:-170,Math.min(CALM?110:150,g.vy));g.y+=g.vy*dt;
+    if(CALM&&g.t>c.len-3.2&&!g.open){g.open=1;st.classList.add('open')}
     if(g.y<16){g.y=16;g.vy=0}if(g.y>H-18){g.y=H-18;g.vy=0}
     pos(me,X,g.y);me.style.transform=`translate(-50%,-50%) rotate(${(g.vy/22).toFixed(1)}deg)`;g.inv=Math.max(0,g.inv-dt);me.classList.toggle('ouch',g.inv>0);
     if(g.t*1000>g.next&&g.t<c.len-1.5){spawn();g.next=g.t*1000+520+Math.random()*520}
@@ -6447,7 +6481,12 @@ function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fm
       if(it.x<-30){it.el.remove();g.items.splice(i,1)}}
     g.winds=g.winds.filter(w=>{if(w.x<-60){w.el.remove();return false}return true});
     $('fltgot').textContent=g.got;$('fltbar').style.width=Math.min(100,g.t/c.len*100)+'%';
-    if(g.t>=c.len){g.done=true;unbind();st.classList.add('win');sfx('FL_CLEAR');setTimeout(()=>o.win(g.got,c),600);return}
+    if(g.t>=c.len){g.done=true;unbind();st.classList.add('win');sfx('FL_CLEAR');
+      /* v0.72.26 第 3 關：收集到的露水一顆一顆飛到中間，凝成一小瓶雲之露，再進結算 */
+      if(CALM&&USE_ART){g.items.forEach(it=>it.el.remove());const b=document.createElement('div');b.className='seambot';b.innerHTML='<img src="assets/bottle_calm.webp" alt="">';st.appendChild(b);
+        const n=Math.min(8,Math.max(1,g.got));for(let i=0;i<n;i++){const d=document.createElement('div');d.className='seamdrop';d.innerHTML=`<img src="${MATS[c.item].img}" alt="">`;const a=i/n*Math.PI*2;d.style.setProperty('--sx',(Math.cos(a)*120).toFixed(0)+'px');d.style.setProperty('--sy',(Math.sin(a)*70).toFixed(0)+'px');d.style.animationDelay=(.15+i*.14)+'s';st.appendChild(d);setTimeout(()=>sfx('FL_DEW'),300+i*140)}
+        setTimeout(()=>b.classList.add('full'),400+n*140);setTimeout(()=>o.win(g.got,c),1500+n*140);return}
+      setTimeout(()=>o.win(g.got,c),600);return}
     setTimeout(tick,30);
   };
   setTimeout(tick,30);
@@ -6543,7 +6582,7 @@ function roomSky4(){
   const art=fx4ok()&&FX4.pond_v1.naturalWidth;
   const inner=(art?skyBgImg('sky4_pond_v1.webp'):'')+`<div class="sk4reach" id="sk4r"></div><div class="sk4isl" style="left:${I.x/SKY_W*100}%;top:${I.y/SKY_H*100}%"><i></i><img src="assets/tr_shinystone.webp" alt=""></div>`+pads.map((q,i)=>`<div class="sk4pad" id="sk4p${i}"><img src="assets/tile_lilypad.webp" alt=""></div>`).join('')+`<div class="sk4frog" id="sk4f"><img src="${art?fx4('frog_sit1'):'assets/fr_frog.webp'}" alt=""></div>`;
   const K=skyStage({title:'青蛙想要的東西',intro:'從天上往下看，青蛙一直盯著池塘中央那顆水晶。原來牠想要的，是那一顆。只是找不到路過去。',bg:art?'':'assets/bg_cg_fish.webp',cls:'sky4'+(art?' sk4art':''),inner,me:58,
-    tip:'用手指<b>拖曳荷葉</b>，借助風的力量，為青蛙鋪出一條通往水晶的路。荷葉發出金綠色的光，就<b>點青蛙</b>讓牠跳。',below:`<div class="row"><button class="btn" id="sk4go" style="flex:1">${USE_ART?'<img src="assets/fr_frog_face.webp" alt="" style="width:22px;height:22px;vertical-align:-5px;border-radius:50%">':'🐸'} 讓青蛙試跳</button></div>`});
+    tip:'用手指<b>拖曳荷葉</b>，借助風的力量，為青蛙鋪出一條通往水晶的路。荷葉發出金綠色的光，就<b>點青蛙</b>讓牠跳。',below:`<div class="row"><button class="btn" id="sk4go" style="flex:1">${USE_ART?`<img src="${fx4ok()?fx4('frog_face'):'assets/fr_frog_face.webp'}" alt="" style="width:22px;height:22px;vertical-align:-5px;border-radius:50%">`:'🐸'} 讓青蛙試跳</button></div>`});
   fxVars(K.st);
   const els=pads.map((q,i)=>$('sk4p'+i)),fe=$('sk4f'),re=$('sk4r');
   const fim=fe.querySelector('img'),fpic=k=>{if(art)fim.src=fx4(k)};let sitN=0;
@@ -6556,7 +6595,7 @@ function roomSky4(){
   K.pos(K.me,300,44);
   let s0=null;
   /* v0.72.13 使用者：正式操作＝直接拖曳荷葉（看起來像浮雲用風推著它）；在空的水面上滑一下，一樣會吹出一陣風 */
-  const dragFx=(x,y,ang)=>{if(typeof fx6ok==='function'&&fx6ok()){const w=K.add('sky6wind sk4w',`<img src="${fx6('wind1')}" alt="">`,x,y);w.style.width='22%';w.style.transform=`translate(-50%,-50%) rotate(${ang}rad)`;setTimeout(()=>w.remove(),900)}const r=K.add('skyrip sk4trail','',x,y);r.style.setProperty('--rp',(Math.random()*3|0)*50+'%');setTimeout(()=>r.remove(),800);K.me.classList.remove('puff');void K.me.offsetWidth;K.me.classList.add('puff')};
+  const dragFx=(x,y,ang)=>{try{CS.sfx('plip')}catch(e){}if(typeof fx6ok==='function'&&fx6ok()){const w=K.add('sky6wind sk4w',`<img src="${fx6('wind1')}" alt="">`,x,y);w.style.width='22%';w.style.transform=`translate(-50%,-50%) rotate(${ang}rad)`;setTimeout(()=>w.remove(),900)}const r=K.add('skyrip sk4trail','',x,y);r.style.setProperty('--rp',(Math.random()*3|0)*50+'%');setTimeout(()=>r.remove(),800);K.me.classList.remove('puff');void K.me.offsetWidth;K.me.classList.add('puff')};
   if(!S.sky4Demo&&pads[0]){const q=pads[0],hd=K.add('sk4hand',`<img src="assets/ui_hand.webp" alt="">`,q.x,q.y+6);hd.style.setProperty('--dx',((P.start.x-36-q.x)/SKY_W*K.st.clientWidth|0)+'px');hd.style.setProperty('--dy',((P.start.y-60-q.y)/SKY_H*K.st.clientHeight|0)+'px');g.hand=hd}
   K.drag((t,p)=>{if(g.done||g.busy)return;
     if(t==='down'){const i=pads.findIndex((q,i)=>i!==g.on&&Math.hypot(q.x-p.x,q.y-p.y)<q.r*q.sc+10);if(i>=0){g.dp={i,ox:pads[i].x-p.x,oy:pads[i].y-p.y,tx:pads[i].x,ty:pads[i].y,lx:p.x,ly:p.y,mv:0};g.idle=0;if(g.hand){g.hand.remove();g.hand=null;S.sky4Demo=1;save()}s0=null;return}s0=p;return}
@@ -6574,7 +6613,7 @@ function roomSky4(){
     pads.forEach((q,i)=>{const tx=q.x-a.x,ty=q.y-a.y,u=Math.max(0,Math.min(len,tx*ux+ty*uy)),d=Math.hypot(a.x+ux*u-q.x,a.y+uy*u-q.y);
       if(d<64){if(i===g.on)return;const f=(1-d/64)*(50+pw*110);q.vx+=ux*f;q.vy+=uy*f;
         const r=K.add('skyrip','',q.x,q.y);r.style.setProperty('--rp',(i%2)*50+'%');setTimeout(()=>r.remove(),760)}})});
-  const hop=(x,y,cb)=>{g.busy=1;fpic('frog_jump');fe.classList.remove('hop');void fe.offsetWidth;fe.classList.add('hop');K.pos(fe,x,y);try{CS.sfx('soft')}catch(e){}setTimeout(()=>{fe.classList.remove('hop');g.busy=0;if(!g.done)fpic('frog_sit1');cb&&cb()},480)};
+  const hop=(x,y,cb)=>{g.busy=1;fpic('frog_jump');fe.classList.remove('hop');void fe.offsetWidth;fe.classList.add('hop');K.pos(fe,x,y);setTimeout(()=>{try{CS.sfx('splash')}catch(e){}},380);setTimeout(()=>{fe.classList.remove('hop');g.busy=0;if(!g.done)fpic('frog_sit1');cb&&cb()},480)};
   const tapFrog=()=>{if(g.done||g.busy)return;g.idle=0;
     if(canIsl()){g.done=1;g.hops++;const ang=Math.atan2(fpos().y-I.y,fpos().x-I.x);hop(I.x+Math.cos(ang)*22,I.y+Math.sin(ang)*22,win);return}
     const f=fpos(),R=reach();let best=-1,bd=Math.hypot(I.x-f.x,I.y-f.y)+1e-3;
@@ -6585,14 +6624,17 @@ function roomSky4(){
   $('sk4go').onclick=tapFrog;
   const FSPK=art?'<img class="spk" src="'+fx4('frog_face')+'" alt="" style="border-radius:50%">':SPK('frog');
   const win=()=>{fpic('frog_hug');if(art)K.pos(fe,I.x,I.y-4);fe.classList.add('hug');K.st.classList.add('sk4win');try{CS.sfx('glass')}catch(e){}
+    /* v0.72.26 使用者：抱到水晶之後，荷葉不再亮、不能再拖、不能再試跳；按鈕換成「繼續旅程」，讓玩家慢慢看，不自動跳結算 */
+    const gb=$('sk4go');if(gb){gb.innerHTML='繼續旅程';gb.classList.add('sk4cont');gb.onclick=()=>{if(K.stop)return;K.stop=1;skyDone(3,`<p>青蛙抱著水晶，在池塘中央的小石頭上，坐了好久好久。</p><p>原來，牠不是想守住什麼寶物。<br>牠只是很喜歡那顆閃閃發光的石頭。</p>`,{inv:{clouddew:2},gold:20})}}
+    K.later(()=>{try{CS.sfx('croak')}catch(e){}},900);
     K.tip('青蛙終於跳到了水晶旁邊，抱著水晶看了好久。');
     /* v0.72.13 使用者：結尾讓青蛙自己完成這個故事，不讓 Donut 評論、不講道理 */
     K.later(()=>{const e=K.add('skysay',`${FSPK}<span>青蛙：「呱……你不跟我搶嗎？」</span>`);setTimeout(()=>e.classList.add('out'),3000)},1400);
     K.later(()=>{K.tip('青蛙低頭看了看懷裡的水晶，又抬頭望向天空。')},4600);
     K.later(()=>{const e=K.add('skysay',`${FSPK}<span>青蛙：「那……下次你來，我再借你看。」</span>`);setTimeout(()=>e.classList.add('out'),3400)},6400);
     K.later(()=>{K.tip('小雲輕輕晃了晃，池塘泛起一圈漣漪。');K.me.classList.remove('puff');void K.me.offsetWidth;K.me.classList.add('puff');[0,260,520].forEach(ms=>K.later(()=>{const r=K.add('skyrip sk4ring','',I.x,I.y+10);setTimeout(()=>r.remove(),1400)},ms))},9600);
-    const st=3;  /* v0.72.13 使用者：一起幫青蛙的關卡，不用效率評分，過關就是三星 */
-    K.later(()=>{K.stop=1;skyDone(st,`<p>青蛙抱著水晶，在池塘中央的小石頭上，坐了好久好久。</p>`,{inv:{clouddew:2},gold:20})},12600)};
+    /* v0.72.13 使用者：一起幫青蛙的關卡，不用效率評分，過關就是三星（繼續旅程按鈕） */
+  };
   K.loop(dt=>{if(!K.alive())return;g.t+=dt;g.idle+=dt;K.pos(K.me,300+Math.sin(g.t*.7)*8,44+Math.sin(g.t*1.4)*3);
     const [x0,y0,x1,y1]=P.box;
     if(g.dp){const q=pads[g.dp.i];q.vx=(g.dp.tx-q.x)*7;q.vy=(g.dp.ty-q.y)*7}
@@ -6602,7 +6644,7 @@ function roomSky4(){
     /* v0.72.13 使用者：荷葉快到青蛙跳得到的地方時，輕輕吸過去；青蛙腳下那片保持穩定 */
     {const f=g.busy||g.done?null:fpos();if(f)pads.forEach((q,i)=>{if(i===g.on){q.vx=q.vy=0;return}if(g.dp&&g.dp.i===i)return;const sp=Math.hypot(q.vx,q.vy),d=Math.hypot(q.x-f.x,q.y-f.y);if(sp<45&&d>P.reach-6&&d<P.reach+22){const k=Math.min(1,dt*2.2)*(d-(P.reach-8));q.x-=(q.x-f.x)/d*k;q.y-=(q.y-f.y)/d*k}else if(d<=P.reach-6&&sp<60){q.vx*=Math.exp(-3*dt);q.vy*=Math.exp(-3*dt)}})}
     for(let i=0;i<pads.length;i++)for(let j=i+1;j<pads.length;j++){const a=pads[i],b=pads[j],d=Math.hypot(a.x-b.x,a.y-b.y)||.01,m=a.r+b.r-6;if(d<m){const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d,o=(m-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o}}
-    const R=reach();pads.forEach((q,i)=>{K.pos(els[i],q.x,q.y+Math.sin(g.t*1.3+i)*1.2);els[i].classList.toggle('ok',!!R[i]);els[i].style.transform=`translate(-50%,-50%) rotate(${(q.rot+q.x*.15)%360}deg) scale(${q.sc})`});
+    const R=reach();pads.forEach((q,i)=>{K.pos(els[i],q.x,q.y+Math.sin(g.t*1.3+i)*1.2);els[i].classList.toggle('ok',!!R[i]&&!g.done);els[i].style.transform=`translate(-50%,-50%) rotate(${((q.rot+q.x*.15)%360+Math.sin(g.t*.8+i*1.7)*3).toFixed(1)}deg) scale(${q.sc})`});
     if(g.on>=0&&!g.busy&&!g.done)K.pos(fe,pads[g.on].x,pads[g.on].y);
     const f=g.busy||g.done?null:fpos();if(f){K.pos(re,f.x,f.y);re.style.width=re.style.height=(P.reach*2/SKY_W*100)+'%';re.classList.toggle('isl',canIsl())}re.style.opacity=g.busy||g.done?0:'';
     if(g.idle>9&&!g.done){g.idle=0;K.tip(R.some(Boolean)||canIsl()?'有荷葉發光了。<b>點一下青蛙</b>吧。':'用手指按住一片荷葉，把它<b>拖到青蛙旁邊</b>。')}});
@@ -6834,7 +6876,7 @@ function roomSky2(){
 /* ---------- 第 3 關：封印之上的雲縫（沿用原本的飄浮小遊戲） ---------- */
 function roomSky3(){
   if(S.rulesSeen2)delete S.rulesSeen2.float;  /* 每次進關都先看規則卡（專案規則）；floatGame 自己會顯示 float 規則 */
-  floatGame({title:'封印之上的雲縫',intro:'地上的封印過不去。可是封印上方，還留著一道細細的雲縫，裡面飄著亮晶晶的露水。',lead:'地上的封印阻擋了去路，但天空還留著一道小小的縫隙。<b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的雲之露。',lv:'easy',quit:leaveTower,
+  floatGame({title:'封印之上的雲縫',scene:'seam',intro:'地上的封印過不去。可是封印上方，還留著一道細細的雲縫，裡面飄著亮晶晶的露水。',lead:'地上的封印阻擋了去路，但天空還留著一道小小的縫隙。<b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的雲之露。',lv:'easy',quit:leaveTower,
     win:(got,c)=>{secMark('seam');const st=got>=c.need?3:got>=Math.ceil(c.need/2)?2:1;
       skyDone(st,`<p>你從封印上方的雲縫飄了過去，收集到 ${got} 顆露水，它們在你身體裡凝成一小瓶。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你下來的時候，記得不要下雨在我頭上。」</p></div>`,{inv:{clouddew:floatAmt(got,c)}})}});
 }
