@@ -2162,7 +2162,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.19'};
+const BUILD={devAllowed:true,ver:'v0.72.20'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4609,7 +4609,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
     MOTIF4_SKY:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'sfx',t:'主旋律前四音・天空記憶拼滿（長笛，Other Days 原創）',cd:4000,duck:1},
-    MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v2.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版 v2 半速（v0.72.18 使用者：再慢一半，音量不變；長笛，Other Days 原創）'},
+    MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v1.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版（長笛，Other Days 原創；v0.72.20 使用者：維持這個速度，不用半速）'},
     /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
     AMB_FOREST:{g:0.24,src:'audio/amb_forest_whispers_v1.mp3',cat:'amb',lp:[0.026,26.5],t:'森林的低語 Whispers of the Forest（環境聲，Other Days 原創）'},
     DEMO_C:{g:0.21,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
