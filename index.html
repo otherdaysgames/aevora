@@ -2117,16 +2117,23 @@ img.rkpic{height:auto}
 .rkrain.soft{opacity:.6}
 
 /* v0.72.49 隨時換難度 */
-.dfrow{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
-.dfrow .dfl{font-size:13px;color:var(--ui-wood,#5a3f2c);flex:none;margin-right:2px}
-.dfrow .dfb{flex:1;min-height:40px;border-radius:10px;border:1px solid #d8c7a4;background:#fffaf0;color:#6b5440;padding:3px 4px;line-height:1.15;cursor:pointer}
-.dfrow .dfb b{display:block;font-size:14px;font-weight:600}.dfrow .dfb small{font-size:11px;opacity:.75}
-.dfrow .dfb.on{background:#f3e2bd;border-color:var(--ui-gold,#c9a24f);box-shadow:inset 0 0 0 1px var(--ui-gold,#c9a24f);color:#4a3122}
-.dfeasy{display:block;width:100%;margin:12px 0 2px;min-height:48px;border-radius:12px;border:1px dashed var(--ui-gold,#c9a24f);background:#fff8e8;color:#5a3f2c;font-size:15px;line-height:1.3;padding:8px}
-.dfeasy small{display:block;font-size:12px;color:#8a7560;margin-top:2px}
-.failsoft{font-size:16px;color:#6b5440;margin:2px 0 10px}
-.failbtns{display:flex;flex-direction:column;gap:8px;margin-top:12px}.failbtns .btn{width:100%}.failbtns .dfeasy{margin:0}
-.dfmore{margin-top:10px}.dfmore summary{font-size:13px;color:#8a7560;text-align:center;cursor:pointer;list-style:none}.dfmore summary::-webkit-details-marker{display:none}
+.dfrow{display:flex;align-items:stretch;gap:6px;margin:10px 0 4px}
+.dfrow .dfb{flex:1;min-height:40px;border-radius:12px;border:1px solid #e3d5b8;background:#fffaf0;color:#6b5440;padding:7px 3px 6px;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dfrow .dfb b{display:block;font-size:14px;font-weight:600}.dfrow .dfb small{font-size:10.5px;opacity:.8;white-space:nowrap}
+.dfrow .dfb.on{background:#f8ecd2;border-color:var(--ui-gold,#c9a24f);box-shadow:inset 0 0 0 1px var(--ui-gold,#c9a24f);color:#4a3122}
+.dfic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;flex:none;font-style:normal}.dfic svg{width:19px;height:19px}
+.dfic-easy{background:#e4ead8;color:#7c8c5e}.dfic-normal{background:#efe2c4;color:#a8864a}.dfic-hard{background:#e7e1ee;color:#8a75a6}
+.diffseg button .dfic{width:24px;height:24px;border-radius:7px;margin:0 auto 2px}.diffseg button .dfic svg{width:16px;height:16px}
+.failcard{text-align:center;padding-top:6px}.failcard h2{margin:4px 0 6px}
+.failstars{font-size:30px;letter-spacing:8px;color:#d6c39a;margin:2px 0 4px}
+.failsoft{font-size:16px;color:#6b5440;margin:2px 0 12px}
+.failhr{border:0;border-top:1px solid #e3d5b8;margin:0 0 14px}
+.failcost{font-size:13px!important;color:#8a7560;margin:0 0 4px}
+.failbtns{display:flex;flex-direction:column;gap:10px;margin-top:10px}.failbtns .btn{width:100%;min-height:48px}
+.failbtns .dfeasy{margin:0;border:0;background:#dcb46a;color:#4a3122;font-size:16px;font-weight:600}
+.failbtns .frout{background:transparent;border:1.5px solid #d8c7a4;color:#6b5440}
+.flink{background:none;border:0;color:#8a7560;font-size:15px;padding:8px;cursor:pointer}
+.dfmore{margin-top:4px}.diffseg .dfcnt{display:block;opacity:.6;font-size:11px}
 .dfnote{font-size:12px;color:#8a7560;margin:0 0 8px;text-align:center}
 /* v0.72.47 雨雲小孩：雨天森林場景＋五次相遇的天氣情緒 */
 .rkstage{height:210px;display:block;padding:0;background:none}
@@ -2446,7 +2453,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.73.1'};
+const BUILD={devAllowed:true,ver:'v0.73.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5332,7 +5339,7 @@ function openTower(sel){
   const info=`第 ${pick_} 關｜${fd.tn||(CH[fd.mod]||{}).n||FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}<br><small>${D.clr[pick_]?`${DIFF[dk].n}已通過・最佳 ${starTxt(starsOfFloor(pick_,dk))}`:canGo?(pick_>best?'還沒去過的新樓層。':'這個難度還沒通過。'):'要先通過前面的關卡。'}${ch.fail?`<br>輸的條件：${ch.fail}${ch.luck?'（有運氣成分，輸了不扣冒險力）':''}`:''}</small>`;
   const cleared=!!((S.tower.boss||{})[10]);
   openSheet(`<div class="tower"><div class="dh">THE WHISPERING WOODS</div><h2>低語森林</h2><p class="sub">小屋另一邊的森林，越往深處越安靜。走到哪裡都會記著，下次可以接著走。<br>探索進度 <b>${Math.min(best,OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關・冒險者階級：<b>${rankName()}</b></p>
-  <div class="seg diffseg">${Object.entries(DIFF).map(([k,v])=>`<button data-dif="${k}" class="${k===dk?'on':''}"><b>${v.n}</b><small>${v.sub}・${Object.keys(dgRec(k).clr).length}/${OPEN_FLOORS}</small></button>`).join('')}</div>
+  <div class="seg diffseg">${Object.entries(DIFF).map(([k,v])=>`<button data-dif="${k}" class="${k===dk?'on':''}">${dfIc(k)}<b>${v.n}</b><small>${v.t}</small><small class="dfcnt">${Object.keys(dgRec(k).clr).length}/${OPEN_FLOORS}</small></button>`).join('')}</div>
   <p class="sub" style="margin:2px 0 6px">${DIFF[dk].d}<br><small>每一關也會記住你上次選的難度，開始前或「？規則」裡都能再換。</small></p>
   <div class="tgrid">${tiles}</div><div class="tinfo">${info}</div></div>
   <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：進森林 ${DGCOST.entry} 點；${cleared?'已經通關，裡面走到哪都不再扣（自由探索）':`第一次走到的新樓層每層再 ${DGCOST.newFloor} 點（牌類對決的樓層不收）`}；挑戰失敗 ${DGCOST.fail} 點（牌類、骰子輸了不扣）。在樓層之間回家不扣點。</p>
@@ -5866,9 +5873,9 @@ function playFloor(){
 /* 三種難度：進森林前選。各自記錄最佳成績。mult = 首次通關金幣倍率 */
 const DIFF={
   /* v0.72.51 使用者：三種難度＝三種玩法需求，不只是數字。故事、隱藏劇情、天空記憶、收藏品、三星在每個難度都拿得到；金幣 1／1.2／1.5 倍（重複挑戰仍受每日上限） */
-  easy:{n:'漫遊者',sub:'簡單',mult:1,d:'享受故事與風景。提示多、容錯高，失敗也不扣冒險力。'},
-  normal:{n:'冒險家',sub:'普通',mult:1.2,d:'享受探索與挑戰。需要一點觀察、技巧與策略。'},
-  hard:{n:'探秘者',sub:'困難',mult:1.5,d:'享受解謎與精通。提示少，適合研究最佳解法。首次通關多 1 顆魔晶石。'}
+  easy:{n:'漫遊者',sub:'簡單',t:'享受故事與風景',mult:1,d:'享受故事與風景。提示多、容錯高，失敗也不扣冒險力。'},
+  normal:{n:'冒險家',sub:'普通',t:'享受探索與挑戰',mult:1.2,d:'享受探索與挑戰。需要一點觀察、技巧與策略。'},
+  hard:{n:'探秘者',sub:'困難',t:'享受解謎與精通',mult:1.5,d:'享受解謎與精通。提示少，適合研究最佳解法。首次通關多 1 顆魔晶石。'}
 };
 const DGCOST={entry:1,newFloor:1,fail:1}; // 進場、第一次走到的新樓層、挑戰失敗
 const REPEAT={gold:.35,gems:0};            // 重複挑戰：金幣只給首次的 35%，不給魔晶石（植物、種子照給）
@@ -5926,9 +5933,9 @@ function roomFail(html){
   let paid=true;if(cost&&!calmed&&!aeInf()&&!runFree()){aeTick();if(S.energy>=cost)aeSpend(cost);else{paid=false;r.owe=cost}}
   save();refreshBar();
   const retry=()=>{if(r.owe&&!aeInf()){if(!aeSpend(r.owe)){openAE(retry);return}r.owe=0}save();playFloor()};
-  openSheet(`<div class="dh">REST A WHILE</div><h2>今天先走到這裡吧。</h2><p class="failsoft">森林不會消失，下一次再來就好了。</p>${html||''}
-  <p class="sub">${dif()==='easy'&&!(CH[mod]||{}).luck?'漫遊者的旅途不扣冒險力，想再走一次隨時都可以。':calmed?'🍃 平靜的香氣讓對手放鬆下來：「再來一次吧，慢慢來。」這次不扣冒險力。':cost&&runFree()?(S.run.form==='cloudform'?'☁ 雲朵輕飄飄的，變身中不扣冒險力。可以馬上再挑戰。':'🐾 貓咪的腳步輕輕的，變身中不扣冒險力。可以馬上再挑戰。'):cost?(paid?`冒險力 −${cost}（剩 ${aeInf()?'∞':S.energy}）。可以馬上原地再挑戰，再挑戰不另外扣。`:`冒險力用完了。補充 ${cost} 點後可以再挑戰，或先回家休息（不扣點，進度會保存）。`):'這是有運氣成分的對決，輸了不扣冒險力，可以免費再戰。'}</p>
-  <div class="failbtns">${diffOn()&&r.diff!=='easy'?`<button class="btn soft dfeasy" id="feasy">換個輕鬆一點的方式<small>改成「${DIFF[r.diff==='hard'?'normal':'easy'].n}」再走一次，不另外扣冒險力</small></button>`:''}<button class="btn" id="fre">${paid?'再挑戰一次':'補充冒險力後再挑戰'}</button><button class="btn ghost" id="fhome">回家休息</button></div>${diffOn()?`<details class="dfmore"><summary>自己選難度</summary>${diffRow('')}</details>`:''}`);
+  openSheet(`<div class="failcard"><h2>今天先走到這裡吧。</h2><div class="failstars">☆☆☆</div><p class="failsoft">森林不會消失，下一次再來就好了。</p><hr class="failhr">${html||''}
+  <p class="sub failcost">${dif()==='easy'&&!(CH[mod]||{}).luck?'漫遊者的旅途不扣冒險力，想再走一次隨時都可以。':calmed?'🍃 平靜的香氣讓對手放鬆下來：「再來一次吧，慢慢來。」這次不扣冒險力。':cost&&runFree()?(S.run.form==='cloudform'?'☁ 雲朵輕飄飄的，變身中不扣冒險力。可以馬上再挑戰。':'🐾 貓咪的腳步輕輕的，變身中不扣冒險力。可以馬上再挑戰。'):cost?(paid?`冒險力 −${cost}（剩 ${aeInf()?'∞':S.energy}）。可以馬上原地再挑戰，再挑戰不另外扣。`:`冒險力用完了。補充 ${cost} 點後可以再挑戰，或先回家休息（不扣點，進度會保存）。`):'這是有運氣成分的對決，輸了不扣冒險力，可以免費再戰。'}</p>
+  <div class="failbtns">${diffOn()&&r.diff!=='easy'?`<button class="btn dfeasy" id="feasy">換個輕鬆一點的方式</button>`:''}<button class="btn ${diffOn()&&r.diff!=='easy'?'ghost frout':''}" id="fre">${paid?'再挑戰一次':'補充冒險力後再挑戰'}</button><button class="flink" id="fhome">回家休息</button></div>${diffOn()?`<details class="dfmore"><summary>自己選難度</summary>${diffRow('')}</details>`:''}</div>`);
   $('fhome').onclick=()=>{r.owe=0;leaveTower()};$('fre').onclick=retry;diffBind($('panel'),()=>{const e=$('feasy');if(e)e.remove()});{const fe=$('feasy');if(fe)fe.onclick=()=>{const k=r.diff==='hard'?'normal':'easy';r.diff=k;S.dgPref=S.dgPref||{};S.dgPref[dfKey()]=k;save();retry()}}  /* v0.72.49 使用者：輸了或放棄時，溫和地問要不要換簡單一點 */
 }
 /* 進行中的挑戰：底部放「放棄」，要按兩次；放棄 = 失敗 */
@@ -8812,9 +8819,12 @@ function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]
   <div class="rwl"><span>${ruleIc('🏆',20)} ${R.w}</span>${R.l?`<span>${ruleIc('💔',20)} ${R.l}${cost?'（−1 冒險力）':''}</span>`:`<span>${ruleIc('🌼',20)} 不會失敗</span>`}</div>
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
 /* v0.72.49 使用者：選了困難卡關時要能隨時換難度（規則卡、失敗畫面、「？規則」裡都能換），不扣冒險力、不算失敗。紀錄照各難度分開記。 */
+/* v0.73.2 使用者參考圖：漫遊者＝葉子、冒險家＝羅盤、探秘者＝星芒，圓角色塊 */
+const DFIC={easy:'<path d="M6 18c0-7 5-12 13-12 0 8-5 13-12 13"/><path d="M6 18l7-7"/>',normal:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5l-1.6 3.4-3.4 1.6 1.6-3.4z"/>',hard:'<path d="M11 4.5c.6 4 2 5.4 6 6-4 .6-5.4 2-6 6-.6-4-2-5.4-6-6 4-.6 5.4-2 6-6z"/><circle cx="18" cy="5.5" r="1.2"/>'};
+const dfIc=k=>`<i class="dfic dfic-${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DFIC[k]}</svg></i>`;
 const dfKey=()=>{const r=S.run;if(!r)return '';const fd=curDef(r.floor);return fd.mod==='boss'?'boss':(fd.mod||'f'+r.floor)};
 const diffOn=()=>{const r=S.run;if(!r||r.enc||r.form==='cloudform')return false;const m=r.boss?r.boss.mod:(r.room||curDef(r.floor).mod);const c=CH[m];return !!(c&&!c.noFail&&(c.easy||c.normal||c.hard))};
-const diffRow=note=>{const dk=(S.run&&S.run.diff)||'normal';return `<div class="dfrow"><span class="dfl">難度</span>${Object.entries(DIFF).map(([k,v])=>`<button type="button" class="dfb ${k===dk?'on':''}" data-dfk="${k}"><b>${v.n}</b><small>${v.sub}</small></button>`).join('')}</div>${note?`<p class="dfnote">${note}</p>`:''}`};
+const diffRow=note=>{const dk=(S.run&&S.run.diff)||'normal';return `<div class="dfrow">${Object.entries(DIFF).map(([k,v])=>`<button type="button" class="dfb ${k===dk?'on':''}" data-dfk="${k}">${dfIc(k)}<b>${v.n}</b><small>${v.t}</small></button>`).join('')}</div>${note?`<p class="dfnote">${note}</p>`:''}`};
 const diffBind=(root,after)=>root.querySelectorAll('[data-dfk]').forEach(b=>b.onclick=()=>{const k=b.dataset.dfk,r=S.run;if(!r||!DIFF[k])return;const ch=r.diff!==k;r.diff=k;S.dgPref=S.dgPref||{};S.dgPref[dfKey()]=k;save();  /* v0.72.51 每種關卡各自記住難度 */root.querySelectorAll('[data-dfk]').forEach(x=>x.classList.toggle('on',x.dataset.dfk===k));if(ch&&after)after(k)});
 function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
   S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]&&!always){RULESNOW=id;start();return}
