@@ -1743,6 +1743,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyst.glow::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff8,#fff0 70%);animation:skyglow 1.6s ease-out forwards;pointer-events:none;z-index:650}
 @keyframes skyglow{from{opacity:0}40%{opacity:1}to{opacity:.4}}
 /* v0.74.0 大地記憶／松露的祕密寶盒 */
+.emnew.emone{display:flex;gap:10px;align-items:center;margin:8px auto 4px;max-width:320px;padding:8px 10px;border:1px solid #c9a87a;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);text-align:left;width:100%}
+.emnew.emone .empic{width:52px;height:52px}.emnew.emone em{display:block;font-style:normal;font-size:12px;color:#8a6a48;font-weight:700}
+.stickbtns{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(#0000,var(--ui-paper2,#f6eedd) 10px);z-index:2}
+
 .empic.art{background-repeat:no-repeat!important}
 .emart{position:relative;margin:4px auto 8px;max-width:340px}.emart>img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px #0003)}
 .emput{position:absolute;mix-blend-mode:multiply;width:15.5%;aspect-ratio:1;translate:-50% -50%;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;animation:emin .5s ease-out both}
@@ -6872,7 +6876,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
   openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
-  <div class="row g2" style="margin-top:14px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
+  <div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
 }
@@ -6923,7 +6927,7 @@ function earthPic(f,cls){const e=EARTH[f];cls=cls||'';
   if(EARTHART){const i=f-1,c=i%EARTHART.cols,r=Math.floor(i/EARTHART.cols);return `<i class="empic art ${cls}" style="background:url(${EBASE+EARTHART.src}) ${c/(EARTHART.cols-1)*100}% ${r/(Math.max(1,EARTHART.rows-1))*100}%/${EARTHART.cols*100}% ${EARTHART.rows*100}%"></i>`}
   return e.img?`<img class="empic ${cls}" src="${e.img}" alt="">`:`<i class="empic ${cls}">${e.svg}</i>`}
 const RIC_EARTH='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><g fill="#8a6a48"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="6" cy="10" rx="1.9" ry="2.4"/><ellipse cx="9.8" cy="6.6" rx="1.9" ry="2.5"/><ellipse cx="14.2" cy="6.6" rx="1.9" ry="2.5"/><ellipse cx="18" cy="10" rx="1.9" ry="2.4"/></g></svg>';
-function earthLine(f){const e=EARTH[f];return `<div class="emnew"><b>${RIC_EARTH} 大地記憶 +1</b><button class="emone" data-emf="${f}">${earthPic(f)}<span><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></span></button><small>收進小屋架子上的「松露的祕密寶盒」（${earthN()} / 10）。</small></div>`}
+function earthLine(f){const e=EARTH[f];return `<button class="emnew emone" data-emf="${f}">${earthPic(f)}<span><em>${RIC_EARTH} 大地記憶 +1・${earthN()} / 10</em><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></span></button>`}  /* v0.74.2 使用者：結果頁太長 → 縮成一張小卡 */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-emf]');if(b)earthBig(+b.dataset.emf)});  /* 結果頁、寶盒都用同一個 */
 function earthBig(f){const e=EARTH[f];sys(e.n,`<div class="bigcard emb"><div class="bcimg">${earthPic(f,'big')}</div><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></div><p class="sub" style="text-align:center">低語森林・貓咪篇第 ${f} 關</p>`)}
 function openEarthBox(back){earthMigrate();const h=earthHave(),n=earthN();
@@ -6943,7 +6947,7 @@ function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const
   track('room');fst('room',{floor:f,mod:'cat'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${emN?earthLine(f):''}${newSec?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub">✦ 進度已保存。</p>
-  <div class="row g2" style="margin-top:14px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
+  <div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
 }
