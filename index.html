@@ -1694,6 +1694,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyhud small{font-size:12px;opacity:.8}
 .skybar{display:inline-block;width:60px;height:7px;border-radius:4px;background:#d8cdb6;overflow:hidden;vertical-align:middle}
 .skybar b{display:block;height:100%;background:#8fcbe8;transition:width .1s}
+.skytipw{position:relative}
+.sk5wl{font-size:11px;opacity:.75}
+.skytipw .skysay{position:absolute;left:0;right:0;top:0;bottom:auto;min-height:100%;box-sizing:border-box;font-size:14px;justify-content:center;background:var(--ui-paper,#fbf6ec);z-index:5}
+.skytipw .skysay img,.skytipw .skysay .spk{width:32px;height:32px}
 .skytip{min-height:2.9em;margin:2px 0 4px;text-align:center;font-size:15px;color:var(--ui-wood,#5a3f2c)}
 .skytip.pop{animation:skytip .35s ease}
 @keyframes skytip{from{opacity:.2;transform:translateY(4px)}}
@@ -2206,7 +2210,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.26'};
+const BUILD={devAllowed:true,ver:'v0.72.27'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6541,13 +6545,14 @@ const SKYDEW=()=>USE_ART?'<img src="assets/mat_clouddew.webp" alt="">':'💧';
 function skyStage(o){
   openSheet(`<h2 class="flth">${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'}<span>${o.title}</span></h2><p class="sub">${o.intro}</p>
   <div class="skyst ${o.cls||''}" id="skyst" style="background-image:url(${o.bg})">${o.inner||''}<div class="skyme" id="skyme">${skyMe(o.me||64)}</div><div class="skyhud" id="skyhud"></div></div>
-  <p class="skytip" id="skytip">${o.tip||''}</p>${o.below||''}<div class="row" style="margin-top:4px"><button class="btn ghost sm" id="skyq">回家休息</button></div>`);
+  <div class="skytipw" id="skytipw"><p class="skytip" id="skytip">${o.tip||''}</p></div>${o.below||''}<div class="row" style="margin-top:4px"><button class="btn ghost sm" id="skyq">回家休息</button></div>`);
   const st=$('skyst');
   const K={st,me:$('skyme'),hud:$('skyhud'),stop:0,
     pos:(el,x,y)=>{el.style.left=(x/SKY_W*100)+'%';el.style.top=(y/SKY_H*100)+'%'},
     xy:e=>{const b=st.getBoundingClientRect();return {x:(e.clientX-b.left)/b.width*SKY_W,y:(e.clientY-b.top)/b.height*SKY_H}},
     tip:t=>{const e=$('skytip');if(e&&e.innerHTML!==t){e.innerHTML=catTx(t);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}},
-    add:(cls,html,x,y)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html||'';st.appendChild(e);if(x!=null)K.pos(e,x,y);return e},
+    /* v0.72.27 使用者：通關時的對話不要遮住畫面裡的角色 → 對話框一律放在場景下方的文字區（疊在提示文字上，不會讓畫面跳動） */
+    add:(cls,html,x,y)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html||'';if(/^skysay\b/.test(cls)&&$('skytipw')){$('skytipw').querySelectorAll('.skysay').forEach(o=>o.remove());$('skytipw').appendChild(e);return e}st.appendChild(e);if(x!=null)K.pos(e,x,y);return e},
     alive:()=>!K.stop&&document.body.contains(st),
     later:(f,ms)=>setTimeout(()=>{if(K.alive())f()},ms),
     drag:cb=>{let on=false;
@@ -6906,7 +6911,7 @@ function roomSky5(){
     tip:'陽光太亮了。<b>拖著雲</b>飄過去，雲的影子底下看得到泥土裡淡淡的白色菌絲。',below:'<div class="row"><button class="btn skyrainbtn" id="skyrain" style="flex:1">按住：下雨</button></div>'});
   fxVars(K.st);const g={x:180,y:330,tx:180,ty:330,water:CAP,hold:false,t:0,refill:0,waste:0,done:0,dropT:0,grow:0};
   const need=cells.filter(q=>q.want).length;
-  const hud=()=>{K.hud.innerHTML=`🍄 <b>${g.grow}</b> / ${need}　${SKYDEW()} <i class="skybar"><b style="width:${Math.max(0,g.water/CAP*100)}%"></b></i>`};hud();
+  const hud=()=>{K.hud.innerHTML=`🍄 <b>${g.grow}</b> / ${need}　${SKYDEW()} <small class="sk5wl">雲裡的雨</small> <i class="skybar"><b style="width:${Math.max(0,g.water/CAP*100)}%"></b></i>`};hud();
   const btn=$('skyrain');
   const unbind0=holdBind([btn],v=>{if(g.done||g.water<=0){g.hold=false;btn.classList.remove('on');sk5Snd.stop();return}g.hold=v;btn.classList.toggle('on',v);K.st.classList.toggle('rain',v);v?sk5Snd.start():sk5Snd.stop()}),unbind=()=>{sk5Snd.stop();unbind0()};
   K.drag((t,p)=>{g.tx=p.x;g.ty=p.y-30});
@@ -6919,7 +6924,7 @@ function roomSky5(){
     g.x+=Math.max(-170,Math.min(170,(g.tx-g.x)*4))*dt;g.y+=Math.max(-170,Math.min(170,(g.ty-g.y)*4))*dt;
     g.x=Math.max(30,Math.min(SKY_W-30,g.x));g.y=Math.max(60,Math.min(SKY_H-30,g.y));
     const sx=g.x,sy=g.y+34;  // 影子在雲的下面一點
-    K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);K.me.style.transform=`translate(-50%,-50%) scale(${(.8+.2*g.water/CAP).toFixed(3)})`;
+    K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);K.me.style.transform=`translate(-50%,-50%) scale(${(.68+.32*g.water/CAP).toFixed(3)})`;K.me.style.opacity=(.78+.22*g.water/CAP).toFixed(2);  /* v0.72.27 使用者：水量和浮雲大小連動（雨下完雲會變小，慢慢補回來） */
     K.pos($('sk5sh'),sx,sy);
     cells.forEach((q,i)=>{const d=Math.hypot(q.x-sx,q.y-sy);q.el=q.el||$('sk5c'+i);q.el.style.setProperty('--see',Math.max(.06,Math.min(1,1.25-d/70)).toFixed(2))});
     const cur=cellAt(sx,sy);const aim=$('sk5aim');if(cur&&!cur.st){aim.style.display='block';K.pos(aim,cur.x,cur.y)}else aim.style.display='none';
@@ -6933,6 +6938,8 @@ function roomSky5(){
     if(cur.want){cur.st=1;g.grow++;const ce=cur.el;ce.classList.add('wet');setTimeout(()=>ce.classList.add('sprout'),380);setTimeout(()=>{ce.classList.add('grow');sk5Pop()},1200);hud();
       if(g.grow===1)K.tip('啵！一朵小蘑菇從土裡探出頭來。');else if(g.grow===Math.ceil(need/2))K.tip('從天上看，好像漸漸看得出一個形狀了。');
       if(g.grow>=need){g.done=1;g.hold=false;sk5Snd.stop();btn.classList.remove('on');K.st.classList.remove('rain');
+        /* v0.72.27 使用者：13/13 之後不能再下雨；看完演出再按「繼續旅程」，不自動跳結算 */
+        btn.disabled=true;btn.classList.add('sk5off');btn.textContent='雨停了';
         const st=g.waste===0&&!g.refill?3:g.waste<=2?2:1;
         /* 最後一朵：雲升高、花園縮小，蘑菇一朵一朵亮起來，浮出大蘑菇的輪廓；守門員醒來 */
         K.later(()=>{g.ty=40;g.tx=180;K.st.classList.add('sk5fin');K.tip('雲往上飄高了一點……');
@@ -6941,9 +6948,12 @@ function roomSky5(){
           const L=$('sk5line');L.innerHTML=`<path id="sk5op" class="sk5dots" d="${SK5OUT}" pathLength="100" fill="none" stroke="#ffe7a0" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.01 1.6"/>`;
           const pth=$('sk5op'),tl=pth.getTotalLength();for(let k=0;k<34;k++){const pt=pth.getPointAtLength(tl*k/34);K.later(()=>{const m=K.add('sk5mote','',pt.x,pt.y);m.style.setProperty('--dl',(Math.random()*.6).toFixed(2)+'s');setTimeout(()=>m.remove(),3600)},k*45)}
           K.tip('原來，這座花園本身就是一個圖案。');K.st.classList.add('glow');K.later(()=>L.classList.add('fade'),3800)},3200);
-        K.later(()=>{gset('guard_rub_v1.webp','rub');K.tip('菇菇守門員揉揉眼睛，看看四周……');},5000);
-        K.later(()=>{gset('guard_happy_v1.webp','hop');const e=K.add('skysay',`${SPK('guard')}<span>菇菇守門員：「咦……我才睡了一下下呀？」</span>`);setTimeout(()=>e.classList.add('out'),3600)},6300);
-        K.later(()=>{K.stop=1;unbind();skyDone(st,`<p>雨停了。一朵一朵小蘑菇排成了一朵大大的蘑菇。從地上看只是一片蘑菇田，只有從天上，才看得出它的形狀。</p><div class="bosstalk"><span>${SPK('guard')}</span><p>菇菇守門員：「這個圖案……是我們菇菇族很老很老的記號。我小時候，好像在哪裡看過……」</p></div><p class="sub">${g.waste?`有 ${g.waste} 格變成了小水窪（全部下對是三星）。`:'每一滴雨都落在對的地方。'}</p>`,{inv:{kaku:2},gold:30})},9600)}}
+        /* 睡著 → 揉眼睛 → 看見圖案 → 開心跳起來；動作和台詞錯開 */
+        K.later(()=>{gset('guard_rub_v1.webp','rub');K.tip('菇菇守門員揉揉眼睛……');},5200);
+        K.later(()=>{K.tip('……看見了花園裡那朵大大的蘑菇。');},6900);
+        K.later(()=>{gset('guard_happy_v1.webp','hop');try{CS.sfx('soft')}catch(e){}},8200);
+        K.later(()=>{K.add('skysay',`${SPK('guard')}<span>菇菇守門員：「咦……我才睡了一下下呀？」</span>`)},9200);
+        K.later(()=>{const nb=btn.cloneNode(false);nb.disabled=false;nb.className='btn skyrainbtn';nb.style.flex='1';nb.textContent='繼續旅程';btn.replaceWith(nb);/* 換一顆新按鈕：舊的「按住」按鈕會擋掉點擊 */nb.onclick=()=>{if(K.stop)return;K.stop=1;unbind();skyDone(st,`<p>雨停了。一朵一朵小蘑菇排成了一朵大大的蘑菇。從地上看只是一片蘑菇田，只有從天上，才看得出它的形狀。</p><div class="bosstalk"><span>${SPK('guard')}</span><p>菇菇守門員：「這個圖案……是我們菇菇族很老很老的記號。我小時候，好像在哪裡看過……」</p></div><p class="sub">${g.waste?`有 ${g.waste} 格變成了小水窪（全部下對是三星）。`:'每一滴雨都落在對的地方。'}</p>`,{inv:{kaku:2},gold:30})}},9800)}}
     else{cur.st=2;g.waste++;cur.el.classList.add('pud');K.tip('這裡沒有菌絲，雨水積成了一個小水窪。')}
   });
 }
