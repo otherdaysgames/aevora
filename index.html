@@ -2261,7 +2261,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.34'};
+const BUILD={devAllowed:true,ver:'v0.72.35'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5631,7 +5631,8 @@ const BOSSES={
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
 function floorIntro(){if(window.MUSIC){/* v0.67.38 使用者：一走到第 10 關（長老的開場、規則）就換成長老對決的音樂，不要等開打才換 */const fd0=S.run&&floorDef(S.run.floor);MUSIC.fmod=fd0&&['forest_boss','forest_brew'].includes(FMUS[fd0.mod])?fd0.mod:null;setTimeout(()=>MUSIC.pick(),60)}
-  RULESNOW=null;const r=S.run;r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
+  RULESNOW=null;const r=S.run;if(r&&!r.enc&&r.floor>OPEN_FLOORS){r.floor=OPEN_FLOORS;save();runPick();return}  /* v0.72.35 使用者：出現「第 11 關」→ 森林只有 10 關，走完就回到選關 */
+  r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
   if(f>towerBest()&&f!==r.start&&!r.paid[f]&&!floorFree(f)){
@@ -6583,8 +6584,8 @@ const SKYFL={
 };
 /* 天空記憶：浮雲每在一關從天上看見什麼，就留下一小塊森林風景；第 10 關再拼成整張（之後做）。現在用 tv_scene_forest 切 10 片當暫代圖 */
 const SKYMAPSEC={bridge:7};  /* v0.72.2 第 4、8 關有自己的浮雲玩法，天空記憶改由過關給 */
-const skyMapAdd=f=>{S.sky=S.sky||{clr:{},st:{}};S.sky.map=S.sky.map||{};const n=!S.sky.map[f];S.sky.map[f]=1;return n};
-const skyMapN=()=>Object.keys((S.sky||{}).map||{}).length;
+const skyMapAdd=f=>{if(!(f>=1&&f<=10))return false;S.sky=S.sky||{clr:{},st:{}};S.sky.map=S.sky.map||{};const n=!S.sky.map[f];S.sky.map[f]=1;return n};
+const skyMapN=()=>Object.keys((S.sky||{}).map||{}).filter(k=>+k>=1&&+k<=10).length;  /* v0.72.35 只算 1～10（舊存檔可能多了第 11 片） */
 const skyMapHTML=hi=>{const m=(S.sky||{}).map||{};return `<div class="skymap">${Array.from({length:10},(_,i)=>i+1).map(i=>`<i class="${m[i]?'on':''} ${i===hi?'new':''}" style="background-position:${((i-1)%5)*25}% ${Math.floor((i-1)/5)*100}%">${m[i]?'':i}</i>`).join('')}</div>`};
 /* v0.72.17 使用者：第一次拼滿 10/10 → 碎片慢慢靠攏、接縫淡去、整張森林出現，配主旋律前四音 Do Re Sol Mi，一句「原來，森林一直都記得。」。之後重玩不再播。 */
 const skyFullCeremony=()=>{S.sky.full=1;save();
@@ -6626,8 +6627,8 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
   openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
-  <div class="row" style="margin-top:14px"><button class="btn" id="go">前往第 ${r.floor} 關</button><button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
-  $('go').onclick=floorIntro;$('home').onclick=leaveTower;
+  <div class="row" style="margin-top:14px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
+  {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
 }
 /* ---------- 第 4 關：青蛙想要的東西（浮雲・合作） ----------
