@@ -2575,7 +2575,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.11'};
+const BUILD={devAllowed:true,ver:'v0.74.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7095,7 +7095,7 @@ function roomCat2(){
       {const b=$('c2b'+i);if(!c.seen){c.seen=1;g.sniff++;$('c2c'+i).classList.add('seen')}b.classList.remove('on');void b.offsetWidth;b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');b.classList.add('on')}
       K.tip(`這隻聞起來是：${c.s.map(k=>SC2[k].n).join('、')}。<br><small>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}</small><br><button class="btn sm c2go" id="c2go">就是牠！</button>`);$('c2go').onclick=()=>pickCat(i)};
     const pickCat=i=>{const c=cats[i];if(g.done||c.gone)return;
-        if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src=EBASE+'cat2_donut_happy_v2.webp';im.classList.remove('fl')}
+        if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src='assets/cat_story_happy.webp';el.style.width='19%';  /* v0.74.12 使用者：新的正面圖太大隻像緬因貓 → 換回 Donut 原本的閉眼微笑（同一套 cat_sit 畫風），和其他貓一樣大 */im.classList.remove('fl')}
           K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88,dl=X[i]<180;el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(12,Math.min(88,mx+(dl?-11:11))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向松露 */
           K.later(()=>{c2nose(el,X[i]<180)},2300);  /* v0.74.8 使用者：兩隻貓靠近、碰碰鼻子 */  /* 閉眼微笑，再走向松露 */try{AUD.play('CAT_PURR')}catch(_){try{CS.sfx('soft')}catch(__){}}
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
