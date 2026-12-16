@@ -1763,8 +1763,8 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes skyshake{0%,100%{margin-left:0}25%{margin-left:-2px}75%{margin-left:2px}}
 .skyfocus{inset:0;z-index:2;pointer-events:none;opacity:var(--focus,0);background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(40,50,30,.35) 100%);transition:opacity .3s}
 .skystone{width:13px;height:11px;border-radius:45% 55% 50% 50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sc,#aab) 55%,#6b6a62);box-shadow:0 2px 2px #0005;transform:translate(-50%,-50%);z-index:3;transition:box-shadow .3s}
-.fxok-pebbles .skystone{width:17px;height:17px;border-radius:0;background:var(--fxpebbles) var(--pp,0) 0/300% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 2px 1.5px #0006);transform:translate(-50%,-50%) rotate(var(--pr,0deg))}
-.fxok-pebbles .skystone.near{box-shadow:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 2px 1.5px #0006)}
+.fxok-pebbles .skystone{width:18px;height:18px;border-radius:0;background:var(--fxpebbles) var(--pp,0) 50%/312% 104% no-repeat;box-shadow:none;filter:none;transform:translate(-50%,-50%) rotate(var(--pr,0deg))}
+.fxok-pebbles .skystone.near{box-shadow:none;filter:none}.fxok-pebbles .skystone::after{content:'';position:absolute;left:12%;right:12%;bottom:-2px;height:5px;border-radius:50%;background:#0003;z-index:-1}.fxok-pebbles .skystone.near::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);z-index:-1}  /* v0.72.36 iPhone 移動時會閃：移動中的石頭不用 filter（每一格都要重畫），影子和光改成靜態的小圖層；切圖範圍內縮，不會露出隔壁顏色的石頭邊 */
 .fxok-pebbles .skystone.ok{box-shadow:none;filter:drop-shadow(0 0 5px #fffbe0) drop-shadow(0 0 2px #fff)}
 .skyrune.moon{background-size:contain;background-position:center}
 .skystone.near{box-shadow:0 0 0 3px #fff7,0 2px 2px #0005}
@@ -2261,7 +2261,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.35'};
+const BUILD={devAllowed:true,ver:'v0.72.36'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6888,7 +6888,7 @@ function roomSky1(){
     const SC=K.st.clientWidth/SKY_W;
     SYM.forEach(s=>{const dx=s.ok?0:g.x-s.v[0],dy=s.ok?0:g.y-s.v[1],near=Math.max(0,1-Math.hypot(dx,dy)/140);
       /* v0.72.23 使用者：拖的時候石頭會閃、晃 → 改用 GPU 位移（不再每格改 left/top 造成像素跳動），「靠近」發光加上緩衝區，不會在門檻上來回閃 */
-      s.st.forEach(o=>{const x=(s.c[0]+o.q[0]+dx*o.d)*SC,y=(s.c[1]+o.q[1]+dy*o.d)*SC;o.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) rotate(${o.pr||0}deg)`;  /* v0.72.29 iPhone：只改 CSS 變數時 Safari 不重畫，找到第一個符號後其他石頭消失 → 直接寫 transform */
+      s.st.forEach(o=>{const x=(s.c[0]+o.q[0]+dx*o.d)*SC,y=(s.c[1]+o.q[1]+dy*o.d)*SC;o.el.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-50%) rotate(${o.pr||0}deg)`;  /* v0.72.29 iPhone：只改 CSS 變數時 Safari 不重畫，找到第一個符號後其他石頭消失 → 直接寫 transform */
         
         const nr=!s.ok&&(o.nr?near>.45:near>.58);if(nr!==!!o.nr){o.nr=nr;o.el.classList.toggle('near',nr)}});
       if(!s.ok&&!g.done&&Math.hypot(dx,dy)<16){s.ok=1;g.found++;hud();g.lock=1.1;g.tx=g.x;g.ty=g.y;try{CS.sfx('glass')}catch(e){}
