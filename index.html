@@ -2004,6 +2004,32 @@ img.rkpic{height:auto}
 .rkrain{position:absolute;left:30%;right:30%;top:90px;bottom:0;background:repeating-linear-gradient(100deg,#e8f6ff00 0 6px,#e8f6ffaa 6px 7px,#e8f6ff00 7px 13px);-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000);animation:rkrain .6s linear infinite}
 .rkrain.gold{background:repeating-linear-gradient(100deg,#fff3c000 0 6px,#fff3c0dd 6px 7px,#fff3c000 7px 13px)}
 .rkrain.soft{opacity:.6}
+
+/* v0.72.47 雨雲小孩：雨天森林場景＋五次相遇的天氣情緒 */
+.rkstage{height:210px;display:block;padding:0;background:none}
+.rkstage>*{position:absolute}
+.rkbg{inset:0;background:linear-gradient(#93a6b8,#b7c6d2 55%,#c9d4d6);transition:filter 2.5s,background 2.5s}
+.rkbg.art{background:center 60%/cover no-repeat}
+.rkfar{left:0;right:0;bottom:0;width:100%;height:75%;filter:blur(1.2px)}
+.rkmist{left:-20%;right:-20%;bottom:-10%;height:60%;background:radial-gradient(ellipse at 30% 70%,#eef3f6cc,#eef3f600 60%),radial-gradient(ellipse at 75% 80%,#e9eff3bb,#e9eff300 55%);animation:rkmist 14s ease-in-out infinite alternate;pointer-events:none}
+.rkmist.b{bottom:auto;top:20%;height:40%;opacity:.55;animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes rkmist{to{transform:translateX(8%)}}
+.rkgap{inset:0;opacity:0;transition:opacity 3s;pointer-events:none;background:radial-gradient(ellipse 45% 55% at 68% 0%,#fff3d0cc,#ffe7b044 45%,#ffe7b000 72%),linear-gradient(160deg,#fff4d800 30%,#fff4d855 42%,#fff4d800 55%)}
+.rkpw{left:50%;top:6px;transform:translateX(-50%);z-index:3}
+.rkdrops{inset:0;z-index:2;pointer-events:none;transition:opacity 3s}
+.rkdrops i{position:absolute;top:-40px;width:1.4px;border-radius:2px;background:linear-gradient(#ffffff00,#f2f8ffee);transform:rotate(8deg);animation:rkdrop 1s linear infinite}
+@keyframes rkdrop{to{transform:translate(-30px,270px) rotate(8deg)}}
+.rkm1 .rkbg{filter:saturate(.7) brightness(.9)}
+.rkm2 .rkbg{filter:saturate(.85)}
+.rkm3 .rkbg{background:linear-gradient(#a7a6c4,#c3c2da 55%,#d2d0e0)}.rkm3 .rkmist{background:radial-gradient(ellipse at 30% 70%,#ece6f6dd,#ece6f600 60%),radial-gradient(ellipse at 75% 80%,#e6e0f3cc,#e6e0f300 55%)}
+.rkm3 .rkbg.art{background:center 60%/cover no-repeat;filter:hue-rotate(18deg) saturate(.85)}
+.rkm4 .rkgap{opacity:.85}.rkm4 .rkbg{filter:brightness(1.04)}
+.rkm5 .rkgap{opacity:.5}
+.rkstage.stop .rkdrops{opacity:0}.rkstage.stop .rkgap,.rkstage.shine .rkgap{opacity:1;transition-duration:4s}.rkstage.stop .rkbg{filter:brightness(1.1) saturate(1.05)}
+.rkstage.calm .rkdrops{opacity:0;transition-duration:1.6s}
+.rknarr{margin:8px 4px 4px;font-size:14px;line-height:1.7;color:#7a6a5c;letter-spacing:.02em}
+.rktalk p.mem{color:#2f5878}
+@media(prefers-reduced-motion:reduce){.rkdrops i,.rkmist{animation:none}}
 @keyframes rkrain{to{background-position:0 26px}}
 .sky6pud{transform:translate(-50%,-55%);z-index:2;pointer-events:none}
 .sky6dande{transform:translate(-50%,-100%);width:30%;z-index:3;filter:drop-shadow(0 0 4px #fff8)}
@@ -2296,7 +2322,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.46'};
+const BUILD={devAllowed:true,ver:'v0.72.47'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7093,22 +7119,41 @@ function rkShow(r){if(r.form!=='cloudform'||!S.rain||rkN()>=5||S.rainKidDay===S.
   if(r.rkRoll==null){r.rkRoll=rkN()===0||Math.random()<.6?1:0;save()}return !!r.rkRoll}
 function rkMeet(r){const n=rkN(),L=RAINKID5[n];
   /* v0.72.16 使用者：前 4 次不放音樂，只有雨聲、微風，開心時一點清脆的水滴聲；第 5 次（想起她的歌）才放 Elara 的主題《消失的最後一音》 */
-  let tok=0;if(n+1>=5){try{AUD.story('DEMO_C',{pre:300})}catch(e){}}else{try{AUD.init();tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}try{sk5Snd.start()}catch(e){}try{CS.sfx('wind')}catch(e){}}
-  const rkEnd=()=>{try{sk5Snd.stop()}catch(e){}if(tok&&AUD.lock===tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},600)}};secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
+  let tok=0;if(n+1>=5){try{AUD.story('DEMO_C',{pre:300})}catch(e){}}else{try{AUD.init();tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}try{rkSnd.start(RKRAIN[n]/26)}catch(e){}try{CS.sfx('wind')}catch(e){}}
+  const rkEnd=()=>{try{rkSnd.stop()}catch(e){}if(tok&&AUD.lock===tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},600)}};secMark('rainkid');S.rainKid=n+1;S.rainKidDay=S.day;r.rkRoll=0;
   S.mems.push(`（雨雲小孩 ${n+1}/5）`+L.t.replace(/<br>/g,' '));
   const done=n+1>=5;if(done)S.rainSong=S.day;save();
   /* v0.72.2 使用者：雨雲小孩說話時真的出現在畫面上（縮成一團哭／平靜／笑）。美術還沒來之前，用雲團圖＋畫上去的表情代替 */
-  const m0=n===0?'cry':n===3?'cry':'calm';
-  openSheet(`<p class="enctag">✧ 雨天的岔路 ✧</p><h2>雨雲小孩</h2><div class="rkstage" id="rkst">${rkPic(m0,150)}<div class="rkrain"></div></div>
-    <div class="bosstalk"><span>${rkPic(m0,40)}</span><p class="mem">${L.t}</p></div>${L.cat?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${L.cat}</p></div>`:''}
+  /* v0.72.47 使用者：五次相遇用天氣＋表情呈現情緒（孤單→熟悉→想起→理解→雨還記得的歌），共用一個雨天森林場景，故事文字不改。
+     旁白和台詞分開排；雨滴長短、透明度不一；雨聲改柔和。 */
+  const m0=n===0?'cry':'calm',md=n+1;
+  const sp=(()=>{const t=L.t,m=t.match(/^([\s\S]*?)：(「[\s\S]*」)([\s\S]*)$/);if(!m)return {s:t};return {a:m[1],s:m[2],b:m[3].replace(/^<br>/,'')}})();
+  openSheet(`<p class="enctag">✧ 雨天的岔路 ✧</p><h2>雨雲小孩</h2><div class="rkstage rkm${md}" id="rkst">${rkScene()}<div class="rkdrops" id="rkdrops">${rkDrops(RKRAIN[n])}</div><div class="rkpw">${rkPic(m0,150)}</div></div>
+    ${sp.a?`<p class="rknarr">${sp.a}</p>`:''}<div class="bosstalk rktalk"><span>${rkPic(m0,40)}</span><p class="mem">${sp.s}</p></div>${sp.b?`<p class="rknarr">${sp.b}</p>`:''}${L.cat?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${L.cat}</p></div>`:''}
     <button class="btn storybtn" id="rkok">陪它待一下</button>`);
-  $('rkok').onclick=()=>{$('rkst').innerHTML=rkPic('smile',150)+`<div class="rkrain ${done?'gold':'soft fadeout'}"></div>`;if(!done)setTimeout(()=>{try{AUD.play('FL_DEW')}catch(e){}},350);
+  if(done)setTimeout(()=>{const st=$('rkst');if(st)st.classList.add('stop')},1200);  /* 第五次：雨慢慢停下，天空透出柔和的光 */
+  $('rkok').onclick=()=>{const pw=$('rkst').querySelector('.rkpw');if(pw)pw.innerHTML=rkPic('smile',150);$('rkst').classList.add(done?'shine':'calm');try{rkSnd.stop()}catch(e){}  /* v0.72.47 使用者：雨停了還有雨聲 → 雨停時雨聲一起淡出 */if(!done)setTimeout(()=>{try{AUD.play('FL_DEW')}catch(e){}},350);
     $('rkok').insertAdjacentHTML('beforebegin',`<p class="sub" style="text-align:center">${done?'它在你頭頂下了一場亮晶晶的小雨，然後慢慢散成了一道很淡的彩虹。':'它在你身邊下了一場很小的雨，然後開心地飄走了。'}</p>`);
     $('rkok').textContent='回到岔路';$('rkok').onclick=()=>{const b=$('rkok');if(b.dataset.go)return;b.dataset.go=1;
       /* 離開時留下一點細小的水珠和微光，雲慢慢飄走 */const st=$('rkst');if(st){st.classList.add('leave');for(let k=0;k<10;k++){const d=document.createElement('i');d.className='rkglim';d.style.left=(30+Math.random()*40)+'%';d.style.top=(30+Math.random()*50)+'%';d.style.animationDelay=(Math.random()*.5)+'s';st.appendChild(d)}}
       setTimeout(()=>{rkEnd();roomChoice();rkMemToast(done)},900)}}}
 /* v0.72.16 使用者：記憶碎片不跳「小提示」要按知道了；改成淡入淡出的小卡，約 3 秒自己消失 */
 function rkMemToast(done){const e=document.createElement('div');e.className='rkmem';e.innerHTML=`<b>一小段往事，被悄悄記下了。</b><small>${done?'得到《雨還記得的歌》・已夾進《寫給異世界的詩》<br>':''}獲得記憶碎片・可於魔法書中重溫</small>`;document.body.appendChild(e);setTimeout(()=>e.classList.add('out'),done?4200:3000);setTimeout(()=>e.remove(),done?5000:3800)}
+/* v0.72.47 雨雲小孩的場景（使用者：比峽谷單薄 → 雨霧、遠方森林剪影；之後換成使用者畫的 rk_forest_bg_v1） */
+const RKRAIN=[26,16,14,10,6];  /* 每次相遇的雨量：孤單時最密，第五次幾乎停了 */
+const RKBG=new Image();RKBG.onerror=()=>{if(!RKBG.dataset.f){RKBG.dataset.f=1;RKBG.src='https://otherdaysgames.github.io/aevora/assets/rk_forest_bg_v1.webp'}};RKBG.src='assets/rk_forest_bg_v1.webp';
+const rkTrees=(y,h,n,seed,col)=>{let d='';for(let i=0;i<n;i++){const x=(i+((seed*(i+3))%7)/10)*(400/n),hh=h*(.6+((seed*(i+1)*13)%10)/22),w=400/n*.9;d+=`<path d="M${(x-w/2).toFixed(1)} ${y} Q${(x-w/4).toFixed(1)} ${(y-hh*.55).toFixed(1)} ${x.toFixed(1)} ${(y-hh).toFixed(1)} Q${(x+w/4).toFixed(1)} ${(y-hh*.55).toFixed(1)} ${(x+w/2).toFixed(1)} ${y}Z"/>`}return `<g fill="${col}">${d}<rect x="0" y="${y-1}" width="400" height="${200-y+1}"/></g>`};
+const rkScene=()=>RKBG.naturalWidth?`<div class="rkbg art" style="background-image:url(${RKBG.src})"></div><i class="rkgap"></i><i class="rkmist"></i><i class="rkmist b"></i>`:
+  `<div class="rkbg"></div><i class="rkgap"></i><svg class="rkfar" viewBox="0 0 400 200" preserveAspectRatio="none">${rkTrees(150,52,11,3,'#8fa3b366')}${rkTrees(172,60,8,5,'#7d93a488')}${rkTrees(192,46,13,7,'#6f8a8daa')}</svg><i class="rkmist"></i><i class="rkmist b"></i>`;
+const rkDrops=n=>Array.from({length:n},(_,i)=>{const x=6+Math.random()*88,l=10+Math.random()*22,o=(.25+Math.random()*.5).toFixed(2),d=(.7+Math.random()*.7).toFixed(2),dl=(-Math.random()*1.4).toFixed(2);return `<i style="left:${x.toFixed(1)}%;height:${l.toFixed(0)}px;opacity:${o};animation-duration:${d}s;animation-delay:${dl}s"></i>`}).join('');
+/* 柔和的雨聲：低通的細雨（沒有爆音），偶爾一顆很輕的水滴；音量跟著雨量 */
+const rkSnd={n:null,start(k){try{const st=MUSIC.set;if(st.sfx===false||st.mute||this.n)return;const a=MUSIC.ctx();if(!a)return;const L=a.sampleRate*3,b=a.createBuffer(1,L,a.sampleRate),d=b.getChannelData(0);let p=0;
+  for(let i=0;i<L;i++){p=p*.96+(Math.random()*2-1)*.04;d[i]=p*3+(Math.random()*2-1)*.05}for(let i=0;i<800;i++){d[i]*=i/800;d[L-1-i]*=i/800}
+  const src=a.createBufferSource();src.buffer=b;src.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;f.Q.value=.3;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
+  const g=a.createGain(),v=(.05+.07*Math.min(1,k||1))*(st.sfxVol??1);g.gain.value=0;g.gain.linearRampToValueAtTime(v,a.currentTime+1.5);src.connect(f);f.connect(hp);hp.connect(g);g.connect(a.destination);src.start();
+  const iv=setInterval(()=>{if(Math.random()<.5)return;try{const t=a.currentTime,o=a.createOscillator(),og=a.createGain();o.type='sine';const fr=1400+Math.random()*900;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*.6,t+.09);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.012*(st.sfxVol??1),t+.005);og.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(og);og.connect(a.destination);o.start(t);o.stop(t+.15)}catch(e){}},900);
+  this.n={src,g,a,iv}}catch(e){}},
+  stop(){const n=this.n;this.n=null;if(!n)return;clearInterval(n.iv);try{const t=n.a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>{try{n.src.stop()}catch(e){}},1400)}catch(e){}}};
 /* 雨雲小孩的樣子：RKART 有圖就用圖（rainkid_cry/calm/smile），沒有就用雲團＋表情 */
 const RKART={};
 const rkPic=(m,w)=>RKART[m]?`<img class="rkpic" src="${RKART[m]}" alt="" style="width:${w}px">`:`<span class="rkpic m-${m}" style="width:${w}px;height:${w*.72}px"><i class="rkbody"></i><i class="rkface"><b></b><b></b><em></em></i></span>`;
