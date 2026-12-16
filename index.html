@@ -4660,7 +4660,8 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
   /* 需要時才下載＋解碼；只留最近 2 首（解碼後一首約 40MB），省手機記憶體 */
   get(id){const L=this.lib[id];if(!L||!L.src)return Promise.resolve(null);if(this.buf[id])return Promise.resolve(this.buf[id]);
     if(this.load[id])return this.load[id];const a=this.ac();
-    return this.load[id]=fetch(L.src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(B=>{this.buf[id]=B;this.load[id]=null;this.trim(id);return B}).catch(()=>{this.load[id]=null;return null})},
+    const f1=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});/* v0.72.19 Claude 版放不下的新音檔，改從 Pages 拿 */
+    return this.load[id]=f1(L.src).catch(()=>/^https?:/.test(L.src)?Promise.reject(0):f1('https://otherdaysgames.github.io/aevora/'+L.src)).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(B=>{this.buf[id]=B;this.load[id]=null;this.trim(id);return B}).catch(()=>{this.load[id]=null;return null})},
   trim(keep){const big=Object.keys(this.buf).filter(k=>this.lib[k].cat!=='sfx'&&this.lib[k].cat!=='cat');if(big.length<=2)return;big.filter(k=>k!==keep&&!(this.cur&&this.cur.id===k)).slice(0,big.length-2).forEach(k=>delete this.buf[k])},
   src(B,dest,gain){const a=this.ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=B;g.gain.value=gain==null?1:gain;s.connect(g);g.connect(dest);return {s,g}},
   /* 背景音樂：同一組歌單不重播；換組淡出淡入；播完留一段安靜再選下一首（片段只播一次，官方 loop 檔連播 2 遍） */
