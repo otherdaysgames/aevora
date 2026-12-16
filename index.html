@@ -1723,7 +1723,19 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skybeam{top:0;bottom:0;width:150px;margin-left:-75px;z-index:499;pointer-events:none;background:url(assets/fx_sunbeam_v1.webp) center top/100% 100% no-repeat;opacity:.85;mix-blend-mode:screen}
 /* v0.72.11 使用者：第 2 關的陽光改成半透明暖金色，放在貓咪後面，不會把臉照不見 */
 .sky2 .skybeam{width:120px;margin-left:-60px;z-index:300;background:linear-gradient(90deg,rgba(255,214,128,0),rgba(255,214,128,.28) 30%,rgba(255,226,150,.36) 50%,rgba(255,214,128,.28) 70%,rgba(255,214,128,0)),linear-gradient(180deg,rgba(255,236,180,.35),rgba(255,214,128,.08) 85%);opacity:1;mix-blend-mode:normal;filter:blur(3px)}
-.sky2 .skycat{width:60px}.sky2 .skyshadow{width:60px;height:20px;margin-top:1px}.sky2 .skycat.r5{width:54px}.sky2 .skycat.lit img{filter:brightness(1.06) sepia(.12)}
+.sky2 .skycat{width:60px}.sky2 .skyshadow{width:60px;height:auto;margin-top:0;background:none;border-radius:0;filter:none;transform-origin:50% 0}
+.sky2 .skycat,.sky2 .skyshadow{width:52px}.sky2 .skycat.r5,.sky2 .skyshadow:has(+.skycat.r5){width:46px}
+/* v0.72.24 影子＝柔和的貓咪剪影（耳朵、尾巴都在），壓扁、往光的反方向斜 */
+.sky2 .skyshadow img{width:100%;display:block;transform:scaleY(-1);filter:brightness(0) blur(.8px);opacity:.62}
+.sky2 .skyme{z-index:640}.sky2 .skyme img{filter:drop-shadow(0 0 6px #ffe9a6) drop-shadow(0 0 14px #ffd97a99)}
+.sky2 .skybeam::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff6d0 0 1.2px,#fff6d000 2px) 0 0/26px 34px,radial-gradient(circle,#ffe9a8 0 1px,#ffe9a800 1.8px) 13px 17px/22px 30px;opacity:.75;animation:sk2mote 6s linear infinite;-webkit-mask:linear-gradient(90deg,#0000,#000 30%,#000 70%,#0000);mask:linear-gradient(90deg,#0000,#000 30%,#000 70%,#0000)}
+@keyframes sk2mote{from{background-position:0 0,13px 17px}to{background-position:6px 68px,4px 77px}}
+.skycat.mist{opacity:0;transform:translate(-50%,-112%) scale(1.08);filter:blur(4px) sepia(.4) hue-rotate(220deg) saturate(1.6) brightness(1.1);transition:opacity 1.6s ease,transform 1.8s ease,filter 1s}
+.sk2mist{width:90px;height:60px;transform:translate(-50%,-50%);border-radius:50%;z-index:500;pointer-events:none;background:radial-gradient(ellipse,#d9c8f2bb,#cdb9ee66 45%,#cdb9ee00 72%);filter:blur(3px);animation:sk2mist 2.6s ease-out forwards}
+@keyframes sk2mist{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(-30%,-120%) scale(1.6)}}
+.skycat.flick img{animation:sk2flick .7s ease-in-out}
+@keyframes sk2flick{0%,100%{transform:none}30%{transform:skewX(-4deg)}60%{transform:skewX(3deg)}}
+@media(prefers-reduced-motion:reduce){.sky2 .skybeam::after,.sk2mist,.skycat.flick img{animation:none}}.sky2 .skycat.r5{width:54px}.sky2 .skycat.lit img{filter:brightness(1.06) sepia(.12)}
 /* 5F 降雨 */
 .sky5{background:linear-gradient(#b9cf92,#a3bd7c)}
 .skygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:2}
@@ -6777,16 +6789,16 @@ function roomSky1(){
 /* ---------- 第 2 關：影子不會說謊（光影） ----------
    森林裡有霧，看不清楚。雲飄到哪裡，就把那一片霧吸走，陽光從那裡照下來。真的貓有影子，而且影子會跟著光走；幻象沒有影子（第 2 輪：有影子，但不會跟著光動）。 */
 /* v0.72.11 使用者：Donut 的話換成比較有貓個性的四句，隨機一句；第一次一定說，重玩時偶爾才說 */
-const SKY2CAT=['這麼多個我……那罐罐要怎麼分？','還好你沒有認錯。','哼，我才是最好摸的那一隻。','走吧，這裡的貓太多了。'];
+const SKY2CAT=['這麼多個我……那罐罐要怎麼分？','還好你沒有認錯。','哼，我才是最好摸的那一隻。','走吧，這裡的貓太多了。','……你該不會真的認不出我吧？','長得像我，又不代表有我可愛。','哼，我就知道你找得到。'];  /* v0.72.24 加上使用者的三句 */
 function roomSky2(){
   const GROUND=[358,358],ROUNDS=[{n:4},{n:5,fake:1}];  /* v0.72.11 使用者：所有貓站在同一條地面線上、不重疊，留位置給影子 */  /* v0.70.6 使用者：貓少一點、排整齊、站在畫面中間 */
   const K=skyStage({title:'影子不會說謊',intro:'一排白貓坐得整整齊齊。森林裡起了霧，分不出哪一隻是真的。',bg:'assets/bg_cg_hide.webp',cls:'sky2',inner:'<div class="skybeam" id="skybeam"></div><div class="skyveil" id="skyveil"></div>',me:62,
-    tip:'<b>左右拖曳</b>，把雲移到貓咪上面：陽光會從你旁邊照下來。看看誰有影子。'});
+    tip:'<b>左右拖曳</b>浮雲，陽光就會跟著照下來。被照到的貓，地上會出現影子。'});
   const g={x:180,tx:180,t:0,round:0,miss:0,done:0,cats:[],busy:0};
   const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};
   const deal=()=>{g.cats.forEach(c=>{c.el.remove();c.sh.remove()});const R=ROUNDS[g.round],real=Math.floor(Math.random()*R.n);g.cats=[];
-    for(let i=0;i<R.n;i++){const x=R.n>4?86+i*53:100+i*64,y=GROUND[0];
-      const sh=K.add('skyshadow','',x,y);const el=K.add('skycat',`<img src="${ART.cat&&ART.cat.sit||'assets/cat_sit.webp'}" alt="">`,x,y);if(R.n>4)el.classList.add('r5');el.style.zIndex=y|0;sh.style.zIndex=(y|0)-1;
+    for(let i=0;i<R.n;i++){const x=R.n>4?92+i*44:104+i*50,y=GROUND[0];  /* v0.72.24 使用者：左右兩隻像坐在蘑菇上 → 往中間收 */
+      const sh=K.add('skyshadow',`<img src="${ART.cat&&ART.cat.sit||'assets/cat_sit.webp'}" alt="">`,x,y);const el=K.add('skycat',`<img src="${ART.cat&&ART.cat.sit||'assets/cat_sit.webp'}" alt="">`,x,y);if(R.n>4)el.classList.add('r5');el.style.zIndex=y|0;sh.style.zIndex=(y|0)-1;
       g.cats.push({x,y,el,sh,real:i===real,fake:R.fake,lx:180,fo:(Math.random()<.5?-1:1)*(16+Math.random()*10)})}
     hud()};
   deal();
@@ -6794,9 +6806,13 @@ function roomSky2(){
   K.drag((t,p)=>{if(t==='down'){s0=p;moved=0;return}if(t==='move'){if(Math.abs(p.x-s0.x)>8)moved=1;if(moved)g.tx=p.x;return}
     if(t==='up'&&!moved&&!g.busy&&!g.done){const c=g.cats.find(c=>!c.gone&&Math.abs(c.x-p.x)<28&&p.y>c.y-62&&p.y<c.y+4);if(c)pickCat(c);else g.tx=p.x}});
   function pickCat(c){
-    if(c.real){g.busy=1;c.el.classList.add('real');try{CS.sfx('soft')}catch(e){}g.cats.forEach(o=>{if(!o.real&&!o.gone){o.gone=1;o.el.classList.add('poof');o.sh.style.opacity=0}});
-      if(g.round===0){K.tip(`就是牠！其他的貓「噗」地一聲，變成了落葉。真正的${catNm()}一臉得意。`);K.later(()=>{g.round=1;g.busy=0;deal();K.tip('霧又變濃了。這次……幻象好像也學會了做影子。<b>移動陽光</b>，看誰的影子會跟著光走。')},1800)}
-      else{g.done=1;const st=g.miss===0?3:g.miss<=2?2:1;K.later(()=>{K.stop=1;const first=!(S.sky&&S.sky.clr&&S.sky.clr[2]),ln=(first||Math.random()<.4)?SKY2CAT[Math.floor(Math.random()*SKY2CAT.length)]:'';skyDone(st,`<p>霧慢慢散去，幻象也消失了。有些東西可以模仿模樣，卻無法留下真正存在過的痕跡。</p>${ln?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「${ln}」</p></div>`:''}<p class="sub">${g.miss?`認錯了 ${g.miss} 次（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{inv:{cat:2},gold:20})},1800)}}
+    if(c.real){g.busy=1;c.el.classList.add('real');try{CS.sfx('soft')}catch(e){}
+      /* v0.72.24 使用者：認出真的 Donut → 幻象化成淡紫色霧慢慢散開；真的眨眨眼、甩一下尾巴，輕輕呼嚕一聲 */
+      g.cats.forEach((o,j)=>{if(!o.real&&!o.gone){o.gone=1;o.el.classList.add('mist');o.sh.style.opacity=0;K.later(()=>{const m=K.add('sk2mist','',o.x,o.y-30);K.later(()=>m.remove(),2600)},120+j*90)}});
+      K.later(()=>{const im=c.el.querySelector('img');if(!im)return;const o0=im.src;c.el.classList.add('blink');im.src='assets/cat_story_happy.webp';K.later(()=>{im.src=o0;c.el.classList.remove('blink');c.el.classList.add('flick')},650)},700);
+      K.later(()=>{try{AUD.play('CAT_PURR')}catch(e){}},750);
+      if(g.round===0){K.tip(`就是牠！其他的貓化成淡紫色的霧，慢慢散開了。真正的${catNm()}眨了眨眼。`);K.later(()=>{g.round=1;g.busy=0;deal();K.tip('霧又變濃了。這次……幻象好像也學會了做影子。<b>移動陽光</b>，看誰的影子會跟著光走。')},2600)}
+      else{g.done=1;const st=g.miss===0?3:g.miss<=2?2:1;K.later(()=>{K.stop=1;const first=!(S.sky&&S.sky.clr&&S.sky.clr[2]),ln=(first||Math.random()<.4)?SKY2CAT[Math.floor(Math.random()*SKY2CAT.length)]:'';skyDone(st,`<p>霧慢慢散去，幻象也消失了。有些東西可以模仿模樣，卻無法留下真正存在過的痕跡。</p>${ln?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「${ln}」</p></div>`:''}<p class="sub">${g.miss?`認錯了 ${g.miss} 次（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{inv:{cat:2},gold:20})},3000)}}
     else{g.miss++;c.gone=1;c.el.classList.add('poof');c.sh.style.opacity=0;K.tip('那一隻「噗」地散成了落葉。是幻象。')}}
   K.loop(dt=>{g.t+=dt;g.x+=Math.max(-170,Math.min(170,(g.tx-g.x)*4))*dt;g.x=Math.max(30,Math.min(SKY_W-30,g.x));
     K.pos(K.me,g.x,58+Math.sin(g.t*2)*2);
@@ -6810,8 +6826,8 @@ function roomSky2(){
       c.el.classList.toggle('lit',Math.abs(c.x-g.x)<50);
       /* v0.72.11 使用者：真的影子落在光的反方向（光在左 → 影子往右），光越斜影子越長 */
       if(c.real){const off=Math.max(-44,Math.min(44,(d<0?-1:1)*(10+Math.abs(d)*.45)));
-        c.sh.style.opacity=(lit*.9).toFixed(2);c.sh.style.transform=`translate(calc(-50% + ${off}px),-50%) scaleX(${(1+Math.abs(off)/40).toFixed(2)})`}
-      else if(c.fake){c.sh.style.opacity=(lit*.75).toFixed(2);c.sh.style.transform=`translate(calc(-50% + ${c.fo}px),-50%) scaleX(1.45)`}  /* 假的影子：看起來像真的，但永遠朝同一邊、不會跟著光改方向 */
+        c.sh.style.opacity=(lit*.9).toFixed(2);c.sh.style.transform=`translate(-50%,-4px) skewX(${(Math.sign(off||1)*Math.min(48,24+Math.abs(off)*.6)).toFixed(1)}deg) scaleY(.46)`}
+      else if(c.fake){c.sh.style.opacity=(lit*.8).toFixed(2);c.sh.style.transform=`translate(-50%,-4px) skewX(${(-Math.sign(c.fo)*36).toFixed(1)}deg) scaleY(.46)`}  /* 假的影子：看起來像真的，但永遠朝同一邊、不會跟著光改方向 */
       else c.sh.style.opacity=0});
   });
 }
