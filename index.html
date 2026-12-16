@@ -1759,9 +1759,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes skyglowin{to{opacity:1}}
 .skyring{opacity:0;animation:skyglowin .6s .8s forwards}
 .skystone.shake{animation:skyshake .35s linear}
-.sky1 .skystone{left:0!important;top:0!important;will-change:transform;transition:box-shadow .3s,filter .4s}
+.sky1 .skystone{left:0!important;top:0!important;transition:box-shadow .3s,filter .4s}
 @keyframes skyshake{0%,100%{margin-left:0}25%{margin-left:-2px}75%{margin-left:2px}}
-.skyfocus{inset:0;z-index:2;pointer-events:none;opacity:var(--focus,0);background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(40,50,30,.35) 100%);transition:opacity .3s}
+.skyfocus{inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(40,50,30,.35) 100%);transition:opacity .3s}
 .skystone{width:13px;height:11px;border-radius:45% 55% 50% 50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sc,#aab) 55%,#6b6a62);box-shadow:0 2px 2px #0005;transform:translate(-50%,-50%);z-index:3;transition:box-shadow .3s}
 .fxok-pebbles .skystone{width:18px;height:18px;border-radius:0;background:var(--fxpebbles) var(--pp,0) 50%/312% 104% no-repeat;box-shadow:none;filter:none;transform:translate(-50%,-50%) rotate(var(--pr,0deg))}
 .fxok-pebbles .skystone.near{box-shadow:none;filter:none}.fxok-pebbles .skystone::after{content:'';position:absolute;left:12%;right:12%;bottom:-2px;height:5px;border-radius:50%;background:#0003;z-index:-1}.fxok-pebbles .skystone.near::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);z-index:-1}  /* v0.72.36 iPhone 移動時會閃：移動中的石頭不用 filter（每一格都要重畫），影子和光改成靜態的小圖層；切圖範圍內縮，不會露出隔壁顏色的石頭邊 */
@@ -2261,7 +2261,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.37'};
+const BUILD={devAllowed:true,ver:'v0.72.38'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6872,6 +6872,7 @@ function roomSky1(){
   const K=skyStage({title:'森林的另一面',intro:'地上的石頭散落得亂七八糟。可是從天上看……也許不一樣。',bg:'',cls:'sky1',inner:SKY1BG+skyBgImg('sky1_forest_v2.webp')+'<div class="skyfocus"></div><svg class="skylines" id="sky1ln" viewBox="0 0 360 432" preserveAspectRatio="none"><defs><radialGradient id="skyg"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs></svg>',me:58,
     tip:'用手指<b>拖著自己</b>在森林上空飄。石頭會跟著你的位置移動，找找看從哪裡看過去，它們會排成一個形狀。'});
   const g={x:180,y:380,tx:180,ty:380,t:0,found:0,done:0,lock:0,miss:0};
+  const FOC=K.st.querySelector('.skyfocus');addEventListener('resize',()=>{g.sc=0},{passive:true});
   const SYM=SKY1SYM.map((s,si)=>({...s,ok:0,st:s.pts.map((q,i)=>{const d=(i%2?1:-1)*(.45+((i*37+si*11)%7)/12);return {q,d,el:K.add('skystone','',s.c[0]+q[0],s.c[1]+q[1])}})}));
   fxVars(K.st);SYM.forEach((s,si)=>s.st.forEach((o,oi)=>{o.el.style.setProperty('--sc',s.col);o.el.style.setProperty('--pp',[100,50,0][si]*1+'%');o.pr=((oi*53+si*29)%40-20);o.el.style.setProperty('--pr',o.pr+'deg')}));
   const hud=()=>{K.hud.innerHTML=`🔍 找到符號 <b>${g.found}</b> / 3`};hud();
@@ -6884,11 +6885,12 @@ function roomSky1(){
     /* v0.70.6 靠近對的位置：手指停下來時，雲會被輕輕吸過去；畫面四周微微聚焦 */
     let best=0;SYM.forEach(s=>{if(s.ok)return;const D=Math.hypot(g.x-s.v[0],g.y-s.v[1]);best=Math.max(best,1-D/110);
       if(!g.lock&&!g.done&&D<38&&Math.hypot(g.tx-g.x,g.ty-g.y)<6){g.tx+=(s.v[0]-g.tx)*Math.min(1,dt*3);g.ty+=(s.v[1]-g.ty)*Math.min(1,dt*3)}});
-    K.st.style.setProperty('--focus',Math.max(0,best).toFixed(2));
-    const SC=K.st.clientWidth/SKY_W;
+    {const fv=Math.max(0,best).toFixed(2);if(fv!==g.fv){g.fv=fv;if(FOC)FOC.style.opacity=fv}}  /* v0.72.38 只改遮罩本身，不再每格改整個舞台的變數（會讓所有石頭重畫） */
+    const SC=g.sc||(g.sc=K.st.clientWidth/SKY_W);
     SYM.forEach(s=>{const dx=s.ok?0:g.x-s.v[0],dy=s.ok?0:g.y-s.v[1],near=Math.max(0,1-Math.hypot(dx,dy)/140);
+      const sx=dx?95*Math.tanh(dx/95):0,sy=dy?95*Math.tanh(dy/95):0;  /* v0.72.38 使用者：浮雲飄到別的圖案上，整組石頭跑出畫面 → 散開的距離有上限 */
       /* v0.72.23 使用者：拖的時候石頭會閃、晃 → 改用 GPU 位移（不再每格改 left/top 造成像素跳動），「靠近」發光加上緩衝區，不會在門檻上來回閃 */
-      s.st.forEach(o=>{const x=(s.c[0]+o.q[0]+dx*o.d)*SC,y=(s.c[1]+o.q[1]+dy*o.d)*SC;o.el.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-50%) rotate(${o.pr||0}deg)`;  /* v0.72.29 iPhone：只改 CSS 變數時 Safari 不重畫，找到第一個符號後其他石頭消失 → 直接寫 transform */
+      s.st.forEach(o=>{const x=(s.c[0]+o.q[0]+sx*o.d)*SC,y=(s.c[1]+o.q[1]+sy*o.d)*SC;o.el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%) rotate(${o.pr||0}deg)`;  /* v0.72.38 不用 3D 圖層：iPhone 上浮雲蓋過時，圖層會整組消失 */  /* v0.72.29 iPhone：只改 CSS 變數時 Safari 不重畫，找到第一個符號後其他石頭消失 → 直接寫 transform */
         
         const nr=!s.ok&&(o.nr?near>.45:near>.58);if(nr!==!!o.nr){o.nr=nr;o.el.classList.toggle('near',nr)}});
       if(!s.ok&&!g.done&&Math.hypot(dx,dy)<16){s.ok=1;g.found++;hud();g.lock=1.1;g.tx=g.x;g.ty=g.y;try{CS.sfx('glass')}catch(e){}
