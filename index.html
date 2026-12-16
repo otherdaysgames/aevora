@@ -2162,7 +2162,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.18'};
+const BUILD={devAllowed:true,ver:'v0.72.19'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5821,12 +5821,18 @@ function formScene10(form,onEnd){const cn=catNm(),CT='assets/';
 /* v0.72.1 使用者：《天空記得》回憶演出更有層次（同一張背景，加鏡頭慢推、燈火、茶的蒸氣、花瓣、飄過的老雲）。
    「以前有很多歌聲」→ 主旋律前四音 Do Re Sol Mi（長笛）；「唱歌的人少了一個」→ 旋律停下，只剩森林的風。
    最後是月光琉璃的收藏卡「將記憶珍藏」，這時才放 Elara 的主題《消失的最後一音》。不出現她的身影。 */
-function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0};
+/* v0.72.19 使用者：劇情裡除了笛聲都是空白 → 底下鋪很輕的《シルフの森》輕柔版（B3 本身太空）：開場淡入；笛聲那幾秒淡出，讓笛聲乾淨地單獨出現；
+   笛聲停了之後再輕輕回來；收藏卡（Elara 主題）前淡出。 */
+function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0,bg:null};
   try{AUD.init();A.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}
-  const motif=()=>{try{AUD.get('MOTIF4_FOREST').then(B=>{if(!B||!CS.live)return;const n=AUD.src(B,AUD.cg.story,AUD.lib.MOTIF4_FOREST.g);A.n=n;n.s.start()})}catch(e){}};
+  const motif=()=>{window.__m4t=Date.now();try{AUD.get('MOTIF4_FOREST').then(B=>{if(!B||!CS.live)return;const n=AUD.src(B,AUD.cg.story,AUD.lib.MOTIF4_FOREST.g);A.n=n;n.s.start()})}catch(e){}};
   const hush=()=>{const n=A.n;A.n=null;if(n)try{const t=AUD.ac().currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+2.2);setTimeout(()=>AUD.kill(n),2400)}catch(e){}};
+  const bgIn=(v,s)=>{try{const a=AUD.ac(),t=a.currentTime;if(A.bg&&!A.bg.dead){A.bg.g.gain.cancelScheduledValues(t);A.bg.g.gain.setValueAtTime(A.bg.g.gain.value,t);A.bg.g.gain.linearRampToValueAtTime(v,t+s);return}
+    AUD.get(BGID).then(B=>{if(!B||!CS.live||A.bg)return;const n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;A.bg=n;n.s.start();const t2=AUD.ac().currentTime;n.g.gain.linearRampToValueAtTime(v,t2+s)})}catch(e){}};
+  const bgOut=s=>{const n=A.bg;if(!n||n.dead)return;try{const t=AUD.ac().currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+s)}catch(e){}};
+  const BGID=AUD.has('HILI_0073_SOFT')?'HILI_0073_SOFT':'DEMO_B3',BGV=(AUD.lib[BGID]||{g:.3}).g*.6;
   const amb=()=>{clearInterval(A.iv);CS.sfx('wind');A.iv=setInterval(()=>{if(CS.live)CS.sfx('wind')},5200)};
-  const stop=()=>{hush();clearInterval(A.iv);if(AUD.lock===A.tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},900)}};
+  const stop=()=>{hush();bgOut(1.5);const bn=A.bg;setTimeout(()=>AUD.kill(bn),1700);clearInterval(A.iv);if(AUD.lock===A.tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},900)}};
   /* 疊在背景上的小動態：依背景圖（941×1672，cover）換算位置，跟著鏡頭一起動 */
   const deco=el=>{el.classList.add('skymem');const b=$('csbg');if(!b)return;const W=b.offsetWidth,H=b.offsetHeight,iw=941,ih=1672,sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc,ox=(W-dw)/2,oy=(H-dh)/2;
     const at=(fx,fy)=>`left:${ox+fx*dw}px;top:${oy+fy*dh}px`;
@@ -5835,18 +5841,18 @@ function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0};
   const oldCloud=el=>{const im=FXCL&&FXCL[0]&&FXCL[0].naturalWidth?FXCL[0].src:'';($('csparts')||el).insertAdjacentHTML('afterend',`<div class="smcloud">${im?`<img src="${im}" alt="">`:''}</div>`)};
   CS.play([
     {fx:deco,bg:CT+'story_elder_glade.webp',origin:[45,30],cam:{s:1.32,x:2},to:{s:1.06,x:-2,t:52000},parts:'motes',sfx:'wind'},
-    {fade:'clear',t:1600},
+    {fx:()=>bgIn(BGV,3),fade:'clear',t:1600},
     {narr:'你飄到森林長老所在的大樹上方。'},
     {fx:oldCloud,narr:'一朵年老的雲，緩緩經過。'},
-    {fx:motif,narr:'「這座森林以前有很多歌聲。」'},
+    {fx:()=>{bgOut(1.6);setTimeout(motif,1900)},narr:'「這座森林以前有很多歌聲。」'},
     {fx:()=>{hush();amb()},narr:'「後來，唱歌的人少了一個。」'},
-    {narr:'你問它，那個人去了哪裡。'},
+    {fx:()=>bgIn(BGV,5),narr:'你問它，那個人去了哪裡。'},
     {wait:1200},{narr:'老雲想了很久。'},
     {narr:'「不知道呢。」'},
     {narr:'「可是有時候風吹過森林，我還是覺得她在這裡。」'},
     {sfx:'wind',narr:'遠處的樹葉輕輕搖晃。'},
-    {wait:1000},{narr:'沒有其他事情發生。'},
-    {fx:el=>{clearInterval(A.iv);$('cscard')&&$('cscard').classList.add('glass');try{AUD.story('DEMO_C',{pre:200})}catch(e){}},sfx:'glass',card:{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些歌聲消失了，<br>卻從未真正離開天空。',end:'記憶碎片 · 低語森林第 10 關',line:'將記憶珍藏'}},
+    {wait:1000},{fx:()=>bgOut(4),narr:'沒有其他事情發生。'},
+    {fx:el=>{clearInterval(A.iv);bgOut(1.2);$('cscard')&&$('cscard').classList.add('glass');try{AUD.story('DEMO_C',{pre:200})}catch(e){}},sfx:'glass',card:{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些歌聲消失了，<br>卻從未真正離開天空。',end:'記憶碎片 · 低語森林第 10 關',line:'將記憶珍藏'}},
     {fade:'black',t:1400},{wait:600}],{onEnd,onStop:stop});
 }
 const FORM10={catform:{k:'catpast',mem:'（白貓的過去）長老低頭看著白貓：「原來，你還在等她啊。」白貓甩了甩尾巴：「……我只是喜歡那扇窗戶。」'},
@@ -6460,7 +6466,9 @@ const skyMapN=()=>Object.keys((S.sky||{}).map||{}).length;
 const skyMapHTML=hi=>{const m=(S.sky||{}).map||{};return `<div class="skymap">${Array.from({length:10},(_,i)=>i+1).map(i=>`<i class="${m[i]?'on':''} ${i===hi?'new':''}" style="background-position:${((i-1)%5)*25}% ${Math.floor((i-1)/5)*100}%">${m[i]?'':i}</i>`).join('')}</div>`};
 /* v0.72.17 使用者：第一次拼滿 10/10 → 碎片慢慢靠攏、接縫淡去、整張森林出現，配主旋律前四音 Do Re Sol Mi，一句「原來，森林一直都記得。」。之後重玩不再播。 */
 const skyFullCeremony=()=>{S.sky.full=1;save();
-  setTimeout(()=>{try{AUD.play('MOTIF4_SKY')}catch(e){}},2300);
+  /* v0.72.19 使用者：第 10 關笛聲響了兩次。結果卡的內容在劇情之前就組好了，所以要等卡片真的出現才播；剛在劇情裡聽過森林笛聲（5 分鐘內）就不再播 */
+  const t0=Date.now(),wait=()=>{const el=document.querySelector('.skymemo.full');if(!el||(typeof CS!=='undefined'&&CS.live)){if(Date.now()-t0<600000)setTimeout(wait,300);return}
+    if(Date.now()-(window.__m4t||0)<300000)return;setTimeout(()=>{try{if(document.body.contains(el))AUD.play('MOTIF4_SKY')}catch(e){}},2300)};setTimeout(wait,300);
   const m=Array.from({length:10},(_,i)=>{const a=(i*137)%360*Math.PI/180;return `<i class="on" style="background-position:${(i%5)*25}% ${Math.floor(i/5)*100}%;--dx:${(Math.cos(a)*26).toFixed(0)}px;--dy:${(Math.sin(a)*18).toFixed(0)}px;--r:${((i%3)-1)*6}deg;animation-delay:${(i*.07).toFixed(2)}s"></i>`}).join('');
   return `<div class="skymemo full"><b>${RIC_CLOUD} 天空記憶 10 / 10</b><div class="skyfull"><div class="skymap conv">${m}</div><div class="skyfullimg"></div></div><p class="skyfulltx">原來，森林一直都記得。</p></div>`};
 const skyMapLine=f=>(skyMapN()>=10&&!(S.sky||{}).full)?skyFullCeremony():`<div class="skymemo"><b>${RIC_CLOUD} 天空記憶 +1 片</b>（${skyMapN()} / 10）${skyMapHTML(f)}<small>從天上看見的森林，會一片一片拼起來。之後可以在森林入口的「記憶琉璃珠」再看。</small></div>`;
