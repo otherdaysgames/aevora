@@ -2261,7 +2261,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.36'};
+const BUILD={devAllowed:true,ver:'v0.72.37'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6928,7 +6928,7 @@ function roomSky2(){
     if(c.real){g.busy=1;c.el.classList.add('real');try{CS.sfx('soft')}catch(e){}
       /* v0.72.24 使用者：認出真的 Donut → 幻象化成淡紫色霧慢慢散開；真的眨眨眼、甩一下尾巴，輕輕呼嚕一聲 */
       g.cats.forEach((o,j)=>{if(!o.real&&!o.gone){o.gone=1;o.el.classList.add('mist');o.sh.style.opacity=0;K.later(()=>{const m=K.add('sk2mist','',o.x,o.y-30);K.later(()=>m.remove(),2600)},120+j*90)}});
-      K.later(()=>{const im=c.el.querySelector('img');if(!im)return;const o0=im.src;c.el.classList.add('blink');im.src='assets/cat_story_happy.webp';K.later(()=>{im.src=o0;c.el.classList.remove('blink');c.el.classList.add('flick')},g.round?1900:650)  /* v0.72.29 最後一輪閉眼微笑停久一點再結算 */},700);
+      K.later(()=>{const im=c.el.querySelector('img');if(!im)return;const o0=im.src;c.el.classList.add('blink');im.src='assets/cat_story_happy.webp';K.later(()=>{c.el.classList.remove('blink');c.el.classList.add('flick')},g.round?1900:650)  /* v0.72.37 使用者：笑臉一直保持到結算，不變回去 */  /* v0.72.29 最後一輪閉眼微笑停久一點再結算 */},700);
       K.later(()=>{try{AUD.play('CAT_PURR')}catch(e){}},750);
       if(g.round===0){K.tip(`就是牠！其他的貓化成淡紫色的霧，慢慢散開了。真正的${catNm()}眨了眨眼。`);K.later(()=>{g.round=1;g.busy=0;deal();K.tip('霧又變濃了。這次，幻象好像也學會了模仿影子……<b>移動陽光</b>，看看誰的影子會隨著光線改變方向。')},2600)}
       else{g.done=1;const st=g.miss===0?3:g.miss<=2?2:1;K.later(()=>{K.stop=1;const first=!(S.sky&&S.sky.clr&&S.sky.clr[2]),ln=(first||Math.random()<.4)?SKY2CAT[Math.floor(Math.random()*SKY2CAT.length)]:'';skyDone(st,`<p>霧慢慢散去，幻象也消失了。有些東西可以模仿模樣，卻無法留下真正存在過的痕跡。</p>${ln?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「${ln}」</p></div>`:''}<p class="sub">${g.miss?`認錯了 ${g.miss} 次（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{inv:{cat:2},gold:20})},3600)}}
