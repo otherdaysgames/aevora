@@ -7,7 +7,7 @@
 <title>遺忘之境</title>
 <meta name="claude:search" content="遺忘之境是一款手機直屏的療癒奇幻生活小遊戲。玩家收到神祕來信，跟著會說話的白貓繼承一間荒廢小屋，用魔法植物自由調配魔藥、照顧花園、抽每日命運牌、幫上門的客人解決煩惱、到低語森林解謎（翻牌配對、符文記憶、蘑菇渡河，拿到金幣、魔晶石和家具），並修好屋裡的神祕物品找回被遺忘的記憶。畫面是夜幕紫與星光金的插畫風小屋場景。類似療癒系生活模擬與魔藥製作遊戲。">
 <link rel="preload" href="assets/iansui-sub.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"AevoraHand";src:url(assets/hand-sub.woff2) format("woff2");font-display:swap}/* 辰宇落雁體 subset, SIL OFL 1.1, renamed */@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
+<style>@font-face{font-family:"AevoraHand";src:url(assets/hand-sub-v2.woff2) format("woff2");font-display:swap}/* 辰宇落雁體 subset, SIL OFL 1.1, renamed；v0.72.48 收錄遊戲內全部字（1,814 字），字型本身沒有的「菇」用艹＋姑組字，濕/秘/污/蹟/眯 用異體字 溼/祕/汙/跡/瞇 */@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
 html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cgstage{position:relative;width:100%;aspect-ratio:360/420;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line)}
 .cgstage>*{position:absolute}
@@ -2322,7 +2322,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.47'};
+const BUILD={devAllowed:true,ver:'v0.72.48'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
