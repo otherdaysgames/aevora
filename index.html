@@ -2266,7 +2266,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.39'};
+const BUILD={devAllowed:true,ver:'v0.72.40'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -9737,11 +9737,11 @@ const PAY={live:false,
   products:{test_gold_s:{n:'測試金幣包（假）',gold:1000}},
   simulate(id){if(!DEV)return false;const p=this.products[id];if(!p)return false;S.gold+=p.gold;glIn('pay_test',p.gold);S.payLog=S.payLog||[];S.payLog.push({id,gold:p.gold,at:Date.now(),test:1});save();refreshBar();return true}};
 function devCatRes(){S.paw+=20;Object.keys(STATN).forEach(k=>catGrow(k,10));S.catFood.fish=(S.catFood.fish||0)+3;S.catFood.bento=(S.catFood.bento||0)+2;S.catFood.forest=(S.catFood.forest||0)+2;Object.keys(PLANTS).forEach(k=>S.inv[k]=(S.inv[k]||0)+5);S.travel.enc=(S.travel.enc||0)+6;save()}
-function devJump(f,dk){
+function devJump(f,dk,form){
   dgInit();dk=dk||S.dgDiff||'normal';S.dgDiff=dk;const D=dgRec(dk);
   for(let i=1;i<f;i++){D.clr[i]=D.clr[i]||1;if(D.best<i)D.best=i}
   if(towerBest()<f-1)S.tower.best=f-1;
-  S.run=null;save();closeSheet();beginRun('',f);
+  S.run=null;if(form){S.pots=S.pots||{};S.pots[form]=(S.pots[form]||0)+1}save();closeSheet();beginRun(form||'',f);
 }
 function openDev(tab){
   if(!DEV)return;
@@ -9762,6 +9762,7 @@ function openDev(tab){
   if(tab==='play'){const dk=S.dgDiff||'normal';
     body=`<h3>低語森林：直接跳到某一關</h3><div class="row">${Object.entries(DIFF).map(([k,v])=>b('df:'+k,(k===dk?'● ':'')+v.n)).join('')}</div>
     <div class="row">${Array.from({length:10},(_,i)=>b('fl:'+(i+1),(i+1)+'F')).join('')}</div>
+    <h3>浮雲形態：直接跳到某一關</h3><div class="row">${Array.from({length:10},(_,i)=>b('cf:'+(i+1),'☁ '+(i+1)+'F')).join('')}</div>  <!-- v0.72.40 使用者只想測浮雲 -->
     <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}${b('c10','重置浮雲第10關（沒看過）')}</div>
     <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
     <h3>時間和天氣</h3><p class="sub">第 ${S.day} 天 ${clockTxt()}・${S.rain?'下雨':'晴天'}・現實日期 ${today()}${devOff()?`（偏移 ${devOff()} 天）`:''}</p>
@@ -9813,6 +9814,7 @@ function devDo(a,btn){
     case 'pay':PAY.simulate('test_gold_s')&&msg('模擬購買成功 +1000 金幣（測試，沒有收錢）');return re();
     case 'df':S.dgDiff=v;return re();
     case 'fl':return devJump(+v);
+    case 'cf':return devJump(+v,null,'cloudform');
     case 'endrun':S.run=null;return re();
     case 'fate':S.fate=v;S.fateDay=S.day;if(v==='rain')S.rain=true;msg('今日命運牌已設定');return re();
     case 't':S.t=+v;S.phase=phaseOf(S.t);S.warned=S.t>=960;return re();
