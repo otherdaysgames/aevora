@@ -1640,6 +1640,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .float.art.bridge .fit.thorn svg{filter:drop-shadow(0 1px 1.5px #0004)}
 .float.art.bridge .fit.dew{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fffdf2 0 3px,#fbe9b4cc 5px,#f4d78a55 11px,#f4d78a00 19px),radial-gradient(circle at 24% 30%,#fff 0 1.2px,#fff0 2px),radial-gradient(circle at 74% 26%,#fff8e0 0 1.4px,#fff0 2.2px),radial-gradient(circle at 68% 76%,#fff 0 1px,#fff0 1.8px),radial-gradient(circle at 30% 72%,#fdf0c8 0 1.2px,#fff0 2px);filter:blur(.3px)}
 .float.art.bridge .fit.dew>*{display:none}
+.float.art.bridge .fwind{opacity:.7}.float.art.bridge .fwind::before{content:'';position:absolute;inset:16px 12px;border-radius:50%;border:2px solid #f2f9ffcc;border-left-color:#0000;border-bottom-color:#0000;animation:brsw 2.2s linear infinite;filter:blur(.4px)}@keyframes brsw{to{transform:rotate(360deg)}}
+.float.art.bridge .fwind.down{transform:translate(-50%,-50%) scaleY(-1);filter:saturate(.35) brightness(.97)}.float.art.bridge .fwind.down::before{border-top-color:#d9dcef;border-right-color:#d9dcef;animation-direction:reverse}
+.float.art.bridge .fltsky{animation-duration:90s!important}.float.art.bridge .fltsky2{animation-duration:140s!important}
 .float.art.bridge .fit.dew{border:1.5px solid #fff6d6;box-shadow:0 0 0 1px #d9b45e88,0 0 10px 2px #ffe7a0aa,inset 0 0 6px #fff8;background:radial-gradient(circle at 38% 34%,#fff 0 2px,#fff0 3.5px),radial-gradient(circle at 50% 55%,#fff4cc 0 5px,#f3d27c 9px,#e8c066cc 13px,#f4d78a33 19px);width:24px;height:24px;filter:none;animation:bsd 2s ease-in-out infinite}  /* v0.72.31 星屑：淡金、琉璃光澤、清楚的亮邊＋閃一下 */
 @keyframes bsd{50%{box-shadow:0 0 0 1px #d9b45eaa,0 0 16px 4px #fff0b8,inset 0 0 6px #fffa}}
 .float.art.bridge .fit.dew::after{content:'';position:absolute;right:-7px;top:-7px;width:14px;height:14px;background:linear-gradient(#fff0 44%,#fff 50%,#fff0 56%),linear-gradient(90deg,#fff0 44%,#fff 50%,#fff0 56%);animation:seamtw 2s ease-in-out infinite;opacity:0}
@@ -2240,7 +2243,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.31'};
+const BUILD={devAllowed:true,ver:'v0.72.32'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5283,7 +5286,7 @@ function roomChoice(){
   const r=S.run;const sec=r.form&&!r.secretDone;
   const secTxt=r.form==='catform'?'牆角的樹洞（只有貓咪鑽得進去，但門口有守衛）':'斷掉的橋（只有雲飄得過去，但橋下的風很亂）';
   /* v0.67.48 使用者：岔路改成故事感的選擇，不直接說出獎勵機制 */
-  openSheet(`<p class="enctag">✧ 旅途中的偶遇 ✧</p><h2>森林裡的岔路</h2><p class="sub">左邊傳來草葉輕輕摩擦的聲音，右邊的樹影間，有什麼正在閃閃發光。</p>${!r.form&&!S.secret&&towerBest()<7?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}：「咦，這裡好像還有一條小路。先記住這裡吧。」</p></div>`:''}
+  openSheet(`<p class="enctag">✧ 旅途中的偶遇 ✧</p><h2>森林裡的岔路</h2><p class="sub">左邊傳來草葉輕輕摩擦的聲音，右邊的樹影間，有什麼正在閃閃發光。${r.form==='cloudform'&&sec?'而從天空望去，還有一條被風吹散的路。':''}</p>${!r.form&&!S.secret&&towerBest()<7?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}：「咦，這裡好像還有一條小路。先記住這裡吧。」</p></div>`:''}
   <div class="list"><button class="item" id="safe" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/tr_fern.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🌿'}</span><div class="t"><b>安靜的小路</b><small>沿途採集一些植物與金幣。</small></div></button>
   <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/fate_back.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'✨'}</span><div class="t"><b>發光的小路</b><small>或許，命運在那裡藏了一份禮物。</small></div></button>
   ${rkShow(r)?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span class="rkic">${rkPic(rkN()?'calm':'cry',40)}</span><div class="t"><b>${rkN()?'那朵小雨雲又飄來了':'岔路邊有一朵小小的雨雲在哭'}</b><small>${rkN()?'它好像想起了什麼':'只有雲聽得懂它說話'}</small></div></button>`:''}
@@ -6497,12 +6500,12 @@ function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fm
   const spawn=()=>{const thorn=Math.random()<c.thorn;const y=20+Math.random()*(H-40);
     const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn&&o.scene==='bridge'?'<svg viewBox="0 0 48 48" width="48" height="48"><path d="M24 48 C22 38 27 32 24 24 C21 16 15 15 13 10 M24 24 C29 18 35 19 37 12 M24 30 C30 28 33 31 38 27" fill="none" stroke="#4e4230" stroke-width="3" stroke-linecap="round"/><path d="M24 48 C22 38 27 32 24 24" fill="none" stroke="#6b7a45" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><g fill="#2f3a22"><path d="M22.6 42 l-6 -2 l6 -2z"/><path d="M25.6 35 l6 -1 l-5 3.5z"/><path d="M22.8 28 l-6 -3 l6.5 -.5z"/><path d="M18 17 l-5 2 l3 -5z"/><path d="M15 12 l-2 -6 l4 4z"/><path d="M30 18 l0 -6 l3 5z"/><path d="M35 14 l5 -3 l-2 5z"/><path d="M33 30 l2 5 l-5 -3z"/><path d="M37 27 l5 -1 l-3 4z"/><path d="M27 21 l4 4 l-5 -1z"/></g><path d="M20 33 q-7 -1 -8 -6 q6 0 8 6z" fill="#6f8a4e"/><path d="M28 24 q5 -5 9 -2 q-4 4 -9 2z" fill="#7d9a5a"/></svg>':thorn?'<svg viewBox="0 0 48 44" width="46" height="42"><path d="M4 30 C12 18 22 30 30 20 S42 10 45 14" fill="none" stroke="#6e5640" stroke-width="3.2" stroke-linecap="round"/><path d="M8 33 C16 26 24 36 34 28" fill="none" stroke="#9a7064" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><g fill="#5e4a3a"><path d="M12 24 l-2 -7 l5 5z"/><path d="M21 27 l1 7 l-5 -4z"/><path d="M27 21 l-1 -7 l5 5z"/><path d="M36 16 l4 -6 l0 7z"/><path d="M33 23 l5 4 l-6 0z"/><path d="M17 31 l-3 6 l-1 -6z"/></g><path d="M38 15 q5 -8 9 -3 q-4 5 -9 3z" fill="#8fa77a" opacity=".85"/><path d="M6 31 q-5 -6 0 -9 q3 5 0 9z" fill="#a3b78c" opacity=".8"/><circle cx="25" cy="24" r="2.2" fill="#c98aa0" opacity=".9"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':(USE_ART&&MATS[c.item].img?`<img src="${MATS[c.item].img}" alt="">`:'<svg viewBox="0 0 24 30" width="24" height="30"><defs><radialGradient id="dwg" cx=".38" cy=".62" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9f1fb"/><stop offset="1" stop-color="#8fcbe8"/></radialGradient></defs><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="url(#dwg)" stroke="#fff" stroke-width="1.3" stroke-opacity=".9"/><ellipse cx="8.6" cy="18.5" rx="1.8" ry="3.4" fill="#fff" opacity=".9"/><circle cx="15" cy="24" r="1.1" fill="#fff" opacity=".7"/></svg>');
     st.appendChild(el);g.items.push({el,x:W+20,y,thorn});pos(el,W+20,y)};
-  const spawnW=()=>{const el=document.createElement('div');el.className='fwind';st.appendChild(el);const y=60+Math.random()*120;g.winds.push({el,x:W+40,y});pos(el,W+40,y)};
+  const spawnW=()=>{const dn=o.scene==='bridge'&&Math.random()<.42,el=document.createElement('div');el.className='fwind'+(dn?' down':'');st.appendChild(el);const y=60+Math.random()*120;g.winds.push({el,x:W+40,y,dn});pos(el,W+40,y)};  /* v0.72.32 使用者：第 7 關峽谷的風不穩定 → 有上升也有下降氣流 */
   let last=performance.now();
   const tick=()=>{
     if(g.done||!document.body.contains(st)){unbind();return}
     const now=performance.now(),dt=Math.min(60,now-last)/1000;last=now;g.t+=dt;
-    let lift=0;g.winds.forEach(w=>{w.x-=c.spd*dt*.8;pos(w.el,w.x,w.y);if(Math.abs(w.x-X)<40&&Math.abs(w.y-g.y)<45){lift=-160;if(!w.in){w.in=1;sfx('FL_WIND')}}});
+    let lift=0;g.winds.forEach(w=>{w.x-=c.spd*dt*.8;pos(w.el,w.x,w.y);if(Math.abs(w.x-X)<40&&Math.abs(w.y-g.y)<45){lift=w.dn?150:-160;if(!w.in){w.in=1;sfx('FL_WIND')}}});
     g.vy+=(g.hold?(CALM?-300:-420):(CALM?175:260))*dt+lift*(CALM?.7:1)*dt;g.vy=Math.max(CALM?-125:-170,Math.min(CALM?110:150,g.vy));g.y+=g.vy*dt;
     if(CALM&&g.t>c.len-3.2&&!g.open){g.open=1;st.classList.add('open')}
     if(g.y<16){g.y=16;g.vy=0}if(g.y>H-18){g.y=H-18;g.vy=0}
@@ -6600,7 +6603,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'雲裡找到的東西'),500)}track('room');fst('room',{floor:f,mod:'sky'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
-  openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}
+  openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
   <div class="row" style="margin-top:14px"><button class="btn" id="go">前往第 ${r.floor} 關</button><button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   $('go').onclick=floorIntro;$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
