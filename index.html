@@ -7,7 +7,7 @@
 <title>遺忘之境</title>
 <meta name="claude:search" content="遺忘之境是一款手機直屏的療癒奇幻生活小遊戲。玩家收到神祕來信，跟著會說話的白貓繼承一間荒廢小屋，用魔法植物自由調配魔藥、照顧花園、抽每日命運牌、幫上門的客人解決煩惱、到低語森林解謎（翻牌配對、符文記憶、蘑菇渡河，拿到金幣、魔晶石和家具），並修好屋裡的神祕物品找回被遺忘的記憶。畫面是夜幕紫與星光金的插畫風小屋場景。類似療癒系生活模擬與魔藥製作遊戲。">
 <link rel="preload" href="assets/iansui-sub.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"AevoraHand";src:url(assets/hand-sub.woff2) format("woff2");font-display:swap}/* 辰宇落雁體 subset, SIL OFL 1.1, renamed */@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
+<style>@font-face{font-family:"AevoraHand";src:url(assets/hand-sub-v2.woff2) format("woff2");font-display:swap}/* 辰宇落雁體 subset, SIL OFL 1.1, renamed；v0.72.48 收錄遊戲內全部字（1,814 字），字型本身沒有的「菇」用艹＋姑組字，濕/秘/污/蹟/眯 用異體字 溼/祕/汙/跡/瞇 */@font-face{font-family:"Iansui";src:url(assets/iansui-sub.woff2) format("woff2");font-display:swap}.cghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 8px;font-size:15px}.cghead span{display:flex;gap:10px;font-size:13px;color:var(--soft)}
 html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cgstage{position:relative;width:100%;aspect-ratio:360/420;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line)}
 .cgstage>*{position:absolute}
@@ -2116,6 +2116,15 @@ img.rkpic{height:auto}
 .rkrain.gold{background:repeating-linear-gradient(100deg,#fff3c000 0 6px,#fff3c0dd 6px 7px,#fff3c000 7px 13px)}
 .rkrain.soft{opacity:.6}
 
+/* v0.72.49 隨時換難度 */
+.dfrow{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
+.dfrow .dfl{font-size:13px;color:var(--ui-wood,#5a3f2c);flex:none;margin-right:2px}
+.dfrow .dfb{flex:1;min-height:40px;border-radius:10px;border:1px solid #d8c7a4;background:#fffaf0;color:#6b5440;padding:3px 4px;line-height:1.15;cursor:pointer}
+.dfrow .dfb b{display:block;font-size:14px;font-weight:600}.dfrow .dfb small{font-size:11px;opacity:.75}
+.dfrow .dfb.on{background:#f3e2bd;border-color:var(--ui-gold,#c9a24f);box-shadow:inset 0 0 0 1px var(--ui-gold,#c9a24f);color:#4a3122}
+.dfeasy{display:block;width:100%;margin:12px 0 2px;min-height:48px;border-radius:12px;border:1px dashed var(--ui-gold,#c9a24f);background:#fff8e8;color:#5a3f2c;font-size:15px;line-height:1.3;padding:8px}
+.dfeasy small{display:block;font-size:12px;color:#8a7560;margin-top:2px}
+.dfnote{font-size:12px;color:#8a7560;margin:0 0 8px;text-align:center}
 /* v0.72.47 雨雲小孩：雨天森林場景＋五次相遇的天氣情緒 */
 .rkstage{height:210px;display:block;padding:0;background:none}
 .rkstage>*{position:absolute}
@@ -5914,8 +5923,8 @@ function roomFail(html){
   const retry=()=>{if(r.owe&&!aeInf()){if(!aeSpend(r.owe)){openAE(retry);return}r.owe=0}save();playFloor()};
   openSheet(`<h2>挑戰失敗</h2><p class="bigstars"><span>★</span><span>★</span><span>★</span></p>${html||''}
   <p class="sub">${calmed?'🍃 平靜的香氣讓對手放鬆下來：「再來一次吧，慢慢來。」這次不扣冒險力。':cost&&runFree()?(S.run.form==='cloudform'?'☁ 雲朵輕飄飄的，變身中不扣冒險力。可以馬上再挑戰。':'🐾 貓咪的腳步輕輕的，變身中不扣冒險力。可以馬上再挑戰。'):cost?(paid?`冒險力 −${cost}（剩 ${aeInf()?'∞':S.energy}）。可以馬上原地再挑戰，再挑戰不另外扣。`:`冒險力用完了。補充 ${cost} 點後可以再挑戰，或先回家休息（不扣點，進度會保存）。`):'這是有運氣成分的對決，輸了不扣冒險力，可以免費再戰。'}</p>
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="fhome">回家休息</button><button class="btn" id="fre">${paid?'再挑戰一次':'補充冒險力後再挑戰'}</button></div>`);
-  $('fhome').onclick=()=>{r.owe=0;leaveTower()};$('fre').onclick=retry;
+  ${diffOn()&&r.diff!=='easy'?`<button class="btn soft dfeasy" id="feasy">要不要換輕鬆一點的再走一次？<small>改成「${DIFF[r.diff==='hard'?'normal':'easy'].n}」，不另外扣冒險力</small></button>`:''}${diffOn()?diffRow(''):''}<div class="row" style="margin-top:12px"><button class="btn ghost" id="fhome">回家休息</button><button class="btn" id="fre">${paid?'再挑戰一次':'補充冒險力後再挑戰'}</button></div>`);
+  $('fhome').onclick=()=>{r.owe=0;leaveTower()};$('fre').onclick=retry;diffBind($('panel'),()=>{const e=$('feasy');if(e)e.remove()});{const fe=$('feasy');if(fe)fe.onclick=()=>{const k=r.diff==='hard'?'normal':'easy';r.diff=k;S.dgDiff=k;save();retry()}}  /* v0.72.49 使用者：輸了或放棄時，溫和地問要不要換簡單一點 */
 }
 /* 進行中的挑戰：底部放「放棄」，要按兩次；放棄 = 失敗 */
 function giveUpBtn(){const r=S.run;if(!r||r.enc||!r.chal)return '';return `<p class="giveup"><button class="btn ghost sm" id="giveup" onclick="window.__giveUp(this)">放棄挑戰</button></p>`}
@@ -8797,14 +8806,18 @@ function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]
   return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
   <div class="rwl"><span>${ruleIc('🏆',20)} ${R.w}</span>${R.l?`<span>${ruleIc('💔',20)} ${R.l}${cost?'（−1 冒險力）':''}</span>`:`<span>${ruleIc('🌼',20)} 不會失敗</span>`}</div>
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
+/* v0.72.49 使用者：選了困難卡關時要能隨時換難度（規則卡、失敗畫面、「？規則」裡都能換），不扣冒險力、不算失敗。紀錄照各難度分開記。 */
+const diffOn=()=>{const r=S.run;if(!r||r.enc||r.form==='cloudform')return false;const m=r.boss?r.boss.mod:(r.room||curDef(r.floor).mod);const c=CH[m];return !!(c&&!c.noFail&&(c.easy||c.normal||c.hard))};
+const diffRow=note=>{const dk=(S.run&&S.run.diff)||'normal';return `<div class="dfrow"><span class="dfl">難度</span>${Object.entries(DIFF).map(([k,v])=>`<button type="button" class="dfb ${k===dk?'on':''}" data-dfk="${k}"><b>${v.n}</b><small>${v.sub}</small></button>`).join('')}</div>${note?`<p class="dfnote">${note}</p>`:''}`};
+const diffBind=(root,after)=>root.querySelectorAll('[data-dfk]').forEach(b=>b.onclick=()=>{const k=b.dataset.dfk,r=S.run;if(!r||!DIFF[k])return;const ch=r.diff!==k;r.diff=k;S.dgDiff=k;save();root.querySelectorAll('[data-dfk]').forEach(x=>x.classList.toggle('on',x.dataset.dfk===k));if(ch&&after)after(k)});
 function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
   S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]&&!always){RULESNOW=id;start();return}
-  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h2>${rulesHtml(id)}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;
+  rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h2>${rulesHtml(id)}${always&&diffOn()?diffRow('覺得太難或太簡單，隨時可以換。'):''}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;diffBind($('panel'));
   $('rulok').onclick=()=>{S.rulesSeen2[id]=1;save();RULESNOW=id;start()}}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
   const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
 window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
-  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button>${window.__rulesQuit&&window.__rulesQuitOk&&window.__rulesQuitOk()?'<a class="rulesquit" href="#">暫時離開，回家休息</a>':''}</div>`;{const qa=d.querySelector('.rulesquit');if(qa)qa.onclick=e=>{e.preventDefault();d.remove();window.__rulesQuit()}}d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
+  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}${diffOn()?diffRow('換難度會用新的難度重新開始這一關，不扣冒險力。'):''}<button class="btn" style="width:100%">回到遊戲</button>${window.__rulesQuit&&window.__rulesQuitOk&&window.__rulesQuitOk()?'<a class="rulesquit" href="#">暫時離開，回家休息</a>':''}</div>`;{const qa=d.querySelector('.rulesquit');if(qa)qa.onclick=e=>{e.preventDefault();d.remove();window.__rulesQuit()}}diffBind(d,()=>{setTimeout(()=>{d.remove();const r=S.run;if(!r||r.enc)return;RULESNOW=null;r.chal=null;r.data=null;r.room=null;r.boss=null;save();playFloor()},250)});d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 const CATG0={sniff:sniffGame,paw:pawPath,pad:padGame,sneak:sneakGame};  /* v0.73.0 貓咪篇關卡直接用原版（規則卡由關卡自己出） */
