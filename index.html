@@ -2017,8 +2017,9 @@ img.rkpic{height:auto}
 /* v0.72.47 雨雲小孩：雨天森林場景＋五次相遇的天氣情緒 */
 .rkstage{height:210px;display:block;padding:0;background:none}
 .rkstage>*{position:absolute}
-.rkbg{inset:0;background:linear-gradient(#93a6b8,#b7c6d2 55%,#c9d4d6);transition:filter 2.5s,background 2.5s}
-.rkbg.art{background:center 60%/cover no-repeat}
+.rkbg{inset:0;background:linear-gradient(#93a6b8,#b7c6d2 55%,#c9d4d6);transition:filter 2.5s}
+.rkbg.art{background:center 55%/cover no-repeat}
+.rkstage.hasart .rkmist{opacity:.45}.rkstage.hasart .rkmist.b{opacity:.25}  /* v0.72.50 使用者的背景本身已有雨霧 → 程式霧氣減淡，保持安靜 */
 .rkfar{left:0;right:0;bottom:0;width:100%;height:75%;filter:blur(1.2px)}
 .rkmist{left:-20%;right:-20%;bottom:-10%;height:60%;background:radial-gradient(ellipse at 30% 70%,#eef3f6cc,#eef3f600 60%),radial-gradient(ellipse at 75% 80%,#e9eff3bb,#e9eff300 55%);animation:rkmist 14s ease-in-out infinite alternate;pointer-events:none}
 .rkmist.b{bottom:auto;top:20%;height:40%;opacity:.55;animation-duration:19s;animation-direction:alternate-reverse}
@@ -2031,7 +2032,7 @@ img.rkpic{height:auto}
 .rkm1 .rkbg{filter:saturate(.7) brightness(.9)}
 .rkm2 .rkbg{filter:saturate(.85)}
 .rkm3 .rkbg{background:linear-gradient(#a7a6c4,#c3c2da 55%,#d2d0e0)}.rkm3 .rkmist{background:radial-gradient(ellipse at 30% 70%,#ece6f6dd,#ece6f600 60%),radial-gradient(ellipse at 75% 80%,#e6e0f3cc,#e6e0f300 55%)}
-.rkm3 .rkbg.art{background:center 60%/cover no-repeat;filter:hue-rotate(18deg) saturate(.85)}
+.rkm3 .rkbg.art{background-position:center 55%;filter:hue-rotate(14deg) saturate(.9)}
 .rkm4 .rkgap{opacity:.85}.rkm4 .rkbg{filter:brightness(1.04)}
 .rkm5 .rkgap{opacity:.5}
 .rkstage.stop .rkdrops{opacity:0}.rkstage.stop .rkgap,.rkstage.shine .rkgap{opacity:1;transition-duration:4s}.rkstage.stop .rkbg{filter:brightness(1.1) saturate(1.05)}
@@ -2331,7 +2332,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.49'};
+const BUILD={devAllowed:true,ver:'v0.72.50'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7137,7 +7138,7 @@ function rkMeet(r){const n=rkN(),L=RAINKID5[n];
      旁白和台詞分開排；雨滴長短、透明度不一；雨聲改柔和。 */
   const m0=n===0?'cry':'calm',md=n+1;
   const sp=(()=>{const t=L.t,m=t.match(/^([\s\S]*?)：(「[\s\S]*」)([\s\S]*)$/);if(!m)return {s:t};return {a:m[1],s:m[2],b:m[3].replace(/^<br>/,'')}})();
-  openSheet(`<p class="enctag">✧ 雨天的岔路 ✧</p><h2>雨雲小孩</h2><div class="rkstage rkm${md}" id="rkst">${rkScene()}<div class="rkdrops" id="rkdrops">${rkDrops(RKRAIN[n])}</div><div class="rkpw">${rkPic(m0,150)}</div></div>
+  openSheet(`<p class="enctag">✧ 雨天的岔路 ✧</p><h2>雨雲小孩</h2><div class="rkstage rkm${md}${RKBG.naturalWidth?' hasart':''}" id="rkst">${rkScene()}<div class="rkdrops" id="rkdrops">${rkDrops(RKRAIN[n])}</div><div class="rkpw">${rkPic(m0,150)}</div></div>
     ${sp.a?`<p class="rknarr">${sp.a}</p>`:''}<div class="bosstalk rktalk"><span>${rkPic(m0,40)}</span><p class="mem">${sp.s}</p></div>${sp.b?`<p class="rknarr">${sp.b}</p>`:''}${L.cat?`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${L.cat}</p></div>`:''}
     <button class="btn storybtn" id="rkok">陪它待一下</button>`);
   if(done)setTimeout(()=>{const st=$('rkst');if(st)st.classList.add('stop')},1200);  /* 第五次：雨慢慢停下，天空透出柔和的光 */
