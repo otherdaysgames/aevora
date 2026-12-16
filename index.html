@@ -1696,6 +1696,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes skyglowin{to{opacity:1}}
 .skyring{opacity:0;animation:skyglowin .6s .8s forwards}
 .skystone.shake{animation:skyshake .35s linear}
+.sky1 .skystone{left:0!important;top:0!important;transform:translate3d(var(--x,0),var(--y,0),0) translate(-50%,-50%) rotate(var(--pr,0deg))!important;will-change:transform;transition:box-shadow .3s,filter .4s}
 @keyframes skyshake{0%,100%{margin-left:0}25%{margin-left:-2px}75%{margin-left:2px}}
 .skyfocus{inset:0;z-index:2;pointer-events:none;opacity:var(--focus,0);background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(40,50,30,.35) 100%);transition:opacity .3s}
 .skystone{width:13px;height:11px;border-radius:45% 55% 50% 50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sc,#aab) 55%,#6b6a62);box-shadow:0 2px 2px #0005;transform:translate(-50%,-50%);z-index:3;transition:box-shadow .3s}
@@ -2163,7 +2164,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.22'};
+const BUILD={devAllowed:true,ver:'v0.72.23'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6748,8 +6749,11 @@ function roomSky1(){
     let best=0;SYM.forEach(s=>{if(s.ok)return;const D=Math.hypot(g.x-s.v[0],g.y-s.v[1]);best=Math.max(best,1-D/110);
       if(!g.lock&&!g.done&&D<38&&Math.hypot(g.tx-g.x,g.ty-g.y)<6){g.tx+=(s.v[0]-g.tx)*Math.min(1,dt*3);g.ty+=(s.v[1]-g.ty)*Math.min(1,dt*3)}});
     K.st.style.setProperty('--focus',Math.max(0,best).toFixed(2));
+    const SC=K.st.clientWidth/SKY_W;
     SYM.forEach(s=>{const dx=s.ok?0:g.x-s.v[0],dy=s.ok?0:g.y-s.v[1],near=Math.max(0,1-Math.hypot(dx,dy)/140);
-      s.st.forEach(o=>{K.pos(o.el,s.c[0]+o.q[0]+dx*o.d,s.c[1]+o.q[1]+dy*o.d);o.el.classList.toggle('near',near>.55&&!s.ok)});
+      /* v0.72.23 使用者：拖的時候石頭會閃、晃 → 改用 GPU 位移（不再每格改 left/top 造成像素跳動），「靠近」發光加上緩衝區，不會在門檻上來回閃 */
+      s.st.forEach(o=>{const x=(s.c[0]+o.q[0]+dx*o.d)*SC,y=(s.c[1]+o.q[1]+dy*o.d)*SC;o.el.style.setProperty('--x',x.toFixed(2)+'px');o.el.style.setProperty('--y',y.toFixed(2)+'px');
+        const nr=!s.ok&&(o.nr?near>.45:near>.58);if(nr!==!!o.nr){o.nr=nr;o.el.classList.toggle('near',nr)}});
       if(!s.ok&&!g.done&&Math.hypot(dx,dy)<16){s.ok=1;g.found++;hud();g.lock=1.1;g.tx=g.x;g.ty=g.y;try{CS.sfx('glass')}catch(e){}
         /* v0.70.6 找到的那一刻：石頭先輕輕震一下 → 線慢慢連起來 → 中間浮出光紋 → 名字和一小段音 */
         s.st.forEach(o=>o.el.classList.add('ok','shake'));
