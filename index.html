@@ -1742,6 +1742,25 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes skytip{from{opacity:.2;transform:translateY(4px)}}
 .skyst.glow::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff8,#fff0 70%);animation:skyglow 1.6s ease-out forwards;pointer-events:none;z-index:650}
 @keyframes skyglow{from{opacity:0}40%{opacity:1}to{opacity:.4}}
+/* v0.74.0 大地記憶／松露的祕密寶盒 */
+.empic{display:inline-grid;place-items:center;width:44px;height:44px;object-fit:contain;flex:none;font-style:normal}.empic svg{width:100%;height:100%}
+.empic.big{width:160px;height:160px}
+.emnew{margin:10px auto 4px;max-width:300px;padding:10px 12px;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);border:1px solid #c9a87a;text-align:left}
+.emnew>b{display:block;color:#6b4a2e;font-size:15px;margin-bottom:6px}.emnew>small{display:block;color:#8a7058;margin-top:6px;font-size:13px}
+.emone{display:flex;gap:10px;align-items:center;width:100%;padding:6px;border:0;border-radius:12px;background:#fffaf0;text-align:left;cursor:pointer;animation:emin .6s ease-out both}
+.emone span b{display:block;color:#5a3f2c;font-size:15px}.emone span small{color:#8a7058;font-size:13px}
+@keyframes emin{0%{opacity:0;transform:translateY(10px) scale(.92)}100%{opacity:1;transform:none}}
+.embox{margin:8px auto 10px;max-width:330px;border-radius:14px;padding:0 10px 12px;background:linear-gradient(#9b6a42,#7d5233);border:2px solid #5a3f2c;box-shadow:inset 0 2px 0 #b9875c,0 4px 10px #0003}
+.emlid{height:30px;margin:0 -10px 10px;border-radius:12px 12px 4px 4px;background:linear-gradient(#b07a4c,#8e6038);border-bottom:3px solid #5a3f2c;display:grid;place-items:center}
+.emlid span{display:inline-grid;place-items:center;width:30px;height:20px;border-radius:5px;background:#c9a24f;box-shadow:inset 0 0 0 2px #e6c77a}.emlid svg path,.emlid svg g{fill:#5a3f2c}
+.emgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.emslot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;border-radius:9px;border:0;background:radial-gradient(circle at 50% 40%,#fff8e8,#ecd9b4);box-shadow:inset 0 2px 4px #0003;cursor:pointer;min-height:76px}
+.emslot .empic{width:42px;height:42px}.emslot small{font-size:10.5px;line-height:1.2;color:#5a3f2c;text-align:center}
+.emslot.off{background:#6a4529;box-shadow:inset 0 2px 5px #0006;cursor:default}.emslot.off i{font-style:normal;color:#c9a87a;font-size:20px;margin-top:8px}.emslot.off small{color:#c9a87a}
+.emrow{display:grid;grid-template-columns:repeat(5,34px);gap:5px;justify-content:center;margin:6px 0}
+.emmini{width:34px;height:34px;padding:2px;border-radius:8px;border:1px solid #d9c49a;background:#fffaf0;display:grid;place-items:center;cursor:pointer}.emmini .empic{width:28px;height:28px}
+.emmini.off{font-style:normal;color:#c9b08a;background:#f3ead8}
+
 /* v0.73.0 貓咪篇（松露）共用舞台 */
 .skyme.catme{filter:drop-shadow(0 3px 3px rgba(60,45,30,.35));transition:left .45s ease,top .45s ease}
 .skyme.catme.cksniff{animation:catsniff .7s ease}
@@ -2453,7 +2472,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.73.2'};
+const BUILD={devAllowed:true,ver:'v0.74.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -2861,6 +2880,7 @@ function sceneSVG(){
   ${furnBackSVG()}
   ${S.rain&&!night?winRain():''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
+  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+22} ${shelfRow(0)})">${EARTHBOX_SVG}<rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 松露的祕密寶盒 -->
   ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+22-319} ${shelfRow(2)-165})"><circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text><rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
   <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
@@ -2921,6 +2941,7 @@ function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)
 const FPOS={chest:[296,181,58],cushion:[252,191,80],stool:[158,218,44],lamp:[244,156,44],bookshelf:[-12,138,98],roundtable:[0,226,54]};
 /* 書架：背景的壁龕已拿掉，書架是一件真的家具（沒擺別的書架時 = 原本的舊書架） */
 const SHB={cx:287,w:88,b:186};
+const EARTHBOX_SVG='<ellipse cx="0" cy="0" rx="12" ry="1.6" fill="#0003"/><rect x="-11" y="-10" width="22" height="10" rx="1.5" fill="#8a5a36" stroke="#5a3f2c" stroke-width=".7"/><path d="M-12 -10 q0 -6 12 -6 q12 0 12 6z" fill="#a06c42" stroke="#5a3f2c" stroke-width=".7"/><rect x="-2" y="-11.5" width="4" height="4" rx=".8" fill="#c9a24f"/><g fill="#f3dd9a" opacity=".9"><ellipse cx="0" cy="-4" rx="1.8" ry="1.4"/><circle cx="-2.2" cy="-6.4" r=".7"/><circle cx="0" cy="-7.2" r=".7"/><circle cx="2.2" cy="-6.4" r=".7"/></g>';
 const shelfTop=()=>SHB.b-SHB.w*(FA.shelf0||1.182);
 const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx+14,165]:[SHB.cx-25,shelfRow(0)]};
 const shelfRow=i=>{const t=shelfTop(),h=SHB.b-t;return t+h*[.423,.66,.883][i]};
@@ -3090,6 +3111,7 @@ function hot(h){
       '「別摸我的尾巴。……好吧，摸一下。」','「今天的雨聲，很適合睡午覺。」','「我沒有在看你。我在看窗外。」'
     ].filter(Boolean);
     say('白貓',pick(lines.slice(0,2)));render();
+  }else if(h==='earthbox'){openEarthBox(()=>closeSheet());return
   }else if(h==='ecards'){
     sysN('長老的舊撲克牌','一副被摸得很光滑的舊撲克牌，聞起來有蘑菇茶的味道。牌盒內側刻著一行小字：「第三十三局，下次一定贏。」<br><br>白貓：「……那個老頭子，大概是想要你常常去找他打牌。」',((S.tower||{}).boss||{})[10]?'低語森林頁面可以「找長老打牌」。':'');return
   }else if(h==='shelf'&&USE_ART&&!window.__shelfStory){openSlotPick('shelf');
@@ -6196,7 +6218,7 @@ function bossClear(){
   if(c10){const N=r.c10||[];if(c10first)html=`<div class="c10m">${GROVEC_IT.map(q=>`<div><b>${q.n}｜${q.m}</b><small>${q.q}</small></div>`).join('')}</div>`+html;
     html+=N.map(n=>`<p class="sub">${n.t}${n.rw?`<br>✦ 得到 ${n.rw}`:''}</p>`).join('');r.c10=[];
     S.sky=S.sky||{clr:{},st:{}};S.sky.clr[f]=1;r.c10end={first:c10first}}
-  if(r.form==='catform'&&f===OPEN_FLOORS){S.catf=S.catf||{clr:{},st:{}};S.catf.clr[f]=1;S.catf.st[f]=3}
+  if(r.form==='catform'&&f===OPEN_FLOORS){S.catf=S.catf||{clr:{},st:{}};S.catf.clr[f]=1;S.catf.st[f]=3;if(earthAdd(f))html+=earthLine(f)}
   if(r.form==='cloudform'&&skyMapAdd(f))html+=skyMapLine(f);  /* v0.69.10 浮雲第 10 關也給一片天空記憶 */
   gainExp(20);
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
@@ -6855,16 +6877,51 @@ const catStars=f=>((S.catf||{}).st||{})[f]||0;
 function catStage(o){return skyStage(Object.assign({cat:1},o))}
 /* 舊的貓咪小遊戲（聞聞看、魚影、樹洞、肉球石板）在關卡裡用：不放「算了」，離開改到「？規則」裡 */
 function catQuit(){window.__rulesQuit=()=>{RULESNOW=null;leaveTower()};window.__rulesQuitOk=()=>!!(S.run&&S.run.form==='catform'&&RULESNOW&&/^cat\d/.test(RULESNOW))}
+/* ==========================================================
+   v0.74.0 大地記憶（松露篇收藏，使用者 2026-12-16）：貓咪篇每關第一次通關帶回一件小東西，收進小屋架上的「松露的祕密寶盒」。
+   跟天空記憶（十片拼成一幅風景）不同：這是十件各自獨立的小東西，點開放大看、讀一句當時的記憶。沒有貨幣、兌換、任務。
+   美術還沒到：EARTH[f].img 先借現有的圖或簡單 SVG（EARTHART 之後換成 assets/earth_v1.webp 一張 5×2 的圖）。
+   ========================================================== */
+const EARTH={
+  1:{n:'門縫裡的薄荷',t:'石門下面吹來的風，有一點涼涼的味道。',img:'assets/plant_cat.webp'},
+  2:{n:'熟悉的白色絨毛',t:'有些氣味，即使閉上眼睛也認得出來。',svg:'<svg viewBox="0 0 60 60"><g fill="#fffdf8" stroke="#e6dccb" stroke-width="1"><circle cx="24" cy="32" r="12"/><circle cx="36" cy="28" r="11"/><circle cx="30" cy="38" r="10"/><circle cx="20" cy="24" r="7"/><circle cx="40" cy="38" r="7"/></g><path d="M14 30 q-6 -4 -8 2 M46 22 q6 -4 9 1 M30 46 q2 6 -2 9" stroke="#efe6d6" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'},
+  3:{n:'小小的腳印',t:'很久以前，也有一隻貓走過這裡。',svg:'<svg viewBox="0 0 60 60"><rect x="6" y="10" width="48" height="40" rx="10" fill="#d8c3a0"/><g fill="#8a6a48" transform="translate(14 14) scale(.8)">'+'<ellipse cx="20" cy="26" rx="8" ry="6.5"/><ellipse cx="10" cy="16" rx="3.3" ry="4.2"/><ellipse cx="16.5" cy="10.5" rx="3.3" ry="4.4"/><ellipse cx="23.5" cy="10.5" rx="3.3" ry="4.4"/><ellipse cx="30" cy="16" rx="3.3" ry="4.2"/></g></svg>'},
+  4:{n:'閃亮的魚鱗',t:'魚沒有抓到，但這個也很漂亮。',svg:'<svg viewBox="0 0 60 60"><defs><linearGradient id="emsc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset=".5" stop-color="#9fd7e8"/><stop offset="1" stop-color="#c9b8ec"/></linearGradient></defs><path d="M30 8 C46 14 50 34 30 52 C10 34 14 14 30 8z" fill="url(#emsc)" stroke="#7fb3c4" stroke-width="1.2"/><path d="M22 22 q8 -6 16 0 M20 30 q10 -6 20 0 M22 38 q8 -5 16 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></svg>'},
+  5:{n:'沙沙作響的葉子',t:'原來小蘑菇躲在這麼近的地方。',img:'assets/fi_leaf.webp'},
+  6:{n:'角角菇獸的小禮物',t:'原來不用說話，也能交到朋友。',img:'assets/tr_mcap.webp'},
+  7:{n:'樹洞裡的小鑰匙',t:'不知道能打開什麼。先收著吧。',img:'assets/tr_key.webp'},
+  8:{n:'樹根下的小蘑菇',t:'每一隻小蘑菇，都有回家的路。',img:'assets/mush_v1.webp'},
+  9:{n:'肉球石板',t:'這個大小，剛好是一隻貓的手掌。',svg:'<svg viewBox="0 0 60 60"><path d="M10 18 q-2 -8 8 -9 l26 -2 q9 0 9 9 l2 26 q0 9 -9 9 l-28 1 q-9 0 -9 -9z" fill="#b9b3a6" stroke="#8d877a" stroke-width="1.4"/><path d="M14 20 l4 3 M44 44 l-5 -2" stroke="#8d877a" stroke-width="1"/><g fill="#8d877a" opacity=".85"><ellipse cx="30" cy="38" rx="7.5" ry="6"/><ellipse cx="20" cy="28" rx="3" ry="3.8"/><ellipse cx="26" cy="22.5" rx="3" ry="3.9"/><ellipse cx="34" cy="22.5" rx="3" ry="3.9"/><ellipse cx="40" cy="28" rx="3" ry="3.8"/></g></svg>'},
+  10:{n:'不再響起的鈴鐺',t:'Donut 聞了很久，卻什麼也沒有說。',svg:'<svg viewBox="0 0 60 60"><path d="M30 10 v6" stroke="#8a6a3a" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="10" r="3" fill="none" stroke="#a88545" stroke-width="2"/><path d="M14 40 q0 -24 16 -24 q16 0 16 24z" fill="#c9a24f" stroke="#8a6a3a" stroke-width="1.4"/><rect x="12" y="38" width="36" height="6" rx="3" fill="#b38b3e"/><circle cx="30" cy="48" r="3.6" fill="#8a6a3a"/><path d="M22 26 q3 -5 8 -6" stroke="#f3dd9a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>'}};
+const EARTHART=null;  /* 使用者的美術到了之後：{src:'assets/earth_v1.webp',cols:5,rows:2} */
+const earthHave=()=>((S.catf||{}).mem)||{};
+const earthN=()=>Object.keys(earthHave()).filter(k=>EARTH[k]).length;
+function earthAdd(f){if(!EARTH[f])return false;S.catf=S.catf||{clr:{},st:{}};S.catf.mem=S.catf.mem||{};const n=!S.catf.mem[f];S.catf.mem[f]=1;return n}
+function earthMigrate(){const c=(S.catf||{}).clr||{};Object.keys(c).forEach(f=>{if(c[f]&&EARTH[f])earthAdd(+f)})}  /* 已經過關的舊存檔直接補上 */
+function earthPic(f,cls){const e=EARTH[f];cls=cls||'';
+  if(EARTHART){const i=f-1,c=i%EARTHART.cols,r=Math.floor(i/EARTHART.cols);return `<i class="empic ${cls}" style="background:url(${EARTHART.src}) ${c/(EARTHART.cols-1)*100}% ${r/(Math.max(1,EARTHART.rows-1))*100}%/${EARTHART.cols*100}% ${EARTHART.rows*100}%"></i>`}
+  return e.img?`<img class="empic ${cls}" src="${e.img}" alt="">`:`<i class="empic ${cls}">${e.svg}</i>`}
+const RIC_EARTH='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><g fill="#8a6a48"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="6" cy="10" rx="1.9" ry="2.4"/><ellipse cx="9.8" cy="6.6" rx="1.9" ry="2.5"/><ellipse cx="14.2" cy="6.6" rx="1.9" ry="2.5"/><ellipse cx="18" cy="10" rx="1.9" ry="2.4"/></g></svg>';
+function earthLine(f){const e=EARTH[f];return `<div class="emnew"><b>${RIC_EARTH} 大地記憶 +1</b><button class="emone" data-emf="${f}">${earthPic(f)}<span><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></span></button><small>收進小屋架子上的「松露的祕密寶盒」（${earthN()} / 10）。</small></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-emf]');if(b)earthBig(+b.dataset.emf)});  /* 結果頁、寶盒都用同一個 */
+function earthBig(f){const e=EARTH[f];sys(e.n,`<div class="bigcard emb"><div class="bcimg">${earthPic(f,'big')}</div><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></div><p class="sub" style="text-align:center">低語森林・貓咪篇第 ${f} 關</p>`)}
+function openEarthBox(back){earthMigrate();const h=earthHave(),n=earthN();
+  openSheet(`<h2>松露的祕密寶盒</h2><p class="sub">${RIC_EARTH} 大地記憶 ${n} / 10</p>
+  <div class="embox"><div class="emlid"><span>${RIC_EARTH}</span></div><div class="emgrid">${Object.keys(EARTH).map(f=>h[f]?`<button class="emslot" data-emf="${f}">${earthPic(+f)}<small>${EARTH[f].n}</small></button>`:`<div class="emslot off"><i>？</i><small>${String(f).padStart(2,'0')}</small></div>`).join('')}</div></div>
+  <p class="sub">${n?'點一件小東西，拿起來看看。':'還是空的。變成貓咪去低語森林，每過一關，就會帶回一件小東西。'}</p>
+  <small class="sub" style="display:block;text-align:center">浮雲收藏天空看見的風景，松露收藏大地留下的痕跡。</small>
+  <p><button class="btn ghost" id="emb">返回</button></p>`);
+  $('emb').onclick=back||(()=>closeSheet())}
 function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const f=r.floor;o=o||{};
   S.catf=S.catf||{clr:{},st:{}};const first=!S.catf.clr[f];S.catf.clr[f]=1;if(stars>(S.catf.st[f]||0))S.catf.st[f]=stars;
   S.formClr=S.formClr||{};S.formClr.catform=Object.assign({},S.formClr.catform,{[f]:1});
   const sk=(CATFL[f]||{}).sec;let newSec=false;if(sk){const had=!!(S.formSec||{})[sk];secMark(sk);newSec=!had}
   r.got=r.got||{};const dup=!!r.got['cat'+f];r.got['cat'+f]=1;
   if(dup)rw=null;else if(!first)rw={inv:{catnip:1}};
-  if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'貓鼻子找到的東西'),500)}
+  const emN=earthAdd(f);if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'貓鼻子找到的東西'),500)}
   track('room');fst('room',{floor:f,mod:'cat'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
-  openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newSec?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub">✦ 進度已保存。</p>
+  openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${emN?earthLine(f):''}${newSec?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub">✦ 進度已保存。</p>
   <div class="row g2" style="margin-top:14px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
@@ -8304,9 +8361,11 @@ function openBeads(back){
   <div class="beads">${Array.from({length:10},(_,i)=>{const f=(i+1)*10;return `<button class="beadslot" data-bd="${f}" ${have[f]?'':'disabled'}><span class="bead ${have[f]?'':'off'}"></span><small>${f===10?'低語森林':'？'}</small></button>`}).join('')}</div>
   <div class="tinfo" id="bdtx">${Object.keys(have).length?'點一顆琉璃珠，重看那段記憶。':'還沒有任何一顆。去低語森林深處，找蘑菇長老看看吧。'}</div>
   <div class="skymemo"><b>${RIC_CLOUD} 天空記憶</b>（${skyMapN()} / 10）${skyMapHTML()}<small>浮雲篇每過一關、每找到一個天空的祕密，就會多一片森林風景。十片都找齊，就能從天上看見整座低語森林。</small><small>浮雲篇：${Object.entries(SKYFL).map(([f,d])=>`第 ${f} 關 ${skyStars(f)?starTxt(skyStars(f)):'未完成'}`).join('・')}</small></div>  <!-- v0.69.2 使用者：天空記憶跟記憶琉璃珠放在一起 -->
+  ${(earthMigrate(),earthN())||Object.keys((S.catf||{}).clr||{}).length?`<div class="skymemo"><b>${RIC_EARTH} 大地記憶</b>（${earthN()} / 10）<div class="emrow">${Object.keys(EARTH).map(f=>earthHave()[f]?`<button class="emmini" data-emf="${f}">${earthPic(+f)}</button>`:'<i class="emmini off">？</i>').join('')}</div><small>松露篇每過一關，就會帶回一件小東西，收在小屋架上的「松露的祕密寶盒」。</small><button class="btn ghost sm" id="bdbox" style="margin-top:6px">打開寶盒</button></div>`:''}
   ${Object.entries(FORM10).filter(([fm,x])=>(S.sceneSeen||{})[x.k]).map(([fm,x])=>`<div class="skymemo"><b>${fm==='cloudform'?'☁ 天空記得':'🐾 白貓的過去'}</b><span class="mem" style="display:block;margin-top:4px">${x.mem.replace(/^（[^）]*）/,'')}</span><button class="btn ghost sm" data-fm="${fm}" style="margin-top:6px">▶ 重看劇情</button></div>`).join('')}
   <p><button class="btn ghost" id="bdb">返回</button></p>`);
   $('panel').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>formScene10(b.dataset.fm,()=>openBeads(back)));
+  {const bx=$('bdbox');if(bx)bx.onclick=()=>openEarthBox(()=>openBeads(back))}
   $('panel').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{const f=+b.dataset.bd;$('bdtx').innerHTML=`<span class="mem">${CAT_MEMS[f]||''}</span>${f===10?'<p style="margin-top:8px"><button class="btn" id="bdplay">▶ 重看劇情</button></p>':''}`;const p=$('bdplay');if(p)p.onclick=()=>elderScene(()=>openBeads(back))});
   $('bdb').onclick=back||openTower;
 }
@@ -8530,7 +8589,7 @@ function catUnlockCheck(){
   S.catUnl=1;S.encGoal=1;save();
   const go=()=>{if($('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1000);return}catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)};setTimeout(go,1200);
 }
-function catInit(){if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
+function catInit(){try{earthMigrate()}catch(e){}if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
   const d=fresh();
   ['cat','daily','travel','cards','souv','ledger','catFood'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]=JSON.parse(JSON.stringify(d[k]))});
   S.cat.stats=Object.assign({},d.cat.stats,S.cat.stats);S.cat.care=Object.assign({},d.cat.care,S.cat.care);
@@ -10325,7 +10384,7 @@ function devDo(a,btn){
     case 'fl':return devJump(+v);
     case 'cf':return devJump(+v,null,'cloudform');
     case 'kf':return devJump(+v,null,'catform');
-    case 'k10':{S.catf=S.catf||{clr:{},st:{}};delete S.catf.clr[10];S.sceneSeen=Object.assign({},S.sceneSeen);delete S.sceneSeen.catpast;S.mems=(S.mems||[]).filter(m=>m!==FORM10.catform.mem);msg('貓咪第 10 關回到沒看過的狀態：下次用貓咪過第 10 關，會播《白貓的過去》');return re()}
+    case 'k10':{S.catf=S.catf||{clr:{},st:{}};delete S.catf.clr[10];if(S.catf.mem)delete S.catf.mem[10];S.sceneSeen=Object.assign({},S.sceneSeen);delete S.sceneSeen.catpast;S.mems=(S.mems||[]).filter(m=>m!==FORM10.catform.mem);msg('貓咪第 10 關回到沒看過的狀態：下次用貓咪過第 10 關，會播《白貓的過去》');return re()}
     case 'endrun':S.run=null;return re();
     case 'fate':S.fate=v;S.fateDay=S.day;if(v==='rain')S.rain=true;msg('今日命運牌已設定');return re();
     case 't':S.t=+v;S.phase=phaseOf(S.t);S.warned=S.t>=960;return re();
