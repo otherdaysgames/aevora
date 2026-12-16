@@ -1830,7 +1830,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyspot:not(.ok)::after{background:radial-gradient(circle,#fff6c8 0 1.3px,#fff6c800 2px) 0 0/14px 18px,linear-gradient(#ffe9a000,#ffe9a044);animation:s6up 2.4s linear infinite}
 @keyframes s6up{to{background-position:0 -36px,0 0}}
 .skyseed{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ffe9a8aa)}
-.s6g.art{bottom:2%}.s6g.art img{width:84px}.s6g.art.s6g2 img{width:92px}.skyspot.hasart>img{opacity:0;transition:opacity .5s}.skykaku.art{width:74px}
+.s6g.art{bottom:4%}.s6g.art img{width:70px}.s6g.art.s6g2 img{width:72px}  /* v0.72.30 縮小約 20%，土堆跟原本的土堆一樣寬 */
+.skyspot.hasart>img{opacity:.0}
+.skykaku.hop img{animation:kkhop 1s ease}@keyframes kkhop{20%{transform:translateY(0) scale(1.05,.9)}45%{transform:translateY(-22px) scale(.96,1.06)}70%{transform:translateY(0) scale(1.06,.92)}85%{transform:translateY(-5px)}}.skyspot.hasart>img{opacity:0;transition:opacity .5s}.skykaku.art{width:74px}
 .s6g{animation:s6g .9s cubic-bezier(.3,1.4,.5,1)}.s6g img{width:42px;display:block}.s6g.s6g2{animation:s6g2 .9s ease}.s6g.s6g2 img{width:56px}
 @keyframes s6g{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
 @keyframes s6g2{from{transform:translateX(-50%) scale(.7)}60%{transform:translateX(-50%) scale(1.08)}to{transform:translateX(-50%) scale(1)}}
@@ -1991,7 +1993,7 @@ img.rkpic{height:auto}
 @keyframes skyspot{50%{filter:drop-shadow(0 0 12px #fff2a0)}}
 .skysprout{position:absolute;left:50%;bottom:40%;transform:translateX(-50%);transform-origin:50% 100%;animation:skysprout .8s cubic-bezier(.3,1.5,.5,1)}
 @keyframes skysprout{from{transform:translateX(-50%) scale(0)}}
-.skyseed{transform:translate(-50%,-50%);z-index:6;filter:drop-shadow(0 0 1px #6d6a55) drop-shadow(0 1px 2px #0005)}
+.skyseed{transform:translate(-50%,-50%);z-index:6;filter:drop-shadow(0 0 1px #6d6a55) drop-shadow(0 0 4px #fff3c4) drop-shadow(0 0 9px #ffdf8acc)}  /* v0.72.30 使用者：靠近草叢時看得到 → 淡金光暈 */
 .skyseed.sink{transition:opacity .6s;opacity:0}
 .skyseedic svg{width:14px;height:18px;vertical-align:middle;filter:drop-shadow(0 0 1px #0008)}
 .skygust{height:3px;border-radius:3px;background:linear-gradient(90deg,#fff0,#fffd,#fff0);z-index:7;transform-origin:50% 50%;animation:skygust .7s ease-out forwards;pointer-events:none}
@@ -2234,7 +2236,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.29'};
+const BUILD={devAllowed:true,ver:'v0.72.30'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6759,7 +6761,7 @@ function roomSky6(){
   const K=skyStage({title:'風帶來的種子',intro:'角角菇獸在照顧一小片植物園。蒲公英的種子想去發光的鬆軟土上，可是怎麼也飄不過去。',bg:'assets/bg_cg_fly.webp',inner,me:58,tip:'在畫面上<b>滑一下</b>，就會往那個方向吹一陣風。<b>滑得越長，風越大</b>。先對著蒲公英吹吹看。'});
   const spots=[...K.st.querySelectorAll('.skyspot')];
   /* v0.72.28 角角菇獸會對你的動作有反應：第一次吹風抬頭、種子飄過帽子晃、掉進水窪嚇一跳、發芽拍手、三顆都長好就蹲在旁邊照顧（沒有新圖時用程式動畫） */
-  const KK=K.st.querySelector('.skykaku'),kaku=(c,ms)=>{if(!KK)return;KK.classList.remove('look','wob','wow','clap','tend');void KK.offsetWidth;KK.classList.add(c);
+  const KK=K.st.querySelector('.skykaku'),kaku=(c,ms)=>{if(!KK)return;KK.classList.remove('look','wob','wow','clap','hop','tend');void KK.offsetWidth;KK.classList.add(c);
     const im=KK.querySelector('img'),hp=spr6('kaku_happy_v1'),td=spr6('kaku_tend_v1');if(im){if(!im.dataset.o)im.dataset.o=im.src;im.src=c==='clap'&&hp?hp:c==='tend'&&td?td:im.dataset.o;KK.classList.toggle('art',im.src!==im.dataset.o)}
     if(ms)setTimeout(()=>{if(KK.classList.contains(c)&&c!=='tend'){KK.classList.remove(c,'art');if(im)im.src=im.dataset.o}},ms)};
   const g={n:0,gust:0,miss:0,t:0,done:0,seed:null,first:!(S.sky&&S.sky.clr&&S.sky.clr[6])};
@@ -6780,7 +6782,7 @@ function roomSky6(){
     const wl=K.add('skywlab',pw<.45?'微風':pw<.8?'一陣風':'強風',p.x,p.y-14);setTimeout(()=>wl.remove(),900);
     K.me.classList.remove('puff');void K.me.offsetWidth;K.me.classList.add('puff');
     const s=g.seed;if(!s)return;const k=Math.max(30,Math.min(len,170)*.72)/len;
-    if(g.gust===1)kaku('look',1400);if(s.on){s.on=0;if(A6&&$('sk6d'))$('sk6d').src=fx6('d_blown');if(g.n===0&&g.gust===1)K.tip('種子飛起來了！<b>再滑一下</b>，帶它去發光的土上。')}
+    if(s.on){s.on=0;if(A6&&$('sk6d'))$('sk6d').src=fx6('d_blown');if(g.n===0&&g.gust===1)K.tip('種子飛起來了！<b>再滑一下</b>，帶它去發光的土上。')}
     s.vx+=dx*k;s.vy+=dy*k});
   K.loop(dt=>{g.t+=dt;K.pos(K.me,60+Math.sin(g.t*.8)*6,64+Math.sin(g.t*1.6)*3);const s=g.seed;if(!s||g.done)return;
     if(s.on){K.pos(s.el,HEAD.x+Math.sin(g.t*2)*1.5,HEAD.y-2);return}
@@ -6792,18 +6794,18 @@ function roomSky6(){
     g.trT=(g.trT||0)-dt;if(g.trT<=0){g.trT=.07;const td=K.add('skytrail','',s.x,s.y);setTimeout(()=>td.remove(),650)}
     s.x+=s.vx*dt;s.y+=s.vy*dt;
     if(s.x<10){s.x=10;s.vx=Math.abs(s.vx)*.5}if(s.x>SKY_W-10){s.x=SKY_W-10;s.vx=-Math.abs(s.vx)*.5}if(s.y<16){s.y=16;s.vy=Math.abs(s.vy)*.4}
-    if(s.x>SKY_W-90&&s.y>GROUND-110&&!s.wob){s.wob=1;kaku('wob',800)}
+    
     K.pos(s.el,s.x,s.y);s.el.style.transform=`translate(-50%,-50%) rotate(${s.vx/6+(A6?Math.sin(g.t*5+s.x*.05)*10:0)}deg)`;
     if(s.y<GROUND)return;
     const sp=SPOT.findIndex((q,i)=>!q.ok&&Math.abs(q.x-s.x)<(g.first?26:20));spots.forEach(e=>e.classList.remove('near'));
     if(sp>=0){const q=SPOT[sp];q.ok=1;g.seed=null;s.el.remove();g.n++;spots[sp].classList.add('ok');if(A6)spots[sp].querySelector('img').src=fx6('soil');{const sp1=spr6('sky6_sprout1_v1'),sp2=spr6('sky6_sprout2_v1'),box=document.createElement('div');box.className='skysprout s6g'+(sp1?' art':'');if(sp1)spots[sp].classList.add('hasart');box.innerHTML=sp1?`<img src="${sp1}" alt="">`:SKY_SPR1;spots[sp].appendChild(box);
         K.later(()=>{box.classList.add('s6g2');box.innerHTML=sp2?`<img src="${sp2}" alt="">`:SKY_SPR2},1500);
         for(let m=0;m<6;m++){const e=K.add('s6mote','',q.x+(m-2.5)*8,GROUND-10);e.style.animationDelay=(m*.08)+'s';setTimeout(()=>e.remove(),1600)}}
-      try{CS.sfx('soft')}catch(e){}kaku('clap',1300);
+      try{CS.sfx('soft')}catch(e){}if(g.n===1)kaku('clap',1300);else if(g.n===2)kaku('hop',1000);  /* v0.72.30 使用者：第一顆拍手、第二顆跳一下、第三顆蹲下照顧 */
       const L=['種子鑽進了鬆軟的土裡。一下子，就冒出了小小的芽。','第二顆也找到家了。角角菇獸開心地繞著新芽轉圈。','最後一顆。風停了，草地上多了三株小小的蒲公英新芽。'];K.tip(L[g.n-1]);
       if(g.n<3){K.later(()=>{newSeed();if(BREEZE[g.n])K.tip(`起風了：有一陣<b>往${BREEZE[g.n]<0?'左':'右'}的微風</b>，種子會被慢慢帶過去。`)},1100)}
-      else{g.done=1;hud();K.later(()=>kaku('tend'),1400);const t3=g.first?12:8,t2=g.first?18:13,st=g.gust<=t3?3:g.gust<=t2?2:1;
-        K.later(()=>{K.stop=1;skyDone(st,`<p>三顆種子都找到了自己的地方。角角菇獸蹲在新芽旁邊，小心地替它們擋住太陽。明年春天，這裡會有一小片蒲公英。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「你吹風的時候，臉會鼓起來。……很好笑。我是說，很厲害。」</p></div><p class="sub">吹了 ${g.gust} 陣風（${t3} 陣以內是三星${g.first?'，第一次玩比較寬鬆':''}）。</p>`,{inv:{bell:2},gold:20})},3400)}
+      else{g.done=1;hud();K.later(()=>kaku('tend'),1000);const t3=g.first?12:8,t2=g.first?18:13,st=g.gust<=t3?3:g.gust<=t2?2:1;
+        K.later(()=>{K.stop=1;skyDone(st,`<p>三顆種子都找到了自己的地方。角角菇獸蹲在新芽旁邊，小心地替它們擋住太陽。明年春天，這裡會有一小片蒲公英。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「你吹風的時候，臉會鼓起來。……很好笑。我是說，很厲害。」</p></div><p class="sub">吹了 ${g.gust} 陣風（${t3} 陣以內是三星${g.first?'，第一次玩比較寬鬆':''}）。</p>`,{inv:{bell:2},gold:20})},4600)}
       return}
     if(s.x>POND[0]&&s.x<POND[1]){g.miss++;g.seed=null;s.el.classList.add('sink');setTimeout(()=>s.el.remove(),700);K.tip('種子掉進小水窪，漂呀漂……又回到蒲公英上了。');kaku('wow',1100);K.later(newSeed,900);return}
     s.y=GROUND-2;s.vy=-34;s.vx*=.4;if(!g.bounceTip){g.bounceTip=1;K.tip('草太密了，種子鑽不進去，彈了起來。<b>趁它還在空中</b>，再吹一下！')}});
