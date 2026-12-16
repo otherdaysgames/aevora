@@ -2296,7 +2296,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.43'};
+const BUILD={devAllowed:true,ver:'v0.72.44'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5870,6 +5870,7 @@ const CS={live:false,
     if(s.hide){const e=this.chars[s.hide];if(e){e.classList.remove('in');delete this.chars[s.hide];setTimeout(()=>e.remove(),600)}}
     if(s.speak!==undefined)Object.entries(this.chars).forEach(([k,e])=>e.classList.toggle('dim',!!s.speak&&k!==s.speak));
     if(s.bead){const p=$('csparts');p.insertAdjacentHTML('beforeend','<i class="csbead"></i>')}
+    if(s.hold){let ok=0;const go=()=>{if(ok||!this.live)return;ok=1;this.after(0)};try{s.hold(go)}catch(e){go()}return}  /* v0.72.44 等某件事完成（例如笛聲吹完）才往下，不能點掉 */
     if(s.fade){const f=$('csfade');f.className='csfade '+s.fade;f.style.transitionDuration=(s.t||900)+'ms';return this.after((s.t||900)+80)}
     if(s.say!==undefined){$('csnarr').classList.remove('on');const d=$('csdlg');d.classList.add('on');$('csname').textContent=s.say;this.type($('cstext'),s.t,()=>{this.waitTap=()=>this.next()});return}
     $('csdlg').classList.remove('on');
@@ -5994,6 +5995,7 @@ function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0,bg:null};
     {narr:'你飄到森林長老所在的大樹上方。'},
     {fx:oldCloud,narr:'一朵年老的雲，緩緩經過。'},
     {fx:()=>{bgOut(1.6);A.pend=1;setTimeout(motif,1900)},narr:'「這座森林以前有很多歌聲。」'},
+    {hold:go=>{afterFlute(()=>setTimeout(go,900));setTimeout(go,19000)}},  /* v0.72.44 使用者：笛聲少了第四聲、結束太趕 → 四個音完整吹完、最後的 Mi 自然淡完，才出現下一句 */
     {fx:()=>afterFlute(amb),narr:'「後來，唱歌的人少了一個。」'},
     {fx:()=>afterFlute(()=>{if(!A.late)bgIn(BGV,5)}),narr:'你問它，那個人去了哪裡。'},
     {wait:1200},{narr:'老雲想了很久。'},
