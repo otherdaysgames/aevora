@@ -2243,7 +2243,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.32'};
+const BUILD={devAllowed:true,ver:'v0.72.33'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4692,7 +4692,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
     MOTIF4_SKY:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'sfx',t:'主旋律前四音・天空記憶拼滿（長笛，Other Days 原創）',cd:4000,duck:1},
-    MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v1.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版（長笛，Other Days 原創；v0.72.20 使用者：維持這個速度，不用半速）'},
+    MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v2.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版 v2（長笛，Other Days 原創；v0.72.33 使用者：再慢一點 → v1 的 0.82 倍速，音高不變；半速太慢）'},
     /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
     AMB_FOREST:{g:0.24,src:'audio/amb_forest_whispers_v1.mp3',cat:'amb',lp:[0.026,26.5],t:'森林的低語 Whispers of the Forest（環境聲，Other Days 原創）'},
     DEMO_C:{g:0.21,src:'audio/demo_c_last_note.mp3',cat:'story',t:'消失的最後一音'},
@@ -5922,7 +5922,7 @@ function skyMemScene(onEnd){const CT='assets/',A={n:null,iv:0,tok:0,bg:null};
   const bgIn=(v,s)=>{try{const a=AUD.ac(),t=a.currentTime;if(A.bg&&!A.bg.dead){A.bg.g.gain.cancelScheduledValues(t);A.bg.g.gain.setValueAtTime(A.bg.g.gain.value,t);A.bg.g.gain.linearRampToValueAtTime(v,t+s);return}
     AUD.get(BGID).then(B=>{if(!B||!CS.live||A.bg)return;const n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;A.bg=n;n.s.start();const t2=AUD.ac().currentTime;n.g.gain.linearRampToValueAtTime(v,t2+s)})}catch(e){}};
   const bgOut=s=>{const n=A.bg;if(!n||n.dead)return;try{const t=AUD.ac().currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+s)}catch(e){}};
-  const BGID=AUD.has('HILI_0073_SOFT')?'HILI_0073_SOFT':'DEMO_B3',BGV=(AUD.lib[BGID]||{g:.3}).g*.6;
+  const BGID='DEMO_B3',BGV=(AUD.lib[BGID]||{g:.3}).g*.85;  /* v0.72.33 使用者：底音改成比較空的森林音樂《森林記得她》B3 */
   const amb=()=>{clearInterval(A.iv);CS.sfx('wind');A.iv=setInterval(()=>{if(CS.live)CS.sfx('wind')},5200)};
   const stop=()=>{hush();bgOut(1.5);const bn=A.bg;setTimeout(()=>AUD.kill(bn),1700);clearInterval(A.iv);if(AUD.lock===A.tok){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},900)}};
   /* 疊在背景上的小動態：依背景圖（941×1672，cover）換算位置，跟著鏡頭一起動 */
