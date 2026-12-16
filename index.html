@@ -7544,7 +7544,8 @@ const fxVars=el=>Object.keys(FXI).forEach(k=>{const im=FXI[k],set=()=>{if(im.nat
 const FX6={};['d_full','d_blown','seed1','seed2','seed3','wind1','wind2','wind3','soil','soilg','pud','blow1','blow2','blow3'].forEach(k=>{const f='sky6_'+k+'.webp',im=new Image();im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f;FX6[k]=im});
 const fx6ok=()=>Object.values(FX6).every(im=>im.complete&&im.naturalWidth),fx6=k=>FX6[k].src;
 const skyBgImg=f=>`<img class="gcbg" src="assets/${f}" alt="" onerror="gcBgErr(this)">`;  /* v0.71 使用者畫的浮雲關卡背景 */
-const GROVEC_NOTE=[523.25,659.25,783.99];
+/* v0.72.21 使用者：撥開雲的音改成主旋律的動機 Do Re Sol Mi：找到三樣東西依序 Do、Re、Sol，最後收在 Mi */
+const GROVEC_NOTE=[523.25,587.33,783.99];
 const GROVEC_BG=(()=>{let r=0x5b1;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
   for(let i=0;i<95;i++){const x=rnd()*390-15,y=rnd()*470-20,R=16+rnd()*24,c=['#557f45','#64914f','#48703d','#6f9c56','#5a8648'][i%5];
     if(Math.hypot(x-182,y-214)<58)continue;t+=`<circle cx="${x|0}" cy="${y|0}" r="${R|0}" fill="${c}"/><circle cx="${(x-R*.3)|0}" cy="${(y-R*.35)|0}" r="${(R*.5)|0}" fill="#ffffff12"/>`}
@@ -7597,7 +7598,7 @@ function groveCloud(d,firstCards){
     r.c10.push(groveFind(k,firstCards,1,1));save();
     if(d.got.length>=3)K.later(ending,1300)}
   function ending(){g.done=1;cv.classList.add('gone');const h=$('gchint');if(h)h.remove();
-    GROVEC_NOTE.concat([1046.5]).forEach((f,j)=>groveNote(f,j*.42));
+    GROVEC_NOTE.concat([659.25]).forEach((f,j)=>groveNote(f,j*(j===3?.5:.42)));
     if(window.MUSIC){MUSIC.fmod=null;setTimeout(()=>MUSIC.pick(),300)}  /* 浮雲的歌《風精靈的森林》 */
     K.tip('雲慢慢散開了。整座林地，在天空底下安安靜靜的。');
     K.later(()=>{GROVEC_IT.forEach((q,i)=>{const pv=$('gcpv'+i);if(pv)pv.classList.add('rise');for(let j=0;j<7;j++){const e=K.add('gcmote','',q.x+(Math.random()-.5)*26,q.y+(Math.random()-.5)*20);e.style.animationDelay=(j*.16)+'s'}});K.st.classList.add('glow');K.tip('三樣東西變成淡淡的金色光點，慢慢飄上天空。')},1800);
