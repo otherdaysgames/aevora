@@ -33,6 +33,10 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes hspeek{0%{transform:translateY(30%);opacity:0}20%,75%{transform:translateY(0);opacity:1}100%{transform:translateY(30%);opacity:0}}
 .hsbf{width:9%;transform:translate(-50%,-50%);pointer-events:none;animation:hsbf 1.6s ease-out both}.hsbf img{width:100%}
 @keyframes hsbf{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:var(--dx) -150px;opacity:0}}
+.hsclue.ears.twitch{animation:hsup var(--d) ease-in-out both,hstw .22s ease-in-out .5s 2}@keyframes hstw{0%,100%{rotate:0deg}50%{rotate:6deg}}
+.hsclue.hspeek.quick{animation:hspeek .9s ease-in-out both}.hspot.sway .hsimg{animation:hssw 1.6s ease-in-out}@keyframes hssw{0%,100%{transform:rotate(0)}30%{transform:rotate(1.6deg)}65%{transform:rotate(-1.2deg)}}
+.hstry{width:20px;height:20px;vertical-align:middle;margin-left:2px;transition:opacity .4s,filter .4s}.hstry.off{opacity:.25;filter:grayscale(1)}
+.cgcat.hsout{animation:hsoutk .5s ease-out}@keyframes hsoutk{0%{transform:translate(-50%,-100%) scale(.9)}60%{transform:translate(-50%,-100%) scale(1.04)}100%{transform:translate(-50%,-100%) scale(1)}}
 .hssnack{display:flex;align-items:center;gap:6px;margin:8px auto 0;padding:6px 14px;border-radius:20px;border:1px solid #d9c9a8;background:#fffaf0;font-size:14px;color:#6b5434}.hssnack img{width:24px;height:24px}.hssnack:disabled{opacity:.4}.hssnack.shake img{animation:hsr .45s 2}
 .hscrit{width:18%;transform:translate(-50%,-60%);animation:fpop .35s ease-out;transition:opacity .5s,transform .5s;pointer-events:none}.hscrit img{width:100%}.hscrit.bye{opacity:0;transform:translate(-50%,-110%)}
 .cgstage.fly{background:radial-gradient(90% 40% at 80% 8%,#fff8dc,transparent 60%),linear-gradient(180deg,#cfe8f0 0,#e8f1e0 45%,#cfe3a8 68%,#a9cf8c 82%,#93c27c)}
@@ -2164,7 +2168,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.23'};
+const BUILD={devAllowed:true,ver:'v0.72.24'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5758,6 +5762,8 @@ const CS={live:false,
     if(k==='soft'){/* v0.67.39 屋頂：變彩虹、坐上雲朵的輕輕一聲（比 glass 小很多） */[1568,2093,2637].forEach((f,i)=>tone(f,i*.08,1.2,.012))}
     if(k==='page'){tone(380,0,.12,.03,'triangle')}
     if(k==='wind'){const n=A.createBufferSource();let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.6);g.gain.linearRampToValueAtTime(0,t+2);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t)}
+    if(k==='bag'){/* v0.72.24 零食袋沙沙聲：三下短短的噪音 */let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}
+      [0,.17,.34].forEach((st,i)=>{const n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2600+i*300;fl.Q.value=.8;const g=A.createGain();g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(.09,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+.13);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t+st,Math.random());n.stop(t+st+.15)})}
   }catch(e){}}
 };
 /* 第 10 關首次通關：蘑菇長老的劇情（使用者 16:41 的五幕；台詞沿用既有故事＋使用者新增） */
@@ -7757,7 +7763,7 @@ function roomRush(p){
    ========================================================== */
 const CATCFG={encDaily:3,fishG:20,fullMin:20,fullDrop:25,feedFull:30,feedBond:2,treatFull:40,treatBond:4,petBond:1,travelBond:3,fullBonus:60};
 const ENC={
-  mush:{n:'蘑菇捉迷藏',i:'🍄',game:'hide',st:'curio',say:'「我們來玩捉迷藏。我躲，你找。找不到也沒關係，我會自己跑出來。」',tip:'仔細看：耳朵、尾巴、粉紅肉球會偷偷露出來，草叢也可能會動。找不到可以搖一次零食袋。點你覺得白貓躲著的地方。'},
+  mush:{n:'蘑菇捉迷藏',i:'🍄',game:'hide',st:'curio',say:'「我們來玩捉迷藏。我躲，你找。找不到也沒關係，我會自己跑出來。」',tip:'仔細看看，Donut 藏在哪裡？找不到時，試著搖搖零食袋。'},
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'毛線球大冒險',i:'🧶',game:'yarn',st:'bond',say:'「那顆毛線球……一直在看我。你拿著它，陪我玩一下。」',tip:'拖著毛線球跑，白貓就會追。動得快牠會撲，放在牠旁邊不動，牠可能會翻肚抱球。'},
   roof:{n:'屋頂散步',i:'🌙',game:'roof',st:'agile',say:'「今晚的屋頂好安靜。我想去看星星……你幫我數著跳的時機。」',tip:'Donut 會自己往前走，輕點跳一下，按久一點跳得更高。每收集 10 顆星星，就能乘著雲朵去看流星雨。踩空也沒關係，牠會自己爬上來。偶爾，還會假裝什麼都沒發生。'},
@@ -8107,7 +8113,7 @@ const RULES_MORE={
   pad:{t:'河邊的魚影',goal:'眼睛跟好魚影，猜牠躲在哪片荷葉下面。',how:['魚影會躲進荷葉，荷葉會換來換去。','停下來後，點你覺得魚影在的那片荷葉。'],win:'猜中越多輪，拿到的越多。',lose:'沒有失敗，只是拿到的比較少。'},
   sneak:{t:'樹洞潛行',goal:'不被菇菇守衛發現，走到樹洞裡。',how:['<b>按住「悄悄前進」</b>往前走。','守衛的眼睛睜開時（會先出現 ❗），要放手不要動。'],win:'走到樹洞就成功。',lose:'被看到只會退回入口，可以一直再試。'},
   float:{t:'浮雲飄飄',goal:'變成浮雲獸飄過去，順便收集露水。',how:['<b>按住</b>往上飄，<b>放開</b>往下降。','淡藍色的氣流會把你往上推。','碰到荊棘會被輕輕彈開，並掉 1 顆已經收集的露水（掉完就不會再掉）。'],win:'飄到另一邊就完成，收集越多越好。',lose:'不會失敗，只是收集得比較少。'},
-  hide:{t:'蘑菇捉迷藏',goal:'找出躲起來的白貓。',how:['仔細看：耳朵、尾巴、粉紅肉球會偷偷露出來，草叢也可能會動。找不到可以搖一次零食袋。','點你覺得白貓躲著的地方。'],win:'找得越快，收穫越好。',lose:'不會失敗，找不到白貓也會自己跑出來。'},
+  hide:{t:'蘑菇捉迷藏',goal:'找出躲起來的白貓。',how:['仔細看看，Donut 藏在哪裡？','找不到時，試著搖搖零食袋。'],win:'找得越快，收穫越好。',lose:'不會失敗，找不到白貓也會自己跑出來。'},
   yarn:{t:'毛線球大冒險',goal:'拿著毛線球陪白貓玩。',how:['拖著毛線球跑，白貓就會追。','動得快牠會撲；放在牠旁邊不動，牠可能會抱住。'],win:'時間到時，玩得越開心收穫越好。',lose:'不會失敗。'},
   roof:{t:'屋頂散步',goal:'陪 Donut 在屋頂上撿星星。',how:['Donut 會自己往前走。','點一下＝跳，按久一點＝跳更高。','每收集 10 顆星星，會出現一朵雲，Donut 會趴在雲上飛一下，附近的星星會自己飛過來。吃到彩虹星星，Donut 會變成彩虹貓：加速往前衝 4 秒，不會掉下去。'],win:'星星越多，收穫越好。',lose:'踩空也沒關係，牠會自己爬上來。'},
   fly:{t:'蝴蝶追逐戰',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
@@ -8181,7 +8187,7 @@ sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=
 /* ---------- 02 蘑菇捉迷藏 ----------
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
    點錯的地方有時會跑出青蛙、蝸牛，很少見的會是戴帽子的蘑菇獸（隱藏事件）。 */
-const HIDECFG={rounds:[{spots:6,clues:['ears','tail'],every:3000,show:1100,decoy:.25},{spots:7,clues:['ears','tail','paw'],every:3400,show:800,decoy:.4},{spots:8,clues:['rustle','rustle','paw','tail'],every:3200,show:600,decoy:.6}],tries:3,
+const HIDECFG={rounds:[{spots:6,clues:['ears','ears','twitch'],every:2800,show:1500,decoy:.15},{spots:7,clues:['tail','paw','tail'],every:3000,show:1000,decoy:.3},{spots:7,clues:['rustle','rustle','face'],every:3000,show:800,decoy:.4}],tries:3,
   idle:9000,fast:2500,slow:16000,bfly:.25,toy:.07,
   spotImg:['hs2_bush1','hs2_bush2','hs2_bush3','hs2_mush1','hs2_mush2','hs2_mush3'],critter:{frog:.3,snail:.3,beast:.08}};
 const HIDEK={frog:{n:'青蛙',t:['「呱。」青蛙跳走了。','一隻青蛙瞪著你看。']},snail:{n:'蝸牛',t:['蝸牛慢慢縮回殼裡。','是一隻在睡午覺的蝸牛。']},beast:{n:'戴帽子的蘑菇獸',t:['一隻戴著花帽子的蘑菇獸，害羞地看著你！']}};
@@ -8192,9 +8198,10 @@ const HSCLUEPOS={ears:{w:.5,d:.14,b:.82},tail:{w:.42,d:.16,b:.9},hspeek:{w:.52,d
 function hsPlace(el,img,kind){const M=HSMETA[img]||{a:.6,cx:.5,t:.12};
   if(kind==='paw'){const w=.21,side=el.classList.contains('l')?-1:1;el.style.left=((M.cx+side*.16-w/2)*100).toFixed(1)+'%';el.style.right='auto';el.style.width=w*100+'%';return}
   const P=HSCLUEPOS[kind];const h=P.w*.75/M.a;el.style.width=P.w*100+'%';el.style.left=((M.cx-P.w/2)*100).toFixed(1)+'%';el.style.top=((M.t+P.d-h*P.b)*100).toFixed(1)+'%'}
+const hsTries=n=>Array.from({length:HIDECFG.tries},(_,i)=>`<img class="hstry${i<n?'':' off'}" src="assets/ui_paw.webp" alt="">`).join('');
 const HSPAW='<div class="hspaw"><i class="pd"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>';
 function cgHide(k){
-  const c=cgOpen(k,'<div class="hsground"></div>',`<span id="hsr">第 1 / 3 回合</span><span id="hst">還能找 ${HIDECFG.tries} 次</span>`);
+  const c=cgOpen(k,'<div class="hsground"></div>',`<span id="hsr">第 1 / 3 回合</span><span id="hst">${hsTries(HIDECFG.tries)}</span>`);
   c.idle='sit';cgCat('happy');const catEl=$('cgcat');cgPos(catEl,180,300);
   let round=0,found=0,tries=0,spots=[],catAt=-1,busy=true,t0=0,lastAct=0,peeked=false,snackUsed=false,snackRound=-1,idleT=0;const got=[];
   const snackB=document.createElement('button');snackB.className='hssnack';snackB.innerHTML=`<img src="assets/ui_food.webp" alt="">搖零食袋`;snackB.disabled=true;
@@ -8210,7 +8217,7 @@ function cgHide(k){
   function startRound(){
     if(!cgAlive())return;
     spots.forEach(sp=>sp.el.remove());const R=HIDECFG.rounds[round];tries=HIDECFG.tries;
-    $('hsr').textContent=`第 ${round+1} / 3 回合`;$('hst').textContent=`還能找 ${tries} 次`;
+    $('hsr').textContent=`第 ${round+1} / 3 回合`;$('hst').innerHTML=hsTries(tries);
     const pts=layout(R.spots);catAt=(Math.random()*R.spots)|0;
     let crit=-1,critK=null;const roll=Math.random();const cf=HIDECFG.critter;
     const beastOk=S.hsBeastDay!==today();
@@ -8226,6 +8233,8 @@ function cgHide(k){
   /* 線索：耳朵冒出來又縮回去／尾巴在旁邊慢慢擺／粉紅肉球不小心露出來／只有草叢在動 */
   function showClue(sp,kind,ms){
     if(kind==='rustle'){sp.el.classList.remove('rustle');void sp.el.offsetWidth;sp.el.classList.add('rustle');return}
+    if(kind==='face'){const p=document.createElement('i');p.className='hsclue hspeek quick';hsPlace(p,sp.img,'hspeek');sp.el.insertBefore(p,sp.el.firstChild);cgLater(()=>p.remove(),900);return}   /* 探出半張臉，馬上縮回去 */
+    if(kind==='twitch'){showClue(sp,'ears',ms);const e=sp.el.querySelector('.hsclue.ears');if(e)e.classList.add('twitch');return}
     let el;
     if(kind==='paw'){const w=document.createElement('div');w.innerHTML=HSPAW;el=w.firstChild;el.classList.add(Math.random()<.5?'l':'r')}
     else{el=document.createElement('i');el.className='hsclue '+kind+(kind==='tail'&&Math.random()<.5?' flip':'')}
@@ -8236,6 +8245,7 @@ function cgHide(k){
     const kind=pick(R.clues);showClue(sp,kind,kind==='tail'?R.show+500:R.show);
     if(Math.random()<(R.decoy||0)){const os=spots.filter(x=>x!==sp&&!x.open),o=os.find(x=>x.crit)||os[(Math.random()*os.length)|0];if(o)cgLater(()=>{if(!cgAlive()||busy)return;showClue(o,'rustle')},kind==='rustle'?0:300+Math.random()*900)}
     cgLater(clue,R.every+Math.random()*800);
+    if(round===2&&Math.random()<.35)cgLater(()=>{if(!cgAlive()||busy)return;const t=spots[catAt];t.el.classList.remove('sway');void t.el.offsetWidth;t.el.classList.add('sway')},R.every*.5);   /* 第三回合：躲的那叢偶爾輕輕晃 */
   }
   /* 找太久：白貓自己探頭（每回合一次） */
   function peekOut(sp,line){
@@ -8244,13 +8254,14 @@ function cgHide(k){
   }
   function idleCheck(){
     clearTimeout(idleT);idleT=cgLater(()=>{if(busy||!cgAlive())return;
-      if(!peeked&&performance.now()-lastAct>=HIDECFG.idle){peeked=true;peekOut(spots[catAt],pick(['「……你怎麼還沒找到我？」','「喂～我在這附近喔。」']))}
+      if(!peeked&&performance.now()-lastAct>=HIDECFG.idle){peeked=true;peekOut(spots[catAt])}
       idleCheck()},1000);
   }
   function snack(){
     if(busy||snackUsed||!cgAlive())return;snackUsed=true;snackRound=round;snackB.disabled=true;lastAct=performance.now();
-    snackB.classList.add('shake');cgSay('沙沙沙……（搖了搖零食袋）',1200);
-    cgLater(()=>{if(busy)return;peekOut(spots[catAt],'「……零食？」')},700);
+    snackB.classList.add('shake');try{CS.sfx('bag')}catch(e){}
+    cgLater(()=>{if(busy)return;showClue(spots[catAt],'ears',900)},1000);   /* 沙沙聲 → 停半秒 → 耳朵豎起來 */
+    cgLater(()=>{if(busy)return;peekOut(spots[catAt]);if(Math.random()<.4)try{AUD.cat('CAT_HMM')}catch(e){}},1900);
   }
   function wrongFx(sp){
     const r=Math.random();
@@ -8262,7 +8273,7 @@ function cgHide(k){
     cgSay(pick(['沙沙……這裡什麼也沒有。','只有幾片葉子。','嗯？不是這裡。']),1100);
   }
   function tap(sp){
-    if(busy||sp.open||!cgAlive())return;sp.open=true;tries--;lastAct=performance.now();$('hst').textContent=`還能找 ${tries} 次`;
+    if(busy||sp.open||!cgAlive())return;sp.open=true;tries--;lastAct=performance.now();$('hst').innerHTML=hsTries(tries);
     sp.el.classList.add('peeked');
     if(sp.i===catAt){busy=true;found++;showCat(sp,true);return}
     if(sp.crit){const v=HIDEK[sp.crit];const cr=cgEl('hscrit',`<img src="assets/hs_${sp.crit}.webp" alt="">`,sp.x,sp.y-26);cr.style.zIndex=60;cgLater(()=>cr.classList.add('bye'),1400);cgLater(()=>cr.remove(),2000);
@@ -8281,13 +8292,14 @@ function cgHide(k){
   }
   function showCat(sp,ok){
     snackB.disabled=true;
-    catEl.style.transition='none';cgPos(catEl,sp.x,sp.y+10);catEl.style.zIndex=50;catEl.style.opacity=1;
-    cgCat(ok?'laugh':'playful');
-    cgSay(ok?foundLine():pick(['「我在這裡啦！」','「嘿嘿，找不到吧。」','「我躲得太好了。」']),1600);
+    /* v0.72.24 找到的那一刻：先探頭，再走出來，得意的表情＋呼嚕，不用文字 */
+    peekOut(sp);catEl.style.transition='none';cgPos(catEl,sp.x,sp.y-6);catEl.style.zIndex=50;catEl.style.opacity=0;
+    cgLater(()=>{if(!cgAlive())return;cgCat(ok?'happy':'playful');catEl.style.transition='opacity .35s, top .6s ease-out';catEl.style.opacity=1;cgPos(catEl,sp.x,sp.y+18);catEl.classList.remove('hsout');void catEl.offsetWidth;catEl.classList.add('hsout')},700);
+    cgLater(()=>{if(!cgAlive())return;cgCat(ok?'laugh':'happy');try{AUD.cat(ok?'CAT_PURR':'CAT_HMM')}catch(e){}},1500);
     if(ok)got.push({id:'kaku',n:'角角菇',ic:'<img class="fic" src="assets/hs2_mush1.webp" alt="">'});
-    cgLater(()=>{round++;
-      if(round>=3){if(found>=3){cgCat('puzzled');cgSay('「……這片森林一定有問題。」',1800);cgLater(endHide,1900)}else endHide();return}
-      catEl.style.opacity=0;cgLater(startRound,450)},1800);
+    cgLater(()=>{catEl.classList.remove('hsout');round++;
+      if(round>=3){if(found>=3){cgCat('puzzled');cgLater(endHide,1500)}else endHide();return}
+      catEl.style.transition='opacity .35s';catEl.style.opacity=0;cgLater(startRound,500)},3300);
   }
   function endHide(){
     const evs=cg.ev.length,tier=evs?2:found>=2?1:0;
