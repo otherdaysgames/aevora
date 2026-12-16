@@ -1643,7 +1643,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .seamfx>*{position:absolute}
 .seamglow{right:-40px;top:-30px;width:200px;height:160px;border-radius:50%;background:radial-gradient(ellipse,#fff1c4cc,#f6dfa055 45%,#f6dfa000 70%);animation:brglow 4s ease-in-out infinite}
 .seamgap{left:50%;top:-10%;width:70px;height:75%;transform:translateX(-50%) rotate(8deg);background:linear-gradient(90deg,#fff8e000,#fff8e0aa 45%,#fffdf2dd 50%,#fff8e0aa 55%,#fff8e000);filter:blur(6px);opacity:.8;transition:width 2.4s ease,opacity 2.4s}
-.seamdoor{left:50%;bottom:-14%;height:52%;transform:translateX(-50%);opacity:.22;filter:sepia(.3) saturate(.6) blur(.6px);-webkit-mask:linear-gradient(#000 40%,#0000 92%);mask:linear-gradient(#000 40%,#0000 92%)}
+.seamdoor{left:50%;bottom:-14%;height:52%;transform:translateX(-50%);opacity:.34;filter:sepia(.25) saturate(.65) blur(.4px);-webkit-mask:linear-gradient(#000 40%,#0000 92%);mask:linear-gradient(#000 40%,#0000 92%)}
 .seamring{left:50%;bottom:8%;width:150px;height:40px;transform:translateX(-50%);border-radius:50%;border:2px solid #f4dc9c99;box-shadow:0 0 14px #f4dc9c88,inset 0 0 10px #f4dc9c66;opacity:.55;animation:brglow 3.4s ease-in-out infinite}
 .seamcl{top:-6%;width:62%;opacity:.85;transition:transform 2.8s cubic-bezier(.4,.1,.3,1),opacity 2.8s}
 .seamcl.l{left:-14%}.seamcl.r{right:-14%;transform:scaleX(-1)}
@@ -1652,6 +1652,12 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 /* 雲之露：淡紫光暈、慢慢浮動 */
 .float.art.seam .fit.dew img{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #c9b2f0aa)}
 .float.art.seam .fit.dew{animation:seambob 2.2s ease-in-out infinite}
+.float.art.seam .fit.dew img{animation:seampearl 2.6s ease-in-out infinite}@keyframes seampearl{0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #c9b2f099) brightness(1)}50%{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #d9c8ffdd) brightness(1.12)}}
+.float.art.seam .fit.dew::after{content:'';position:absolute;right:-3px;top:-3px;width:12px;height:12px;background:radial-gradient(circle,#fff 0 1.4px,#fff0 2px),linear-gradient(#fff0 44%,#fff 50%,#fff0 56%),linear-gradient(90deg,#fff0 44%,#fff 50%,#fff0 56%);opacity:0;animation:seamtw 2.6s ease-in-out infinite;pointer-events:none}@keyframes seamtw{0%,60%,100%{opacity:0;transform:scale(.4) rotate(0)}75%{opacity:.95;transform:scale(1) rotate(45deg)}}
+.float.art.seam .fit.dew{position:absolute}
+.seamdrop.mote{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,#f4ecffcc 4px,#d9c8ff00 7px)}
+.seambot.mat{width:92px}.seambot.mat img{opacity:0}.seambot.mat.full img{opacity:1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #d9c8ff)}
+.seambot.mat.full{animation:seambot .6s ease forwards,seampop .7s ease,seamfl 2.4s ease-in-out .7s infinite}@keyframes seamfl{50%{margin-top:-6px}}
 @keyframes seambob{50%{margin-top:-6px}}
 .seambot{position:absolute;left:50%;top:50%;width:84px;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:6;animation:seambot .6s ease forwards;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #cdb6f2)}
 .seambot img{width:100%;display:block;opacity:.55;transition:opacity .8s,filter .8s;filter:saturate(.4)}
@@ -1835,8 +1841,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .sky4{--fxripple:none}
 .sk4isl{width:76px;height:60px;transform:translate(-50%,-55%);z-index:3;pointer-events:none}
 .sk4isl i{position:absolute;left:0;right:0;bottom:0;height:40px;border-radius:50%;background:radial-gradient(ellipse at 45% 35%,#a8a89a,#7d7f72 60%,#5f6b55);box-shadow:inset 0 -6px 0 #6f8a4e,0 3px 6px #0003}
-.sk4isl img{position:absolute;left:50%;bottom:16px;width:40px;transform:translateX(-50%);filter:drop-shadow(0 0 8px #e8f4ff);animation:sk4gem 2.4s ease-in-out infinite}
-@keyframes sk4gem{50%{filter:drop-shadow(0 0 14px #fff)}}
+.sk4isl img{position:absolute;left:50%;bottom:16px;width:40px;transform:translateX(-50%);filter:sepia(.2) hue-rotate(165deg) saturate(1.25) brightness(1.08) drop-shadow(0 0 8px #e8f4ff);animation:sk4gem 2.4s ease-in-out infinite}
+@keyframes sk4gem{0%,100%{filter:sepia(.2) hue-rotate(165deg) saturate(1.25) brightness(1.08) drop-shadow(0 0 8px #e8f4ff)}50%{filter:sepia(.2) hue-rotate(165deg) saturate(1.25) brightness(1.08) drop-shadow(0 0 14px #fff)}}  /* v0.72.29 使用者：石頭上的水晶跟青蛙抱著的一樣是淡藍色 */
+.sk4hudc{filter:sepia(.2) hue-rotate(165deg) saturate(1.25) brightness(1.08) }
 .sk4pad{width:50px;z-index:4;pointer-events:none;transition:filter .3s}
 .sk4pad img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0003)}
 .sk4pad.ok img{filter:drop-shadow(0 0 5px #d9f59a) drop-shadow(0 0 2px #fff6c8)}
@@ -1860,7 +1867,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .sk4frog.hug::after{content:'';position:absolute;left:58%;top:52%;width:16px;height:16px;background:radial-gradient(circle,#fff 0 1.5px,#fff0 2.5px),conic-gradient(from 45deg,#fff0 0 20%,#fffbe6 25%,#fff0 30% 45%,#fffbe6 50%,#fff0 55% 70%,#fffbe6 75%,#fff0 80%);border-radius:50%;opacity:0;animation:sk4spk 3.2s ease-in-out 1s infinite;pointer-events:none}
 @keyframes sk4spk{0%,70%,100%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:scale(1.1) rotate(20deg)}90%{opacity:.6}}
 .sk4win .sk4isl img{opacity:0;transition:opacity .4s}.sk4art .sk4frog.hug img{animation:sk4hug 1.6s ease-in-out infinite}
-.sk4win .sk4isl img{animation:sk4gem 1s ease-in-out infinite;filter:drop-shadow(0 0 16px #fff)}
+.sk4win .sk4isl img{animation:sk4gem 1s ease-in-out infinite;filter:sepia(.2) hue-rotate(165deg) saturate(1.25) brightness(1.08) drop-shadow(0 0 16px #fff)}
 .sky8 .gcbg{filter:saturate(1.05) brightness(1.04)}
 .sk8hole{width:44px;height:30px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
 .sk8hole i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#1d140e 0%,#3a2a1c 55%,#6b5a3a 72%,#7fa05a00 74%);box-shadow:0 0 0 4px #8daf63aa,0 0 0 7px #6d8f4855}
@@ -2227,7 +2234,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.28'};
+const BUILD={devAllowed:true,ver:'v0.72.29'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6475,11 +6482,11 @@ function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fm
   /* v0.72.12 使用者：雲縫要像在天空中游泳。浮雲用變身畫面那張水彩浮雲；天空換成水彩雲層；遊戲區變高；說明變短（碰撞細節放在「規則」） */
   openSheet(`<h2 class="flth">${USE_ART?'<img class="fltic h" src="assets/form_cloud.webp" alt="">':'☁'}<span>${o.title}</span></h2><p class="sub">${o.lead||o.intro+'<br><b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的'+MATS[c.item].n+'。'}</p>
   <div class="float art${o.scene?' '+o.scene:''}" id="flt">${o.scene==='bridge'?FLT_BRIDGE:o.scene==='seam'&&USE_ART?FLT_SEAM():''}<div class="fltsky"></div><div class="fltsky2"></div><div class="fltme" id="fltme">${USE_ART?'<img src="assets/form_cloud.webp" alt="">':cloudPic(56)}</div><div class="flthud"><span>${USE_ART&&MATS[c.item].img?`<img class="fltic" src="${MATS[c.item].img}" alt="">`:MATS[c.item].i} <b id="fltgot">0</b></span><i class="fltbar"><b id="fltbar"></b></i></div></div>
-  <div class="row"><button class="btn" id="flthold" style="flex:1">按住：往上飄</button><button class="btn ghost" id="fltq">不飄了</button></div>`);
+  <div class="row"><button class="btn" id="flthold" style="flex:1">按住：往上飄</button>${o.scene?'':'<button class="btn ghost" id="fltq">不飄了</button>'}</div>`);  /* v0.72.29 浮雲篇：進行中不放離開按鈕，改在「？規則」裡 */
   const st=$('flt'),me=$('fltme'),btn=$('flthold');
   const pos=(el,x,y)=>{el.style.left=(x/W*100)+'%';el.style.top=(y/H*100)+'%'};
   const unbind=holdBind([btn,st],v=>{if(v&&!g.hold)sfx('FL_RISE');g.hold=v;btn.classList.toggle('on',v)});
-  $('fltq').onclick=()=>{g.done=true;unbind();o.quit()};
+  if($('fltq'))$('fltq').onclick=()=>{g.done=true;unbind();o.quit()};else{const fe=$('flt');window.__rulesQuit=()=>{g.done=true;unbind();o.quit()};window.__rulesQuitOk=()=>!g.done&&!!fe&&document.body.contains(fe)}
   const spawn=()=>{const thorn=Math.random()<c.thorn;const y=20+Math.random()*(H-40);
     const el=document.createElement('div');el.className='fit '+(thorn?'thorn':'dew');el.innerHTML=thorn?'<svg viewBox="0 0 48 44" width="46" height="42"><path d="M4 30 C12 18 22 30 30 20 S42 10 45 14" fill="none" stroke="#6e5640" stroke-width="3.2" stroke-linecap="round"/><path d="M8 33 C16 26 24 36 34 28" fill="none" stroke="#9a7064" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><g fill="#5e4a3a"><path d="M12 24 l-2 -7 l5 5z"/><path d="M21 27 l1 7 l-5 -4z"/><path d="M27 21 l-1 -7 l5 5z"/><path d="M36 16 l4 -6 l0 7z"/><path d="M33 23 l5 4 l-6 0z"/><path d="M17 31 l-3 6 l-1 -6z"/></g><path d="M38 15 q5 -8 9 -3 q-4 5 -9 3z" fill="#8fa77a" opacity=".85"/><path d="M6 31 q-5 -6 0 -9 q3 5 0 9z" fill="#a3b78c" opacity=".8"/><circle cx="25" cy="24" r="2.2" fill="#c98aa0" opacity=".9"/></svg>':c.item==='stardust'?'<svg viewBox="0 0 30 30" width="26" height="26"><path d="M15 2 l3.5 8.5 l9 .8 l-7 5.8 l2.3 8.9 l-7.8 -4.9 l-7.8 4.9 l2.3 -8.9 l-7 -5.8 l9 -.8z" fill="#ffe08a" stroke="#fff" stroke-width="1.2"/></svg>':(USE_ART&&MATS[c.item].img?`<img src="${MATS[c.item].img}" alt="">`:'<svg viewBox="0 0 24 30" width="24" height="30"><defs><radialGradient id="dwg" cx=".38" cy=".62" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9f1fb"/><stop offset="1" stop-color="#8fcbe8"/></radialGradient></defs><path d="M12 2 q9 12 9 18 a9 9 0 0 1 -18 0 q0 -6 9 -18z" fill="url(#dwg)" stroke="#fff" stroke-width="1.3" stroke-opacity=".9"/><ellipse cx="8.6" cy="18.5" rx="1.8" ry="3.4" fill="#fff" opacity=".9"/><circle cx="15" cy="24" r="1.1" fill="#fff" opacity=".7"/></svg>');
     st.appendChild(el);g.items.push({el,x:W+20,y,thorn});pos(el,W+20,y)};
@@ -6504,9 +6511,9 @@ function floatGame(o){if(window.MUSIC&&S.run&&S.run.form==='cloudform'){MUSIC.fm
     $('fltgot').textContent=g.got;$('fltbar').style.width=Math.min(100,g.t/c.len*100)+'%';
     if(g.t>=c.len){g.done=true;unbind();st.classList.add('win');sfx('FL_CLEAR');
       /* v0.72.26 第 3 關：收集到的露水一顆一顆飛到中間，凝成一小瓶雲之露，再進結算 */
-      if(CALM&&USE_ART){g.items.forEach(it=>it.el.remove());const b=document.createElement('div');b.className='seambot';b.innerHTML='<img src="assets/bottle_calm.webp" alt="">';st.appendChild(b);
-        const n=Math.min(8,Math.max(1,g.got));for(let i=0;i<n;i++){const d=document.createElement('div');d.className='seamdrop';d.innerHTML=`<img src="${MATS[c.item].img}" alt="">`;const a=i/n*Math.PI*2;d.style.setProperty('--sx',(Math.cos(a)*120).toFixed(0)+'px');d.style.setProperty('--sy',(Math.sin(a)*70).toFixed(0)+'px');d.style.animationDelay=(.15+i*.14)+'s';st.appendChild(d);setTimeout(()=>sfx('FL_DEW'),300+i*140)}
-        setTimeout(()=>b.classList.add('full'),400+n*140);setTimeout(()=>o.win(g.got,c),1500+n*140);return}
+      if(CALM&&USE_ART){g.items.forEach(it=>it.el.remove());const b=document.createElement('div');b.className='seambot mat';b.innerHTML=`<img src="${MATS[c.item].img}" alt="">`;st.appendChild(b);  /* v0.72.29 使用者：凝出來的要跟實際拿到的「雲之露」圖示一樣；露水先化成光粒 */
+        const n=5;for(let i=0;i<n;i++){const d=document.createElement('div');d.className='seamdrop mote';const a=i/n*Math.PI*2;d.style.setProperty('--sx',(Math.cos(a)*120).toFixed(0)+'px');d.style.setProperty('--sy',(Math.sin(a)*70).toFixed(0)+'px');d.style.animationDelay=(.15+i*.14)+'s';st.appendChild(d);setTimeout(()=>sfx('FL_DEW'),300+i*140)}
+        setTimeout(()=>{b.classList.add('full');try{CS.sfx('glass')}catch(e){}},500+n*140);setTimeout(()=>o.win(g.got,c),2400+n*140);return}
       setTimeout(()=>o.win(g.got,c),600);return}
     setTimeout(tick,30);
   };
@@ -6577,7 +6584,7 @@ function skyStage(o){
       st.addEventListener('pointermove',e=>{if(on)cb('move',K.xy(e))});
       ['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,e=>{if(!on)return;on=false;cb('up',K.xy(e))}))},
     loop:f=>{let last=performance.now();const t=now=>{if(!K.alive())return;const dt=Math.min(50,now-last)/1000;last=now;f(dt);requestAnimationFrame(t)};requestAnimationFrame(t)}};
-  window.__rulesQuit=()=>{if(!$('skyst'))return;K.stop=1;leaveTower()};if($('skyq'))$('skyq').onclick=e=>{e.preventDefault();window.__rulesQuit()};
+  window.__rulesQuit=()=>{if(!$('skyst'))return;K.stop=1;leaveTower()};window.__rulesQuitOk=()=>!!$('skyst');if($('skyq'))$('skyq').onclick=e=>{e.preventDefault();window.__rulesQuit()};
   return K}
 function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f=r.floor;
   S.sky=S.sky||{clr:{},st:{}};const first=!S.sky.clr[f];S.sky.clr[f]=1;if(stars>(S.sky.st[f]||0))S.sky.st[f]=stars;
@@ -6610,7 +6617,7 @@ function roomSky4(){
   const fim=fe.querySelector('img'),fpic=k=>{if(art)fim.src=fx4(k)};let sitN=0;
   if(art){const iv=setInterval(()=>{if(!document.body.contains(fe)){clearInterval(iv);return}if(g.busy||g.done)return;sitN^=1;fpic(sitN?'frog_sit2':'frog_sit1')},2600)}
   const g={on:-1,fx:P.start.x,fy:P.start.y,gust:0,hops:0,t:0,done:0,busy:0,idle:0};
-  const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img src="assets/tr_shinystone.webp" alt="">':'💎'} 青蛙的路`};hud();  /* v0.72.13 使用者：療癒的關卡，不顯示吹了幾次風 */
+  const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img class="sk4hudc" src="assets/tr_shinystone.webp" alt="">':'💎'} 青蛙的路`};hud();  /* v0.72.13 使用者：療癒的關卡，不顯示吹了幾次風 */
   const fpos=()=>g.on>=0?pads[g.on]:{x:g.fx,y:g.fy};
   const reach=()=>{const f=fpos();return pads.map((q,i)=>i!==g.on&&Math.hypot(q.x-f.x,q.y-f.y)<=P.reach)};
   const canIsl=()=>{const f=fpos();return Math.hypot(I.x-f.x,I.y-f.y)<=P.reach+I.r-14};
@@ -6915,7 +6922,7 @@ function roomSky3(){
   if(S.rulesSeen2)delete S.rulesSeen2.float;  /* 每次進關都先看規則卡（專案規則）；floatGame 自己會顯示 float 規則 */
   floatGame({title:'封印之上的雲縫',scene:'seam',intro:'地上的封印過不去。可是封印上方，還留著一道細細的雲縫，裡面飄著亮晶晶的露水。',lead:'地上的封印阻擋了去路，但天空還留著一道小小的縫隙。<b>按住</b>上升，<b>放開</b>下降。隨著氣流，收集飄散的雲之露。',lv:'easy',quit:leaveTower,
     win:(got,c)=>{secMark('seam');const st=got>=c.need?3:got>=Math.ceil(c.need/2)?2:1;
-      skyDone(st,`<p>你從封印上方的雲縫飄了過去，收集到 ${got} 顆露水，它們在你身體裡凝成一小瓶。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你下來的時候，記得不要下雨在我頭上。」</p></div>`,{inv:{clouddew:floatAmt(got,c)}})}});
+      skyDone(st,`<p>地上的路被封住了，天空卻從來沒有門。你穿過雲縫，將一路拾起的露水，凝成了一小瓶天空的禮物。</p><p class="sub">收集到 ${got} 顆露水。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你下來的時候，記得不要下雨在我頭上。」</p></div>`,{inv:{clouddew:floatAmt(got,c)}})}});
 }
 /* ---------- 第 5 關：蘑菇們在等雨（降雨＋光影） ----------
    5×5 乾掉的土。陽光太亮看不清楚；雲的影子底下，看得到泥土裡淡淡的白色菌絲（那就是蘑菇想長的地方）。
@@ -8257,7 +8264,7 @@ const RULES={
   sky1:{g:"從天上找出石頭排成的符號",k:[["👆","拖著雲飄"],["👀","石頭會跟著移動"],["✨","排整齊就找到了"]],w:"找到 3 個符號",l:""},
   sky2:{g:"找出真正的貓",k:[["👆","左右拖曳雲"],["☀️","雲旁邊有陽光"],["🐈","真的貓有影子"]],tip:"真的影子會跟著光走。",w:"兩輪都找到真的",l:""},
   sky5:{g:"讓蘑菇長成一個圖案",k:[["👆","拖著雲移動"],["👀","影子下看得到菌絲"],["✋","按住下雨"]],tip:"沒有菌絲的地方，雨會變成水窪。",w:"蘑菇排出圖案",l:""},
-  sky4:{g:"幫青蛙跳到水晶旁邊",k:[["👆","拖曳荷葉"],["✨","荷葉發光"],["🐸","點青蛙＝跳"]],tip:"青蛙只會往水晶靠近的荷葉跳。",w:"青蛙抱到水晶",l:""},
+  sky4:{g:"幫青蛙跳到水晶旁邊",k:[["👆","拖曳荷葉"],["✨","荷葉發光"],['<img class="rimgw" src="assets/sky4_frog_face.webp" alt="">',"點青蛙＝跳"]],tip:"青蛙只會往水晶靠近的荷葉跳。",w:"青蛙抱到水晶",l:""},
   sky8:{g:"帶小蘑菇回洞裡",k:[[RIC_CLOUD,"拖著雲走"],["🍄","影子裡的蘑菇會跟著"],[RIC_HOLE,"走到洞口就回家"]],tip:"小蘑菇喜歡陰涼的地方。",w:"3 隻都回家",l:""},
   sky9:{g:"給植物需要的天氣",k:[[sk9ic("rain","rimgw"),"雨水"],[sk9ic("sun","rimgw"),"陽光"],[sk9ic("wind","rimgw"),"微風"],[sk9ic("shade","rimgw"),"雲影"]],tip:"先點植物，看看它現在的樣子。",w:"4 株都長好",l:""},
   sky6:{g:"把種子吹到發光的土上",k:[["👆","滑一下＝一陣風"],["🌱","發光的土會發芽"],["🌊","掉進水窪會飄回來"]],tip:"風往你滑的方向吹，滑越長風越大。",w:"3 顆種子都發芽",l:""}
@@ -8279,7 +8286,7 @@ function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
   const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
 window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
-  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button>${window.__rulesQuit&&$('skyst')?'<a class="rulesquit" href="#">暫時離開，回家休息</a>':''}</div>`;{const qa=d.querySelector('.rulesquit');if(qa)qa.onclick=e=>{e.preventDefault();d.remove();window.__rulesQuit()}}d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
+  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}<button class="btn" style="width:100%">回到遊戲</button>${window.__rulesQuit&&window.__rulesQuitOk&&window.__rulesQuitOk()?'<a class="rulesquit" href="#">暫時離開，回家休息</a>':''}</div>`;{const qa=d.querySelector('.rulesquit');if(qa)qa.onclick=e=>{e.preventDefault();d.remove();window.__rulesQuit()}}d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);
