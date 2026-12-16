@@ -1794,7 +1794,12 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes sk2mist{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(-30%,-120%) scale(1.6)}}
 .skycat.flick img{animation:sk2flick .7s ease-in-out}
 @keyframes sk2flick{0%,100%{transform:none}30%{transform:skewX(-4deg)}60%{transform:skewX(3deg)}}
-@media(prefers-reduced-motion:reduce){.sky2 .skybeam::after,.sk2mist,.skycat.flick img{animation:none}}.sky2 .skycat.r5{width:54px}.sky2 .skycat.lit img{filter:brightness(1.06) sepia(.12)}
+@media(prefers-reduced-motion:reduce){.sky2 .skybeam::after,.sk2mist,.skycat.flick img{animation:none}}
+/* v0.72.39 使用者 2F 驗收：光束淡一點、影子更柔（水彩暈開）、浮雲篇結算按鈕兩欄兩列 */
+.sky2 .skybeam{filter:saturate(.62);opacity:.85}
+.sky2 .skyshadow img{filter:brightness(0) invert(16%) sepia(1) saturate(1.4) hue-rotate(40deg) blur(2.4px)!important;opacity:.46!important;-webkit-mask:linear-gradient(#000 35%,#0000 100%);mask:linear-gradient(#000 35%,#0000 100%)}
+.row.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row.g2 .btn{width:100%;margin:0}
+.sky2 .skycat.r5{width:54px}.sky2 .skycat.lit img{filter:brightness(1.06) sepia(.12)}
 /* 5F 降雨 */
 .sky5{background:linear-gradient(#b9cf92,#a3bd7c)}
 .skygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;z-index:2}
@@ -2261,7 +2266,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.38'};
+const BUILD={devAllowed:true,ver:'v0.72.39'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5795,7 +5800,7 @@ function roomDone(html,reward){RULESNOW=null;
     $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};$('home').onclick=leaveTower;return}
   const cl=r.form==='cloudform';  /* v0.72.31 使用者：浮雲篇的結算畫面統一（CLOUD・STAGE、關卡名、再玩一次） */
   openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!floorFree(r.floor)&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>
-  <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row" style="margin-top:${secB?6:0}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">${cl?'再玩一次':'再挑戰一次'}</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
+  <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row${cl?' g2':''}" style="margin-top:${secB?6:0}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">${cl?'再玩一次':'再挑戰一次'}</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
   const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
   $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
   $('home').onclick=leaveTower;pickBind();
@@ -6627,7 +6632,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
   openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
-  <div class="row" style="margin-top:14px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
+  <div class="row g2" style="margin-top:14px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
 }
