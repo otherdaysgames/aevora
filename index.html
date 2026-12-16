@@ -1778,6 +1778,30 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .scic{display:inline-block;width:20px;height:20px;vertical-align:-4px;background-size:400% 200%;background-repeat:no-repeat}
 .c2s.bb .scic{width:25px;height:25px;vertical-align:0}.c2s.bb{width:30px!important;height:30px!important}
 .skyme img.fl{transform:scaleX(-1)}
+
+/* v0.74.7 貓咪第 1 關：草叢辨識度、松露走過去聞、找到薄荷的瞬間 */
+.sniff.withme{position:relative;padding-bottom:58px}
+.bushart{max-width:86px!important;filter:saturate(1.15) contrast(1.06) drop-shadow(0 0 4px #fffbe8aa) drop-shadow(0 3px 2px #0002)}
+.bush:not(.t0):not(.t1):not(.t2):not(.t3):not(.no):not(.got) .bushart{animation:bbreath 3.2s ease-in-out var(--bd,0s) infinite;transform-origin:50% 95%}
+@keyframes bbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035,1.05)}}
+.bush.no{opacity:1!important}.bush.no .bushart{opacity:.38;filter:saturate(.25) brightness(1.05)}
+.bush.sniffing .bushart{animation:bshake .4s!important}
+.sntr{position:absolute;width:52px;translate:-50% -100%;z-index:5;pointer-events:none;transition:left .6s ease-in-out,top .6s ease-in-out}
+.sntr img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0003)}.sntr img.fl{transform:scaleX(-1)}
+.sntr.walk img{animation:c2step .3s ease-in-out 2}
+.sntr.sniffing{width:60px}.sntr.sniffing img{animation:snear .8s ease}
+@keyframes snear{20%{transform:var(--fx,) rotate(3deg) translateY(2px)}30%{transform:var(--fx,) rotate(-2deg)}40%{transform:var(--fx,) rotate(3deg) translateY(2px)}70%{transform:var(--fx,) translateY(3px)}}
+.sntr.sniffing img.fl{--fx:scaleX(-1)}
+.sntr.yay img{animation:snyay .5s ease-in-out 2}
+.sntr.yay::after{content:'♥';position:absolute;left:62%;top:-6px;color:#ff8fa6;font-size:16px;animation:kht .9s ease-out forwards}
+@keyframes snyay{50%{transform:translateY(-12px) scale(1.05)}}
+.snrip{position:absolute;left:50%;top:55%;width:60%;aspect-ratio:2/1;border-radius:50%;translate:-50% -50%;border:2px solid #9fe0d4;pointer-events:none;animation:snrip 1.4s ease-out forwards}
+.snrip.s1{border-width:3px;box-shadow:0 0 8px #bff3e8}.snrip.s2{opacity:.55}
+@keyframes snrip{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(2);opacity:0}}
+.snmint{position:absolute;left:50%;top:10%;width:80%;translate:-50% 0;pointer-events:none;filter:drop-shadow(0 0 10px #bfeef0);animation:snup 1.6s ease-out forwards;z-index:3}
+@keyframes snup{0%{transform:translateY(10px) scale(.8);opacity:0}30%{opacity:1}100%{transform:translateY(-34px) scale(1.25);opacity:1}}
+.snpt{position:absolute;bottom:30%;width:5px;height:5px;border-radius:50%;background:#dffaf6;box-shadow:0 0 6px 2px #9fe8e0;pointer-events:none;animation:snpt 1.3s ease-out both;z-index:4}
+@keyframes snpt{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}
 /* v0.74.0 大地記憶／松露的祕密寶盒 */
 .emnew.emone{display:flex;gap:10px;align-items:center;margin:8px auto 4px;max-width:320px;padding:8px 10px;border:1px solid #c9a87a;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);text-align:left;width:100%}
 .emnew.emone .empic{width:52px;height:52px}.emnew.emone em{display:block;font-style:normal;font-size:12px;color:#8a6a48;font-weight:700}
@@ -2529,7 +2553,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.6'};
+const BUILD={devAllowed:true,ver:'v0.74.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6359,25 +6383,41 @@ function secDone(id,html,rw){
 /* 嗅覺尋寶：4×3 草叢，點一叢會聽到「好近／有點遠／沒有味道」。3 次內找到。找不到可以免費再聞一次。 */
 const SNIFF={cols:4,rows:3,tries:3};
 function sniffGame(o){
-  const n=SNIFF.cols*SNIFF.rows;const d={t:rnd(n),left:SNIFF.tries,hist:[]};
+  /* v0.74.7 使用者：松露在畫面下方，點草叢 → 走過去、低頭聞（耳朵動一下）、氣味波紋；找到時薄荷從草叢浮起、淡青光粒、清脆音效，再進結算。
+     整個畫面只畫一次，之後只改 class（動畫才不會被重畫打斷）。 */
+  const n=SNIFF.cols*SNIFF.rows;const d={t:rnd(n),left:SNIFF.tries,hist:[],busy:0};
   const dist=(a,b)=>Math.max(Math.abs(a%SNIFF.cols-b%SNIFF.cols),Math.abs(((a/SNIFF.cols)|0)-((b/SNIFF.cols)|0)));
   const lab=x=>x===0?0:x===1?1:x===2?2:3;
   const TXT=['找到了！','好近！','有點遠','沒有味道'];
   const can=c=>!d.hist.some(([i,l])=>i===c||lab(dist(c,i))!==l);
-  const draw=(msg)=>{
-    openSheet(`<h2>🐾 ${o.title}</h2><p class="sub">${o.intro}<br>點一叢草，貓鼻子會告訴你離味道有多近。<b>還剩 ${d.left} 次</b>。聞過的線索會幫你把不可能的草叢變暗。</p>
-    <div class="sniff">${Array.from({length:n},(_,i)=>{const h=d.hist.find(x=>x[0]===i);return `<button class="bush ${h?'t'+h[1]:''} ${!h&&d.hist.length&&!can(i)?'no':''}" data-b="${i}">${h&&(h[1]===1||h[1]===2)?`<i class="bscent s${h[1]}" style="background-image:url(${EBASE}cat1_scent_v1.webp)"></i>`:''}${bushSVG(i,h&&h[1]===0)}${h?`<em>${TXT[h[1]]}</em>`:''}</button>`}).join('')}</div>
-    <p class="sub" id="snm">${msg||'白貓：「用鼻子，不要用眼睛。」'}</p><div class="row">${o.inFloor?'':'<button class="btn ghost" id="snq">算了，不找了</button>'}</div>`);
-    if($('snq'))$('snq').onclick=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
-    $('panel').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
-      const i=+b.dataset.b;if(d.left<=0||d.hist.some(x=>x[0]===i))return;
-      const l=lab(dist(i,d.t));d.hist.push([i,l]);d.left--;
-      if(l===0){draw('「就是這裡！」');const e=$('panel').querySelector(`[data-b="${i}"]`);e&&e.classList.add('got');const used=(o.used||0)+d.hist.length;setTimeout(()=>o.win(used),800);return}
-      if(d.left<=0){draw('味道散掉了……白貓：「風把味道吹亂了。再聞一次？」');$('panel').querySelector('.row').insertAdjacentHTML('afterbegin','<button class="btn" id="snr">再聞一次</button>');$('snr').onclick=()=>{o.used=(o.used||0)+d.hist.length;(o.inFloor?CATG0.sniff:sniffGame)(o)};return}
-      draw(['','「嗯！就在這附近！」','「有一點點味道……」','「這邊什麼都聞不到。」'][l]);
-    });
-  };
-  draw();
+  const ME=USE_ART&&S.run&&S.run.form==='catform';
+  openSheet(`<h2>🐾 ${o.title}</h2><p class="sub">${o.intro}<br>點一叢草，貓鼻子會告訴你離味道有多近。<b>還剩 <span id="snleft">${d.left}</span> 次</b>。聞過的線索會幫你把不可能的草叢變暗。</p>
+    <div class="sniff${ME?' withme':''}" id="snfield">${Array.from({length:n},(_,i)=>`<button class="bush" data-b="${i}" style="--bd:${(i*0.37)%2.4}s">${bushSVG(i)}</button>`).join('')}${ME?'<div class="sntr" id="sntr"><img src="assets/form_cat.webp" alt=""></div>':''}</div>
+    <p class="sub" id="snm">白貓：「用鼻子，不要用眼睛。」</p><div class="row" id="snrow">${o.inFloor?'':'<button class="btn ghost" id="snq">算了，不找了</button>'}</div>`);
+  if($('snq'))$('snq').onclick=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
+  const field=$('snfield'),tr=$('sntr'),bush=i=>field.querySelector(`[data-b="${i}"]`);
+  const home=()=>{if(!tr)return;tr.style.left='50%';tr.style.top=(field.clientHeight-6)+'px'};home();
+  const upd=msg=>{$('snleft').textContent=d.left;for(let i=0;i<n;i++){const b=bush(i),h=d.hist.find(x=>x[0]===i);b.className=`bush ${h?'t'+h[1]:''} ${!h&&d.hist.length&&!can(i)?'no':''}`;
+      if(h&&!b.dataset.done){b.dataset.done=1;b.insertAdjacentHTML('beforeend',`${h[1]===1||h[1]===2?`<i class="bscent s${h[1]}" style="background-image:url(${EBASE}cat1_scent_v1.webp)"></i>`:''}<em>${TXT[h[1]]}</em>`)}}
+    $('snm').innerHTML=msg};
+  const walk=(i,cb)=>{if(!tr){cb();return}const b=bush(i),fr=field.getBoundingClientRect(),br=b.getBoundingClientRect();const cx=br.left-fr.left+br.width/2,side=cx<fr.width/2?1:-1;
+    const im=tr.querySelector('img');tr.className='sntr walk';im.classList.toggle('fl',side<0);tr.style.left=(cx+side*br.width*0.62)+'px';tr.style.top=(br.bottom-fr.top-2)+'px';
+    setTimeout(()=>{tr.className='sntr sniffing';im.src=EBASE+'cat2_truffle_sniff_v1.webp';im.classList.toggle('fl',side>0);setTimeout(()=>{cb();},800)},620)};
+  const ripple=(i,l)=>{const b=bush(i);if(l>2)return;const r=document.createElement('i');r.className='snrip s'+l;b.appendChild(r);setTimeout(()=>r.remove(),1600)};
+  const stand=()=>{if(!tr)return;const im=tr.querySelector('img');im.src='assets/form_cat.webp';tr.className='sntr'};
+  field.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.b;if(d.busy||d.left<=0||d.hist.some(x=>x[0]===i))return;d.busy=1;
+    b.classList.add('sniffing');setTimeout(()=>b.classList.remove('sniffing'),450);
+    walk(i,()=>{const l=lab(dist(i,d.t));d.hist.push([i,l]);d.left--;ripple(i,l);
+      if(l===0){upd('「就是這裡！」');found(i);return}
+      setTimeout(stand,700);d.busy=0;
+      if(d.left<=0){upd('味道散掉了……白貓：「風把味道吹亂了。再聞一次？」');$('snrow').insertAdjacentHTML('afterbegin','<button class="btn" id="snr">再聞一次</button>');$('snr').onclick=()=>{o.used=(o.used||0)+d.hist.length;(o.inFloor?CATG0.sniff:sniffGame)(o)};return}
+      upd(['','「嗯！就在這附近！」','「有一點點味道……」','「這邊什麼都聞不到。」'][l])})});
+  const found=i=>{const b=bush(i);b.classList.add('got');const im=b.querySelector('img');if(im&&USE_ART)im.src=EBASE+'cat1_mint_reveal_v1.webp';
+    if(USE_ART){const up=document.createElement('img');up.className='snmint';up.src=EBASE+'cat1_mint_reveal_v1.webp';b.appendChild(up);for(let k=0;k<10;k++){const q=document.createElement('i');q.className='snpt';q.style.left=(20+Math.random()*60)+'%';q.style.animationDelay=(.15+Math.random()*.7)+'s';b.appendChild(q)}}
+    try{AUD.play('FL_DEW')}catch(e){}setTimeout(()=>{try{AUD.play('FL_DEW')}catch(e){}},220);
+    if(tr){setTimeout(()=>{stand();tr.className='sntr yay'},700)}
+    const used=(o.used||0)+d.hist.length;setTimeout(()=>o.win(used),1900)};
 }
 /* ===== 肉球機關（第 9 關貓咪祕密）：一筆畫。從亮的石板出發，上下左右走，每塊石板剛好踩一次。不會失敗，可以重來。 ===== */
 const PAWP={n:4,len:12};
