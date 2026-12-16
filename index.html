@@ -2489,7 +2489,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.2'};
+const BUILD={devAllowed:true,ver:'v0.74.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6828,7 +6828,7 @@ const SKYMAPSEC={bridge:7};  /* v0.72.2 第 4、8 關有自己的浮雲玩法，
 const skyMapAdd=f=>{if(!(f>=1&&f<=10))return false;S.sky=S.sky||{clr:{},st:{}};S.sky.map=S.sky.map||{};const n=!S.sky.map[f];S.sky.map[f]=1;return n};
 const skyMapN=()=>Object.keys((S.sky||{}).map||{}).filter(k=>+k>=1&&+k<=10).length;  /* v0.72.35 只算 1～10（舊存檔可能多了第 11 片） */
 /* v0.74.1 使用者畫的天空記憶全景（10 個地點 = 上排 1～5、下排 6～10）。每拿到一片，就把那一塊霧散開。 */
-const SKYPANO='sky_memory_full_v1.webp',SKYPOS={1:[10,24],2:[28,30],3:[49,24],4:[70,27],5:[88,26],6:[11,70],7:[30,70],8:[48,72],9:[68,69],10:[89,68]};
+const SKYPANO='sky_memory_full_v2.webp',SKYPOS={1:[10,24],2:[28,30],3:[49,24],4:[70,27],5:[88,26],6:[11,70],7:[30,70],8:[48,72],9:[68,69],10:[89,68]};
 const skyPanoHTML=(hi,all)=>{const m=(S.sky||{}).map||{},im=(c,st)=>`<img class="${c}" src="assets/${SKYPANO}" alt="" onerror="gcBgErr(this)"${st?` style="${st}"`:''}>`;
   return `<div class="skypano${all?' all':''}">${im('skyp0')}${Array.from({length:10},(_,i)=>i+1).map(i=>{const [x,y]=SKYPOS[i];return m[i]||all?im('skyp'+(i===hi?' new':''),`--x:${x}%;--y:${y}%${all?`;animation-delay:${(.3+i*.16).toFixed(2)}s`:''}`):`<b style="left:${x}%;top:${y}%">${i}</b>`}).join('')}${hi&&SKYPOS[hi]?`<u style="left:${SKYPOS[hi][0]}%;top:${SKYPOS[hi][1]}%"></u>`:''}</div>`};
 const skyMapHTML=hi=>skyPanoHTML(hi);
