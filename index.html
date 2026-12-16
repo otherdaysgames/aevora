@@ -2296,7 +2296,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.72.44'};
+const BUILD={devAllowed:true,ver:'v0.72.45'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -9151,7 +9151,7 @@ async function dnBlink(t,n){const e=dnEl();if(DNFR.blink){for(const f of DNFR.bl
   if(e._k!=='sit')dnPose('sit');for(let i=0;i<(n||1);i++){dnCls('blink',false);void e.offsetWidth;dnCls('blink',true);await dnW(1350,t);dnCls('blink',false)}}
 async function dnFlip(t){dnCls('turn',true);await dnW(700,t);dnCls('turn',false)}
 async function dnKnead(t,ms){if(ART.cat.knead_1){dnPurr();const end=Date.now()+(ms||2600);let i=0;while(Date.now()<end){dnPose('knead_'+(i%4+1));i++;await dnW(400,t)}return}dnPose('sit');dnCls('knead',true);dnPurr();await dnW(ms||2600,t);dnCls('knead',false)}
-async function dnRub(t){dnPose('happy');dnCls('rub',true);dnPurr();await dnW(1800,t);dnCls('rub',false)}
+async function dnRub(t,quiet){dnPose('happy');dnCls('rub',true);if(!quiet)dnPurr();await dnW(1800,t);dnCls('rub',false)}
 async function dnBelly(t,lv){dnPose('belly',300);await dnW(500,t);dnPose('belly_up');dnCls('wig',true);let i=0;const iv=setInterval(()=>{if(!$('dnx')||!$('dnx').classList.contains('wig')){clearInterval(iv);return}dnPose(++i%2?'belly':'belly_up')},460);
   await dnW(3000,t).finally(()=>clearInterval(iv));dnCls('wig',false);
   if(lv>=10&&Math.random()<.35){dnPose('belly_up');dnCls('hug',true);dnPurr();await dnW(1600,t);dnCls('hug',false)}  /* 翻肚子邀你摸，摸了卻抱住你的手 */
@@ -9169,9 +9169,9 @@ function dnGreet(gapH){if(!dnFree()||DN.busy||DN.at)return;const lv=catLv(),late
     if(lv>=8&&Math.random()<.12){dnPose('sit_look');await dnW(1600,t);dnHome();return}   /* 看你一眼，繼續睡 */
     if(gapH>=6||sleepy){dnPose('bow',200);await dnW(1500*sp,t)}                        /* 伸懶腰 */
     if(lv<=4){dnPose('sit');await dnW(600,t);if(lv>=3&&Math.random()<.5)await dnBlink(t);await dnW(700,t);dnHome();return}
-    if(Math.random()>=(lv>=8?.75:lv>=6?.5:0)){dnPose('happy');dnCls('hop',true);if(Math.random()<.6)dnPurr();await dnW(1800,t);dnHome();return}  /* Lv5 豎起尾巴迎接 */
-    await dnToE(t,lv>=6&&!sleepy?'trot':'walk',sp);dnPose('happy');dnPurr();await dnW(1500,t);
-    if(lv>=6)await dnRub(t);dnPose('sit');if(lv>=7)await dnBlink(t);DN.rest=Date.now()+90000})}
+    if(Math.random()>=(lv>=8?.75:lv>=6?.5:0)){dnPose('happy');dnCls('hop',true);await dnW(1800,t);dnHome();return}  /* Lv5 豎起尾巴迎接 */
+    await dnToE(t,lv>=6&&!sleepy?'trot':'walk',sp);dnPose('happy');await dnW(1500,t);
+    if(lv>=6)await dnRub(t,1);  /* v0.72.45 使用者：一打開遊戲就有呼嚕聲很詭異 → 迎接時不出聲，呼嚕只留給摸摸 */dnPose('sit');if(lv>=7)await dnBlink(t);DN.rest=Date.now()+90000})}
 /* Lv10「安靜的陪伴」：沒有文字、沒有彈窗、沒有獎勵 */
 function dnQuiet(){dnRun(async t=>{dnFromHome();if(!S.catSill){dnPose('sleep');await dnW(900,t)}dnPose('sit');await dnW(700,t);dnPose('bow',200);await dnW(1600,t);
   await dnToE(t,'walk',1.3);await dnRub(t);await dnKnead(t,3000);await dnLieE(t,true);DN.rest=Date.now()+300000})}
