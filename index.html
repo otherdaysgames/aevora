@@ -1743,6 +1743,12 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyst.glow::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff8,#fff0 70%);animation:skyglow 1.6s ease-out forwards;pointer-events:none;z-index:650}
 @keyframes skyglow{from{opacity:0}40%{opacity:1}to{opacity:.4}}
 /* v0.74.0 大地記憶／松露的祕密寶盒 */
+.empic.art{background-repeat:no-repeat!important}
+.emart{position:relative;margin:4px auto 8px;max-width:340px}.emart>img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px #0003)}
+.emput{position:absolute;mix-blend-mode:multiply;width:15.5%;aspect-ratio:1;translate:-50% -50%;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;animation:emin .5s ease-out both}
+.emput .empic{width:100%;height:100%}
+.emput.off{font-style:normal;color:#b89a72;font-size:18px;opacity:.7;animation:none;cursor:default}
+
 .empic{display:inline-grid;place-items:center;width:44px;height:44px;object-fit:contain;flex:none;font-style:normal}.empic svg{width:100%;height:100%}
 .empic.big{width:160px;height:160px}
 .emnew{margin:10px auto 4px;max-width:300px;padding:10px 12px;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);border:1px solid #c9a87a;text-align:left}
@@ -2891,7 +2897,7 @@ function sceneSVG(){
   ${furnBackSVG()}
   ${S.rain&&!night?winRain():''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
-  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+22} ${shelfRow(0)})">${EARTHBOX_SVG}<rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 松露的祕密寶盒 -->
+  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+22} ${shelfRow(0)})"><ellipse cx="0" cy="0" rx="12" ry="1.6" fill="#0003"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-14" y="-20.5" width="28" height="21.4"/><rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 松露的祕密寶盒 -->
   ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+22-319} ${shelfRow(2)-165})"><circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text><rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
   <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
@@ -2952,7 +2958,6 @@ function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)
 const FPOS={chest:[296,181,58],cushion:[252,191,80],stool:[158,218,44],lamp:[244,156,44],bookshelf:[-12,138,98],roundtable:[0,226,54]};
 /* 書架：背景的壁龕已拿掉，書架是一件真的家具（沒擺別的書架時 = 原本的舊書架） */
 const SHB={cx:287,w:88,b:186};
-const EARTHBOX_SVG='<ellipse cx="0" cy="0" rx="12" ry="1.6" fill="#0003"/><rect x="-11" y="-10" width="22" height="10" rx="1.5" fill="#8a5a36" stroke="#5a3f2c" stroke-width=".7"/><path d="M-12 -10 q0 -6 12 -6 q12 0 12 6z" fill="#a06c42" stroke="#5a3f2c" stroke-width=".7"/><rect x="-2" y="-11.5" width="4" height="4" rx=".8" fill="#c9a24f"/><g fill="#f3dd9a" opacity=".9"><ellipse cx="0" cy="-4" rx="1.8" ry="1.4"/><circle cx="-2.2" cy="-6.4" r=".7"/><circle cx="0" cy="-7.2" r=".7"/><circle cx="2.2" cy="-6.4" r=".7"/></g>';
 const shelfTop=()=>SHB.b-SHB.w*(FA.shelf0||1.182);
 const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx+14,165]:[SHB.cx-25,shelfRow(0)]};
 const shelfRow=i=>{const t=shelfTop(),h=SHB.b-t;return t+h*[.423,.66,.883][i]};
@@ -6907,13 +6912,15 @@ const EARTH={
   8:{n:'樹根下的小蘑菇',t:'每一隻小蘑菇，都有回家的路。',img:'assets/mush_v1.webp'},
   9:{n:'肉球石板',t:'這個大小，剛好是一隻貓的手掌。',svg:'<svg viewBox="0 0 60 60"><path d="M10 18 q-2 -8 8 -9 l26 -2 q9 0 9 9 l2 26 q0 9 -9 9 l-28 1 q-9 0 -9 -9z" fill="#b9b3a6" stroke="#8d877a" stroke-width="1.4"/><path d="M14 20 l4 3 M44 44 l-5 -2" stroke="#8d877a" stroke-width="1"/><g fill="#8d877a" opacity=".85"><ellipse cx="30" cy="38" rx="7.5" ry="6"/><ellipse cx="20" cy="28" rx="3" ry="3.8"/><ellipse cx="26" cy="22.5" rx="3" ry="3.9"/><ellipse cx="34" cy="22.5" rx="3" ry="3.9"/><ellipse cx="40" cy="28" rx="3" ry="3.8"/></g></svg>'},
   10:{n:'不再響起的鈴鐺',t:'Donut 聞了很久，卻什麼也沒有說。',svg:'<svg viewBox="0 0 60 60"><path d="M30 10 v6" stroke="#8a6a3a" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="10" r="3" fill="none" stroke="#a88545" stroke-width="2"/><path d="M14 40 q0 -24 16 -24 q16 0 16 24z" fill="#c9a24f" stroke="#8a6a3a" stroke-width="1.4"/><rect x="12" y="38" width="36" height="6" rx="3" fill="#b38b3e"/><circle cx="30" cy="48" r="3.6" fill="#8a6a3a"/><path d="M22 26 q3 -5 8 -6" stroke="#f3dd9a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>'}};
-const EARTHART=null;  /* 使用者的美術到了之後：{src:'assets/earth_v1.webp',cols:5,rows:2} */
+const EARTHART={src:'earth_v1.webp',cols:5,rows:2};  /* v0.74.1 使用者的美術（art/earth/src），5×2 一張 */
+let EBASE='assets/';(()=>{const i=new Image();i.onerror=()=>{EBASE='https://otherdaysgames.github.io/aevora/assets/'};i.src='assets/earth_v1.webp'})();  /* 線上版檔案已滿：找不到就讀 Pages */
+const EBOX_SLOT=[[18.8,52.4],[34.4,52.4],[49.7,52.4],[64.6,52.4],[80.6,52.4],[15.6,69.6],[32.2,69.6],[48.9,69.6],[66,69.6],[83.3,69.6]];  /* 打開的寶盒圖上 10 格的中心（%） */
 const earthHave=()=>((S.catf||{}).mem)||{};
 const earthN=()=>Object.keys(earthHave()).filter(k=>EARTH[k]).length;
 function earthAdd(f){if(!EARTH[f])return false;S.catf=S.catf||{clr:{},st:{}};S.catf.mem=S.catf.mem||{};const n=!S.catf.mem[f];S.catf.mem[f]=1;return n}
 function earthMigrate(){const c=(S.catf||{}).clr||{};Object.keys(c).forEach(f=>{if(c[f]&&EARTH[f])earthAdd(+f)})}  /* 已經過關的舊存檔直接補上 */
 function earthPic(f,cls){const e=EARTH[f];cls=cls||'';
-  if(EARTHART){const i=f-1,c=i%EARTHART.cols,r=Math.floor(i/EARTHART.cols);return `<i class="empic ${cls}" style="background:url(${EARTHART.src}) ${c/(EARTHART.cols-1)*100}% ${r/(Math.max(1,EARTHART.rows-1))*100}%/${EARTHART.cols*100}% ${EARTHART.rows*100}%"></i>`}
+  if(EARTHART){const i=f-1,c=i%EARTHART.cols,r=Math.floor(i/EARTHART.cols);return `<i class="empic art ${cls}" style="background:url(${EBASE+EARTHART.src}) ${c/(EARTHART.cols-1)*100}% ${r/(Math.max(1,EARTHART.rows-1))*100}%/${EARTHART.cols*100}% ${EARTHART.rows*100}%"></i>`}
   return e.img?`<img class="empic ${cls}" src="${e.img}" alt="">`:`<i class="empic ${cls}">${e.svg}</i>`}
 const RIC_EARTH='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><g fill="#8a6a48"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="6" cy="10" rx="1.9" ry="2.4"/><ellipse cx="9.8" cy="6.6" rx="1.9" ry="2.5"/><ellipse cx="14.2" cy="6.6" rx="1.9" ry="2.5"/><ellipse cx="18" cy="10" rx="1.9" ry="2.4"/></g></svg>';
 function earthLine(f){const e=EARTH[f];return `<div class="emnew"><b>${RIC_EARTH} 大地記憶 +1</b><button class="emone" data-emf="${f}">${earthPic(f)}<span><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></span></button><small>收進小屋架子上的「松露的祕密寶盒」（${earthN()} / 10）。</small></div>`}
@@ -6921,7 +6928,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function earthBig(f){const e=EARTH[f];sys(e.n,`<div class="bigcard emb"><div class="bcimg">${earthPic(f,'big')}</div><b>${String(f).padStart(2,'0')}｜${e.n}</b><small>${e.t.replace('Donut',catNm())}</small></div><p class="sub" style="text-align:center">低語森林・貓咪篇第 ${f} 關</p>`)}
 function openEarthBox(back){earthMigrate();const h=earthHave(),n=earthN();
   openSheet(`<h2>松露的祕密寶盒</h2><p class="sub">${RIC_EARTH} 大地記憶 ${n} / 10</p>
-  <div class="embox"><div class="emlid"><span>${RIC_EARTH}</span></div><div class="emgrid">${Object.keys(EARTH).map(f=>h[f]?`<button class="emslot" data-emf="${f}">${earthPic(+f)}<small>${EARTH[f].n}</small></button>`:`<div class="emslot off"><i>？</i><small>${String(f).padStart(2,'0')}</small></div>`).join('')}</div></div>
+  <div class="emart"><img src="${EBASE}earthbox_open_v1.webp" alt="松露的祕密寶盒">${Object.keys(EARTH).map((f,i)=>{const [x,y]=EBOX_SLOT[i];return h[f]?`<button class="emput" data-emf="${f}" style="left:${x}%;top:${y}%;animation-delay:${.1+i*.06}s" aria-label="${EARTH[f].n}">${earthPic(+f)}</button>`:`<i class="emput off" style="left:${x}%;top:${y}%">？</i>`}).join('')}</div>
   <p class="sub">${n?'點一件小東西，拿起來看看。':'還是空的。變成貓咪去低語森林，每過一關，就會帶回一件小東西。'}</p>
   <small class="sub" style="display:block;text-align:center">浮雲收藏天空看見的風景，松露收藏大地留下的痕跡。</small>
   <p><button class="btn ghost" id="emb">返回</button></p>`);
