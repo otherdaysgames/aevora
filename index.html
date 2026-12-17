@@ -1072,7 +1072,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .lcstage::before{content:'';position:absolute;left:0;right:0;top:42%;bottom:0;background:repeating-linear-gradient(90deg,#0000 0 58px,#0002 58px 60px)}
 .lcc{position:absolute;bottom:22px;width:28%;height:auto;border:0;background:none;padding:0;transition:left .45s ease-in-out;z-index:2}
 .lccsvg{width:100%;display:block;position:relative;z-index:2;transition:transform .35s ease}
-.lcc.lift .lccsvg{transform:translateY(-58px) rotate(-8deg)}
+.lccsvg.lcimg{filter:drop-shadow(0 5px 4px #0005)}.lcc.lift .lccsvg{transform:translateY(-58px) rotate(-8deg)}
 .lcin{position:absolute;left:0;right:0;bottom:4px;height:64px;display:flex;align-items:flex-end;justify-content:center;z-index:1;font-size:26px}
 .lcin img{height:58px;object-fit:contain}.lcin .lccard.s{position:absolute;height:30px;bottom:6px;left:52%;transform:rotate(18deg)}
 .lcc.pick{animation:lcpk 1.2s ease-in-out infinite}.lcc.pick:nth-child(2){animation-delay:.2s}.lcc.pick:nth-child(3){animation-delay:.4s}
@@ -3145,7 +3145,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.7'};
+const BUILD={devAllowed:true,ver:'v0.82.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5563,7 +5563,8 @@ function openRunaway(){
 /* 稀有任務：消失的命運牌（v2，2026-12-12 使用者：「這個牌卡好陽春」）
    白貓叼著命運牌鑽進三個坐墊其中一個底下 → 坐墊洗來洗去 → 猜牠在哪個下面。 */
 const LCG={swaps:7,speed:[520,480,440,400,370,340,320]};
-const lcCushion=()=>`<svg viewBox="0 0 120 84" class="lccsvg"><ellipse cx="60" cy="76" rx="50" ry="7" fill="#0003"/>
+/* v0.82.8 使用者畫的紫色星星坐墊（金流蘇）：assets/lc_cushion_v1.webp，原圖 art/lostcard_src/lc_cushion_src_v1.png */
+const lcCushion=()=>USE_ART?`<img class="lccsvg lcimg" src="assets/lc_cushion_v1.webp" alt="">`:`<svg viewBox="0 0 120 84" class="lccsvg"><ellipse cx="60" cy="76" rx="50" ry="7" fill="#0003"/>
   <path d="M12 26 Q8 10 26 12 Q60 4 94 12 Q112 10 108 26 Q114 46 108 62 Q112 78 94 74 Q60 82 26 74 Q8 78 12 62 Q6 44 12 26Z" fill="#8f86c4" stroke="#5f5694" stroke-width="2.5"/>
   <path d="M22 24 Q60 16 98 24 Q104 44 98 62 Q60 70 22 62 Q16 44 22 24Z" fill="none" stroke="#D9B778" stroke-width="2" stroke-dasharray="4 4"/>
   <path d="M60 30 l3 8 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z" fill="#D9B778"/>
