@@ -3099,7 +3099,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.11'};
+const BUILD={devAllowed:true,ver:'v0.81.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8518,7 +8518,7 @@ function gkFlute(){C10A.bgm(.12,.6);C10A.one('MOTIF4_RIBBON',.4).then(n=>{const 
 /* v0.80.13 使用者：回到長老身邊＝《大地記得》的伴奏（沒有旋律），一路鋪到「……原來，你還在等她啊。」才帶入第一句；
    點對話不會重播；白貓甩尾巴時讓餘韻自己散掉。整段用同一個 lock，背景音樂不會插進來。 */
 const C10M={on:0,tok:0,n:null,m:null,iv:0,
-  /* v0.81.4 使用者（iPhone）：長老對話時音樂沒出來 → 進林地就先下載、解碼好，對話一開就立刻淡入（不再晚 4 秒、也更大聲一點） */
+  /* v0.81.12 使用者（iPhone）：長老對話時音樂沒出來 → 進林地就先下載、解碼好，對話一開就立刻淡入（不再晚 4 秒、也更大聲一點） */
   pre(){try{if(AUD.init()){AUD.get('EARTH_ACC');AUD.get('EARTH_MOTIF')}}catch(e){}},
   start(){if(this.on)return;try{if(!AUD.init())return}catch(e){return}this.on=1;const tok=this.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.5);MUSIC.stopSynth&&MUSIC.stopSynth();
     AUD.get('EARTH_ACC').then(B=>{if(!this.on||this.tok!==tok||!B||this.m)return;const a=AUD.ac(),t=a.currentTime+.25,n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_ACC.g,t+1.4);this.n=n});
