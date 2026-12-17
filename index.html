@@ -3093,7 +3093,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.1'};
+const BUILD={devAllowed:true,ver:'v0.81.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11378,8 +11378,8 @@ document.addEventListener('pointerdown',e=>{const b=$('dnbub');if(b&&b.classList
 function dnSlot(){if(S.rain)return 'rain';const t=S.t||0;if(dnLate()||t>=840)return 'late';if(t<90)return 'dawn';if(t<360)return 'morn';if(t<660)return 'noon';return 'eve'}
 const dnN=()=>catNm();
 const dnZz=ms=>{DN.zz=Date.now()+ms};   /* 睡著的這段時間，不為了播隨機動作把牠叫醒 */
-const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:2},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:2,curtain:1},
-  eve:{wait:3,window:2,yawn:1,curtain:2},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
+const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2},
+  eve:{wait:3,window:2,yawn:1,curtain:2,stool:1,kaku:2},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
 const DNACT={
   window:{n:()=>pick([`${dnN()}坐在窗邊，盯著外面的什麼東西看。`,`${dnN()}望著窗外，好像在想事情。`]),run:()=>catFace('sit_look',7000)},
   stretch:{n:()=>`${dnN()}伸了一個長長的懶腰。`,run:()=>dnRun(async t=>{dnFromHome('sit');await dnW(300,t);dnPose('bow',200);await dnW(1800,t);dnPose('sit',200);await dnW(600,t);dnHome()})},
@@ -11397,6 +11397,7 @@ const DNACT={
   umb:{n:()=>'',run:()=>dnUmb()},
   curtain:{lv:3,ok:()=>!!dnCurKey()&&!S.rain,n:()=>'',run:()=>dnCurtain()},
   stool:{lv:2,ok:()=>dnStoolOk(),n:()=>'',run:()=>dnStool()},
+  kaku:{lv:2,ok:()=>USE_ART&&!!(S.pets&&S.pets.tribeast),n:()=>'',run:()=>dnKaku()},
   purr:{lv:5,n:()=>'',run:()=>{dnPurr();catFace('lie_smile',5000)}}};   /* 呼嚕不需要旁白 */
 /* 偶爾才說一句；越親密說得越少 */
 function dnLine(sl){const lv=catLv(),L=[];
@@ -11473,6 +11474,9 @@ function dnStool(){if(!dnStoolOk()||DN.at||DN.busy||!dnOk())return false;
     await dnW(950,t);dnCls('sbn',false);if(g)g.classList.remove('stbn');
     dnPose('sit_innocent');await dnW(3600,t);dnPose('sit_look');await dnW(2200,t);dnPose('sit');await dnW(1800+Math.random()*3000,t);   /* 一臉若無其事 */
     await dnJump(t,f[0],f[1],f[2],{quick:1});DN.lv=0;await dnBack(t)});return true}
+/* v0.81.1 使用者：有時候跑去角角菇獸前面坐著，看著牠 */
+function dnKaku(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const c=dnSvg(160,268);if(!c)throw 0;
+  await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit_look');await dnW(2600,t);dnPose('loaf');await dnW(4000+Math.random()*4000,t);dnPose('sit');await dnW(900,t);await dnBack(t)});return true}
 function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='C'){dnCurOut(true);return}
   if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnStool()}
 function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(g)g.remove();return}if(document.hidden)return;
@@ -11990,7 +11994,7 @@ function openDev(tab){
     <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}${b('c10','重置浮雲第10關（沒看過）')}${b('k10','重置貓咪第10關（沒看過）')}</div>
     <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
     <h3>時間和天氣</h3><p class="sub">第 ${S.day} 天 ${clockTxt()}・${S.rain?'下雨':'晴天'}・現實日期 ${today()}${devOff()?`（偏移 ${devOff()} 天）`:''}</p>
-    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('next','睡到隔天')}</div>
+    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('dnkaku','Donut 看角角菇獸')}${b('next','睡到隔天')}</div>
     <div class="row">${b('d+1','現實日期 +1 天')}${b('d0','日期回到今天')}${b('enc','今天的奇遇重來')}${S.travel&&S.travel.active?b('tvback','白貓旅行馬上回來'):''}</div>`}
   if(tab==='save')body=`<p class="sub">你現在在「開發存檔」。正式存檔完全沒有被動到。開發存檔的雲端同步也是分開的（saves_dev）。</p>
     <div class="row">${b('real','切回正式存檔')}</div>
@@ -12049,6 +12053,7 @@ function devDo(a,btn){
     case 'rain':S.rain=!S.rain;return re();
     case 'dncur':S.rain=false;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at&&DN.at!=='C')dnHome();if(!dnCurKey()){toast('先在小屋擺設放一款窗簾');return}if(!dnCurtain())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnstool':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnStoolOk()){toast('先在小屋擺設放角角菇凳');return}if(!dnStool())toast('Donut 現在不在家或在忙')},300);break;
+    case 'dnkaku':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!(S.pets&&S.pets.tribeast)){toast('角角菇獸還沒來小屋');return}if(!dnKaku())toast('Donut 現在不在家或在忙')},300);break;
     case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;DN.at=null;DN.busy=false;dnUmb();if(DN.at!=='U')toast(catState()!=='home'?'Donut 現在不在家':hatOn()?'Donut 戴著頭套時不會躲傘，先到衣櫃把頭套拿掉':'Donut 正在忙，等一下再按')},500);return;
     case 'next':save();closeSheet();wake(true,0);return;
     case 'd+1':try{localStorage.setItem('aevora-devoff',devOff()+1)}catch(e){}msg('現實日期 +1 天（白貓奇遇、長老禮物等每日內容會換）');return re();
