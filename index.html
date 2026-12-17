@@ -3687,10 +3687,10 @@ function sceneSVG(){
   ${roomLayers(night?'night':S.rain?'rain':'day')}
   ${furnBackSVG()}
   ${S.rain&&!night?winRain():''}
-  <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${shelfBot()-shelfTop()}" rx="6" fill="#fff"/></g>
   ${keepShelfSVG()}
-  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+(SH2()?9:shRich()?14:-12)} ${shelfRow(0)+.6})"><ellipse cx="0" cy="-.4" rx="10.8" ry="1.7" fill="#2a1a10" opacity=".3"/><ellipse cx="0" cy="-.7" rx="7.8" ry="1" fill="#2a1a10" opacity=".3"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-10.6" y="-16.7" width="21.25" height="16.2"/><rect class="hl" x="-13" y="-17" width="26" height="19" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
-  ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+(SH2()?1:22)-319} ${shelfRow(2)-165})">${USE_ART?`<ellipse cx="318" cy="164.6" rx="8" ry="1.2" fill="#2a1a10" opacity=".3"/><image href="assets/shelf_fatecards_v1.webp" x="309.5" y="147.8" width="17" height="17"/>`:`<circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text>`}<rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
+  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+(SH2()?shP('box'):shRich()?14:-12)} ${shelfRow(0)+.6})"><ellipse cx="0" cy="-.4" rx="10.8" ry="1.7" fill="#2a1a10" opacity=".3"/><ellipse cx="0" cy="-.7" rx="7.8" ry="1" fill="#2a1a10" opacity=".3"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-10.6" y="-16.7" width="21.25" height="16.2"/><rect class="hl" x="-13" y="-17" width="26" height="19" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
+  ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+(SH2()?shP('ec'):22)-319} ${shelfRow(2)-165})">${USE_ART?`<ellipse cx="318" cy="164.6" rx="8" ry="1.2" fill="#2a1a10" opacity=".3"/><image href="assets/shelf_fatecards_v1.webp" x="309.5" y="147.8" width="17" height="17"/>`:`<circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text>`}<rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
   <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<filter id="btdim"><feColorMatrix type="saturate" values=".72"/><feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".86"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter><g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="134.6" rx="10.5" ry="1.8" fill="#2a1a10" opacity=".32"/><ellipse cx="288" cy="134.4" rx="6.5" ry="1" fill="#2a1a10" opacity=".35"/>${f[3]?`<image filter="url(#btdim)" href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
   ${shelfVineSVG()}
@@ -3753,20 +3753,26 @@ const FPOS={chest:[307,190,50],cushion:[252,191,80],stool:[158,218,44],lamp:[244
 /* 書架：背景的壁龕已拿掉，書架是一件真的家具（沒擺別的書架時 = 原本的舊書架） */
 const SHB={cx:287,w:88,b:186};
 /* v0.82.21 使用者重畫的書櫃（分層）：空書櫃底圖＋上層 香水瓶／寶盒、中層 一排書＋小星象儀、下層 命運牌＋留白；書越多越滿；藤蔓疊最上面 */
-const SH2=()=>{if(!USE_ART)return false;const k=slotItem('shelf');return !(k&&FURN[k].img)};
-const shelfTop=()=>SHB.b-SHB.w*(SH2()?1.1597:(FA.shelf0||1.182));
-const shRich=()=>{const k=slotItem('shelf');return !!k&&FURN[k].a2==='shelf'&&bookShelfLv()>=1};   /* 拱形書架買了書以後，上層畫有渾天儀、小杯子和長春藤 */
-const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx+14,165]:SH2()?[SHB.cx-24,shelfRow(0)]:shRich()?[SHB.cx-25,shelfRow(0)]:[SHB.cx+29,shelfRow(1)]};   /* v0.82.15 使用者：書架上層＝珍藏（寶盒），中層＝書＋香水瓶，下層＝命運牌等小物 */
-const shelfRow=i=>{const t=shelfTop(),h=SHB.b-t;return t+h*(SH2()?[.417,.665,.911]:[.423,.66,.883])[i]};
+/* 兩種分層書櫃：拱形（牆上）＋森林草本（站在地上，使用者 v0.82.25 的空書櫃圖）。p＝各物件離中心的位移 */
+const SHCFG={arch:{img:'shelf_arch_v2',ar:1.1597,w:88,b:186,rows:[.417,.665,.911],s:1,p:{bt:-24,lt:-9,box:9,bk:-20,arm:20,st:4,lf:33,ec:1,stack:-25,be:22.5,pair:28.5},vy:0},
+  forest:{img:'shelf_forest_v2',ar:1.5875,w:84,b:229,rows:[.35,.539,.74],s:.85,p:{bt:-19,lt:-5,box:12,bk:-16,arm:17,st:6,lf:26,ec:-1,stack:-19,be:15,pair:20.5},vy:6,floor:1}};
+const SHC=()=>{if(!USE_ART)return null;const k=slotItem('shelf');if(!k||!FURN[k].img)return SHCFG.arch;return FURN[k].img==='bookshelf2'?SHCFG.forest:null};
+const SH2=()=>!!SHC();
+const shP=k=>SHC().p[k];
+const shelfBot=()=>{const c=SHC();return c?c.b:SHB.b};
+const shelfTop=()=>{const c=SHC();return c?c.b-c.w*c.ar:SHB.b-SHB.w*(FA.shelf0||1.182)};
+const shRich=()=>{const k=slotItem('shelf');return !!k&&FURN[k].a2==='shelf'&&bookShelfLv()>=1};
+const bottleAt=()=>{const k=slotItem('shelf');return SH2()?[SHB.cx+shP('bt'),shelfRow(0)]:k&&FURN[k].img?[SHB.cx+14,165]:shRich()?[SHB.cx-25,shelfRow(0)]:[SHB.cx+29,shelfRow(1)]};   /* 書架上層＝珍藏（香水瓶、寶盒），中層＝書，下層＝命運牌等小物 */
+const shelfRow=i=>{const c=SHC();if(c){const t=shelfTop();return t+(c.b-t)*c.rows[i]}const t=shelfTop(),h=SHB.b-t;return t+h*[.423,.66,.883][i]};
 function sh2Img(src,cx,by,w,ar,o){return `<image href="assets/${src}.webp" x="${(cx-w/2).toFixed(1)}" y="${(by-w*ar).toFixed(1)}" width="${w}" height="${(w*ar).toFixed(1)}"${o||''}/>`}
-function shelf2SVG(){const {cx,w,b}=SHB,n=bookN(),r1=shelfRow(1),r2=shelfRow(2);let o=sh2Img('shelf_arch_v2',cx,b,w,1.1597);
-  o+=`<ellipse cx="${cx-20}" cy="${r1-.3}" rx="13" ry="1" fill="#2a1a10" opacity=".25"/>`+sh2Img('shelf_books_mid_v1',cx-20,r1+.4,28,.6967);
-  o+=`<ellipse cx="${cx+20}" cy="${r1-.3}" rx="5.5" ry=".9" fill="#2a1a10" opacity=".28"/>`+sh2Img('shelf_armillary_v1',cx+20,r1+.3,12.4,1.45);
-  if(n>=2)o+=`<ellipse cx="${cx-25}" cy="${r2-.3}" rx="9.5" ry="1" fill="#2a1a10" opacity=".25"/>`+sh2Img('shelf_books_stack_v1',cx-25,r2+.5,20,.6682);   /* 書越多：下層出現疊著的書、書擋、兩本直立的書 */
-  if(n>=3)o+=sh2Img('shelf_bookend_v1',cx+22.5,r2+.3,10,1.075);
-  if(n>=4)o+=sh2Img('shelf_books_pair_v1',cx+28.5,r2+.3,10,1.7071);
+function shelf2SVG(){const c=SHC(),{cx}=SHB,P=c.p,k=c.s,n=bookN(),r1=shelfRow(1),r2=shelfRow(2);let o=(c.floor?`<ellipse cx="${cx}" cy="${c.b-1}" rx="${c.w*.52}" ry="3" fill="#3a281b" opacity=".22"/>`:'')+sh2Img(c.img,cx,c.b,c.w,c.ar);
+  o+=`<ellipse cx="${cx+P.bk}" cy="${r1-.3}" rx="${13*k}" ry="1" fill="#2a1a10" opacity=".25"/>`+sh2Img('shelf_books_mid_v1',cx+P.bk,r1+.4,28*k,.6967);
+  o+=`<ellipse cx="${cx+P.arm}" cy="${r1-.3}" rx="${5.5*k}" ry=".9" fill="#2a1a10" opacity=".28"/>`+sh2Img('shelf_armillary_v1',cx+P.arm,r1+.3,12.4*k,1.45);
+  if(n>=2)o+=`<ellipse cx="${cx+P.stack}" cy="${r2-.3}" rx="${9.5*k}" ry="1" fill="#2a1a10" opacity=".25"/>`+sh2Img('shelf_books_stack_v1',cx+P.stack,r2+.5,20*k,.6682);   /* 書越多：下層出現疊著的書、書擋、兩本直立的書 */
+  if(n>=3)o+=sh2Img('shelf_bookend_v1',cx+P.be,r2+.3,10*k,1.075);
+  if(n>=4)o+=sh2Img('shelf_books_pair_v1',cx+P.pair,r2+.3,10*k,1.7071);
   return o}
-function shelfVineSVG(){return SH2()?sh2Img('shelf_vine_v2',SHB.cx,SHB.b,SHB.w,1.1597,' pointer-events="none"'):''}
+function shelfVineSVG(){const c=SHC();if(!c)return '';const t=shelfTop()+c.vy;return sh2Img('shelf_vine_v2',SHB.cx,t+c.w*1.1597,c.w,1.1597,' pointer-events="none"')}
 function furnBackSVG(){if(!USE_ART)return '';const k=slotItem('shelf');const {cx,w,b}=SHB;let im='';
   if(SH2())im=shelf2SVG();
   else if(!k){im=a2Img('shelf0',cx,b,w);
@@ -5440,7 +5446,7 @@ function keepSillSVG(){if(!USE_ART||S.intro||!keepOn('pcat'))return '';const nig
     :`<ellipse class="pkprism" cx="${cx+11}" cy="${by-.6}" rx="7" ry="1.3" fill="url(#pkrb)"/><path class="pkglint" d="M${cx+3} ${by-w+2} l1 2.4 l2.4 1 l-2.4 1 l-1 2.4 l-1 -2.4 l-2.4 -1 l2.4 -1z" fill="#fff"/>`;
   return `<g class="hot" data-h="keep_pcat"><linearGradient id="pkrb"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".65" stop-color="#b6f0d2"/><stop offset="1" stop-color="#b9c8ff"/></linearGradient>${fx}<ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1" fill="#0002"/><image href="assets/keep_pcat2.webp" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" opacity="${night?.9:1}" style="${night?'filter:brightness(.85) saturate(.8) hue-rotate(10deg)':''}"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}
 const KEEPPOS2={letter:[0,-9,10],stamp:[1,4,10],leaf:[1,33,8]};   /* v0.82.21 新書櫃：放在空位，不擠 */
-function keepShelfSVG(){if(!USE_ART||S.intro)return '';const P2=SH2();if(slotItem('shelf')&&!P2)return keepSillSVG();const KP=P2?KEEPPOS2:KEEPPOS;return keepSillSVG()+
+function keepShelfSVG(){if(!USE_ART||S.intro)return '';const P2=SH2();if(slotItem('shelf')&&!P2)return keepSillSVG();const KP=P2?{letter:[0,shP('lt'),10],stamp:[1,shP('st'),10],leaf:[1,shP('lf'),8]}:KEEPPOS;return keepSillSVG()+
   Object.keys(KP).filter(keepOn).map(x=>{const [r,dx,w,dy]=KP[x],cx=SHB.cx+dx,by=shelfRow(r)+(dy||0),src=`assets/keep_${x==='pcat'?'pcat2':x}.webp`;
     return `<g class="hot" data-h="keep_${x}"><ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1.2" fill="#0003"/><image href="${src}" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}).join('')}
 function keepShow(x,re){const K=BOOKKEEP[x];if(!K||!(S.bookKeep||{})[x])return;const L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'',on=keepOn(x),other=x!=='pcat'&&!!slotItem('shelf')&&!SH2(),W=keepWhere(x);
