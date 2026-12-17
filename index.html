@@ -2990,7 +2990,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.78.3'};
+const BUILD={devAllowed:true,ver:'v0.78.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5606,6 +5606,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
     MOTIF4_SKY:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'sfx',t:'主旋律前四音・天空記憶拼滿（長笛，Other Days 原創）',cd:4000,duck:1},
+    EARTH_REM:{g:0.3,src:'audio/earth_remembers_v1.mp3',cat:'story',t:'大地記得 The Earth Remembers（鋼琴，只用主旋律前四音；Other Days 原創，v0.78.4 使用者選 C 版）'},
     MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v2.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版 v2（長笛，Other Days 原創；v0.72.33 使用者：再慢一點 → v1 的 0.82 倍速，音高不變；半速太慢）'},
     /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
     AMB_FOREST:{g:0.24,src:'audio/amb_forest_whispers_v1.mp3',cat:'amb',lp:[0.026,26.5],t:'森林的低語 Whispers of the Forest（環境聲，Other Days 原創）'},
@@ -7652,11 +7653,11 @@ function earthBig(f){const e=EARTH[f];window.__embk=f;sys(`✧ 大地記憶・${
 document.addEventListener('click',e=>{if(!(e.target&&e.target.id==='sysOk')||!window.__embk)return;const f=window.__embk;window.__embk=0;const b=document.querySelector(`.emput[data-emf="${f}"]`);if(b){b.classList.remove('back');void b.offsetWidth;b.classList.add('back')}},true);  /* 放回寶盒：縮回原本的格子 */
 function openEarthBox(back){openBeads(back||(()=>closeSheet()),'earth')}  /* v0.78.0 使用者：寶盒直接放進記憶收藏館的「大地記憶」分頁；小屋架上的寶盒是另一個入口 */
 /* v0.78.0 使用者：大地記憶收集滿 10 件 →《大地記得》結尾（跟浮雲的《天空記得》一樣，是獨立的一段）。文字照使用者原文。
-   音樂：《大地記得 The Earth Remembers》（主旋律變奏）還在做，先只有森林的風聲。 */
+   音樂：《大地記得 The Earth Remembers》（v0.78.4 使用者選 C：只用 Do Re Sol Mi 四音的鋼琴曲）。 */
 const EARTHMEM='（大地記得）森林記得每一個走過的腳印。即使有些腳印，早已被落葉覆蓋。即使有些名字，已經沒有人再提起。大地仍然記得，曾經有誰，在這裡等待著誰。';
-function earthMemScene(onEnd){const tk={t:0};
-  try{AUD.init();tk.t=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(2);MUSIC.stopSynth&&MUSIC.stopSynth()}catch(e){}
-  const stop=()=>{try{if(AUD.lock===tk.t){AUD.lock=0;setTimeout(()=>{try{MUSIC.pick()}catch(e){}},900)}}catch(e){}};
+function earthMemScene(onEnd){
+  try{AUD.init();AUD.last.EARTH_REM=0;AUD.story('EARTH_REM',{pre:900})}catch(e){}
+  const stop=()=>{try{AUD.endStory()}catch(e){}};
   CS.play([
     {bg:'assets/cat5_forest_bg_v1.webp',origin:[50,70],cam:{s:1.25},to:{s:1.04,t:40000},parts:'motes',sfx:'wind'},
     {fade:'clear',t:1800},{wait:800},
@@ -8306,10 +8307,10 @@ function catElderTalk(d){const cn=catNm(),W='\u2060';
     {n:'長老從口袋裡拿出一枚舊鈴鐺。',bell:1,fx:'hush'},{e:'這個放在我這裡很久了。'},{n:`${cn}聞了聞鈴鐺，沒有說話。`},{e:'……常來玩啊。茶一直都有。'}];
   openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div id="cetk">${L.map((x,i)=>x.n?`<p class="cenarr stp" data-i="${i}">${x.n}${x.bell?`<span class="cebell">${earthPic(10)}</span>`:''}</p>`:`<div class="bosstalk stp" data-i="${i}"><span>${SPK('elder')}</span><p>「${x.e}」</p></div>`).join('')}</div>
   <button class="btn storybtn" id="cego">繼續</button>`);
-  /* 音樂：回到長老身邊＝慢鋼琴 Memories6；拿出鈴鐺時鋼琴慢慢淡出、不放鈴鐺聲（《不再響起的鈴鐺》）。之後換成《大地記得》的主旋律鋼琴版（試聽中） */
+  /* 音樂：回到長老身邊＝慢鋼琴 Memories6；拿出鈴鐺時換成《大地記得》（只用四音的鋼琴曲，v0.78.4 使用者選 C），不放鈴鐺聲（《不再響起的鈴鐺》） */
   const mu={tok:0};try{MUSIC.c10mus='forest_cpiano';MUSIC.pick()}catch(e){}
-  const hush=()=>{try{mu.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(4)}catch(e){}};
-  const rel=()=>{try{MUSIC.c10mus=null;if(mu.tok&&AUD.lock===mu.tok)AUD.lock=0}catch(e){}};
+  const hush=()=>{try{AUD.last.EARTH_REM=0;AUD.story('EARTH_REM',{pre:1800})}catch(e){}};
+  const rel=()=>{try{MUSIC.c10mus=null}catch(e){}};
   const it=[...document.querySelectorAll('#cetk .stp')];let k=0;const nx=()=>{if(L[k].fx==='hush')hush();it[k].classList.add('on');try{it[k].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}k++;if(k>=it.length)$('cego').textContent='嗯'};nx();
   $('cego').onclick=()=>{if(k<it.length){nx();return}const fin=()=>{rel();d.ctalk=1;save();roomDone('',null)};
     if(CAT10CG.src&&!d.cg){d.cg=1;openSheet(`<div class="cecg"><img src="${CAT10CG.src}" alt=""></div><p class="sub" style="text-align:center">點一下繼續</p>`);$('panel').querySelector('.cecg').onclick=fin;return}fin()}}
