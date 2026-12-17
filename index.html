@@ -11760,7 +11760,7 @@ function dnUmbDraw(st){let e=$('dnumb');const c=dnSvg(UMBPOS[0],UMBPOS[1]);if(!c
   const w=(UMBART?84:80)*c[2],h=w;/* v0.74.22 使用者重畫的一致三張（正方形、同一把傘、同位置） */e.style.width=w+'px';e.style.height=h+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-h)+'px';e.dataset.st=st;
   if(F.lay)e.querySelector('.uc2').src='assets/umbcat_'+st+'.webp';else if(UMBART)e.querySelector('.ua').src=(F.ua||'assets/cat_umbrella_')+st+'.webp';
   else{const k=st==='sleep'?'curl':st==='peek'?'sit_look':'loaf';e.querySelector('.uc').src=ART.cat[k];e.classList.toggle('upk',st==='peek')}}
-function dnUmb(){const uk=umbNow();if(!uk||!S.rain||DN.at||DN.busy||!dnOk())return;DN.umbK=uk;{const F=FURN[uk];['rest','peek','sleep'].forEach(k=>{new Image().src=F.lay?'assets/umbcat_'+k+'.webp':(F.ua||'assets/cat_umbrella_')+k+'.webp'})}DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
+function dnUmb(){const uk=umbNow();if(!uk||!S.rain||DN.at||DN.busy||!dnOk())return;DN.umbK=uk;{const F=FURN[uk];['rest','peek','sleep'].forEach(k=>{new Image().src=F.lay?'assets/umbcat_'+k+'.webp':(F.ua||'assets/cat_umbrella_')+k+'.webp'})}{const x=$('dnx');if(x){x.style.display='none';x.className=''}}DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
   dnHideHome(true);dnUmbDraw(DN.umbSt);if(DN.umbSt==='sleep')dnZz(DN.umbEnd-Date.now());
   if(fst('umbrella'))setTimeout(()=>{if(DN.at==='U'&&dnBubOk())sayFull('','<b>〈雨傘下的秘密基地〉</b><br>她不討厭下雨。她只是喜歡在雨聲裡，擁有一個小小的世界。')},1600)}
 function dnUmbEnd(){const e=$('dnumb');if(e)e.remove();if(DN.at==='U'){DN.at=null;dnHideHome(false)}}
@@ -12422,7 +12422,7 @@ function devDo(a,btn){
     case 'dngroom':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!slotItem('rug')){toast('先在小屋擺設放一張地毯');return}if(!dnGroom())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnshelf':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnShelfUp())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnkaku':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!(S.pets&&S.pets.tribeast)){toast('角角菇獸還沒來小屋');return}if(!dnKaku())toast('Donut 現在不在家或在忙')},300);break;
-    case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;DN.at=null;DN.busy=false;dnUmb();if(DN.at!=='U')toast(catState()!=='home'?'Donut 現在不在家':hatOn()?'Donut 戴著頭套時不會躲傘，先到衣櫃把頭套拿掉':'Donut 正在忙，等一下再按')},500);return;
+    case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;if(DN.at)dnHome();DN.tok++;DN.busy=0;dnUmb();if(DN.at!=='U')toast(catState()!=='home'?'Donut 現在不在家':hatOn()?'Donut 戴著頭套時不會躲傘，先到衣櫃把頭套拿掉':'Donut 正在忙，等一下再按')},500);return;
     case 'next':save();closeSheet();wake(true,0);return;
     case 'd+1':try{localStorage.setItem('aevora-devoff',devOff()+1)}catch(e){}msg('現實日期 +1 天（白貓奇遇、長老禮物等每日內容會換）');return re();
     case 'd0':try{localStorage.removeItem('aevora-devoff')}catch(e){}return re();
