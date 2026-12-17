@@ -2612,7 +2612,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.21'};
+const BUILD={devAllowed:true,ver:'v0.74.22'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10033,11 +10033,11 @@ function dnAlbum(){if(!dnOk()||catLv()<5||!ART.cat.peek_1)return;clearTimeout(dn
    下雨天隨機：Donut 自己跑到地板上的雨傘底下，有時趴著看你、有時縮成一團睡覺。點雨傘 → 探頭看一下（偶爾說一句）。
    不需要家具、任務或獎勵。第一次發現時記一筆紀念文字（S.firsts.umbrella）。
    美術到了：把 UMBART 設成 true，並放 assets/cat_umbrella_rest / _peek / _sleep.webp（含雨傘、透明背景）。現在先用雨傘圖＋既有 Donut 姿勢代替。 */
-var UMBART=true,UMBPOS=[128,280];/* v0.74.21 使用者的三張圖到了（640×440，下緣對齊） */
+var UMBART=true,UMBPOS=[128,280];
 const UMBL=['這裡是我的。','……你也想進來？','雨聲在這裡聽起來不一樣。','不可以收起來喔。','喵。'];
 function dnUmbDraw(st){let e=$('dnumb');const c=dnSvg(UMBPOS[0],UMBPOS[1]);if(!c)return;
   if(!e){e=document.createElement('div');e.id='dnumb';e.innerHTML=UMBART?'<img class="ua" alt="">':'<img class="uc" alt=""><img class="uu" src="assets/gear_umbrella.webp" alt="">';$('app').appendChild(e);e.onclick=ev=>{ev.stopPropagation();dnUmbTap()}}
-  const w=(UMBART?96:80)*c[2],h=UMBART?w*440/640:w;e.style.width=w+'px';e.style.height=h+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-h)+'px';e.dataset.st=st;
+  const w=(UMBART?84:80)*c[2],h=w;/* v0.74.22 使用者重畫的一致三張（正方形、同一把傘、同位置） */e.style.width=w+'px';e.style.height=h+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-h)+'px';e.dataset.st=st;
   if(UMBART)e.querySelector('.ua').src='assets/cat_umbrella_'+st+'.webp';
   else{const k=st==='sleep'?'curl':st==='peek'?'sit_look':'loaf';e.querySelector('.uc').src=ART.cat[k];e.classList.toggle('upk',st==='peek')}}
 function dnUmb(){if(UMBART&&!dnUmb.pre){dnUmb.pre=1;['rest','peek','sleep'].forEach(k=>{new Image().src='assets/cat_umbrella_'+k+'.webp'})}if(!S.rain||DN.at||DN.busy||!dnOk())return;DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
