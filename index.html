@@ -332,7 +332,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .labscene .lcat{position:absolute;right:9%;bottom:20%;height:42%;z-index:3;pointer-events:none;filter:drop-shadow(0 4px 4px #2a1d1655)}.labscene .lcat img{height:100%;display:block}
 .labscene .lcat.jump{height:30%;animation:lcjump .65s cubic-bezier(.3,.1,.5,1) both}.labscene .lcat.jump img{transform:scaleX(-1)}
 @keyframes lcjump{0%{transform:translate(140px,10px)}45%{transform:translate(60px,-60px)}100%{transform:translate(0,0)}}
-.labscene .lcat.land{animation:lcland .35s ease-out,lcbr 3.2s ease-in-out .4s infinite}@keyframes lcland{0%{transform:scale(1.08,.88)}100%{transform:none}}@keyframes lcbr{50%{transform:scaleY(1.025)}}.labscene .lcat.land{transform-origin:50% 100%}
+.labscene .lcat.stand{height:50%}.labscene .lcat.land{animation:lcland .35s ease-out,lcbr 3.2s ease-in-out .4s infinite}@keyframes lcland{0%{transform:scale(1.08,.88)}100%{transform:none}}@keyframes lcbr{50%{transform:scaleY(1.025)}}.labscene .lcat.land{transform-origin:50% 100%}
 .labscene.art::before{display:none}.labscene.art .fo{opacity:.42;filter:blur(2.6px)}.labscene.art .fm{opacity:.68;filter:blur(.8px) saturate(.7)}.labscene.art .fc{opacity:.75;filter:blur(.6px)}.labscene.art .fglow{opacity:.34;filter:blur(13px)}.labscene.art .fbed{opacity:.55;filter:blur(2.2px)}
 
 /* v0.36 實驗桌：手機一頁看完，材料橫向滑動 */
@@ -3145,7 +3145,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.8'};
+const BUILD={devAllowed:true,ver:'v0.82.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3934,6 +3934,10 @@ let labCat=0;
 function labCatShow(anim){const sc=$('lsc');if(!sc||!USE_ART||sc.querySelector('.lcat'))return;const d=document.createElement('div');d.className='lcat'+(anim?' jump':'');
   d.innerHTML=`<img src="${anim?'assets/cat_leap.webp':'assets/cat_sit_look.webp'}" alt="">`;sc.appendChild(d);
   if(anim)setTimeout(()=>{d.classList.remove('jump');d.classList.add('land');const i=d.querySelector('img');if(i)i.src='assets/cat_sit_look.webp'},650)}
+/* v0.82.9 使用者：魔藥煉得好（預估 3★）時，Donut 站起來看鍋子（側面站立圖，親密度 Lv6+，會呼嚕） */
+function labCatStand(){try{if(!USE_ART||catState()!=='home'||catLv()<DNSTAND_LV)return false;const B=brewResult(sel,meth);if(!B||B.res.fail)return false;const q=qScore(brewVec(sel,meth),meth,B.id,sel,qCtx());if(!q||q.stars<3)return false;
+  const sc=$('lsc');if(!sc)return false;let d=sc.querySelector('.lcat');const up=()=>{const e=sc.querySelector('.lcat');if(!e)return;e.classList.remove('jump');e.classList.add('land','stand');const i=e.querySelector('img');if(i)i.src='assets/cat_stand_side.webp';dnStandPurr()};
+  if(d)up();else{labCat=1;labCatShow(true);setTimeout(up,700)}return true}catch(e){return false}}
 function openLab(){labCat=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>catAuto('lab'),700)}
 /* 第一位客人：在實驗桌上直接一步一步提示（不用記） */
 function marySteps(){const has=k=>sel.includes(k),ok1=has('moon'),ok2=has('cloud'),ok3=meth==='moon';
@@ -3970,7 +3974,7 @@ function drawLab(){
   potDrag($('pot'));
   $('pot').onclick=()=>{if(labBusy||!sel.length||potDrag.moved){potDrag.moved=false;return}stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');
     $('stirh').classList.add('on');$('stirh').innerHTML=stir>=3?'咕嘟……咕嘟……✨':stirTxt(stir);
-    if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');setTimeout(()=>{labBusy=false;stir=0;brew()},matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)}};
+    if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');const st=labCatStand();setTimeout(()=>{labBusy=false;stir=0;brew()},(matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)+(st?1500:0))}};
 }
 /* ===== v0.38 魔藥品質：加權評分（試玩版，所有數字都在 QUAL，開發者模式可以調） ===== */
 const QUAL={
