@@ -1294,6 +1294,9 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .khcat img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}
 /* v0.81.19 使用者的花園姿勢圖比例不同：坐姿高度對齊原本的 sit_look（約 60px 高），不會突然變大隻 */
 .gscene.kh .khcat img[src*="cat_groom_v1"]{width:76%;margin:0 auto}
+.gscene.kh .khcat img[src$="cat_belly_up.webp"]{width:118%;margin-left:-9%;transform-origin:50% 85%;animation:khbel 3.2s ease-in-out infinite}   /* v0.81.25 使用者：翻肚撒嬌大一點、左右扭 */
+@keyframes khbel{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) translateX(-2px)}45%{transform:rotate(4deg) translateX(2px)}60%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){.gscene.kh .khcat img[src$="cat_belly_up.webp"]{animation:none}}
 .gscene.kh .khcat img[src*="cat_watch_bird_v1"]{width:80%;margin:0 auto}
 .gscene.kh .khcat img[src*="cat_paw_drops_v1"]{width:88%;margin:0 auto}
 .gscene.kh .khcat img[src$="cat_sit.webp"]{width:90%;margin:0 auto}
@@ -1301,6 +1304,12 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .khcat.walking img[src*="catmv_donut_trot"]{width:122%;margin-left:-11%;animation:none}
 .gscene.kh .khfx{position:absolute;pointer-events:none;z-index:61;transform:translate(-50%,-50%)}
 .gscene.kh .khfx.bfly{width:5.5%;animation:khbf 2.4s ease-in-out infinite}
+.gscene.kh .khcat.crouch img{animation:khwig .35s ease-in-out 2;transform-origin:50% 100%}
+@keyframes khwig{50%{transform:translateX(-2px) rotate(-2deg)}}
+.gscene.kh .khcat.pounce img{animation:khpn .65s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes khpn{0%{transform:translate(0,0)}45%{transform:translate(18px,-26px)}100%{transform:translate(34px,0)}}
+.gscene.kh .khfx.bfly.flee{animation:khfl 1.8s ease-in forwards}
+@keyframes khfl{to{transform:translate(120%,-320%) rotate(14deg);opacity:0}}
 @keyframes khbf{0%{transform:translate(-50%,-50%) rotate(-6deg)}25%{transform:translate(-20%,-90%) rotate(8deg) scaleX(.55)}50%{transform:translate(20%,-60%) rotate(-4deg)}75%{transform:translate(-10%,-110%) rotate(6deg) scaleX(.6)}100%{transform:translate(-50%,-50%) rotate(-6deg)}}
 .gscene.kh .khfx.bird{width:6%;animation:khbd 3.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes khbd{0%,70%,100%{transform:translate(-50%,-50%)}78%{transform:translate(-50%,-62%)}86%{transform:translate(-50%,-50%) rotate(-6deg)}}
@@ -3122,7 +3131,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.26'};
+const BUILD={devAllowed:true,ver:'v0.81.27'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4538,18 +4547,31 @@ const gPose=p=>GPOSE[p]?NA+GPOSE[p]+'.webp':catImg(p);
 /* v0.81.19 花園裡走路改用沒有圍巾的小跑步四格（cat_walk 有圍巾，家裡和花園不戴） */
 let gTrotT=0;function gTrot(el){clearInterval(gTrotT);let i=0;const img=el.querySelector('img');img.src='assets/catmv_donut_trot1_v1.webp';
   gTrotT=setInterval(()=>{if(!document.body.contains(el)||!el.classList.contains('walking')){clearInterval(gTrotT);return}i=(i+1)%4;img.src='assets/catmv_donut_trot'+(i+1)+'_v1.webp'},140)}
+/* v0.81.25 使用者：追蝴蝶不要停在半空中。先坐著看蝴蝶 → 壓低身體屁股扭一扭 → 撲過去（拋物線）→ 落地坐好，蝴蝶飛走 */
+let khPT=[];function khPounce(el){const img=el.querySelector('img'),T=(f,ms)=>khPT.push(setTimeout(()=>{if(document.body.contains(el))f()},ms));
+  T(()=>{img.src=catImg('loaf');el.classList.add('crouch')},1500);
+  T(()=>{el.classList.remove('crouch');img.src=gPose('chase');el.classList.add('pounce');const f=document.querySelector('.khfx.bfly');if(f)f.classList.add('flee')},2400);
+  T(()=>{el.classList.remove('pounce');const w=el.parentNode.offsetWidth||300;el.style.transition='none';el.style.left=(parseFloat(el.style.left)+34/w*100)+'%';img.src=catImg('look');void el.offsetWidth;el.style.transition=''},3050);
+  T(()=>{const f=document.querySelector('.khfx.bfly');if(f)f.remove()},4300)}
 function khLife(el,first){const night=S.phase>=2,cn=catNm(),ripe=S.plots.map((p,i)=>p&&p.age>=1&&i<KH2.p.length?i:-1).filter(i=>i>=0);
-  let b,x=KH2C[0]+(Math.random()*6-3),y=KH2C[1]+(Math.random()*4-2),n='',fl=Math.random()<.5?1:-1;
+  const ox0=parseFloat(el.style.left)||KH2C[0],oy0=parseFloat(el.style.top)||KH2C[1];let b,x,y,n='',fl=Math.random()<.5?1:-1;
+  /* v0.81.25 在中央草地裡換個位置（離現在的位置至少 6%，才看得出在走） */
+  for(let k=0;k<8;k++){x=KH2C[0]+(Math.random()*16-8);y=KH2C[1]+(Math.random()*10-5);if(Math.hypot(x-ox0,(y-oy0)*1.2)>=6)break}
   if(night)b={p:'sleep',t:'{c}窩在中央的草地上睡著了。'};
   else{const pool=KH2LIFE.filter(z=>z.at!=='ripe'||ripe.length);let r=Math.random()*pool.reduce((a,z)=>a+z.w,0);b=pool.find(z=>(r-=z.w)<0)||pool[0];
-    if(b.at==='ripe'){const i=pick(ripe),[px,py]=KH2.p[i];x=px+(KH2C[0]-px)*.38;y=py+(KH2C[1]-py)*.38+2;fl=px>x?-1:1;n=PL(S.plots[i].k).n}}
+    if(b.p==='chase'){x=KH2C[0]-6;y=KH2C[1]+(Math.random()*4-2)}   /* 撲完落在草地中間，不會停在花圃上 */
+    if(b.at==='ripe'){const i=pick(ripe),[px,py]=KH2.p[i];x=px+(KH2C[0]-px)*.55;y=py+(KH2C[1]-py)*.55+2;fl=px>x?-1:1;n=PL(S.plots[i].k).n}}
   const txt=b.t.replace('{c}',cn).replace('{n}',n),img=el.querySelector('img'),p=document.querySelector('.gcat p');
-  document.querySelectorAll('.khfx').forEach(e=>e.remove());
-  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.style.setProperty('--fl',b.fx?1:fl);e2.querySelector('img').src=gPose(b.p);
+  document.querySelectorAll('.khfx').forEach(e=>e.remove());khPT.forEach(clearTimeout);khPT=[];el.classList.remove('pounce','crouch');
+  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.style.setProperty('--fl',b.fx?1:fl);e2.querySelector('img').src=b.p==='chase'?catImg('look'):gPose(b.p);
+    if(b.p==='chase')khPounce(e2);
     if(b.fx&&!($('nurcat')&&$('nurcat').dataset.on)){const w=e2.parentNode,f=document.createElement('img');f.className='khfx '+b.fx;f.alt='';f.src=NA+(b.fx==='bfly'?'garden_butterfly_v1':'garden_bird_v1')+'.webp';
       if(b.fx==='bfly'){f.style.left=(parseFloat(e2.style.left)+9)+'%';f.style.top=(parseFloat(e2.style.top)-14)+'%'}else{f.style.left='76%';f.style.top='7.5%'}w.appendChild(f)}if(p){p.dataset.g=txt;if(!($('nurcat')&&$('nurcat').dataset.on))p.innerHTML=txt}};
   if(first){el.style.left=x+'%';el.style.top=y+'%';done();return}
-  const ox=parseFloat(el.style.left)||KH2C[0];el.classList.add('walking');el.style.setProperty('--fl',x<ox?-1:1);gTrot(el);el.style.left=x+'%';el.style.top=y+'%';khT=setTimeout(done,2600)}
+  const ox=ox0,d=Math.hypot(x-ox,(y-oy0)*1.2);if(d<2.5){done();return}
+  /* v0.81.25 使用者：不要原地跑。依距離決定走多久，腳步和移動同時結束 */
+  const dur=Math.round(Math.max(700,Math.min(2600,d*110)));el.style.transition=`left ${dur}ms linear,top ${dur}ms linear`;
+  el.classList.add('walking');el.style.setProperty('--fl',x<ox?-1:1);gTrot(el);void el.offsetWidth;el.style.left=x+'%';el.style.top=y+'%';khT=setTimeout(()=>{el.style.transition='';done()},dur+60)}
 function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S.phase>=2;let at=0;
   if(KH2ON()){khLife(c,1);const go=()=>{const el=$('khcat');if(!el||!document.body.contains(el)){khT=0;return}khLife(el);khT=setTimeout(go,14000+Math.random()*10000)};khT=setTimeout(go,12000+Math.random()*6000);return}
   const go=()=>{const el=$('khcat');if(!el||!document.body.contains(el)){khT=0;return}
