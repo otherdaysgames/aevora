@@ -2159,6 +2159,33 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyst.cat8 .skyme{transform:translate(-50%,-100%);z-index:13}
 .c8trail{position:absolute;z-index:11;width:6px;height:6px;border-radius:50%;background:#fff1b8;box-shadow:0 0 8px 3px #ffe08a;transform:translate(-50%,-50%);pointer-events:none;animation:c8tr 1.4s ease-out forwards}
 @keyframes c8tr{to{opacity:0;transform:translate(-50%,-80%) scale(.4)}}
+/* v0.76.4 8F 微調：入口／出口固定樹根、光流動與呼吸、泥土格更自然、你的反應 */
+.c8stub{position:absolute;z-index:9;overflow:hidden;pointer-events:none}
+.c8stub>div svg,.c8stub>div img{width:100%;display:block}
+.c8stub img{filter:brightness(1.15) saturate(1.1) drop-shadow(0 0 1.2px #2e1d0f) drop-shadow(0 2px 2px #1d120899)}
+#c8si img,.c8stub.lit img{filter:sepia(.6) saturate(1.8) brightness(1.45) drop-shadow(0 0 2px #fff3c0) drop-shadow(0 0 6px #ffd76a)}
+#c8si .c8i,.c8stub.lit .c8i{stroke:#f6dc8e}
+.c8stub img{transition:filter .6s var(--d,0ms)}
+.c8t .c8r img{transition:filter .6s ease var(--d,0ms)}.c8t .c8i,.c8t .c8f{transition-delay:var(--d,0ms)}
+.c8r.sa{background:transparent;box-shadow:none;position:relative}
+.c8r.sa::before{content:'';position:absolute;inset:-3px;background:var(--soil) center/cover;opacity:.5;border-radius:28%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%)}
+.c8r.sa>*{position:relative}
+.c8t::after{content:'';position:absolute;inset:4px;border-radius:12px;border:1px dashed #ffe2aa26;pointer-events:none}
+.c8t.empty::after{display:none}
+.c8done .c8t.lit .c8r img,.c8done .c8stub img{animation:c8br 2.6s ease-in-out infinite}
+@keyframes c8br{0%,100%{filter:sepia(.6) saturate(1.8) brightness(1.35) drop-shadow(0 0 2px #fff3c0) drop-shadow(0 0 4px #ffd76a)}50%{filter:sepia(.6) saturate(1.9) brightness(1.6) drop-shadow(0 0 3px #fff3c0) drop-shadow(0 0 10px #ffd76a)}}
+.c8done .c8t.lit .c8i{animation:c8brs 2.6s ease-in-out infinite}@keyframes c8brs{50%{stroke:#fff1bd}}
+.c8trail.mini{width:4px;height:4px;box-shadow:0 0 6px 2px #ffe08a}
+.c8home.on img{animation:c8win 2.8s ease-in-out infinite}
+@keyframes c8win{0%,100%{filter:brightness(1.05) drop-shadow(0 0 8px #ffe08a)}50%{filter:brightness(1.14) drop-shadow(0 0 16px #ffd76a)}}
+.skyst.cat8 .skyme img{transform-origin:50% 100%}
+.skyst.cat8 .skyme.perk img{animation:c8perk .5s ease-out}
+@keyframes c8perk{30%{scale:1.03 1.06;translate:0 -2px}60%{scale:1 .98}}
+.skyst.cat8 .skyme.tilt img{animation:c8tilt .9s ease-in-out}
+@keyframes c8tilt{25%,70%{rotate:-8deg}}
+.skyst.cat8 .skyme.happy img{animation:c8wagb 1.1s ease-in-out 4}
+@keyframes c8wagb{25%{rotate:-3deg}75%{rotate:3deg}}
+
 /* 10F 兩隻貓的林地 */
 .gkspot{transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center}
 .gkspot i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#ffe48a88 35%,#ffe48a00 70%);animation:gkglow 2.2s ease-in-out infinite}
@@ -2794,7 +2821,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.76.3'};
+const BUILD={devAllowed:true,ver:'v0.76.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7792,11 +7819,13 @@ function roomCat8(){
       if(par>=pa&&par<=pb)break}
     g.par+=par;const best0={n:0,since:0};
     const S8=N===3?76:62,X0=(SKY_W-N*S8)/2-6,Y0=N===3?104:98,CY=r=>Y0+r*S8+S8/2;
-    const HX=X0+N*S8+30,HW=N===3?60:54,EX=X0-22;
+    const HX=X0+N*S8+30,HW=N===3?60:54,EX=X0-30,SL=28,EL=Math.max(16,HX-HW*.34-(X0+N*S8));
+    /* v0.76.4 使用者：入口和出口各接一小截固定的樹根，一眼看得出從哪裡開始接 */
+    const stub=(x,w,r,id)=>`<div class="c8stub" id="${id}" style="left:${x/SKY_W*100}%;top:${(Y0+r*S8)/SKY_H*100}%;width:${w/SKY_W*100}%;height:${S8/SKY_H*100}%"><div style="width:${S8/w*100}%;margin-left:${-(S8-w)/2/w*100}%">${C8TILE('s')}</div></div>`;
     const kidImg=k=>{const a=P(k);return a?`<img src="${a}" alt="">`:`<b class="c5kid" style="background-image:url(${EBASE}cat5_kids_v1.webp);background-position:${(g.r?1:0)*50}% 0"></b>`};
-    const inner=`${P('bg')?'':'<div class="c8soil"></div>'}<div class="c8in" style="left:${(X0+2)/SKY_W*100}%;top:${CY(ent)/SKY_H*100}%"></div>`+
+    const inner=`${P('bg')?'':'<div class="c8soil"></div>'}<div class="c8in" style="left:${(X0-SL+4)/SKY_W*100}%;top:${CY(ent)/SKY_H*100}%"></div>${stub(X0-SL,SL,ent,'c8si')}${stub(X0+N*S8,EL,ext,'c8so')}`+
       `<div class="c8home${P('home')?' art':''}" id="c8h" style="left:${HX/SKY_W*100}%;top:${CY(ext)/SKY_H*100}%;width:${HW/SKY_W*100}%">${USE_ART?`<img src="${P('home')||'assets/hs2_mush2.webp'}" alt="">`:'🏠'}</div>`+
-      kind.map((k,i)=>`<div class="c8t${k?'':' empty'}" id="c8t${i}" data-i="${i}" style="left:${(X0+(i%N)*S8)/SKY_W*100}%;top:${(Y0+((i/N)|0)*S8)/SKY_H*100}%;width:${S8/SKY_W*100}%;height:${S8/SKY_H*100}%"><div class="c8r" style="transform:rotate(${rot[i]*90}deg)${P('soil')?`;background-image:url(${P('soil')})`:''}">${C8TILE(k)}</div></div>`).join('')+
+      kind.map((k,i)=>`<div class="c8t${k?'':' empty'}" id="c8t${i}" data-i="${i}" style="left:${(X0+(i%N)*S8)/SKY_W*100}%;top:${(Y0+((i/N)|0)*S8)/SKY_H*100}%;width:${S8/SKY_W*100}%;height:${S8/SKY_H*100}%"><div class="c8r${P('soil')?' sa':''}" style="transform:rotate(${rot[i]*90}deg)${P('soil')?`;--soil:url(${P('soil')})`:''}">${C8TILE(k)}</div></div>`).join('')+
       `<div class="c8kid lost" id="c8k">${USE_ART?kidImg('lost'):'🍄'}<i class="c8q">?</i></div>`;
     const K=catStage({title:'地底的通道',intro:g.r?'又一個小菇菇迷路了。這次的樹根更多、更亂。':'你鑽進樹根底下。泥土涼涼的，鬍鬚碰到細細的根鬚。一個小菇菇縮在入口，找不到回家的路。',cls:'cat8',bg:P('bg'),inner,me:70,
       tip:'<b>點樹根</b>轉一轉，把<b>左邊的小菇菇</b>接到<b>右邊的蘑菇小屋</b>。接上的樹根會亮起來。'});
@@ -7810,14 +7839,18 @@ function roomCat8(){
         if(o===2&&x===N-1)return {lit,ok:y===ext};
         const n=o===1?(y>0?c-N:-1):o===2?c+1:o===4?(y<N-1?c+N:-1):(x>0?c-1:-1);from={1:4,2:8,4:1,8:2}[o];c=n}
       return {lit,ok:false}};
-    const paint=()=>{const f=flow();kind.forEach((_,i)=>{const e=$('c8t'+i);const on=f.lit.includes(i);if(on&&!e.classList.contains('lit'))e.style.transitionDelay='';e.classList.toggle('lit',on)});
-      f.lit.forEach((c,j)=>{const r=$('c8t'+c).querySelector('.c8r');if(r)r.style.transitionDelay=''});return f};
-    paint();
+    /* v0.76.4 使用者：光沿著樹根慢慢流過去 → 新接上的格子依順序延遲亮起 */
+    const paint=()=>{const f=flow();let k=0;kind.forEach((_,i)=>{const e=$('c8t'+i);if(!f.lit.includes(i)){e.style.setProperty('--d','0ms');e.classList.remove('lit')}});
+      f.lit.forEach(c=>{const e=$('c8t'+c);if(!e.classList.contains('lit')){e.style.setProperty('--d',(k++*140)+'ms');e.classList.add('lit')}});
+      const so=$('c8so');if(so){so.style.setProperty('--d',(k*140)+'ms');so.classList.toggle('lit',f.ok)}return f};
+    g.lastLit=paint().lit.length;
     const hint=()=>{const c=path.find(c=>cur(c)!==want[c]);if(c==null)return;const e=$('c8t'+c);e.classList.remove('hint');void e.offsetWidth;e.classList.add('hint');try{CS.sfx('soft')}catch(_){}};
     document.querySelectorAll('.c8t').forEach(e=>e.onclick=()=>{if(g.done)return;const i=+e.dataset.i;if(!kind[i])return;rot[i]=rot[i]+1;g.tap++;e.firstChild.style.transform=`rotate(${rot[i]*90}deg)`;try{CS.sfx('c7step')}catch(_){}hud();
       const f=paint();
-      if(f.lit.length>best0.n){best0.n=f.lit.length;best0.since=0;try{CS.sfx('plip')}catch(_){}}else if(++best0.since>=C8HINT[g.r]){best0.since=0;hint()}
-      if(f.ok){g.done=1;K.tip('接通了！淡金色的光沿著樹根一路亮過去……');walk(f.lit)}});
+      const react=c=>{K.me.classList.remove('perk','tilt');void K.me.offsetWidth;K.me.classList.add(c)};  /* v0.76.4 你的反應：接上一段 → 耳朵動一下；接錯斷掉 → 歪頭 */
+      if(f.lit.length<g.lastLit)react('tilt');g.lastLit=f.lit.length;
+      if(f.lit.length>best0.n){best0.n=f.lit.length;best0.since=0;react('perk');try{CS.sfx('plip')}catch(_){}}else if(++best0.since>=C8HINT[g.r]){best0.since=0;react('tilt');hint()}
+      if(f.ok){g.done=1;K.later(()=>K.st.classList.add('c8done'),f.lit.length*140+700);K.tip('接通了！淡金色的光沿著樹根一路亮過去……');walk(f.lit)}});
     const walk=order=>{
       order.forEach((c,j)=>setTimeout(()=>{if(!K.alive())return;K.add('c8trail','',X0+(c%N)*S8+S8/2,CY((c/N)|0))},j*160));
       try{CS.sfx('glass')}catch(_){}
@@ -7826,13 +7859,13 @@ function roomCat8(){
       const wk=P('walk');if(wk&&kid.querySelector('img'))kid.querySelector('img').src=wk;
       let j=0;const nx=()=>{if(!K.alive())return;
         if(j>=pts.length){home();return}
-        K.pos(kid,pts[j].x,pts[j].y);kid.classList.remove('hopk');void kid.offsetWidth;kid.classList.add('hopk');try{CS.sfx('giggle'+(1+j%3))}catch(_){}j++;K.later(nx,340)};
+        K.pos(kid,pts[j].x,pts[j].y);kid.classList.remove('hopk');void kid.offsetWidth;kid.classList.add('hopk');[0,1].forEach(q=>K.later(()=>K.add('c8trail mini','',pts[j-1].x+(Math.random()-.5)*14,pts[j-1].y-14-Math.random()*10),120+q*110));try{CS.sfx('giggle'+(1+j%3))}catch(_){}j++;K.later(nx,340)};
       K.later(nx,order.length*160+200)};
     const home=()=>{const h=$('c8h');h.classList.add('on');const hl=P('homeLit');if(hl&&h.querySelector('img'))h.querySelector('img').src=hl;try{CS.sfx('soft')}catch(_){}
       K.later(()=>{const wv=P('wave');if(wv&&kid.querySelector('img'))kid.querySelector('img').src=wv;else kid.classList.add('back');kid.classList.add('wave');
         K.tip(g.r?'第二個小菇菇也到家了。小屋裡傳來小小的、開心的聲音。':'小菇菇回到家，回過頭，朝你揮了揮小手。');
         /* 你開心地豎起尾巴 */
-        const m=ti();if(m&&USE_ART){const ch=P('cheer');if(ch){m.src=ch}else{m.src=EBASE+C6WAG.body;const tl=document.createElement('img');tl.className='c6tl';tl.alt='';tl.src=EBASE+C6WAG.tail;tl.style.animation='c6wag 1.5s ease-in-out 2';m.before(tl)}m.style.width='70px'}},600);
+        const m=ti();if(m&&USE_ART){const ch=P('cheer');if(ch){m.src=ch}else{m.src=EBASE+C6WAG.body;const tl=document.createElement('img');tl.className='c6tl';tl.alt='';tl.src=EBASE+C6WAG.tail;tl.style.animation='c6wag 1.5s ease-in-out 2';m.before(tl)}m.style.width='70px';K.me.classList.add('happy')}},600);
       K.later(()=>{kid.style.opacity=0},2400);
       K.later(()=>{if(g.r){K.stop=1;finish()}else{g.r=1;g.done=0;round()}},3200)};
   };
