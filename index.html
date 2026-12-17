@@ -1828,6 +1828,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes c3in{to{opacity:1}}
 .c3endov i,.c3endw i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff3c8;box-shadow:0 0 6px 2px #ffd98a99;pointer-events:none;animation:c3mote 4.5s ease-in-out infinite both}
 @keyframes c3mote{0%{opacity:0;transform:translate(0,0)}30%{opacity:.9}100%{opacity:0;transform:translate(14px,-30px)}}
+.c3tap{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#fff;text-shadow:0 1px 3px #0009;font-size:13px;opacity:0;animation:c3in .8s ease 2s forwards}
 .c3endw{position:relative;width:min(100%,300px);margin:0 auto 8px}
 .c3endw .c3endpic{width:100%}
 /* v0.74.15 找到後：草叢淡出只留薄荷，標籤淡出不擋Truffle */
@@ -2609,7 +2610,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.18'};
+const BUILD={devAllowed:true,ver:'v0.74.19'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7189,8 +7190,8 @@ function roomCat3(){
     if(k==='cat'){g.k++;e.classList.remove('fp');e.classList.add('trail');{const f=document.createElement('i');f.className='c3flash';e.appendChild(f);setTimeout(()=>f.remove(),1300)}try{CS.sfx('soft')}catch(_){}
       if(g.k>=path.length-1){g.done=1;step();K.st.classList.add('glow');K.tip('腳印停在石門底下。石頭和地面之間，有一道剛好夠一隻小貓鑽過去的縫。');
         K.later(()=>{const mi=K.me.querySelector('img');if(USE_ART&&mi){clearTimeout(g.wT);mi.classList.remove('fl');mi.src=EBASE+'cat3_truffle_squeeze_v1.webp';K.pos(K.me,X0+gapX*W+W/2,58)}K.me.classList.add('slip')},900);
-        K.later(()=>{if(!USE_ART)return;const ov=document.createElement('div');ov.className='c3endov';ov.innerHTML=`<img src="${EBASE}cat3_end_v1.webp" alt="">`+Array.from({length:14},(_,n)=>`<i style="left:${8+Math.random()*80}%;top:${10+Math.random()*70}%;animation-delay:${(Math.random()*2).toFixed(2)}s"></i>`).join('');K.st.appendChild(ov)},2500);  /* 鑽過門縫 → 柔和淡入結尾插畫＋金色微塵 */
-        K.later(()=>{K.stop=1;finish()},USE_ART?5200:3000);return}
+        K.later(()=>{if(!USE_ART)return;const ov=document.createElement('div');ov.className='c3endov';ov.innerHTML=`<img src="${EBASE}cat3_end_v1.webp" alt="">`+Array.from({length:14},(_,n)=>`<i style="left:${8+Math.random()*80}%;top:${10+Math.random()*70}%;animation-delay:${(Math.random()*2).toFixed(2)}s"></i>`).join('');ov.insertAdjacentHTML('beforeend','<small class="c3tap">點一下繼續</small>');ov.onclick=()=>{if(g.fin)return;g.fin=1;K.stop=1;finish()};K.st.appendChild(ov)},2500);  /* v0.74.19 使用者：結尾畫面太快 → 停住，玩家自己點才進結算 */  /* 鑽過門縫 → 柔和淡入結尾插畫＋金色微塵 */
+        if(!USE_ART)K.later(()=>{K.stop=1;finish()},3000);return}
       step();show();K.tip(pick(['小小的、圓圓的腳印。四顆腳趾，一個肉墊。','腳印很淺，好像是很輕很輕的小貓。','腳印繞了一下，好像在這裡停下來聞過什麼。','嗯，還是同一隻小貓。']))}
     else{g.miss++;g.wrong.add(i);e.classList.add('no');K.tip(FP3SAY[k]);setTimeout(()=>{if(K.alive()){e.className='c3t';e.innerHTML=''}},900)}});
   const finish=()=>{const st=g.miss===0?3:g.miss<=2?2:1;
