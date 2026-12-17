@@ -717,6 +717,15 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 #dnface .dfx{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:#fbf6ecd0;color:#5a4636;font-size:16px}
 #dnface .dfh{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fbf6ec;font-size:13px;text-shadow:0 1px 3px #0009;transition:opacity .5s;pointer-events:none}#dnface .dfh.gone{opacity:0}
 /* v0.72.0 Donut 2.0：Donut 的話用小泡泡貼在牠身邊；主畫面對話框平常只放小屋旁白 */
+/* v0.75.5 花園雨傘 */
+.gscene .gumb{position:absolute;left:0;top:19%;width:31%;aspect-ratio:1;z-index:55;cursor:pointer}.gscene .gumb>*{position:absolute;pointer-events:none}
+.gscene .gumb .gm{left:14%;right:6%;bottom:6%;height:20%}.gscene .gumb .gm.ph{border-radius:50%;background:radial-gradient(#f3e7c9,#e4d2a8 70%,#0000 72%);box-shadow:0 2px 3px #0002}
+.gscene .gumb .gk{left:30%;bottom:9%;width:42%;filter:drop-shadow(0 2px 2px #0003);transition:left 1.3s ease-in-out,bottom 1.3s ease-in-out}
+.gscene .gumb .gk.run{left:150%;bottom:-40%}.gscene .gumb .gk.run.go{left:30%;bottom:9%}.gscene .gumb .gk.ear{animation:dnear .25s ease-in-out 2}.gscene .gumb .gk.go{animation:snwalk .35s ease-in-out infinite}
+.gscene .gumb .gc{left:0;top:0;width:100%;filter:drop-shadow(0 3px 3px #0003)}.gscene .gumb .gc.ph{width:96%;transform:rotate(-6deg)}.gscene .gumb .gp{left:0;top:0;width:100%}
+#dnx.flipx .dnb img{transform:scaleX(-1)}
+#dnx.wiggle .dnb{animation:dnwg .26s ease-in-out 2}@keyframes dnwg{0%,100%{transform:none}30%{transform:skewX(3deg)}70%{transform:skewX(-3deg)}}
+#dnx.land .dnb{animation:dnland .18s ease-out}@keyframes dnland{0%{transform:scaleY(.9) scaleX(1.05)}100%{transform:none}}
 #dnumb{position:absolute;z-index:3;cursor:pointer;-webkit-user-select:none;user-select:none}#dnumb img{position:absolute;pointer-events:none}
 #dnumb .uu{width:100%;left:0;top:0;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #0003)}#dnumb .uc{width:56%;left:34%;bottom:2%;transition:transform .35s ease-out}#dnumb.upk .uc{transform:translate(8%,-10%)}#dnumb .ub,#dnumb .uc2,#dnumb .uf{top:0;height:100%}#dnumb .ua{width:100%;left:0;bottom:0;filter:drop-shadow(0 3px 3px #0002)}
 #dnbub{position:absolute;z-index:6;display:none;width:max-content;max-width:min(300px,92%);background:#fffaf0;border:1px solid #d9b778;border-radius:14px;padding:6px 12px;font-size:14.5px;line-height:1.45;color:#3f2e22;box-shadow:0 4px 12px #3f2e2230;text-align:center}
@@ -2697,7 +2706,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.5'};
+const BUILD={devAllowed:true,ver:'v0.75.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4013,16 +4022,32 @@ function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S
     khT=setTimeout(()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.querySelector('img').src=catImg(pose);khT=setTimeout(go,6000+Math.random()*5000)},2600)};
   khT=setTimeout(go,5000)}
 let gTab='plant',gFilt='';
+/* ---- 花園雨傘：Donut 依天氣自己決定要不要待在傘下 ---- */
+function gUmbState(){if(!KHON()||catState()!=='home'||!slotItem('gumbrella'))return null;if(gUmbState.day!==S.day+':'+(S.rain?1:0)+':'+S.phase){gUmbState.day=S.day+':'+(S.rain?1:0)+':'+S.phase;
+    gUmbState.v=S.rain?(Math.random()<.5?'sleep':'rest'):S.phase>=2?(Math.random()<.5?'sleep':null):(Math.random()<.35?'rest':null)}   /* 雨天一定躲進來；晴天有時乘涼；晚上有時在下面睡 */
+  return gUmbState.v}
+const GUMBART=false;
+function gUmbCat(st){return GUMBART?'assets/umbcat_'+st+'.webp':catImg(st==='sleep'?'curl':st==='peek'?'sit_look':'loaf')}
+function gUmbHTML(st){const L=GUMBART?['<img class="gm" src="assets/gumb_mat.webp" alt="">','<img class="gp" src="assets/gumb_pole.webp" alt="">','<img class="gc" src="assets/gumb_canopy.webp" alt="">']:['<i class="gm ph"></i>','','<img class="gc ph" src="assets/gear_umbrella.webp" alt="">'];
+  return `<div class="gumb" id="gumb">${L[0]}<img class="gk" id="gumbk" src="${gUmbCat(st)}" alt="">${L[1]}${L[2]}</div>`}
+function gUmbRun(){const g=$('gumb');if(!g)return;const k=$('gumbk'),st=gUmbState();
+  g.onclick=e=>{e.stopPropagation();if(g._pk)return;g._pk=1;k.src=gUmbCat('peek');if(Math.random()<.4)try{AUD.cat('CAT_PURR')}catch(e){}setTimeout(()=>{g._pk=0;if($('gumbk'))$('gumbk').src=gUmbCat(gUmbState()||'rest')},2200)};
+  /* 下雨天第一次打開花園：Donut 本來在花園裡，耳朵動了一下，匆匆跑到傘下 */
+  if(S.rain&&S.gumbRun!==S.day){S.gumbRun=S.day;save();k.src=catImg('sit_look');k.classList.add('run');
+    setTimeout(()=>{if(!$('gumbk'))return;k.classList.add('ear')},500);
+    setTimeout(()=>{if(!$('gumbk'))return;k.classList.remove('ear');k.src=catImg('happy');k.classList.add('go')},1300);
+    setTimeout(()=>{if(!$('gumbk'))return;k.classList.remove('run','go');k.src=gUmbCat(st||'rest')},2700)}}
 function gardenCatHTML(){const st=catState(),cn=catNm();
   const grow=S.plots.some(p=>p),ripe=S.plots.some(p=>p&&p.age>=1);
-  const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:S.rain?(grow?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:`${cn}躲在屋簷下，看著雨水把花圃的泥土打濕。`):S.phase>=2?(grow?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:`${cn}在月光下繞著空空的花圃走了一圈，好像在想明天要種什麼。`):ripe?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:grow?pick([`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印，還好沒踩到新芽。`]):pick([`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,`${cn}趴在空空的花圃中間曬太陽，好像在等你種點什麼。`,`${cn}用爪子在泥土上挖了一個小洞，又假裝什麼都沒做。`]);
+  const gu=gUmbState();const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:gu?(S.rain?`${cn}躲在花園的小雨傘下，聽著雨滴落在傘面上。`:S.phase>=2?`${cn}窩在小雨傘下的睡墊上睡著了。`:`${cn}在小雨傘的影子下乘涼。`):S.rain?(grow?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:`${cn}躲在屋簷下，看著雨水把花圃的泥土打濕。`):S.phase>=2?(grow?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:`${cn}在月光下繞著空空的花圃走了一圈，好像在想明天要種什麼。`):ripe?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:grow?pick([`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印，還好沒踩到新芽。`]):pick([`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,`${cn}趴在空空的花圃中間曬太陽，好像在等你種點什麼。`,`${cn}用爪子在泥土上挖了一個小洞，又假裝什麼都沒做。`]);
   return `<div class="gcat">${st==='away'?(USE_ART?'<img class="gcml" src="assets/ui_letter.webp" alt="">':'<span class="gcm">✉️</span>'):`<img src="${catImg(S.phase>=2?'sit':'lie')}" alt="">`}<p>${t}</p>${USE_ART?'<img class="gpaw" src="assets/ui_paw.webp" alt="">':'<i>🐾</i>'}</div>`}
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
-  const catIn=catState()==='home'&&!S.rain;
+  const gu=gUmbState();const catIn=catState()==='home'&&!S.rain&&!gu;
   return `<div class="gtip"><span>${USE_ART?'<img src="assets/garden_sprout.webp" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-3px">':'🌱'} ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
   <div class="gscene ${KHON()?'kh':''} ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?rainHTML():''}
     ${catIn&&!KHON()?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
     ${KHON()?khBeds(catIn?`<span class="khcat" id="khcat" style="left:${KH.spots[0][0]}%;top:${KH.spots[0][1]}%"><img src="${catImg(S.phase>=2?'sleep':'lie')}" alt=""></span>`:''):`<div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>`}
+    ${gu?gUmbHTML(gu):''}
     <div class="basket" id="basket">${USE_ART?'<img src="assets/garden_basket2.webp" alt="" style="width:100%;height:100%;object-fit:contain">':BASKET_SVG}</div>
   </div>
   ${gardenCatHTML()}
@@ -4061,7 +4086,7 @@ function openGarden(){if(S.fixed[1]&&!Object.keys(S.plantSeen||{}).length&&!Obje
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
   const gu=$('gardup');if(gu)gu.onclick=()=>buyUp('garden',openGarden);skBind(openGarden);
-  if(KHON())khCat();
+  if(KHON())khCat();gUmbRun();
 }
 function rainHTML(){const R=(a,b)=>a+Math.random()*(b-a);let o='';
   for(let i=0;i<72;i++)o+=`<i style="left:${R(0,118).toFixed(1)}%;--l:${R(9,22).toFixed(0)}px;--o:${R(.35,.8).toFixed(2)};animation-duration:${R(.6,1).toFixed(2)}s;animation-delay:-${R(0,1).toFixed(2)}s"></i>`;
@@ -4414,7 +4439,7 @@ function furnCatBind(re){$('panel').querySelectorAll('[data-fbuy]').forEach(b=>b
 function bookListBind(re){$('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`);re()});
   $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,re))}
 
-function furnThumb(k,sz){const f=FURN[k];if(f.th)return `<img src="${f.th}" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;if(f.slot==='umbrella')return `<img src="assets/gear_umbrella.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain;opacity:.45;filter:grayscale(.6)">`;if(f.sw)return `<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:8px;background:${f.sw} radial-gradient(circle at 30% 30%,#fff6,#0000 60%);box-shadow:inset 0 0 0 1px #0002"></span>`;if(USE_ART&&f.a2)return `<img src="assets/furn2_${a2Key(k)}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;return USE_ART&&f.img?`<img src="assets/furn_${f.img}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`:`<span style="font-size:${sz*.6}px">${f.ic||'🪑'}</span>`}
+function furnThumb(k,sz){const f=FURN[k];if(f.th)return `<img src="${f.th}" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;if(f.slot==='umbrella'||f.slot==='gumbrella')return `<img src="assets/gear_umbrella.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain;opacity:.45;filter:grayscale(.6)">`;if(f.sw)return `<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:8px;background:${f.sw} radial-gradient(circle at 30% 30%,#fff6,#0000 60%);box-shadow:inset 0 0 0 1px #0002"></span>`;if(USE_ART&&f.a2)return `<img src="assets/furn2_${a2Key(k)}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;return USE_ART&&f.img?`<img src="assets/furn_${f.img}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`:`<span style="font-size:${sz*.6}px">${f.ic||'🪑'}</span>`}
 function buyFurn(k){const f=FURN[k];if(f.soon||(S.furn||{})[k]||(f.gift&&!f.g)||!furnNeedOk(f)||S.gold<f.g||(S.gems||0)<(f.m||0))return false;
   S.gold-=f.g;S.gems-=(f.m||0);glOut('furn',f.g);if(f.m)glOut('furn',f.m,1);fst('furn',{k,n:f.n});track('furnbuy');S.furn=S.furn||{};S.furn[k]=true;roomSet('home')[f.slot]=k;save();render();refreshBar();return true}
 function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
@@ -5430,6 +5455,9 @@ const FURN={
   /* v0.74.23 雨傘收藏系列（使用者 2026-12-17，售價是草案）：沒有特殊能力，只是 Donut 下雨天的不同秘密基地。
      擁有的雨傘在「擺設」選一把；下雨時 Donut 有機會躲進選用的那把。soon = 美術還沒到，先列出來不能買。
      美術：ua = 合成好的三張（傘＋Donut）前綴；之後分層的新傘用 lay:'umb_xxx' → assets/umb_xxx_back.webp / _front.webp，中間夾共用的 Donut 三姿勢 assets/umbcat_rest|peek|sleep.webp */
+  /* v0.75.5 花園雨傘（使用者 2026-12-17：遮雨設備四階段只是提案，第一版只做一把）。沒有數值、不影響雨天自動澆水。
+     美術分層：gumb_mat（睡墊）→ Donut → gumb_pole（傘架）→ gumb_canopy（傘面）。gart:1 = 分層美術到了。 */
+  gumb_basic:{n:'花園小雨傘',g:600,m:0,d:'奶油色的布面大傘，下面鋪著小睡墊。下雨時 Donut 會自己跑過去躲雨，晴天可以在下面乘涼。',slot:'gumbrella',cat:'donut',ser:'spring',ty:'deco'},
   umb_forest:{n:'森林花語傘',g:300,m:0,d:'奶油綠的復古布傘，繡著小白花和星月。Donut 第一個找到的秘密基地。',slot:'umbrella',cat:'donut',ser:'forest',ty:'deco',th:'assets/cat_umbrella_rest.webp',ua:'assets/cat_umbrella_'},
   umb_mush:{n:'蘑菇小屋傘',g:450,m:0,d:'圓圓的紅色蘑菇傘面，點著奶油色斑點。',slot:'umbrella',cat:'donut',ser:'forest',ty:'deco',soon:1},
   umb_lotus:{n:'荷葉雨傘',g:400,m:0,d:'一整片荷葉做成的傘，葉緣微微捲起來。',slot:'umbrella',cat:'donut',ser:'spring',ty:'deco',soon:1},
@@ -5442,7 +5470,7 @@ const FSER={forest:'森林草本',spring:'春日花語',moon:'月夜星辰',sun:
 const FTY={deco:'裝飾',func:'功能',memo:'紀念'};
 /* 發展方式：style = 換風格（不分強弱）、collect = 逐件收藏（書、紀念品）、tool = 功能升級（研磨缽、澆水壺；外觀與能力分開選） */
 const NULLN={floorpot:'魔法植物',shelf:'舊書架',wallpaper:'灰泥牆',floor:'木地板'},NULLN2={floorpot:'原本的魔法植物',shelf:'原本的舊書架',wallpaper:'原本的灰泥牆',floor:'原本的木地板'};
-const FSLOT={umbrella:'雨傘',floorpot:'盆栽',rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',cloth:'桌巾',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
+const FSLOT={umbrella:'雨傘',gumbrella:'花園雨傘',floorpot:'盆栽',rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',cloth:'桌巾',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
 /* 多空間預留：現在只有小屋開放，其他空間之後依專業等級、金幣、探索成就開放，各自有自己的家具位置。 */
 const SPACES={home:{n:'魔法小屋',d:'生活與陪伴',open:1},workshop:{n:'職人工坊',d:'專業創作'},studio:{n:'藝術家的工作室',d:'自由創作'},collection:{n:'珍奇收藏室',d:'收藏與展示'},greenhouse:{n:'琉璃溫室',d:'植物學進階'},shop:{n:'魔法商店',d:'經營與陳列'}};
 const roomSet=r=>{S.rooms=S.rooms||{};S.rooms[r]=S.rooms[r]||{set:{}};return S.rooms[r].set};
@@ -10025,6 +10053,11 @@ function catToSpot(sill){const cn=catNm(),pl=sill?'窗邊的小睡墊':'牠的�
     say('白貓',pick([`（${cn}已經在${pl}上了，尾巴輕輕晃了一下。）`,'「這裡是我的位置。」',`（${cn}在${pl}上翻了個身，看起來很滿意。）`]));return}
   if(night&&lv<6){catFace('curl',2200);say('白貓',pick(['「……Zzz。」（牠睡得正熟，沒有要搬家的意思。）','「……明天再換位置。」']));return}
   if(lv<=1||(lv===2&&Math.random()<.6)){catFace('sit_look',2200);say('白貓',pick([`（${cn}看了看${pl}，又看了看你。）「……我在這裡就好。」`,'（耳朵動了一下，但牠沒有要過去。）']));return}
+  /* v0.75.6 真的走過去／跳過去，再換位置 */
+  if(USE_ART&&window.DN&&!DN.busy&&!DN.at&&S.catHat!=='mushhat'&&dnOk()){const g=dnPt(sill?'sill':'sillFloor');
+    if(g){dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(300,t);if(!sill){dnPose('bow',200);await dnW(900,t)}   /* 貓窩那邊：起身、伸懶腰 */
+      if(sill){await dnGoTo(t,g[0],g[1],g[2],2)}else{const bb=dnSvg(292+(slotItem('cushion')?hOff('cushion')[0]:0),bedBy()+(slotItem('cushion')?hOff('cushion')[1]:0));if(bb)await dnGoTo(t,bb[0],bb[1],49.6*bb[2],0)}
+      S.catSill=sill;save();render();dnHome();catFace(sill?'sit':'curl',2600);if(lv>=6||Math.random()<.5)try{AUD.cat('CAT_PURR')}catch(e){}});return}}
   S.catSill=sill;save();render();
   setTimeout(()=>{const c=document.getElementById('catpic');const k=lv>=6?'crun':'ccome';if(c){c.classList.remove('ccome','crun');void c.getBoundingClientRect();c.classList.add(k);setTimeout(()=>c.classList.remove(k),1300)}
     catFace(sill?'sit':'curl',2600);if(lv>=6||Math.random()<.5)try{AUD.cat('CAT_PURR')}catch(e){}
@@ -10062,7 +10095,7 @@ function dnCls(k,on){const e=$('dnx');if(e)e.classList.toggle(k,on)}
 const dnW=(ms,t)=>new Promise((res,rej)=>setTimeout(()=>t===DN.tok&&dnOk()?res():rej(0),ms));
 async function dnRun(fn){if(DN.busy||!dnOk())return;const t=++DN.tok;DN.busy=1;try{await fn(t)}catch(e){if(t===DN.tok)dnHome()}finally{if(t===DN.tok)DN.busy=0}}
 function dnHome(){{const u=$('dnumb');if(u)u.remove()}DN.tok++;DN.busy=0;DN.at=null;DN.sleep=0;const e=$('dnx');if(e){e.style.display='none';e.className=''}dnHideHome(false)}
-function dnFromHome(k){const b=dnHomeBox();if(!b)throw 0;dnAt(b[0],b[1],b[2],k||(S.catSill?'sit':'curl'),0);dnHideHome(true);DN.at=DN.at||'home';$('dnx').className=''}
+function dnFromHome(k){DN.lv=S.catSill?2:0;const b=dnHomeBox();if(!b)throw 0;dnAt(b[0],b[1],b[2],k||(S.catSill?'sit':'curl'),0);dnHideHome(true);DN.at=DN.at||'home';$('dnx').className=''}
 async function dnMove(t,x,y,base,ms,gait){const e=dnEl();dnBubHide();dnCls('g-'+gait,true);e._x=x;e._y=y;e._base=base;dnPose(e._k,ms);await dnW(ms,t);dnCls('g-'+gait,false)}
 async function dnBlink(t,n){const e=dnEl();if(DNFR.blink){for(const f of DNFR.blink){e.querySelector('img').src=ART.cat[f]||f;await dnW(260,t)}dnPose('sit');return}
   if(e._k!=='sit')dnPose('sit');for(let i=0;i<(n||1);i++){dnCls('blink',false);void e.offsetWidth;dnCls('blink',true);await dnW(1350,t);dnCls('blink',false)}}
@@ -10073,9 +10106,44 @@ async function dnBelly(t,lv){dnPose('belly',300);await dnW(500,t);dnPose('belly_
   await dnW(3000,t).finally(()=>clearInterval(iv));dnCls('wig',false);
   if(lv>=10&&Math.random()<.35){dnPose('belly_up');dnCls('hug',true);dnPurr();await dnW(1600,t);dnCls('hug',false)}  /* 翻肚子邀你摸，摸了卻抱住你的手 */
   dnPose('lie_smile',300);await dnW(1400,t)}
-async function dnToE(t,gait,sp){const b=dnEBox(),e=dnEl();if(S.catSill&&DN.at==='home'){dnPose('playful');dnCls('hop',true);await dnW(420,t);dnCls('hop',false)}
-  dnPose(gait==='trot'?'happy':'sit');const d=Math.hypot(b[0]-e._x,b[1]-e._y);await dnMove(t,b[0],b[1],b[2],Math.round(Math.max(700,d*(gait==='trot'?5:10))*(sp||1)),gait);DN.at='E'}
-async function dnBack(t){const b=dnHomeBox(),e=dnEl();if(!b)return dnHome();dnPose('sit');const d=Math.hypot(b[0]-e._x,b[1]-e._y);await dnMove(t,b[0],b[1],b[2],Math.round(Math.max(700,d*10)),'walk');dnHome()}
+/* ===== v0.75.6 Donut 的移動動畫系統（使用者 2026-12-17）=====
+   不再像「會飛的神仙貓」：同高度用走的／小跑；不同高度用跳的（壓低蓄力 → 起跳 → 拋物線飛躍 → 前腳落地 → 恢復，約 1 秒）。
+   地點有高度：sill 窗台（高）、desk 書桌（中）、floor 地板（貓窩、地毯、玩家旁邊 E、雨傘）。從地板上高處：先走到下面，再跳上去；高處下地板：先低頭確認，再往下跳。
+   關鍵姿勢美術到了：把檔案放好、DNJART 設 true（assets/cat_jump_ready/up/air/land/down.webp、cat_walk_1–4.webp）。現在用既有姿勢代替。 */
+var DNJART=false;
+const DNJ={ready:'loaf',up:'paw_up',air:'playful',land:'loaf',down:'sit_look',recover:'sit'};
+const DNJT={ready:250,up:120,air:350,land:180,recover:250};
+const DNSPOT={sill:{p:[90,157],h:2,base:56},sillFloor:{p:[102,246],h:0},desk:{p:[140,190],h:1},deskFloor:{p:[150,250],h:0}};
+(()=>{if(!DNJART)return;['ready','up','air','land','down'].forEach(k=>{const im=new Image();im.onload=()=>{ART.cat['jump_'+k]=im.src;CATAR['jump_'+k]=im.naturalWidth/im.naturalHeight;DNJ[k==='down'?'down':k]='jump_'+k};im.src='assets/cat_jump_'+k+'.webp'})})();
+function dnPawSfx(){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(MUSIC.ctx&&MUSIC.ctx())||CS.ac||(CS.ac=new (window.AudioContext||window.webkitAudioContext)()),t=A.currentTime;
+  [[150,0,.09,.035],[105,.015,.12,.025]].forEach(([f,st,d,v])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+d+.02)})}catch(e){}}   /* 很輕的肉球落地聲 */
+/* 跳到 (x,y)：程式算拋物線，姿勢一段一段換 */
+async function dnJump(t,x,y,base,o){o=o||{};const e=dnEl(),x0=e._x,y0=e._y,b0=e._base,down=y>y0+4;
+  e.style.transitionDuration='0ms';if(x<x0-2)dnCls('flipx',true);else if(x>x0+2)dnCls('flipx',false);
+  if(down&&Math.random()<.4){dnPose('paw_up');await dnW(600,t)}                       /* 下去前先伸一隻爪子試探高度 */
+  else if(down){dnPose(DNJ.down);await dnW(450,t)}                                   /* 低頭確認 */
+  dnPose(DNJ.ready);if(!down&&Math.random()<.35){dnCls('wiggle',true);await dnW(520,t);dnCls('wiggle',false)}else await dnW(DNJT.ready,t);   /* 起跳前屁股扭兩下 */
+  dnPose(DNJ.up);await dnW(DNJT.up,t);dnPose(down&&ART.cat.jump_down?'jump_down':DNJ.air);
+  const hgt=Math.max(26,Math.abs(y-y0)*.45+18)*(base/50),T=DNJT.air+Math.min(250,Math.hypot(x-x0,y-y0)*.6),t0=performance.now();
+  await new Promise((res,rej)=>{const f=()=>{if(t!==DN.tok||!dnOk())return rej(0);const k=Math.min(1,(performance.now()-t0)/T);
+    e._x=x0+(x-x0)*k;e._y=y0+(y-y0)*k-hgt*4*k*(1-k);e._base=b0+(base-b0)*k;dnPose(e._k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  e._x=x;e._y=y;e._base=base;dnPose(DNJ.land);dnCls('land',true);dnPawSfx();if(o.onLand)o.onLand();await dnW(DNJT.land,t);dnCls('land',false);
+  dnPose(DNJ.recover);await dnW(DNJT.recover,t);dnCls('flipx',false);
+  if(!down&&o.lookBack!==false&&Math.random()<.3){await dnFlip(t);await dnW(500,t)}}   /* 跳上去後回頭看看玩家 */
+async function dnWalkTo(t,x,y,base,gait){const e=dnEl();const d=Math.hypot(x-e._x,y-e._y);if(d<3)return;if(x<e._x-2)dnCls('flipx',true);
+  dnPose(gait==='trot'?'happy':'sit');await dnMove(t,x,y,base,Math.round(Math.max(500,d*(gait==='trot'?5:10))),gait||'walk');dnCls('flipx',false)}
+const dnPt=k=>{const s=DNSPOT[k],c=dnSvg(s.p[0],s.p[1]);return c&&[c[0],c[1],(s.base||49.6)*c[2]]};
+/* 現在在哪一層（用 Donut 的位置判斷） */
+function dnLevelNow(){return DN.at==='home'?(S.catSill?2:0):DN.lv||0}
+/* 走到某一點：高度不同就先走到下面再跳 */
+async function dnGoTo(t,x,y,base,toLv,gait){const from=dnLevelNow();gait=gait||(catLv()>=6?'trot':'walk');
+  if(from===toLv){await dnWalkTo(t,x,y,base,gait)}
+  else if(from>0&&toLv>0){await dnJump(t,x,y,base)}                                    /* 高處 → 高處：直接大跳 */
+  else if(from>0){const f=dnPt(from===2?'sillFloor':'deskFloor');if(f)await dnJump(t,f[0],f[1],f[2]);DN.lv=0;await dnWalkTo(t,x,y,base,gait)}   /* 先跳下來再走 */
+  else{const f=dnPt(toLv===2?'sillFloor':'deskFloor');if(f)await dnWalkTo(t,f[0],f[1],f[2],gait);await dnJump(t,x,y,base)}              /* 先走到下面再跳上去 */
+  DN.lv=toLv}
+async function dnToE(t,gait,sp){const b=dnEBox();await dnGoTo(t,b[0],b[1],b[2],0,gait==='trot'?'trot':'walk');DN.at='E';DN.lv=0}
+async function dnBack(t){const b=dnHomeBox();if(!b)return dnHome();const was=DN.at;DN.at=DN.at==='home'?'home':DN.at;if(was!=='home')DN.lv=DN.lv||0;await dnGoTo(t,b[0],b[1],b[2],S.catSill?2:0,'walk');dnHome()}
 async function dnLieE(t,purr){await dnFlip(t);dnPose('loaf',300);await dnW(800,t);dnPose('curl',300);dnCls('breath',true);DN.sleep=1;if(purr)dnPurr();DN.rest=Date.now()+240000}
 /* 登入／回到遊戲：Donut 怎麼迎接你 */
 function dnGreet(gapH){if(!dnFree()||DN.busy||DN.at)return;const lv=catLv(),late=dnLate();if(late)dhAdd('night');
@@ -10111,7 +10179,7 @@ function dnBook(){if(!dnOk())return;const lv=catLv();if(lv<3)return;clearTimeout
     dnPeek(sh,{cls:'inbook',ms:8000})},4500+Math.random()*4500)}
 /* 小禮物：葉子、羽毛、小花。放在魔法書桌旁邊，然後假裝什麼事都沒發生。只是紀念，不加任何數值 */
 var DGIFT={leaf:{n:'一片葉子',img:'assets/fi_leaf.webp'},feather:{n:'一根羽毛',img:'assets/tr_windfeather.webp'},flower:{n:'一朵小花',img:'assets/plant_bell.webp'}};
-function dnGiftRun(){dnRun(async t=>{const c=dnSvg(DSPOT.C[0],DSPOT.C[1]);if(!c)return;dnFromHome('sit');const e=dnEl();await dnMove(t,c[0]-20,c[1],49.6*c[2],1600,'walk');
+function dnGiftRun(){dnRun(async t=>{const c=dnSvg(DSPOT.C[0],DSPOT.C[1]);if(!c)return;dnFromHome('sit');const e=dnEl();await dnGoTo(t,c[0]-20,c[1],49.6*c[2],1,'walk');
   S.dgShow=S.dgPend;S.dgPend=null;save();dnGiftSync();await dnFlip(t);dnPose('sit_look');await dnW(1800,t);await dnBack(t)})}
 function dnGiftSync(){let g=$('dngift');const k=S.dgShow;if(!k||!DGIFT[k]||!dnOk()){if(g)g.remove();return}const c=dnSvg(DSPOT.C[0]+8,DSPOT.C[1]);if(!c)return;
   if(!g){g=document.createElement('img');g.id='dngift';$('app').appendChild(g);g.onclick=()=>{const k=S.dgShow;if(!k)return;S.dgShow=null;S.dgifts=S.dgifts||{};S.dgifts[k]=(S.dgifts[k]||0)+1;save();g.classList.add('out');setTimeout(()=>g.remove(),400);toast(`收下了${catNm()}送的${DGIFT[k].n}`)}}
@@ -10208,7 +10276,7 @@ const DNACT={
   stretch:{n:()=>`${dnN()}伸了一個長長的懶腰。`,run:()=>dnRun(async t=>{dnFromHome('sit');await dnW(300,t);dnPose('bow',200);await dnW(1800,t);dnPose('sit',200);await dnW(600,t);dnHome()})},
   yawn:{n:()=>`${dnN()}打了一個大大的哈欠。`,run:()=>dnRun(async t=>{dnFromHome('sit');await dnW(400,t);dnPose('laugh');await dnW(1100,t);dnPose('sit');await dnW(700,t);dnHome()})},
   desk:{lv:3,n:()=>`${dnN()}跳上書桌，好奇地看著桌上的東西。`,run:()=>dnRun(async t=>{const c=dnSvg(DSPOT.C[0],DSPOT.C[1]);if(!c)throw 0;dnFromHome('sit');
-    await dnMove(t,c[0]-20,c[1],49.6*c[2],1600,'walk');dnPose('sit_look');await dnW(2600,t);await dnBack(t)})},
+    DN.lv=S.catSill?2:0;await dnGoTo(t,c[0]-20,c[1],49.6*c[2],1);dnPose('sit_look');await dnW(2600,t);await dnBack(t)})},
   sun:{ok:()=>S.catSill,n:()=>`${dnN()}在窗台上曬太陽。`,run:()=>catFace(pick(['loaf','lie_smile']),16000)},
   nap:{n:()=>`${dnN()}縮成一團，睡起午覺。`,run:()=>{catFace(pick(['curl','sleep']),25000);dnZz(25000)}},
   yarn:{lv:2,n:()=>`${dnN()}抱著毛線球滾來滾去。`,run:()=>catFace('belly_ball2',7000)},
