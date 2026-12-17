@@ -2990,7 +2990,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.78.5'};
+const BUILD={devAllowed:true,ver:'v0.78.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10761,7 +10761,7 @@ function openReturn(){
   const st0=Object.assign({},S.cat.stats),lv0=Object.fromEntries(Object.keys(STATN).map(k=>[k,cstLv(k)]));
   catGrow('bond',CATCFG.travelBond);catGrow('curio',3);catGrow(t.stat,2);gainExp(10);
   if(a.sn==='starpie')catGrow('magic',3);if(a.sn==='rainbow')catGrow('social',3);
-  const fr=frTrip(a)||{},clue=tvClue(a);let s2='';const clueWho=(Object.values(FRIENDS).find(F=>clue&&clue.startsWith('「'+F.n+'說'))||{}).n||catNm();
+  const fr=frTrip(a)||{},clue=fr.clue||tvClue(a);let s2='';const clueWho=(Object.values(FRIENDS).find(F=>clue&&clue.startsWith('「'+F.n+'說'))||{}).n||catNm();
   if(cstLv('curio')>=3&&Math.random()<.35){s2=pick(t.souv||[a.souv]);S.souv[s2]=(S.souv[s2]||0)+1}
   const gro=Object.keys(STATN).map(k=>{const d=(S.cat.stats[k]||0)-(st0[k]||0);if(!d)return '';const l=cstLv(k),up=l>lv0[k];return `<span class="grc${up?' up':''}">${STATN[k]} +${d}${up?` → Lv${l}`:''}</span>`}).join('');
   const ups=Object.keys(STATN).filter(k=>cstLv(k)>lv0[k]&&cuBuilt(k,cstLv(k))&&cstLv(k)>1).map(k=>`<p class="sub lvnew">✦ ${STATN[k]} Lv${cstLv(k)}：${cuT(k,cstLv(k))}</p>`).join('');
@@ -10778,7 +10778,7 @@ function openReturn(){
   for(const [k,n] of Object.entries(rw.inv||{}))G(plantIcon(k,30),ING(k).n,n);
   for(const [k,n] of Object.entries(rw.food||{}))G(CATFOOD[k].i,CATFOOD[k].n,n);
   for(const [k,n] of Object.entries(rw.seeds||{}))G('<span class="seed"></span>',PLANTS[k].n+'種子',n);
-  [a.souv,s2].filter(Boolean).forEach(x=>G(TS(x).trim()||'🎁',x,0,'tr'));
+  [a.souv,s2,fr.item].filter(Boolean).forEach(x=>G(TS(x).trim()||'🎁',x,0,'tr'));
   const hearts=fr.F?Array.from({length:5},(_,i)=>`<b class="${i<fr.h?'on':''}${i>=fr.h0&&i<fr.h?' fill':''}">${i<fr.h?'♥':'♡'}</b>`).join(''):'';
   const groS=Object.keys(STATN).map(k=>{const d=(S.cat.stats[k]||0)-(st0[k]||0);if(!d)return '';const l=cstLv(k),up=l>lv0[k];return `<span class="${up?'up':''}">${STATN[k]} +${d} · Lv${l}</span>`}).filter(Boolean).join('');
   openSheet(`<div class="tvdiary">
@@ -11250,7 +11250,7 @@ function packBind(re){$('panel').querySelectorAll('[data-sn]').forEach(b=>b.oncl
   S.travel.snack=f;save();re();if(f)foodPop(f,`把${CATFOOD[f].n}放進行囊`,ck?'剛做好一份，出發時會用掉':'出發時會用掉一份')})}
 /* 動物朋友（原型：三位）。友好度只會上升，靠白貓旅行自然變熟，不用每天刷 */
 const FRCFG={pts:[1,2,4,6,9],letter:[3,4],visit:4,card:5,visitChance:.35};
-const FRLAD=['','初次認識','成為玩伴','寄來第一封信和小禮物','來小屋拜訪、第二封信（一起旅行之後開放）','一起旅行的明信片（專屬故事之後開放）'];
+const FRLAD=['','初次認識','成為玩伴','說了一個小祕密・寄來第一封信','去了牠的祕密地方・會來小屋拜訪','最好的朋友・友誼明信片'];
 const FRIENDS={
   frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',img:'assets/fr_frog_face.webp',pic:'assets/fr_frog.webp',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
     meet:'在小溪邊，一隻青蛙跳出來：「你就是那隻白貓？來比誰跳得遠！」白貓輸了一次，又贏了一次。',
@@ -11258,15 +11258,33 @@ const FRIENDS={
     visit:'呱呱跳上窗台，敲了敲玻璃：「白貓在嗎？出來比賽！」',gift:'cloud',lg:'幸運四葉草',clue:'小屋附近，有水聲的地方。',
     tales:['「呱呱說我不會游泳。我決定下次再去找牠理論。」','「我們比了誰跳得遠。呱呱贏了一次，我贏了兩次。牠說第三次不算。」','「呱呱教我抓水黽。我沒抓到，可是弄濕了一隻腳。」','「呱呱今天很安靜，一直看著水面。我陪牠一起看。」']},
   dog:{n:'奶油',sp:'麵包店的鬆獅犬',i:'🐶',img:'assets/fr_dog_face.webp?v2',pic:'assets/fr_dog.webp?v2',at:'town',p:'溫厚、慢熟',like:'散步、分享點心',
-    meet:'麵包店門口趴著一隻毛茸茸的大狗。白貓走過去，牠慢慢地把半塊餅乾推了過來。',
+    meet:'麵包店門口趴著一隻毛茸茸的大狗。牠沒有過來，只是遠遠地看著白貓。白貓也看著牠。過了好久，牠才慢慢把半塊餅乾推到中間。',
     letters:['（紙袋上蓋著一個大大的腳印）<br>今天的奶油麵包，烤得特別香。我留了一塊。<br>──奶油','（紙袋信）<br>下雨天，小鎮很安靜。我在門口等你們。<br>──奶油'],
     visit:'奶油搖著尾巴走到門口，嘴裡叼著一個小紙袋。',gift:'bell',lg:'遺失的小鈴鐺',clue:'小鎮裡，飄著麵包香氣的地方。',
     tales:['「奶油一直想跟我玩。其實我也有一點想。」','「奶油分了我半塊餅乾。牠吃得比我慢，所以我等牠。」','「我們在麵包店門口曬太陽。誰也沒說話，可是很好。」','「奶油說牠以前也去過很遠的地方。我不太相信，可是聽得很認真。」']},
   squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',img:'assets/fr_squirrel_face.webp',pic:'assets/fr_squirrel.webp',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
-    meet:'一顆橡實從樹上掉下來，砸在白貓頭上。上面探出一隻松鼠：「那是我的！……不過你可以看一下。」',
-    letters:['（樹葉包著一顆亮晶晶的石頭）<br>這是我收藏裡第二漂亮的。第一漂亮的不能給。<br>──栗栗','（樹葉信）<br>我找到一個新的樹洞，裡面有好多好多東西！下次帶你去看。<br>──栗栗'],
+    meet:'一顆橡實從樹上掉下來，砸在白貓頭上。一隻松鼠探出頭，盯著白貓看了好久，一點一點爬下來，繞著牠轉了一圈：「你是什麼？……那顆橡實是我的。不過你可以看一下。」',
+    letters:['（樹葉包著一顆亮晶晶的石頭）<br>這是我收藏裡第二漂亮的。第一漂亮的不能給。<br>──栗栗','（樹葉信）<br>樹洞裡多了一顆橡實的位置，是留給你的。<br>下次來，我從頭講故事給你聽。<br>──栗栗'],
     visit:'栗栗從窗縫鑽進來，在桌上放了一顆橡實就跑了。',gift:'kaku',lg:'松鼠的橡果',clue:'森林裡，最高的那棵樹上。',
     tales:['「栗栗帶我看了牠藏橡實的地方。牠說只告訴我一個。」','「栗栗今天忘記牠把東西藏在哪裡了。我幫牠聞出來三個。」','「我們比賽誰找到最亮的石頭。栗栗說平手，但我覺得是我。」','「栗栗在樹上念了一首詩。好像是在念我。」']}};
+/* v0.78.6 友誼事件（使用者 2026-12-17 審過）：每升一顆心，那趟旅行的故事換成專屬事件（只出現一次）；
+   ♡2 交換的小東西放進旅行寶物集（只是紀念）；clue = 薰衣草信紙上的小祕密，預告下一顆心；滿五顆心後是日常小句子 */
+const FREV={
+  frog:{
+    2:{t:'「呱呱說要比誰先到對岸。牠一路跳過石頭，我沿著溪邊跑，結果我先到了。呱呱說我作弊，因為我有四隻腳。最後牠把一顆圓圓的小石子推給我：『獎品。不是因為你贏，是我剛好不要了。』我把尾巴上黏到的一朵小白花給了牠。」',item:'呱呱的圓石子',clue:'「呱呱說，牠有一件事，只告訴跑得夠快的貓。」'},
+    3:{t:'「呱呱今天沒有要比賽。牠坐在荷葉上，小聲說，其實牠以前很怕水，是溪邊的老烏龜教牠游泳的。『不准告訴別人。』我答應不告訴別人。今天的日記，就少寫一點好了。」',clue:'「呱呱說，天剛亮的時候，溪上會出現一座橋。只有那時候才看得到。」'},
+    4:{t:'「天還沒全亮，呱呱就跑來敲窗戶。我們沿著溪往上走，霧裡真的有一座石橋，橋下的水是金色的。呱呱說這是牠的地方，我是第一個來的。然後牠說：『來比一次。』」',clue:'「呱呱說，下次要在橋上正式比一場。」'},
+    daily:['「我們躺在荷葉旁邊曬太陽。呱呱說這不叫休息，這叫準備比賽。」','「今天下了一點雨。呱呱很開心，我沒有。我們還是一起坐了很久。」','「呱呱睡著了，肚子一鼓一鼓的。我沒有吵牠。」']},
+  dog:{
+    2:{t:'「奶油陪我在小鎮繞了一圈。牠走得很慢，我就走得很慢。分開的時候，牠把綁麵包的一小段緞帶推到我腳邊。我把路上撿到的紅葉子放在牠的鼻子前面。」',item:'麵包店的小緞帶',clue:'「奶油好像有話想說。牠想了很久，最後只搖了搖尾巴。」'},
+    3:{t:'「奶油說，牠以前沒有家。有一天下雨，牠躲在麵包店門口。老闆給了牠一小塊麵包，又在門邊放了一條乾毛巾。隔天，那條毛巾還在。後來，牠就一直住在這裡了。」',clue:'「奶油說，下次早一點來。牠想帶我去看一個地方。」'},
+    4:{t:'「清晨，奶油帶我從麵包店後門爬上閣樓。小小的圓窗外面，整個小鎮都在冒白煙，是大家在烤早餐。奶油說，牠每天都在這裡等第一爐麵包出爐。今天，牠多等了一個朋友。」',clue:'「奶油說，第一爐的奶油麵包，要分給最重要的朋友。」'},
+    daily:['「我們在麵包店門口曬太陽。奶油的毛被曬得好香。」','「我跟奶油講森林的事。牠聽到一半睡著了，我講完才發現。」','「今天什麼也沒做，只是一起看路上的人走來走去。很好。」']},
+  squirrel:{
+    2:{t:'「栗栗把牠的收藏一樣一樣排給我看：橡實、羽毛、一顆藍色的鈕扣。牠說可以換一樣。我用一片很像魚的葉子，換到了那顆藍鈕扣。栗栗說牠虧大了，可是一直在笑。」',item:'藍色的小鈕扣',clue:'「栗栗說，牠還有一樣收藏，從來沒給別人看過。」'},
+    3:{t:'「栗栗拿出一顆淡藍色的玻璃珠，對著陽光轉了轉，樹洞裡就多了一小片彩虹。牠說，這是牠收藏的第一道彩虹。」',clue:'「栗栗說，等我們更熟一點，要帶我去一個祕密的地方。」'},
+    4:{t:'「栗栗帶我爬上森林最高的那棵樹。樹洞裡亮晶晶的，全是牠撿來的東西。牠說每一樣都有故事，可是今天只講了一個：第一次遇見我那天，砸到我頭上的那顆橡實，牠一直留著。」',clue:'「栗栗說，樹洞裡的故事，下次要從頭講給我聽。」'},
+    daily:['「我們在樹根旁邊睡午覺。醒來的時候，我頭上多了三顆橡實。」','「栗栗今天什麼都沒找到。牠說沒關係，找的時候最好玩。」','「下雨了。我們擠在同一片大葉子底下聽雨。」']}};
 const FRCARD={
   frog:{place:'晨光溪橋',n:'溪邊的跳遠比賽',type:'near',mood:'熱鬧、不服輸',souv:'荷葉徽章',t:'呱呱說牠跳得比較遠。<br>我量了一下，其實一樣遠。<br>我們決定明天再比一次。',
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'leap',at:'left',deco:'🐸 💧 🌿'}},
@@ -11280,8 +11298,10 @@ function frTrip(a){if(cstLv('social')<2)return '';const k=Object.keys(FRIENDS).f
   if(!r){r=S.fr[k]={p:1,met:today(),mail:[]};fst('friend',{k});return {k,F,h:1,h0:0,neu:1,line:F.meet,say:`<div class="frmeet">${frPic(F)}✦ 認識了新朋友：<b>${frIc(F)} ${F.n}</b>（${F.sp}）<br><small>${F.meet}</small></div>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(1)}</span>　新朋友`}}
   const h0=frH(k);r.p+=1+(a.sn==='rainbow'?1:0);const h=frH(k);
   FRCFG.letter.forEach((lh,i)=>{if(h>=lh&&!r.mail.some(m=>m.i===i))r.mail.push({i,day:S.day+1,read:0})});
-  const line=pick(F.tales);
-  return {k,F,h,h0,line,unl:h>h0?FRLAD[h]+(FRCFG.letter.includes(h)?'（信明天會寄到）':''):'',say:`<p class="tvsay fr"><b>${frIc(F)}</b> ${line}</p>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(h)}</span>${h>h0?`　更熟了！<br><small>解鎖：${FRLAD[h]}${FRCFG.letter.includes(h)?'（信明天會寄到）':''}</small>`:''}`}}
+  const E=FREV[k]||{},ev=h>h0?E[h]:null;let item='';if(ev&&ev.item){item=ev.item;S.souv[item]=(S.souv[item]||0)+1}
+  const line=ev&&ev.t?ev.t:h>=5&&E.daily?pick(E.daily.concat(F.tales)):pick(F.tales);
+  const clue=h<5&&E[h]&&E[h].clue&&(h>h0||Math.random()<.4)?E[h].clue:'';
+  return {k,F,h,h0,line,item,clue,unl:h>h0?FRLAD[h]+(FRCFG.letter.includes(h)?'（信明天會寄到）':''):'',say:`<p class="tvsay fr"><b>${frIc(F)}</b> ${line}</p>`,res:`${frIc(F)} ${F.n} <span class="hearts">${heartTxt(h)}</span>${h>h0?`　更熟了！<br><small>解鎖：${FRLAD[h]}${FRCFG.letter.includes(h)?'（信明天會寄到）':''}</small>`:''}`}}
 /* 來信（隔天送到）＋朋友來窗邊拜訪（每個遊戲日最多一次） */
 function frTick(){if(!S.fr||tvAway()&&!tvBack())return;let ch=0;
   for(const [k,r] of Object.entries(S.fr))for(const m of r.mail||[])if(!m.read&&S.day>=m.day){m.read=1;ch=1;const F=FRIENDS[k];let gx='';if(m.i===0&&F.lg){S.souv[F.lg]=(S.souv[F.lg]||0)+1;setTimeout(()=>popItems([{ic:itemIc('souv',F.lg),n:F.lg,c:1,d:'放進旅行寶物集了'}],'信封裡的小禮物'),1200);gx=`<p class="sub">信封裡還有一份小禮物：${TREASURE[F.lg].i} ${F.lg}（放進旅行寶物集了）</p>`}
@@ -11394,7 +11414,7 @@ const TRMAT={
   tr_star:{n:'微光星屑',i:'⭐',img:'assets/tr_star.webp',c:'#f3e2a8',at:{vigor:2,myst:2},d:'摸起來暖暖的星星碎片。'},
   tr_moon:{n:'月色水珠',i:'🌙',img:'assets/tr_moon.webp',c:'#d8e4f0',at:{dream:3,calm:2},d:'聽說和月蘿蔔一起放在月光下，會長成珍珠。'},
   tr_spore:{n:'發光的蘑菇孢子',i:'🍄',img:'assets/tr_spore.webp',c:'#c9b8ec',at:{myst:3,dream:2},d:'一閃一閃的孢子。'}};
-const TRIMG={'神祕漂流瓶':'assets/tr_bottle.webp','花瓣書籤':'assets/tr_petal.webp','野花書籤':'assets/tr_wildbm.webp','一片小雛菊':'assets/tr_daisy.webp','麵包店的小紙袋':'assets/tr_bag.webp','迷你奶油麵包吊飾':'assets/tr_crois.webp','屋頂上的小瓦片':'assets/tr_tile.webp','小貝殼':'assets/tr_shell.webp','蘑菇小帽':'assets/tr_mcap.webp','一根漂亮的羽毛':'assets/tr_feather.webp','蝶光粉末':'assets/tr_dust.webp','海玻璃':'assets/tr_seaglass.webp','幸運四葉草':'assets/tr_clover.webp','蘑菇露珠':'assets/tr_dew.webp','紫藤花瓣':'assets/tr_wist.webp','微光星屑':'assets/tr_star.webp','發光的蘑菇孢子':'assets/tr_spore.webp','蕨葉標本':'assets/tr_fern.webp','古董鈕扣':'assets/tr_button.webp','被曬暖的圓石':'assets/tr_warmstone.webp','圓潤鵝卵石':'assets/tr_pebble.webp','市集的緞帶':'assets/tr_ribbon.webp','小小銅鐘片':'assets/tr_bellchip.webp','風吹來的羽毛':'assets/tr_windfeather.webp','海鷗羽毛':'assets/tr_gullfeather.webp','葉子做的小船':'assets/tr_leafboat.webp','琉璃碎光片':'assets/tr_glass.webp','蘑菇花冠':'assets/tr_crown.webp','會唱歌的橡實':'assets/tr_acorn.webp','生鏽的小鑰匙':'assets/tr_key.webp','褪色的地圖碎片':'assets/tr_mapbit.webp','不知道是誰的鈕扣':'assets/tr_oddbutton.webp','荷葉徽章':'assets/tr_lilybadge.webp','奶油的小紙袋':'assets/tr_butterbag.webp','栗栗的亮石頭':'assets/tr_shinystone.webp','松鼠的橡果':'assets/tr_squirrelnut.webp','罕見的粉色貝殼':'assets/tr_pinkshell.webp','遺失的小鈴鐺':'assets/tr_lostbell.webp'};
+const TRIMG={'呱呱的圓石子':'assets/tr_pebble.webp','麵包店的小緞帶':'assets/tr_ribbon.webp','神祕漂流瓶':'assets/tr_bottle.webp','花瓣書籤':'assets/tr_petal.webp','野花書籤':'assets/tr_wildbm.webp','一片小雛菊':'assets/tr_daisy.webp','麵包店的小紙袋':'assets/tr_bag.webp','迷你奶油麵包吊飾':'assets/tr_crois.webp','屋頂上的小瓦片':'assets/tr_tile.webp','小貝殼':'assets/tr_shell.webp','蘑菇小帽':'assets/tr_mcap.webp','一根漂亮的羽毛':'assets/tr_feather.webp','蝶光粉末':'assets/tr_dust.webp','海玻璃':'assets/tr_seaglass.webp','幸運四葉草':'assets/tr_clover.webp','蘑菇露珠':'assets/tr_dew.webp','紫藤花瓣':'assets/tr_wist.webp','微光星屑':'assets/tr_star.webp','發光的蘑菇孢子':'assets/tr_spore.webp','蕨葉標本':'assets/tr_fern.webp','古董鈕扣':'assets/tr_button.webp','被曬暖的圓石':'assets/tr_warmstone.webp','圓潤鵝卵石':'assets/tr_pebble.webp','市集的緞帶':'assets/tr_ribbon.webp','小小銅鐘片':'assets/tr_bellchip.webp','風吹來的羽毛':'assets/tr_windfeather.webp','海鷗羽毛':'assets/tr_gullfeather.webp','葉子做的小船':'assets/tr_leafboat.webp','琉璃碎光片':'assets/tr_glass.webp','蘑菇花冠':'assets/tr_crown.webp','會唱歌的橡實':'assets/tr_acorn.webp','生鏽的小鑰匙':'assets/tr_key.webp','褪色的地圖碎片':'assets/tr_mapbit.webp','不知道是誰的鈕扣':'assets/tr_oddbutton.webp','荷葉徽章':'assets/tr_lilybadge.webp','奶油的小紙袋':'assets/tr_butterbag.webp','栗栗的亮石頭':'assets/tr_shinystone.webp','松鼠的橡果':'assets/tr_squirrelnut.webp','罕見的粉色貝殼':'assets/tr_pinkshell.webp','遺失的小鈴鐺':'assets/tr_lostbell.webp'};
 const trIc=(n,sz)=>{const k=TRMK[n],im=TRIMG[n]||(k&&TRMAT[k].img);return USE_ART&&im?`<img src="${im}" width="${sz}" height="${sz}" alt="" style="object-fit:contain;vertical-align:middle">`:TREASURE[n].i};
 const TRMK=Object.fromEntries(Object.entries(TRMAT).map(([k,t])=>[t.n,k]));
 const invN=k=>TRMAT[k]?(S.souv[TRMAT[k].n]||0):(S.inv[k]||0);
@@ -11457,9 +11477,9 @@ const TREASURE=Object.fromEntries(`花瓣書籤|🌸|c|col;野花書籤|🌼|c|c
 蘑菇露珠|💧|c|pot;紫藤花瓣|🪻|c|pot;蝶光粉末|✨|r|pot;彩虹露珠|🌈|r|pot;微光星屑|⭐|r|pot;月色水珠|🌙|r|pot;發光的蘑菇孢子|🍄|r|pot;
 琉璃碎光片|💎|r|furn;海玻璃|🫧|r|furn;蘑菇花冠|👑|r|col;罕見的粉色貝殼|🐚|s|furn;神祕漂流瓶|🍾|s|story;會唱歌的橡實|🌰|s|story;
 生鏽的小鑰匙|🗝️|q|story;褪色的地圖碎片|🗺️|q|story;不知道是誰的鈕扣|🔘|q|story;遺失的小鈴鐺|🔔|q|story;
-荷葉徽章|🐸|f|col;奶油的小紙袋|🐶|f|col;栗栗的亮石頭|🐿️|f|col;幸運四葉草|🍀|f|col;松鼠的橡果|🌰|f|toy`.split(';').map(x=>{const [n,i,r,u]=x.trim().split('|');return [n,{i,r,u}]}));
+荷葉徽章|🐸|f|col;奶油的小紙袋|🐶|f|col;栗栗的亮石頭|🐿️|f|col;幸運四葉草|🍀|f|col;松鼠的橡果|🌰|f|toy;呱呱的圓石子|🪨|f|col;麵包店的小緞帶|🎀|f|col;藍色的小鈕扣|🔘|f|col`.split(';').map(x=>{const [n,i,r,u]=x.trim().split('|');return [n,{i,r,u}]}));
 const TRDESC={col:'收在寶物集裡，偶爾拿出來看看。',furn:'之後可以做成小屋的擺設。',pot:'帶著一點點魔力，之後可以拿來研究魔藥。',toy:'之後可以做成貓咪的玩具。',story:'好像藏著什麼故事……'};
-const TRSAY={'遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰一直在找它。','生鏽的小鑰匙':'不知道能打開哪一扇門。','神祕漂流瓶':'瓶子裡的紙條，畫著一片很藍的海。','會唱歌的橡實':'放在耳邊，會聽到很小很小的歌聲。'};
+const TRSAY={'呱呱的圓石子':'呱呱說是獎品。不是因為我贏。','麵包店的小緞帶':'聞起來還有一點麵包香。','藍色的小鈕扣':'用一片像魚的葉子換來的。栗栗說牠虧大了。','遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰一直在找它。','生鏽的小鑰匙':'不知道能打開哪一扇門。','神祕漂流瓶':'瓶子裡的紙條，畫著一片很藍的海。','會唱歌的橡實':'放在耳邊，會聽到很小很小的歌聲。'};
 function openTreasure(back){const all=Object.keys(TREASURE).sort((x,y)=>(S.souv[y]?1:0)-(S.souv[x]?1:0)),got=all.filter(n=>S.souv[n]);
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · TREASURES</div><h2>${catNm()}的旅行寶物集</h2><p class="sub">找到的寶物 <b>${got.length} / ${all.length}</b></p></div>
   <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${trIc(n,48)}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
@@ -11474,7 +11494,7 @@ function tvClue(a){const k=a.k;
   const miss=Object.keys(POSTCARDS).filter(id=>POSTCARDS[id].r===k&&!S.cards[id]&&POSTCARDS[id].cond&&id!==a.card);
   if(!miss.length||Math.random()<.45)return '';const c=POSTCARDS[pick(miss)].cond;
   return c==='rain'?'「聽說下雨天，這裡會變得不一樣。下次下雨再來。」':c==='night'?(k==='lane'?'「小徑盡頭有一盞路燈，白天不會亮。晚上再去看看好了。」':'「晚上的這裡，不知道是什麼樣子。月光便當應該很適合。」')
-    :c==='bond'?'「這裡有個地方，我想等我們更熟一點再告訴你。」':c.startsWith('fr_')?`「${FRIENDS[c.slice(3)].n}說，等我們更熟一點，要帶我去一個祕密的地方。」`:''}
+    :c==='bond'?'「這裡有個地方，我想等我們更熟一點再告訴你。」':''} /* 朋友的小祕密改由 FREV[k][h].clue 給（v0.78.6） */
 const SEASON=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=5?'春':m>=6&&m<=8?'夏':m>=9&&m<=11?'秋':'冬'};
 const pmTxt=w=>`${SEASON()}・${w&&w.rain?'雨天':w&&w.night?'夜晚':'晴天'}`;
 
