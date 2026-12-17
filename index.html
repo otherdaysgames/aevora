@@ -2871,7 +2871,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.10'};
+const BUILD={devAllowed:true,ver:'v0.77.11'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4351,7 +4351,7 @@ function gLv(){if(S.gLv==null)gInit();return S.gLv||1}
 const gPotN=()=>Object.keys(S.found||{}).filter(k=>S.found[k]).length+Object.keys(S.famFound||{}).filter(k=>!(S.found||{})[k]).length;
 const gHarvN=()=>(S.acts&&S.acts.harvest)||0;
 function gReady(){return gLv()===1&&gHarvN()>=GLV.need.harvest&&gPotN()>=GLV.need.potions}
-const gRouteIc=(i,sz)=>`<i class="glvic" style="width:${sz}px;height:${sz}px;background-image:url(${NA}glv_route_v1.webp);background-position:${(i-1)*25}% 0"></i>`;
+const gRouteIc=(i,sz)=>`<i class="glvic" style="width:${sz}px;height:${sz}px;background-image:url(${NA}glv_route_v2.webp);background-position:${(i-1)*25}% 0"></i>`;
 function gLvHTML(){const L=gLv(),d=GLV.lv[L],cn=catNm();
   const pr=L===1?`<small class="glvp">${gHarvN()>=GLV.need.harvest&&gPotN()>=GLV.need.potions?`${cn}好像在花園角落發現了什麼……`:`${cn}最近常盯著石牆角落那叢雜草。<br>收成 ${Math.min(gHarvN(),GLV.need.harvest)}/${GLV.need.harvest}・做過的魔藥 ${Math.min(gPotN(),GLV.need.potions)}/${GLV.need.potions} 種`}</small>`:'';
   return `<div class="glvc">${gRouteIc(L,52)}<div><b>花園 Lv${L}・${d.n}</b><small>${S.plots.length} 格花圃</small>${pr}</div><button class="btn ghost sm" id="glvr">升級路線 ›</button></div>`}
@@ -4387,7 +4387,10 @@ function gStory(){const cn=catNm(),T=NA;
     {bg:T+'garden_unlock_reveal2_v1.webp',pic:T+'garden_unlock_reveal2_v1.webp',sfx:'soft'},
     {fade:'clear',t:1000},
     {narr:'小徑的盡頭，是一圈古老的環形花圃。'},
-    {narr:'石縫間，還留著幾顆尚未發芽的種子。'},
+    {fade:'white',t:700},
+    {bg:T+'garden_unlock_seeds_v1.webp',pic:T+'garden_unlock_seeds_v1.webp',parts:'motes',sfx:'soft'},
+    {fade:'clear',t:1000},
+    {narr:'石縫間，還留著幾顆尚未發芽的種子，<br>被人細心地包在一塊舊布裡。'},
     {badge:{h:'在石縫裡找到',t:'舊日的種子',s:gift.map(k=>PL(k).n).join('・')}},
     {fade:'white',t:1100},
     {bg:T+'garden_lv2_bg_v1.webp',pic:T+'garden_lv2_bg_v1.webp',parts:'motes',sfx:'glass',fx:()=>{const w=$('gweeds');if(w)w.remove()}},
