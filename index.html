@@ -2871,7 +2871,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.7'};
+const BUILD={devAllowed:true,ver:'v0.77.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4363,7 +4363,7 @@ function openGRoute(){const L=gLv();
   <p class="sub" style="margin-top:10px">花園的等級和造型是分開的：升級不會換掉你喜歡的花圃造型，之後也可以自由挑選。</p>`);
   $('grback').onclick=openGarden}
 /* 升級劇情《被遺忘的花園》：第一幕 發現／第二幕 點雜草清理／第三幕 甦醒。美術先用暫代圖（使用者的概念圖裁切＋Lv2 背景合成），之後換正式圖 */
-const GWEEDS=[[50,62,58,'b'],[66,40,46,'a'],[33,50,50,'c'],[60,18,40,'b'],[44,30,44,'a'],[74,60,40,'c']];  /* [x%,y%,寬%,草] 蓋住拱門和舊石板 */
+const GWEEDS=[[72,50,40,'b'],[82,66,36,'a'],[64,70,32,'c'],[76,30,34,'b'],[19,56,36,'a'],[14,76,32,'c']];  /* [x%,y%,寬%,草] 蓋住拱門和舊石板 */
 function gWeeds(on,go){const p=$('cspic');if(!p)return;let w=$('gweeds');
   if(!w){w=document.createElement('div');w.id='gweeds';w.innerHTML=GWEEDS.map(([x,y,sz,k],i)=>`<img class="gwd" data-i="${i}" src="${NA}cat1_grass_${k}_v1.webp" alt="" style="left:${x}%;top:${y}%;width:${sz}%;--r:${(i%2?-1:1)*(4+i*2)}deg">`).join('')+'<p class="gwtip">輕點雜草，把它們撥開</p>';p.appendChild(w)}
   if(!on)return;w.classList.add('act');let left=GWEEDS.length;
@@ -4373,7 +4373,7 @@ function gStory(){const cn=catNm(),T=NA;
   const pool=Object.keys(PLANTS);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   const gift=pool.slice(0,GLV.gift[1]);S.gGift=gift;save();
   CS.play([
-    {bg:T+'garden_story_path_tmp.webp',pic:T+'garden_story_path_tmp.webp',sfx:'breeze'},
+    {bg:T+'garden_unlock_overgrown_v1.webp',pic:T+'garden_unlock_overgrown_v1.webp',sfx:'breeze'},
     {fade:'clear',t:1200},{fx:()=>gWeeds(0),wait:300},
     {narr:`${cn}在花園的角落停下腳步，<br>伸出小爪子，撥了撥覆蓋在石牆上的藤蔓。`},
     {say:cn,t:'「喵？」'},
