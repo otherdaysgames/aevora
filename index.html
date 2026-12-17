@@ -717,6 +717,8 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 #dnface .dfx{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:#fbf6ecd0;color:#5a4636;font-size:16px}
 #dnface .dfh{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fbf6ec;font-size:13px;text-shadow:0 1px 3px #0009;transition:opacity .5s;pointer-events:none}#dnface .dfh.gone{opacity:0}
 /* v0.72.0 Donut 2.0：Donut 的話用小泡泡貼在牠身邊；主畫面對話框平常只放小屋旁白 */
+#dnumb{position:absolute;z-index:3;cursor:pointer;-webkit-user-select:none;user-select:none}#dnumb img{position:absolute;pointer-events:none}
+#dnumb .uu{width:100%;left:0;top:0;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #0003)}#dnumb .uc{width:56%;left:34%;bottom:2%;transition:transform .35s ease-out}#dnumb.upk .uc{transform:translate(8%,-10%)}#dnumb .ua{width:100%;left:0;bottom:0}
 #dnbub{position:absolute;z-index:6;display:none;width:max-content;max-width:min(300px,92%);background:#fffaf0;border:1px solid #d9b778;border-radius:14px;padding:6px 12px;font-size:14.5px;line-height:1.45;color:#3f2e22;box-shadow:0 4px 12px #3f2e2230;text-align:center}
 #dnbub.on{display:block;animation:dnbubin .25s ease-out}#dnbub.out{opacity:0;transition:opacity .4s}
 #dnbub:after{content:'';position:absolute;left:var(--tx,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fffaf0}
@@ -2610,7 +2612,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.19'};
+const BUILD={devAllowed:true,ver:'v0.74.20'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -9855,7 +9857,7 @@ function dnAt(x,y,base,k,ms){const e=dnEl();e._x=x;e._y=y;e._base=base;e._near=1
 function dnCls(k,on){const e=$('dnx');if(e)e.classList.toggle(k,on)}
 const dnW=(ms,t)=>new Promise((res,rej)=>setTimeout(()=>t===DN.tok&&dnOk()?res():rej(0),ms));
 async function dnRun(fn){if(DN.busy||!dnOk())return;const t=++DN.tok;DN.busy=1;try{await fn(t)}catch(e){if(t===DN.tok)dnHome()}finally{if(t===DN.tok)DN.busy=0}}
-function dnHome(){DN.tok++;DN.busy=0;DN.at=null;DN.sleep=0;const e=$('dnx');if(e){e.style.display='none';e.className=''}dnHideHome(false)}
+function dnHome(){{const u=$('dnumb');if(u)u.remove()}DN.tok++;DN.busy=0;DN.at=null;DN.sleep=0;const e=$('dnx');if(e){e.style.display='none';e.className=''}dnHideHome(false)}
 function dnFromHome(k){const b=dnHomeBox();if(!b)throw 0;dnAt(b[0],b[1],b[2],k||(S.catSill?'sit':'curl'),0);dnHideHome(true);DN.at=DN.at||'home';$('dnx').className=''}
 async function dnMove(t,x,y,base,ms,gait){const e=dnEl();dnBubHide();dnCls('g-'+gait,true);e._x=x;e._y=y;e._base=base;dnPose(e._k,ms);await dnW(ms,t);dnCls('g-'+gait,false)}
 async function dnBlink(t,n){const e=dnEl();if(DNFR.blink){for(const f of DNFR.blink){e.querySelector('img').src=ART.cat[f]||f;await dnW(260,t)}dnPose('sit');return}
@@ -9963,7 +9965,7 @@ function dnZone(o,z){const C=DCLOSE[z],lv=catLv(),A=o.querySelector('.dff.a'),B=
 function sayFull(who,t,h){window.__sayFull=1;try{say(who,t,h)}finally{window.__sayFull=0}}
 function dnBlocked(){try{return $('sheet').classList.contains('on')||$('sys').classList.contains('on')||$('cs')?.classList.contains('on')||(typeof CS!=='undefined'&&CS.live)||$('intro')?.classList.contains('on')||!!$('dnface')||!!S.run||!!document.querySelector('.celeb,.bigcard')}catch(e){return true}}
 function dnBubOk(){try{return USE_ART&&S&&!S.intro&&catState()==='home'&&!!$('catpic')&&!$('sheet').classList.contains('on')&&!(typeof CS!=='undefined'&&CS.live)&&!$('cs')?.classList.contains('on')&&!$('dnface')}catch(e){return false}}
-function dnBubPos(){const {a,r}=dnApp(),e=$('dnx');if(DN.at&&e&&e.style.display==='block'){const b=e.getBoundingClientRect();return [b.left+b.width/2-r.left,b.top-r.top+a.scrollTop+b.height*.08]}
+function dnBubPos(){const {a,r}=dnApp(),e=$('dnx');if(DN.at==='U'&&$('dnumb')){const b=$('dnumb').getBoundingClientRect();return [b.left+b.width*.45-r.left,b.top-r.top+a.scrollTop+b.height*.3]}if(DN.at&&e&&e.style.display==='block'){const b=e.getBoundingClientRect();return [b.left+b.width/2-r.left,b.top-r.top+a.scrollTop+b.height*.08]}
   const c=$('catpic');if(!c)return null;const b=c.getBoundingClientRect();if(!b.width)return null;return [b.left+b.width/2-r.left,b.top-r.top+a.scrollTop+b.height*.08]}
 function dnBubHide(){const e=$('dnbub');if(e&&e.classList.contains('on')){e.classList.add('out');clearTimeout(dnSay.t);dnSay.t=setTimeout(()=>{e.className=''},400)}}
 /* 同一句短話 8 分鐘內不重複（長的提示句不算，免得玩家找不到提示） */
@@ -9996,7 +9998,7 @@ function dnSlot(){if(S.rain)return 'rain';const t=S.t||0;if(dnLate()||t>=840)ret
 const dnN=()=>catNm();
 const dnZz=ms=>{DN.zz=Date.now()+ms};   /* 睡著的這段時間，不為了播隨機動作把牠叫醒 */
 const DNLIFE={dawn:{window:3,stretch:3,yawn:2},morn:{desk:3,window:2,sun:2,stretch:1,purr:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1},
-  eve:{wait:3,window:2,yawn:1},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1}};
+  eve:{wait:3,window:2,yawn:1},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
 const DNACT={
   window:{n:()=>pick([`${dnN()}坐在窗邊，盯著外面的什麼東西看。`,`${dnN()}望著窗外，好像在想事情。`]),run:()=>catFace('sit_look',7000)},
   stretch:{n:()=>`${dnN()}伸了一個長長的懶腰。`,run:()=>dnRun(async t=>{dnFromHome('sit');await dnW(300,t);dnPose('bow',200);await dnW(1800,t);dnPose('sit',200);await dnW(600,t);dnHome()})},
@@ -10011,6 +10013,7 @@ const DNACT={
   doze:{n:()=>`${dnN()}縮成一團，打起瞌睡。`,run:()=>{catFace(pick(['sleep','curl']),30000);dnZz(30000)}},
   rain:{n:()=>`${dnN()}安靜地看著雨，慢慢睡著了。`,run:()=>{catFace('sit_look',7000);dnZz(32000);setTimeout(()=>{if(dnFree()&&!DN.at)catFace('curl',25000)},7200)}},
   near:{lv:7,n:()=>`下雨天，${dnN()}窩到你身邊睡了。`,run:()=>{dnNapE();dnZz(60000)}},
+  umb:{n:()=>'',run:()=>dnUmb()},
   purr:{lv:5,n:()=>'',run:()=>{dnPurr();catFace('lie_smile',5000)}}};   /* 呼嚕不需要旁白 */
 /* 偶爾才說一句；越親密說得越少 */
 function dnLine(sl){const lv=catLv(),L=[];
@@ -10026,9 +10029,28 @@ function dnLife(){const sl=dnSlot(),lv=catLv(),now=Date.now();
 /* 看旅行紀念冊時，偶爾湊過來一起看（Lv5+，用探頭的美術） */
 function dnAlbum(){if(!dnOk()||catLv()<5||!ART.cat.peek_1)return;clearTimeout(dnAlbum.t);
   dnAlbum.t=setTimeout(()=>{const sh=$('sheet');if(!dnSheet()||$('dnpk')||!/紀念冊/.test(sh.textContent))return;if(Math.random()>(catLv()>=8?.4:.25))return;dnPeek(sh,{cls:'inbook',ms:8000})},4000+Math.random()*4000)}
+/* ===== v0.74.20 雨天限定｜雨傘下的秘密基地（使用者 2026-12-17，取材自真實 Donut）=====
+   下雨天隨機：Donut 自己跑到地板上的雨傘底下，有時趴著看你、有時縮成一團睡覺。點雨傘 → 探頭看一下（偶爾說一句）。
+   不需要家具、任務或獎勵。第一次發現時記一筆紀念文字（S.firsts.umbrella）。
+   美術到了：把 UMBART 設成 true，並放 assets/cat_umbrella_rest / _peek / _sleep.webp（含雨傘、透明背景）。現在先用雨傘圖＋既有 Donut 姿勢代替。 */
+var UMBART=false,UMBPOS=[122,278];
+const UMBL=['這裡是我的。','……你也想進來？','雨聲在這裡聽起來不一樣。','不可以收起來喔。','喵。'];
+function dnUmbDraw(st){let e=$('dnumb');const c=dnSvg(UMBPOS[0],UMBPOS[1]);if(!c)return;
+  if(!e){e=document.createElement('div');e.id='dnumb';e.innerHTML=UMBART?'<img class="ua" alt="">':'<img class="uc" alt=""><img class="uu" src="assets/gear_umbrella.webp" alt="">';$('app').appendChild(e);e.onclick=ev=>{ev.stopPropagation();dnUmbTap()}}
+  const w=80*c[2];e.style.width=w+'px';e.style.height=w+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-w)+'px';e.dataset.st=st;
+  if(UMBART)e.querySelector('.ua').src='assets/cat_umbrella_'+st+'.webp';
+  else{const k=st==='sleep'?'curl':st==='peek'?'sit_look':'loaf';e.querySelector('.uc').src=ART.cat[k];e.classList.toggle('upk',st==='peek')}}
+function dnUmb(){if(!S.rain||DN.at||DN.busy||!dnOk())return;DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
+  dnHideHome(true);dnUmbDraw(DN.umbSt);if(DN.umbSt==='sleep')dnZz(DN.umbEnd-Date.now());
+  if(fst('umbrella'))setTimeout(()=>{if(DN.at==='U'&&dnBubOk())sayFull('','<b>〈雨傘下的秘密基地〉</b><br>她不討厭下雨。她只是喜歡在雨聲裡，擁有一個小小的世界。')},1600)}
+function dnUmbEnd(){const e=$('dnumb');if(e)e.remove();if(DN.at==='U'){DN.at=null;dnHideHome(false)}}
+function dnUmbTap(){if(DN.at!=='U')return;DN.idle=Date.now();if(DN.peekT)return;dnUmbDraw('peek');
+  if(Math.random()<.35){const l=pick(UMBL);if(dnSay(l)&&l==='喵。')try{AUD.cat('CAT_HMM')}catch(e){}}else if(Math.random()<.4)dnPurr();
+  DN.peekT=setTimeout(()=>{DN.peekT=0;if(DN.at==='U')dnUmbDraw(DN.umbSt)},2200)}
 function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(g)g.remove();return}if(document.hidden)return;
   const sh=dnSheet();if(!sh&&++DN.hm>=15){DN.hm=0;dhAdd('home')}if(sh||DN.busy)return;
   const now=Date.now(),idle=(now-DN.idle)/1000,lv=catLv(),cd=k=>(DN.cd[k]||0)<now,set=(k,s)=>DN.cd[k]=now+s*1000,hb=dhLv('home');
+  if(DN.at==='U'){if(!S.rain||now>DN.umbEnd)dnUmbEnd();return}
   if(DN.at==='E'){if(DN.rest&&now>DN.rest)dnRun(async t=>{if(DN.sleep){dnCls('breath',false);DN.sleep=0;dnPose('sit');await dnW(500,t);dnPose('bow',200);await dnW(1400,t)}await dnBack(t)});return}
   if(DN.at)return;
   if(S.dgPend&&idle>5&&cd('gift')){set('gift',60);return dnGiftRun()}
@@ -10046,9 +10068,9 @@ document.addEventListener('keydown',()=>{DN.idle=Date.now()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){DN.hid=Date.now();return}const g=DN.hid?(Date.now()-DN.hid)/36e5:0;DN.idle=Date.now();if(g>=.33)setTimeout(()=>{try{dnGreet(g)}catch(e){}},1600)});
 /* render() 重畫小屋時：Donut 不在原位就把原位藏起來；離開小屋就收回 */
 /* v0.70.5 使用者：Donut 在畫面前方時點窩／叫牠，文字說動了但牠沒動 → 先真的走回去，再說話 */
-function dnRecall(cb){if(!window.DN||!DN.at||!dnOk()){cb();return}DN.tok++;dnCls('breath',false);DN.sleep=0;const t=++DN.tok;DN.busy=1;
+function dnRecall(cb){if(!window.DN||!DN.at||!dnOk()){cb();return}if(DN.at==='U'){dnUmbEnd();cb();return}DN.tok++;dnCls('breath',false);DN.sleep=0;const t=++DN.tok;DN.busy=1;
   dnBack(t).catch(()=>{}).finally(()=>{DN.busy=0;if(DN.at)dnHome();cb()})}
-function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if(st&&!st.textContent.trim()&&dnBubOk())dnAmb('')}catch(e){}if(!dnOk()){if(DN.at)dnHome();}else if(DN.at){dnHideHome(true);if(DN.at==='E'&&!DN.busy){const b=dnEBox(),e=$('dnx');if(e){e._x=b[0];e._y=b[1];e._base=b[2];dnPose(e._k)}}}dnGiftSync();
+function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if(st&&!st.textContent.trim()&&dnBubOk())dnAmb('')}catch(e){}if(!dnOk()){if(DN.at)dnHome();}else if(DN.at){dnHideHome(true);if(DN.at==='U')dnUmbDraw(DN.peekT?'peek':DN.umbSt);if(DN.at==='E'&&!DN.busy){const b=dnEBox(),e=$('dnx');if(e){e._x=b[0];e._y=b[1];e._base=b[2];dnPose(e._k)}}}dnGiftSync();
   const c=$('catpic'),g=c&&c.closest('.catimg');if(g&&!g._dn){g._dn=1;dnBindPet(g,false)}}
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
