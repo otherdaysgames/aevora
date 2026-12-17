@@ -837,7 +837,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .act.fglow{border-color:#d9b778;box-shadow:0 0 0 2px #e8cf8f66,0 0 14px #f0d79a88;animation:fglow 2.6s ease-in-out infinite}@keyframes fglow{50%{box-shadow:0 0 0 2px #e8cf8f99,0 0 20px #f3dea8cc}}.act .fnot{font-size:10px;color:#b0862f;line-height:1}
 .priest{background:linear-gradient(#f4eefb,#efe7f7);border:1px solid #cdbde3;border-radius:12px;padding:9px 12px;margin:6px 0 10px;font-size:14px;color:#4a3c5e}.priest b{display:block;color:#6d5596;font-size:13px}.priest small{display:block;font-size:11px;color:#8b7ca3;margin-top:2px}
 #hrow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 12px 6px;min-width:0}#hrow>*{margin:0!important;min-width:0}#hrow #ptrib{flex:none;font-size:12px;padding:4px 10px}
-.gopen{animation:gfade 1.4s ease-in forwards}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
+.gopen{animation:gfade 1.4s ease-in forwards}
+/* v0.82.0 回憶寶箱：有禮物＝縫隙柔和金光＋慢慢閃的小星星；開箱＝暖光、禮物浮出 */
+.chglow{animation:chpulse 3.2s ease-in-out infinite}@keyframes chpulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.chstar{animation:chtw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes chtw{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}
+.chup{animation:chup 1.2s cubic-bezier(.2,.9,.3,1.1) both}@keyframes chup{0%{transform:translateY(24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+.chbob{animation:chbob 2.8s ease-in-out infinite}@keyframes chbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.chlid{animation:chlid .55s ease-out both;transform-box:fill-box;transform-origin:50% 100%}@keyframes chlid{0%{transform:scale(1)}40%{transform:scale(1.05,.95)}100%{transform:scale(1)}}
+.chbeam{animation:chbeam 1.2s ease-out both}@keyframes chbeam{from{opacity:0}to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.chglow,.chstar,.chup,.chbob,.chlid,.chbeam{animation:none}}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
 #fatebox{min-width:0;flex:0 1 auto}.fateln .flic{width:15px;height:22px;object-fit:cover;border-radius:2px;flex:none;box-shadow:0 1px 2px #0003}.fateln{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;border:1px solid #e2cf9f;background:#fbf4e2;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;color:#5a4632}.fateln b{color:#8a5f1f;flex:none}.fateln span{color:#6b5a42;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}.fateln em{flex:none;font-style:normal;font-size:11px;color:#6f8c53;border:1px solid #b9cba0;border-radius:999px;padding:0 7px}.fateln em.used{color:#9a8a74;border-color:#d3c6ae}.fateln.none em{color:#b0862f;border-color:#e2c983}
 .fatemorn{text-align:center}#catpic.ccome{transform-box:fill-box;transform-origin:50% 100%;animation:ccome 1.2s ease-out}#catpic.crun{transform-box:fill-box;transform-origin:50% 100%;animation:crun .9s ease-out}@keyframes ccome{0%{transform:translateY(-6px) scale(.86);opacity:.6}50%{transform:translateY(-3px) scale(.94)}100%{transform:none;opacity:1}}@keyframes crun{0%{transform:scale(.8);opacity:.5}30%{transform:translateY(-10px) scale(.92)}55%{transform:translateY(0) scale(.97)}75%{transform:translateY(-5px) scale(1)}100%{transform:none;opacity:1}}.enctag{text-align:center;color:#b0862f;letter-spacing:.2em;font-size:12px;margin:0 0 2px}.encfoot{text-align:center;font-style:italic;margin-top:10px}.fatemorn .row{justify-content:center}
 .act.new{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77833}
@@ -3122,7 +3130,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.25'};
+const BUILD={devAllowed:true,ver:'v0.82.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3580,7 +3588,7 @@ function sceneSVG(){
   const cat=S.catSill
     ?`<g class="hot" data-h="cat"><ellipse cx="88" cy="112" rx="26" ry="6" fill="#0003"/><path d="M66 110 q0 -22 22 -22 q22 0 22 22z" fill="#f7f1e8"/><path d="M72 92 l4 -12 l7 9z M94 89 l7 -9 l4 12z" fill="#f7f1e8"/><circle cx="82" cy="97" r="2" fill="#302A48"/><circle cx="94" cy="97" r="2" fill="#302A48"/><path d="M108 108 q16 -2 10 -16" stroke="#f7f1e8" stroke-width="5" fill="none" stroke-linecap="round"/><rect class="hl" x="60" y="76" width="66" height="40" rx="8" fill="#fff"/></g>`
     :`<g class="hot" data-h="cat"><ellipse cx="300" cy="250" rx="24" ry="5" fill="#0003"/><path d="M280 250 q0 -14 20 -14 q20 0 20 14z" fill="#f7f1e8"/><path d="M284 240 l3 -9 l6 6z M310 237 l6 -6 l3 9z" fill="#f7f1e8"/><path d="M292 243 q3 2 6 0 M304 243 q3 2 6 0" stroke="#302A48" stroke-width="1.5" fill="none"/><rect class="hl" x="274" y="226" width="54" height="30" rx="8" fill="#fff"/></g>`;
-  const parcel=S.parcel?(USE_ART?`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="15" ry="2.6" fill="#0003"/><image class="gbox" href="assets/gift_closed.webp" x="317" y="217.5" width="28" height="29.9"/>${spark(345,220,1)}<rect class="hl" x="314" y="214" width="34" height="36" rx="4" fill="#fff"/></g>`:`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="16" ry="2.6" fill="#0003"/><rect x="319" y="228" width="24" height="18" rx="2.5" fill="#d9b48a"/><rect x="319" y="228" width="24" height="5" rx="2" fill="#e8c9a0"/><rect x="319" y="240" width="24" height="6" rx="2" fill="#c39a6e" opacity=".55"/><path d="M331 228 v18 M319 236.5 h24" stroke="#f3e6cf" stroke-width="2.2"/><path d="M331 228 c-5 -6 -9 -2 -5 1 M331 228 c5 -6 9 -2 5 1" stroke="#e9a3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="331" cy="228" r="1.6" fill="#e9a3a8"/>${spark(344,224,1)}<rect class="hl" x="314" y="220" width="34" height="30" rx="4" fill="#fff"/></g>`):'';
+  const parcel=(gq(),0)?(USE_ART?`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="15" ry="2.6" fill="#0003"/><image class="gbox" href="assets/gift_closed.webp" x="317" y="217.5" width="28" height="29.9"/>${spark(345,220,1)}<rect class="hl" x="314" y="214" width="34" height="36" rx="4" fill="#fff"/></g>`:`<g class="hot" data-h="parcel"><ellipse cx="331" cy="247" rx="16" ry="2.6" fill="#0003"/><rect x="319" y="228" width="24" height="18" rx="2.5" fill="#d9b48a"/><rect x="319" y="228" width="24" height="5" rx="2" fill="#e8c9a0"/><rect x="319" y="240" width="24" height="6" rx="2" fill="#c39a6e" opacity=".55"/><path d="M331 228 v18 M319 236.5 h24" stroke="#f3e6cf" stroke-width="2.2"/><path d="M331 228 c-5 -6 -9 -2 -5 1 M331 228 c5 -6 9 -2 5 1" stroke="#e9a3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="331" cy="228" r="1.6" fill="#e9a3a8"/>${spark(344,224,1)}<rect class="hl" x="314" y="220" width="34" height="30" rx="4" fill="#fff"/></g>`):'';
   if(USE_ART){
     const bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day;
     const catA=S.catSill
@@ -3679,7 +3687,7 @@ function furnSVG(night){
   if(F.glasswin&&!A2('glasswin'))o+=T(30,`<circle cx="62" cy="56" r="7" fill="#f3a6c8" opacity=".55"/><circle cx="114" cy="56" r="7" fill="#ADDDE5" opacity=".6"/><circle cx="88" cy="40" r="6" fill="#D9B778" opacity=".6"/><circle cx="64" cy="90" r="5" fill="#b7d98b" opacity=".5"/><circle cx="112" cy="90" r="5" fill="#b9aed9" opacity=".6"/>`);
   if(F.curtain&&!A2('curtain'))o+=T(22,`<path d="M34 26 q10 40 0 86 h14 q-8 -40 2 -86z M142 26 q-10 40 0 86 h-14 q8 -40 -2 -86z" fill="#B9AED9" opacity=".85"/><path d="M30 24 H146" stroke="#D9B778" stroke-width="3"/>`);
   o+=MV('rug',a2Slot('rug',night)+cap(()=>{if(F.rug&&!A2('rug'))o+=`<ellipse cx="190" cy="252" rx="70" ry="14" fill="#5a4c8a"/><ellipse cx="190" cy="252" rx="58" ry="10" fill="none" stroke="#D9B778" stroke-dasharray="3 5"/><path d="M190 246 l2 4 l4 1 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -1z" fill="#ffe9a8" class="spark"/>`;}));
-  const fl=[['sidetable',(x=>x&&!window.HEDIT?`<g class="hot" data-h="sidetable">${x}</g>`:x)(a2Slot('sidetable',night)+(USE_ART&&F.table_leaf?fImg('roundtable'):''))],['chest',cap(()=>{if(F.memorial&&USE_ART)o+=fImg('chest');else if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;})],['cushion',a2Slot('cushion',night)+cap(()=>{if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;})],['stool',cap(()=>{if(F.stool&&USE_ART)o+=`<g class="hot" data-h="stool">${fImg('stool')}</g>`;else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;})]];
+  const fl=[['sidetable',(x=>x&&!window.HEDIT?`<g class="hot" data-h="sidetable">${x}</g>`:x)(a2Slot('sidetable',night)+(USE_ART&&F.table_leaf?fImg('roundtable'):''))],['chest',USE_ART?chestSVG():cap(()=>{if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;})],['cushion',a2Slot('cushion',night)+cap(()=>{if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;})],['stool',cap(()=>{if(F.stool&&USE_ART)o+=`<g class="hot" data-h="stool">${fImg('stool')}</g>`;else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;})]];
   fl.sort((a,b)=>hBy(a[0])-hBy(b[0])).forEach(([sl,str])=>{o+=MV(sl,sl==='cushion'&&str&&!window.HEDIT?`<g class="hot" data-h="bed">${str}</g>`:str);if(sl==='sidetable'&&vaseOnSt)o+=MV('vase',a2Slot('vase',night))});
   if(S.pets&&S.pets.tribeast)o+=USE_ART?`<g class="bob"><ellipse cx="114" cy="254" rx="16" ry="3" fill="#0003"/><image href="assets/kaku_beast.webp" x="94" y="208" width="40" height="44"/></g>`:`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
   o+=MV('desk',a2Slot('desk',night))+(vaseLow?MV('vase',a2Slot('vase',night)):'')+MV('tlamp',a2Slot('tlamp',night)+cap(()=>{if(F.tlamp_vine&&USE_ART)o+=`<radialGradient id="lgw"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${FPOS.lamp[0]+FPOS.lamp[2]/2}" cy="${FPOS.lamp[1]+FPOS.lamp[2]*.25}" r="${night?46:22}" fill="url(#lgw)" opacity="${night?1:.55}"/>${fImg('lamp')}`;}))+MV('candle',a2Slot('candle',night))+(()=>{const x=a2Slot('hlamp',night);return x?`<g data-sl="hlamp">${x}</g>`:''})();
@@ -3698,7 +3706,7 @@ function hLongBind(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(
   svg.addEventListener('click',e=>{if(svg._lpDone&&Date.now()-svg._lpDone<700){e.stopPropagation();e.preventDefault()}},true);
   svg.addEventListener('click',e=>{if(window.HEDIT||S.intro||e.defaultPrevented)return;if(e.target.closest('.hot'))return;const g=e.target.closest('[data-sl]');if(g)openSlotPick(g.dataset.sl)});
   svg.addEventListener('contextmenu',e=>e.preventDefault())}
-function openSlotPick(sl){const own=S.furn||{},cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
+function openSlotPick(sl){if(sl==='chest'&&!S.intro){hot('chest');return}const own=S.furn||{},cur=slotItem(sl),alts=Object.keys(FURN).filter(k=>FURN[k].slot===sl&&own[k]);
   const opts=alts.map(k=>`<button class="hopt ${cur===k?'on':''}" data-pk="${k}">${furnThumb(k,48)}<small>${FURN[k].n}</small></button>`).join('')+(alts.length?`<button class="hopt ${cur?'':'on'}" data-pk=""><span class="hoptic">${({floorpot:'🌱',shelf:'📚',wallpaper:'🧱',floor:'🪵'})[sl]||'📦'}</span><small>${NULLN[sl]||'收起'}</small></button>`:'');
   openSheet(`<div class="labhd"><h2>換${FSLOT[sl]||'家具'}</h2><button class="btn ghost sm" id="spx">關閉</button></div>${alts.length?`<div class="hopts" style="flex-wrap:wrap;justify-content:center">${opts}</div>`:`<p class="sub">還沒有這一類的家具。</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" id="spshop">去家具目錄看看</button>${sl==='shelf'?'<button class="btn ghost" id="spbk"><img class="uism" src="assets/ui_books.webp" alt=""> 書架上的書</button>':''}</div>`);
   $('spx').onclick=closeSheet;$('spshop').onclick=()=>openHome('shop');if($('spbk'))$('spbk').onclick=()=>openHome('books');if(sl==='shelf'){const r=$('spx').closest('.labhd');r.insertAdjacentHTML('afterend','<button class="btn sm" id="spsh" style="margin:4px 6px 8px 0"><img class="uism" src="assets/ui_showcase.webp" alt=""> 魔藥展示架</button><button class="btn ghost sm" id="spst" style="margin:4px 0 8px">📖 讀一則書架上的小故事</button>');$('spsh').onclick=()=>openShowcase(closeSheet);$('spst').onclick=()=>{window.__shelfStory=1;hot('shelf')}}
@@ -3843,6 +3851,8 @@ function hot(h){
   }else if(h==='shelf'){window.__shelfStory=0;
     const s=STORIES[S.read%STORIES.length];S.read++;
     openSheet(`<h2>${s[0]}</h2><p class="sub">書架上的異世界小故事</p><p>${s[1]}</p><button class="btn" onclick="window.__close()">放回書架</button>`);
+  }else if(h==='chest'){const q=gq();if(q.length&&!CHO.open){CHO.open=1;CHO.t=Date.now();chSfx('open');render();setTimeout(()=>chSfx('magic'),450)}else if(q.length)chestClaim();else openMemChest();
+  }else if(h==='chestgift'){chestClaim();
   }else if(h==='parcel'){
     const p=S.parcel;S.parcel=null;
     let rw;if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);rw={gold:p.v}}
@@ -5184,8 +5194,62 @@ function zoomLetter(src){if(!src)return;const w=src.offsetWidth,fs=getComputedSt
 function lgTap(el,e){const t=+el.dataset.t||0;if(!el.classList.contains('done')&&(Date.now()-t<2500||e.target.closest('.lenv'))){el.classList.add('done');return}el.classList.add('done');zoomLetter(el.querySelector('.bkletter'))}
 function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=1;if(play){AUD.story('DEMO_A',{pre:1800});CS.sfx&&setTimeout(()=>CS.sfx('page'),1700)}
   return `<div class="lgift ${play?'':'done'}" data-t="${play?Date.now():0}" onclick="lgTap(this,event)">${play?'<div class="lenv"><img src="assets/keep_letter.webp" alt=""></div>':''}<div class="bkletter paper">${html}</div></div>`}
-function parcelPop(rw){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
-  sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">包裹上沒有署名，只畫了一個小小的貓爪印。</p>`);setTimeout(()=>popItems(rwItems(rw),'神祕包裹'),1500)}
+/* ===== v0.82.0 Donut 的回憶寶箱（使用者 2026-12-17，thread「Plan Donut memory chest」）=====
+   小屋右後方的寶箱一直都在（開場劇情除外）。外觀跟著回憶變多：木箱 → 花紋寶箱（旅行寶物 15 件）→ 月亮鎖（生活第 30 天的紀念家具 memorial）。
+   收禮入口：S.gq＝還沒拆的禮物（每日神祕包裹；舊存檔的 S.parcel 會搬進來），換頁、睡覺、重新登入都不會消失，最多 6 份。
+   有禮物 → 縫隙柔和金光＋慢慢閃的小星星（不用驚嘆號）。第一下：開箱、禮物浮出來；第二下（點禮物或寶箱）：拆開（沿用 parcelPop 和原本的獎勵）。
+   多份就一份一份浮出來，拆完寶箱關上。沒有禮物時點寶箱＝打開回憶寶箱（旅行寶物集＋一起的回憶）。
+   Donut 自己送的葉子／羽毛／小花維持 v0.81.18 的「叼到你面前」，收下後記在回憶寶箱的「一起的回憶」。 */
+const CHART={1:null,2:null,3:'assets/furn_chest.webp',open:null};   /* 使用者之後的美術：furn_chest_wood / furn_chest_flower / furn_chest_open（沒有就先用月亮鎖那張） */
+[['wood',1],['flower',2],['open','open']].forEach(([f,k])=>{const im=new Image();im.onload=()=>{CHART[k]=im.src};im.src='assets/furn_chest_'+f+'.webp'});
+const CHSFX={open:'soft',magic:'glass'};   /* 預留：木箱開啟聲、輕柔魔法音效。之後有專用音檔就改這裡 */
+function chSfx(k){try{CS.sfx(CHSFX[k])}catch(_){}}
+const CHN={1:'木箱',2:'花紋寶箱',3:'月亮鎖的回憶寶箱'};
+const souvN=()=>Object.keys(TREASURE).filter(n=>S.souv&&S.souv[n]).length;
+function chestLv(){return (S.furn||{}).memorial?3:souvN()>=15?2:1}
+function gq(){S.gq=S.gq||[];if(S.parcel){S.gq.push({k:'parcel',p:S.parcel,d:S.day});S.parcel=null}return S.gq}
+const CHO={open:0,t:0};
+function chestSVG(){if(S.intro)return '';
+  const [x,y,w]=FPOS.chest,lv=chestLv(),q=gq(),op=!!(CHO.open&&q.length),fresh=Date.now()-CHO.t<1300,cx=x+w/2,src=(op&&CHART.open)||CHART[lv]||CHART[3],ed=window.HEDIT;
+  let c=`<ellipse cx="${cx}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/>`;
+  if(op)c+=`<radialGradient id="chbm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe3a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><ellipse class="${fresh?'chbeam':''}" cx="${cx}" cy="${y+w*.2}" rx="${w*.5}" ry="${w*.42}" fill="url(#chbm)"/>`;
+  c+=`<image class="${op&&fresh?'chlid':''}" href="${src}" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
+  if(op&&!CHART.open)c+=`<ellipse cx="${cx}" cy="${y+w*.43}" rx="${w*.36}" ry="${w*.05}" fill="#fff1bf" opacity=".75"/>`;
+  if(!op&&q.length)c+=`<radialGradient id="chgw"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd166" stop-opacity=".45"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient><g class="chglow"><ellipse cx="${cx}" cy="${y+w*.55}" rx="${w*.48}" ry="${w*.14}" fill="url(#chgw)"/><path d="M${x+w*.14} ${y+w*.55} H${x+w*.86}" stroke="#ffe38a" stroke-width="1.8" stroke-linecap="round"/></g>`
+    +`<circle class="chstar" cx="${cx+w*.3}" cy="${y+w*.1}" r="5" fill="#ffe9a8" opacity=".3"/><path class="chstar" d="M${cx+w*.3} ${y+w*.1-5} l1.4 3.6 l3.6 1.4 l-3.6 1.4 l-1.4 3.6 l-1.4 -3.6 l-3.6 -1.4 l3.6 -1.4z" fill="#ffe9a8" stroke="#fffbe8" stroke-width=".6"/>`;
+  let o=ed?c:`<g class="hot" data-h="chest">${c}<rect class="hl" x="${x+2}" y="${y+w*.12}" width="${w-4}" height="${w*.84}" rx="6" fill="#fff"/></g>`;
+  if(op&&!ed){const gw=26,gx=cx-gw/2,gy=y-gw*.55;
+    o+=`<g class="hot" data-h="chestgift"><g class="${fresh?'chup':''}"><g class="chbob"><ellipse cx="${cx}" cy="${gy+gw+5}" rx="10" ry="1.6" fill="#ffe9a8" opacity=".5"/><image href="assets/gift_closed.webp" x="${gx}" y="${gy}" width="${gw}" height="${gw*1.07}"/>${q.length>1?`<text x="${gx+gw+2}" y="${gy+8}" font-size="7" fill="#fff8dc" stroke="#8a6a3a" stroke-width=".3">×${q.length}</text>`:''}</g></g><rect class="hl" x="${gx-4}" y="${gy-4}" width="${gw+8}" height="${gw+10}" rx="5" fill="#fff"/></g>`}
+  return o}
+function chestClaim(){const q=gq(),g=q.shift();if(!g){CHO.open=0;render();return}
+  const p=g.p||{};let rw;
+  if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);rw={gold:p.v}}
+  else if(p.t==='seed'){S.seeds[p.v]=(S.seeds[p.v]||0)+2;rw={seeds:{[p.v]:2}}}
+  else{S.inv[p.v]=(S.inv[p.v]||0)+2;rw={inv:{[p.v]:2}}}
+  save();const ge=document.querySelector('[data-h=chestgift]');if(ge){ge.style.pointerEvents='none';ge.classList.add('gopen')}   /* 不拿掉 .hot：不然外層的點擊會當成點家具，又拆一份 */
+  setTimeout(()=>parcelPop(rw,g.note),USE_ART?350:0);
+  if(!q.length)CHO.open=0;setTimeout(()=>{CHO.t=Date.now();render()},q.length?1500:700)}
+/* 一起的回憶：資料分兩類（使用者）——Donut 送的小東西（S.dgifts）、冒險的紀念（劇情紀念物）。長老的鈴鐺留在 Truffle 的祕密寶盒，不放這裡 */
+const DGLINE={leaf:'放在你面前的一片葉子。牠假裝什麼事都沒發生。',feather:'一根軟軟的羽毛。牠說不是牠撿的。',flower:'一朵小花。花瓣上還沾著一點泥土。'};
+const KEEPSAKE={ribbon:{n:'纏著白色貓毛的舊緞帶',img:()=>gkImg('ribbon'),has:()=>!!(((S.catf||{}).clr||{})[10]),t:'在長老林地高高的樹枝上找到的。Donut 聞了很久：「……這是我的味道。」',at:'低語森林・貓咪篇第 10 關',sh:'長老的林地'}};
+function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE).length,dg=S.dgifts||{};
+  const gifts=Object.keys(DGIFT).filter(k=>dg[k]),ks=Object.keys(KEEPSAKE).filter(k=>KEEPSAKE[k].has());
+  const next=lv===1?`再收集 ${Math.max(1,15-n)} 件旅行寶物，寶箱會換上花紋。`:lv===2?'在這裡生活滿 30 天，寶箱會掛上月亮鎖。':'一起走過的日子，會慢慢把它裝滿。';
+  const cell=(img,nm,sub,at)=>`<button class="trc" ${at}><span><img src="${img}" width="48" height="48" alt="" style="object-fit:contain"></span><b>${nm}</b><small>${sub}</small></button>`;
+  const empty='<p class="sub" style="opacity:.65;margin:2px 0 8px">還空空的。</p>';
+  openSheet(`<div class="tvhead"><div class="dh">AEVORA · MEMORY CHEST</div><h2>${catNm()}的回憶寶箱</h2><p class="sub">${CHN[lv]}・${next}</p></div>
+  <div class="list"><button class="item" id="mctr" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>旅行寶物</b><small>${n} / ${N}・旅行帶回來的禮物和紀念品</small></div></button></div>
+  <h3 class="albh">一起的回憶</h3>
+  <p class="sub" style="margin:6px 0 4px"><b>${catNm()}送你的小東西</b></p>${gifts.length?`<div class="trg">${gifts.map(k=>cell(DGIFT[k].img,DGIFT[k].n,dg[k]>1?`×${dg[k]}`:'',`data-dg="${k}"`)).join('')}</div>`:empty}
+  <p class="sub" style="margin:10px 0 4px"><b>冒險的紀念</b></p>${ks.length?`<div class="trg">${ks.map(k=>cell(KEEPSAKE[k].img(),KEEPSAKE[k].n,KEEPSAKE[k].sh,`data-ks="${k}"`)).join('')}</div>`:empty}
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="mcx">${back?'返回':'闔上寶箱'}</button></div>`);
+  $('mctr').onclick=()=>openTreasure(()=>openMemChest(back));
+  $('mcx').onclick=()=>back?back():closeSheet();
+  const big=(img,nm,sub,line)=>`<div class="bigcard"><div class="bcimg"><img src="${img}" alt=""></div><b>${nm}</b>${sub?`<small>${sub}</small>`:''}</div><p class="sub" style="text-align:center">${line}</p>`;
+  $('panel').querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{const k=b.dataset.dg;sys(DGIFT[k].n,big(DGIFT[k].img,DGIFT[k].n,`${catNm()}送的・收到 ${dg[k]} 次`,DGLINE[k]||''))});
+  $('panel').querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>{const K=KEEPSAKE[b.dataset.ks];sys(K.n,big(K.img(),K.n,K.at,K.t))})}
+function parcelPop(rw,note){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
+  sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">${note||'包裹上沒有署名，只畫了一個小小的貓爪印。'}</p>`);setTimeout(()=>popItems(rwItems(rw),'神祕包裹'),1500)}
 function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
 const bookPg=k=>BOOKS[k].pg.filter(p=>!p.hide||(typeof p.hide==='function'?p.hide():S[p.hide]));
 function readBook(k,back,pg){if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};
@@ -5284,7 +5348,7 @@ function wake(early,bonus){
   if(decoOn('chime')&&S.rain&&S.cat&&S.cat.stats)catGrow('bond',1);
   if(decoOn('bread')&&Math.random()<.3){const k=randPlant();S.seeds[k]=(S.seeds[k]||0)+1}
   if(S.cat&&S.cat.care)S.cat.care.full=Math.max(CATCFG.fullMin,S.cat.care.full-CATCFG.fullDrop);
-  S.parcel=Math.random()<.3?pick([{t:'gold',v:15+rnd(20)},{t:'seed',v:pick(Object.keys(PLANTS))},{t:'plant',v:pick(Object.keys(PLANTS))}]):null;
+  {const np=Math.random()<.3?pick([{t:'gold',v:15+rnd(20)},{t:'seed',v:pick(Object.keys(PLANTS))},{t:'plant',v:pick(Object.keys(PLANTS))}]):null;const q=gq();if(np&&q.length<6)q.push({k:'parcel',p:np,d:S.day})}   /* v0.82.0 包裹放進回憶寶箱，沒拆的會一直留著 */
   let catGift=null;if(Math.random()<.3){catGift=randPlant();S.seeds[catGift]=(S.seeds[catGift]||0)+1}
   makeJournal();
   const life=checkLife();
@@ -5327,7 +5391,7 @@ function diaryData(grown,catGift,cs,life,bonus){
   const nw=(typeof TOWN==='object'&&S.townSeen)?Object.keys(TOWN).filter(k=>k!=='plaza'&&townOpen(k)&&!S.townSeen[k]):[];
   if(nw.length)d.sec.push({k:'town',ic:'🏘️',t:'小鎮新消息',p:[nw.length==1?`聽說小鎮的${TOWN[nw[0]].n}開張了，有空去看看吧。`:`小鎮有新的店開張了：${nw.map(k=>TOWN[k].n).join('、')}。有空去逛逛吧。`]});
   const mail=[];
-  if(S.parcel)mail.push('門口放著一個包裹，不知道是誰寄來的。');
+  if(gq().length)mail.push('小屋角落的寶箱，縫隙裡透出淡淡的金光。好像有誰放了禮物進去。');
   Object.entries(S.fr||{}).forEach(([k,r])=>{if((r.mail||[]).some(m=>!m.read&&S.day>=m.day)&&FRIENDS[k])mail.push(`信箱裡有一封${FRIENDS[k].n}寄來的信。`)});
   if(mail.length)d.sec.push({k:'mail',ic:'✉️',t:'遠方的來信',p:mail});
   const rare=S.journal&&S.journal.rare?RARE[S.journal.rare]:null;
@@ -5374,7 +5438,7 @@ function checkLife(){
     if(m.rw)giveReward(m.rw,'lifegift');
     if(m.furn){S.furn=S.furn||{};S.furn[m.furn]=true}
     if(m.recipe){const k=Object.keys(HINTS).find(k=>!S.found[k]&&!S.hints[k]);if(k)S.hints[k]=true;else giveReward({gems:2})}
-    out.push(`在這裡生活的第 ${m.d} 天。白貓拖來一份禮物：${m.n}${m.recipe?'（已記進魔法書）':m.furn?'（已放進小屋）':''}。`)}});
+    out.push(`在這裡生活的第 ${m.d} 天。白貓拖來一份禮物：${m.n}${m.recipe?'（已記進魔法書）':m.furn==='memorial'?'（小屋裡的回憶寶箱，掛上了月亮鎖）':m.furn?'（已放進小屋）':''}。`)}});
   return out;
 }
 
@@ -11148,9 +11212,9 @@ function openAlbum(){setTimeout(()=>{try{dnAlbum()}catch(e){}},0);
   ${regs.map(r=>{const ids=all.filter(id=>POSTCARDS[id].r===r);return `<h3 class="albh">${USE_ART&&REGIMG[r]?`<img class="ie" src="assets/${REGIMG[r]}.webp" alt="">`:TRAVEL[r].stamp} ${TRAVEL[r].n} <small>${ids.filter(id=>S.cards[id]).length}/${ids.length}</small></h3>
   <div class="albg">${ids.map(id=>S.cards[id]?`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`:`<div class="albc none"><div class="pcard"><div class="pcart"><span>？</span></div><div class="pctxt"><b>尚未發現的回憶</b><small>「${POSTCARDS[id].hint}」</small></div></div></div>`).join('')}</div>`}).join('')}
   ${spc.length?`<h3 class="albh">✦ 特別的回憶 <small>${spc.filter(id=>S.cards[id]).length}/${spc.length}</small></h3><div class="albg">${spc.map(id=>S.cards[id]?`<button class="albc" data-pc="${id}">${cardHTML(id)}</button>`:`<div class="albc none"><div class="pcard"><div class="pcart"><span>？</span></div><div class="pctxt"><b>尚未發現的回憶</b><small>「${POSTCARDS[id].hint}」</small></div></div></div>`).join('')}</div>`:''}
-  <div class="row"><button class="btn" id="trs">🧺 旅行寶物集</button><button class="btn ghost" id="tv">旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
+  <div class="row"><button class="btn" id="trs">🧺 回憶寶箱</button><button class="btn ghost" id="tv">旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
   $('panel').querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>openCard(b.dataset.pc));
-  $('tv').onclick=openTravel;$('trs').onclick=()=>openTreasure(openAlbum);
+  $('tv').onclick=openTravel;$('trs').onclick=()=>openMemChest(openAlbum);
 }
 /* ---- 白貓照顧 ---- */
 const fullTxt=f=>f>=80?'吃得飽飽的':f>=50?'剛剛好':'肚子有點空';
@@ -11345,7 +11409,7 @@ function dnGiftRun(){const k=S.dgPend;if(!k||!DGIFT[k])return;dnRun(async t=>{dn
   if(S.dgShow){dnPose('paw_up');await dnW(450,t);DN.giftN=-10;dnGiftSync();await dnW(500,t);dnPose('sit_look');await dnW(20000,t)}
   DN.giftE=0;dnGiftSync();await dnBack(t)}).finally(()=>{DN.giftE=0;const c=$('dncarry');if(c)c.remove();dnGiftSync()})}
 function dnGiftSync(){let g=$('dngift');const k=S.dgShow;if(!k||!DGIFT[k]||!dnOk()){if(g)g.remove();return}const c=dnGiftPt();if(!c)return;
-  if(!g){g=document.createElement('img');g.id='dngift';$('app').appendChild(g);g.onclick=()=>{const k=S.dgShow;if(!k)return;S.dgShow=null;S.dgifts=S.dgifts||{};S.dgifts[k]=(S.dgifts[k]||0)+1;save();g.classList.add('out');setTimeout(()=>g.remove(),400);toast(`收下了${catNm()}送的${DGIFT[k].n}`);
+  if(!g){g=document.createElement('img');g.id='dngift';$('app').appendChild(g);g.onclick=()=>{const k=S.dgShow;if(!k)return;S.dgShow=null;S.dgifts=S.dgifts||{};S.dgifts[k]=(S.dgifts[k]||0)+1;save();g.classList.add('out');setTimeout(()=>g.remove(),400);toast(`收下了${catNm()}送的${DGIFT[k].n}，放進回憶寶箱了`);
     if(DN.giftE&&$('dnx')&&$('dnx').style.display==='block'){DN.giftE=0;DN.tok++;DN.busy=0;dnRun(async t=>{dnPose('sit');await dnBlink(t);dnSay('……給你的。');await dnW(2200,t);await dnBack(t)})}}}
   const w=(DN.giftE?34:28)*c[2];g.src=DGIFT[k].img;Object.assign(g.style,{left:(c[0]-w/2)+'px',top:(c[1]-w*.8)+'px',width:w+'px'})}
 /* 撫摸：在 Donut 身上輕輕滑動。按住不動＝「把臉交給你」近距離摸臉頰 */
@@ -11746,7 +11810,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     <h3 style="margin:10px 0 4px">服裝</h3><div class="wgrid">${[['🎀','森林蝴蝶結','外觀'],['🔔','小鈴鐺項圈','外觀'],['🎩','小小禮帽','外觀']].map(w=>`<div class="wit"><span>${gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
     <p class="sub" style="margin-top:10px">取得方式：成長解鎖、朋友送的禮物，或用 ${pawIc()} 貓咪幣在貓咪商店買。<br>貓咪幣之後也能買：玩具、貓咪家具、送朋友的禮物、紀念冊封面。（你現在有 ${pawIc()} ${S.paw}）</p>`;
   if(catTab==='album')body=`<p class="sub">牠旅行帶回來的明信片和寶物，都收在這裡。</p><div class="list"><button class="item" id="alb" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_album.webp" width="40" height="40" alt="">':'📮'}</span><div class="t"><b>旅行紀念冊</b><small>明信片 ${Object.keys(S.cards).length} 張</small></div></button>
-    <button class="item" id="trs" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>旅行寶物集</b><small>寶物 ${Object.keys(TREASURE).filter(n=>S.souv[n]).length} / ${Object.keys(TREASURE).length}</small></div></button></div>`;
+    <button class="item" id="trs" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>回憶寶箱</b><small>旅行寶物 ${Object.keys(TREASURE).filter(n=>S.souv[n]).length} / ${Object.keys(TREASURE).length}・一起的回憶</small></div></button></div>`;
   openSheet(`<div class="chead"><button class="cclose" onclick="window.__close()" aria-label="關閉">✕</button><div class="catcard"><img src="${catImg(pose)}" alt=""><div><h2>${catNm()} <button class="btn ghost sm" id="cnre" style="vertical-align:middle;font-size:15px;padding:7px 14px;min-height:38px;margin-left:4px">✎ 改名</button></h2>
     <p class="sub">${catMood()}</p><p class="hearts">${heartTxt(hearts)} <small>親密度 Lv${bl}・${USE_ART?'<img src="assets/ui_paw.webp" alt="" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;display:inline-block">':'🐾'} ${S.paw}</small></p></div></div>
   <div class="ctabs">${Object.entries(T).map(([k,n])=>`<button class="${catTab===k?'on':''}" data-ct="${k}">${n}</button>`).join('')}</div></div><div class="cbody">${body}</div>
@@ -11767,7 +11831,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
   $('panel').querySelectorAll('[data-frbig]').forEach(b=>b.onclick=()=>{const k=b.dataset.frbig,F=FRIENDS[k],h=frH(k);sys(`${F.n}・${F.sp}`,`<div class="bigcard fr"><div class="bcimg">${USE_ART&&F.pic?`<img src="${F.pic}" alt="">`:`<span style="font-size:90px">${F.i}</span>`}</div><span class="hearts">${heartTxt(h)}</span><small>${FRLAD[h]}</small></div><p class="sub">個性：${F.p}<br>喜歡：${F.like}</p>`)});
   $('panel').querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.ml.split(':'),F=FRIENDS[k];sys(`${F.i} ${F.n}的信`,`${frPic(F)}<p class="frletter">${F.letters[+i]}</p>`)});
   const ps=$('cpst');if(ps)ps.onclick=e=>{const im=$('cpimg').getBoundingClientRect(),y=(e.clientY-im.top)/im.height;petReact(y<.4?'head':y<.68?'back':'belly')};
-  $('panel').querySelectorAll('[data-hatw]').forEach(b=>b.onclick=()=>{const k=b.dataset.hatw;S.catHat=S.catHat===k?null:k;save();render();openCat('wear')});const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const ltb=$('ltb');if(ltb)ltb.onclick=()=>openLetterBook();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openTreasure();$('cnre').onclick=()=>openCatName(!!S.catNamed);
+  $('panel').querySelectorAll('[data-hatw]').forEach(b=>b.onclick=()=>{const k=b.dataset.hatw;S.catHat=S.catHat===k?null:k;save();render();openCat('wear')});const tv=$('tv');if(tv)tv.onclick=()=>openTravel();const ltb=$('ltb');if(ltb)ltb.onclick=()=>openLetterBook();const al=$('alb');if(al)al.onclick=()=>openAlbum();const tr=$('trs');if(tr)tr.onclick=()=>openMemChest(()=>openCat('album'));$('cnre').onclick=()=>openCatName(!!S.catNamed);
   const dr=$('devres');if(dr)dr.onclick=()=>{devCatRes();toast('白貓資源已加入');openCat()};
   frTick();
 }
@@ -12051,7 +12115,7 @@ function openDev(tab){
   let body='';
   if(tab==='res')body=`<p class="sub">金幣 ${S.gold}・魔晶石 ${S.gems||0}・白貓奇遇券 ${S.encTix||0}・冒險力 ${aeInf()?'∞（無限）':S.energy}</p>
     <h3>金幣</h3><div class="row">${b('g+1e4','+1萬')}${b('g+1e5','+10萬')}${b('g+1e6','+100萬')}${b('g-1e4','−1萬')}${b('g0','歸零')}</div>
-    <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}${b('trs','旅行寶物 全部 +3')}</div>
+    <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}${b('trs','旅行寶物 全部 +3')}${b('gq','寶箱禮物 +3')}</div>
     <h3>技能（植物學 Lv${skLv('bot')}・魔藥學 Lv${skLv('alc')}）</h3><div class="row">${b('xb','植物學 +50 經驗')}${b('xa','魔藥學 +50 經驗')}${b('mutseed','變異種子 ×6')}${b('xr','技能和升級歸零')}</div>
     <h3>花園等級（Lv${gLv()}・收成 ${gHarvN()}・魔藥 ${gPotN()} 種）</h3><div class="row">${b('gst','重看花園升級劇情')}${b('g1','花園回到 Lv1（只留前 4 格）')}</div>
     <h3>冒險力</h3><div class="row">${b('inf',aeInf()?'無限：開（點一下關掉）':'無限：關（點一下打開）')}${b('efull','補滿')}${b('e0','歸零（測試用完）')}</div>
@@ -12095,6 +12159,7 @@ function devDo(a,btn){
     case 'qsave':{const o={};document.querySelectorAll('[data-qk]').forEach(x=>{const [a,b]=x.dataset.qk.split('.');const v=+x.value;if(b==null)o[a]=v;else if(a==='tiers'){o.tiers=o.tiers||QUAL.tiers.slice();o.tiers[+b]=v}else{o[a]=o[a]||{};o[a][b]=v}});
       for(const k in o){if(Array.isArray(o[k])||typeof o[k]!=='object')QUAL[k]=o[k];else Object.assign(QUAL[k],o[k])}localStorage.setItem('aevora-qual',JSON.stringify(o));msg('品質公式已套用');return re()}
     case 'qreset':localStorage.removeItem('aevora-qual');msg('已還原，重新整理後生效');setTimeout(()=>location.reload(),600);return;
+    case 'gq':{const q=gq();for(let i=0;i<3;i++)q.push({k:'parcel',p:pick([{t:'gold',v:15+rnd(20)},{t:'seed',v:pick(Object.keys(PLANTS))},{t:'plant',v:pick(Object.keys(PLANTS))}]),d:S.day});save();render();msg('寶箱裡放了 3 份禮物');return re()}
     case 'trs':Object.keys(TREASURE).forEach(n=>S.souv[n]=(S.souv[n]||0)+3);msg('每種旅行寶物 +3');return re();
     case 'gem':S.gems=(S.gems||0)+100;return re();
     case 'tix':S.encTix=(S.encTix||0)+999;return re();
