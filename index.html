@@ -1838,8 +1838,8 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skyst.cat4{background-size:cover;background-position:50% 50%;width:min(100%,calc(64vh*5/6))}
 .skyst.cat4[style*=cat4_pond] .c4water{display:none}
 .c4water{inset:0;background:linear-gradient(#bfe0e488,#8fc3c955 60%,#0000)}
-.c4intro{inset:0;z-index:950;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#e7f1ea,#cfe3dc);cursor:pointer;transition:opacity .7s;border-radius:inherit}
-.c4intro img{width:100%;display:block;box-shadow:0 2px 10px #0002}
+.c4intro{inset:0;z-index:950;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 0 6px;box-sizing:border-box;background:linear-gradient(#e7f1ea,#cfe3dc);cursor:pointer;transition:opacity .7s;border-radius:inherit}
+.c4intro img{width:100%;flex:1;min-height:0;object-fit:cover;object-position:45% 50%;display:block;box-shadow:0 2px 10px #0002}
 .c4intro p{margin:0 8%;color:#4a3b2c;font-size:15px;text-align:center;line-height:1.6}
 .c4intro small{color:#6b5a48;font-size:12px}
 .c4intro.out{opacity:0;pointer-events:none}
@@ -1863,7 +1863,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c4jump{width:20%;translate:-50% -50%;z-index:60;pointer-events:none;animation:c4jp 1.4s ease-out forwards}
 .c4jump svg,.c4jump img{width:100%;display:block}
 @keyframes c4jp{0%{transform:translate(0,10px) rotate(-30deg) scale(.6);opacity:0}15%{opacity:1}50%{transform:translate(14px,-70px) rotate(10deg) scale(1)}85%{opacity:1}100%{transform:translate(30px,10px) rotate(60deg) scale(.7);opacity:0}}
-.skyst.cat4 .skyme img{width:86px!important}
+.skyst.cat4 .skyme img{width:102px!important}
+.skyst.cat4 .skyme.c4sway img{animation:c4sw 2.8s ease-in-out infinite;transform-origin:30% 90%}
+@keyframes c4sw{0%,100%{transform:rotate(var(--lk,0deg))}30%{transform:rotate(calc(var(--lk,0deg) - 2.5deg)) translateX(-1px)}70%{transform:rotate(calc(var(--lk,0deg) + 2.5deg)) translateX(1px)}}
 .skyst.cat4 .skyme{z-index:550;transition:left .35s ease,top .35s ease}
 .skyst.cat4 .skyme img{transform:rotate(var(--lk,0deg));transition:transform .4s ease}
 .skyst.cat4 .skyme.c4ear img{animation:c4ear .5s ease}
@@ -2651,7 +2653,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.26'};
+const BUILD={devAllowed:true,ver:'v0.74.27'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7095,7 +7097,7 @@ const EARTH={
   1:{n:'門縫裡的薄荷',t:'石門下面吹來的風，有一點涼涼的味道。',img:'assets/plant_cat.webp'},
   2:{n:'熟悉的白色絨毛',t:'有些氣味，即使閉上眼睛也認得出來。',svg:'<svg viewBox="0 0 60 60"><g fill="#fffdf8" stroke="#e6dccb" stroke-width="1"><circle cx="24" cy="32" r="12"/><circle cx="36" cy="28" r="11"/><circle cx="30" cy="38" r="10"/><circle cx="20" cy="24" r="7"/><circle cx="40" cy="38" r="7"/></g><path d="M14 30 q-6 -4 -8 2 M46 22 q6 -4 9 1 M30 46 q2 6 -2 9" stroke="#efe6d6" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'},
   3:{n:'小小的腳印',t:'很久以前，也有一隻貓走過這裡。',svg:'<svg viewBox="0 0 60 60"><rect x="6" y="10" width="48" height="40" rx="10" fill="#d8c3a0"/><g fill="#8a6a48" transform="translate(14 14) scale(.8)">'+'<ellipse cx="20" cy="26" rx="8" ry="6.5"/><ellipse cx="10" cy="16" rx="3.3" ry="4.2"/><ellipse cx="16.5" cy="10.5" rx="3.3" ry="4.4"/><ellipse cx="23.5" cy="10.5" rx="3.3" ry="4.4"/><ellipse cx="30" cy="16" rx="3.3" ry="4.2"/></g></svg>'},
-  4:{n:'閃亮的魚鱗',t:'魚沒有抓到，但這個也很漂亮。',svg:'<svg viewBox="0 0 60 60"><defs><linearGradient id="emsc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset=".5" stop-color="#9fd7e8"/><stop offset="1" stop-color="#c9b8ec"/></linearGradient></defs><path d="M30 8 C46 14 50 34 30 52 C10 34 14 14 30 8z" fill="url(#emsc)" stroke="#7fb3c4" stroke-width="1.2"/><path d="M22 22 q8 -6 16 0 M20 30 q10 -6 20 0 M22 38 q8 -5 16 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></svg>'},
+  4:{n:'閃亮的魚鱗',t:'魚兒游走了，卻留下了一點河水的光。',svg:'<svg viewBox="0 0 60 60"><defs><linearGradient id="emsc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset=".5" stop-color="#9fd7e8"/><stop offset="1" stop-color="#c9b8ec"/></linearGradient></defs><path d="M30 8 C46 14 50 34 30 52 C10 34 14 14 30 8z" fill="url(#emsc)" stroke="#7fb3c4" stroke-width="1.2"/><path d="M22 22 q8 -6 16 0 M20 30 q10 -6 20 0 M22 38 q8 -5 16 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></svg>'},
   5:{n:'沙沙作響的葉子',t:'原來小蘑菇躲在這麼近的地方。',img:'assets/fi_leaf.webp'},
   6:{n:'角角菇獸的小禮物',t:'原來不用說話，也能交到朋友。',img:'assets/tr_mcap.webp'},
   7:{n:'樹洞裡的小鑰匙',t:'不知道能打開什麼。先收著吧。',img:'assets/tr_key.webp'},
@@ -7151,7 +7153,7 @@ const C4R=[{sw:3,ms:760,dec:0,rip:0},{sw:5,ms:580,dec:2,rip:0},{sw:6,ms:500,dec:
 const C4SLOT=[[88,170],[272,170],[180,282]];  /* v0.74.25 使用者：畫面要大 → 荷葉放大、排成三角形 */
 const C4PAD='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="c4pg" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#b6d79a"/><stop offset=".7" stop-color="#8dbb78"/><stop offset="1" stop-color="#6f9e63"/></radialGradient></defs><ellipse cx="52" cy="56" rx="46" ry="40" fill="#2a5a5a" opacity=".22"/><path d="M50 50 L50 6 A44 42 0 1 0 84 22 Z" fill="url(#c4pg)" stroke="#5f8a55" stroke-width="2"/><g stroke="#e9f3d0" stroke-width="1.4" opacity=".55" fill="none"><path d="M50 50 L20 28 M50 50 L12 56 M50 50 L26 82 M50 50 L56 90 M50 50 L84 74 M50 50 L90 46"/></g><path d="M16 40 Q14 52 20 62" stroke="#d9ecc0" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/></svg>';
 const C4FISH=(c='#dfe9f0')=>`<svg viewBox="0 0 80 34" aria-hidden="true"><path d="M8 17 Q30 0 56 10 Q66 14 72 17 Q66 20 56 24 Q30 34 8 17 Z" fill="${c}" opacity=".85"/><path d="M8 17 L0 6 L2 17 L0 28 Z" fill="${c}" opacity=".7"/><circle cx="60" cy="15" r="2" fill="#4a6070" opacity=".6"/></svg>`;
-const C4LINES=['「河裡的魚……都長這麼漂亮嗎？」','「你剛剛差一點就抓到了耶。」','「魚沒有抓到……但這個亮亮的也不錯。」','「……下次換我。」'];
+const C4LINES=['「河裡的魚……都長這麼漂亮嗎？」','「……我才沒有想吃。」','「下次換我。」','「你的爪子濕了耶。」','「魚沒有抓到，倒是洗了個手。」'];
 function roomCat4(){
   const N=3,g={round:0,hit:0,busy:1};
   const padImg=()=>C4ART.pad?`<img src="${EBASE}${C4ART.pad}" alt="">`:C4PAD;
@@ -7170,11 +7172,11 @@ function roomCat4(){
   const round=()=>{const R=C4R[g.round];hud();tgt=rnd(N);g.busy=1;pads.forEach(e=>e.classList.remove('lift','pick','no'));
     /* 魚游進來，躲到荷葉下 */
     const tp=C4SLOT[pos[tgt]];fish.className='c4fish';K.pos(fish,-40,tp[1]+30);fish.style.opacity=1;
-    K.tip(g.round?(g.round===1?'又一條。這次水裡還有別的影子……':'水面起了波紋。牠會潛下去一下，別眨眼。'):'銀色的小魚游過來了……');
+    K.tip(['銀色的小魚游過來了……','荷葉隨著水波漂動，小魚又躲起來了。','水面閃閃發亮。這一次，可別看丟了。'][g.round]);K.me.classList.remove('c4sway');
     K.later(()=>{fish.classList.add('swim');K.pos(fish,tp[0],tp[1]+4);look(tp[0])},300);
-    K.later(()=>{pads[tgt].classList.add('lift')},1500);
+    K.later(()=>{pads[tgt].classList.add('lift');try{CS.sfx('plip')}catch(_){}},1500);
     K.later(()=>{pads[tgt].classList.remove('lift');fish.style.opacity=0;
-      let k=0;const step=()=>{if(!K.alive())return;if(k>=R.sw){g.busy=0;K.tip('魚影在哪一片荷葉下面？<b>點那一片。</b>');look(180);return}
+      let k=0;const step=()=>{if(!K.alive())return;if(k>=R.sw){g.busy=0;K.tip('小魚躲在哪一片荷葉下呢？');look(180);K.me.classList.add('c4sway');return}
         let a=rnd(N),b=rnd(N-1);if(b>=a)b++;[pos[a],pos[b]]=[pos[b],pos[a]];place();look(C4SLOT[pos[a]][0]);
         if(R.dec&&k===1)decoy();if(R.dec&&k===3)decoy();
         if(R.rip&&k===2){C4SLOT.forEach(([x,y])=>ripple(x,y,1));K.st.classList.add('c4wave');K.later(()=>K.st.classList.remove('c4wave'),900)}
@@ -7185,15 +7187,15 @@ function roomCat4(){
   pads.forEach((e,i)=>e.onclick=()=>{if(g.busy)return;g.busy=1;const ok=i===tgt,[x,y]=C4SLOT[pos[i]],[fx,fy]=C4SLOT[pos[tgt]];
     e.classList.add('pick');K.pos(K.me,Math.max(60,Math.min(300,x)),368);K.me.classList.add('c4paw');look(x);
     if(USE_ART&&C4ART.paw){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.paw}
-    K.later(()=>{ripple(x,y+10,0);try{AUD.play('FL_DEW')}catch(_){}},350);
+    K.me.classList.remove('c4sway');K.later(()=>{ripple(x,y+10,0);try{CS.sfx('splash')}catch(_){}},350);
     if(ok){g.hit++;K.later(()=>{if(USE_ART&&C4ART.look){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.look}},700);K.later(()=>{const j=K.add('c4jump',C4ART.jump?`<img src="${EBASE}${C4ART.jump}" alt="">`:C4FISH('#eef4f8'),x,y);setTimeout(()=>j.remove(),1500);K.later(()=>ripple(x+30,y+20,0),1100)},450);
-      K.tip('<b>是這片！</b>小魚從水面躍了起來。你的耳朵一下子豎得直直的。')}
+      K.tip(pick(['小魚躍出水面，你的耳朵一下子豎了起來。','銀色的魚尾閃了一下。找到了！','你興奮地往前探了探身子。']));K.later(()=>{try{CS.sfx('page')}catch(_){}},700)}
     else{K.later(()=>{e.classList.add('no');pads[tgt].classList.add('lift');fish.style.opacity=1;fish.className='c4fish';K.pos(fish,fx,fy+4);
         K.later(()=>{fish.classList.add('swim');K.pos(fish,fx<180?-50:410,fy+40)},500)},500);
       K.later(()=>{K.me.classList.add('c4shake');if(USE_ART&&C4ART.shake){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.shake}},1100);
-      K.tip('撲通——你的爪子撈到的只有水。你忍不住甩了甩濕漉漉的小爪子。')}
+      K.tip(pick(['撲通——爪子撈到的只有水。','小魚溜走了，你低頭看看自己濕漉漉的肉球。','你甩了甩爪子，假裝什麼事也沒發生。']));K.later(()=>{try{CS.sfx('bag')}catch(_){}},1150)}
     K.later(()=>{K.me.classList.remove('c4paw','c4shake');K.pos(K.me,180,392);const mi=K.me.querySelector('img');if(mi)mi.src=USE_ART&&C4ART.watch?EBASE+C4ART.watch:'assets/form_cat.webp';next()},2300)});
-  const finish=()=>{const hit=g.hit;catDone(Math.max(1,hit),`<p>${hit>=2?'魚影甩了甩尾巴，留下好幾片銀色的鱗。':'魚影一下就游走了，不過荷葉底下留下了一片銀色的鱗。'}岸邊的青蛙睜開一隻眼睛，又閉上了。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${pick(C4LINES)}</p></div>`,{inv:{scale:hit>=2?2:1},gold:10})};
+  const finish=()=>{const hit=g.hit;catDone(Math.max(1,hit),`<p>小魚甩了甩尾巴，游回了池塘深處。</p><p>水面上，留下幾片閃閃發亮的銀色魚鱗。</p><p>岸邊的青蛙睜開一隻眼睛，又閉上了。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${pick(C4LINES)}</p></div>`,{inv:{scale:hit>=2?2:1},gold:10})};
   place();
   /* v0.74.20 使用者畫的開場插圖：Truffle 背對玩家趴在河邊。點一下才開始 */
   if(USE_ART&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c4intro';iv.innerHTML=`<p>你趴在河邊，尾巴輕輕甩著。<br>一條銀色的小魚游了過去……</p><img src="${EBASE}cat4_intro_v1.webp" alt=""><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700);K.later(round,500)}}
@@ -9095,7 +9097,7 @@ const RULES_MORE={
   cat1:{t:'門縫下的風',goal:'用貓鼻子找出藏著夜光貓薄荷的草叢。',how:['點一叢草，會聽到「好近／有點遠／沒有味道」。','聞過的線索會把不可能的草叢變暗。'],win:'找到就過關。越少次找到星星越多。',lose:'不會失敗。味道散掉可以再聞一次。'},
   cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','牠的味道寫在下面：窗邊的陽光、曬過的毯子、小魚乾。','味道完全一樣，就點牠下面的「就是牠」。'],win:'兩輪都找到就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。認錯越少星星越多。',lose:'不會失敗。'},
-  cat4:{t:'河邊的魚影',goal:'眼睛跟好銀色的魚影。',how:['魚影會躲進其中一片荷葉。','荷葉交換位置，一輪比一輪快。','停下來後點你覺得牠在的那片。'],win:'3 輪猜中越多，星星越多。',lose:'不會失敗。'},
+  cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
   cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會出現一個數字：旁邊一圈 8 格裡有幾個小孩。','用數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽的次數越少星星越多。',lose:'不會失敗。'},
   cat6:{t:'貓咪的招呼',goal:'照著角角菇獸的動作，跟牠打招呼。',how:['角角菇獸會做幾個動作：慢慢眨眼、搖搖尾巴、碰碰鼻子、翻個肚子。','看完以後，照同樣的順序點下面的按鈕。','3 輪：2 個、3 個、4 個動作。'],win:'3 輪都做對就過關，聽得懂牠說的話。做錯越少星星越多。',lose:'不會失敗。做錯牠會再示範一次。'},
   cat7:{t:'牆角的樹洞',goal:'溜過打瞌睡的菇菇守衛，鑽進樹洞。',how:['按住「悄悄前進」往前走。','守衛睜開眼睛時要放手、不要動。'],win:'走到樹洞就過關。沒被發現是三星。',lose:'被看到只會退回入口。'},
@@ -9147,7 +9149,7 @@ const RULES={
   cat1:{g:"聞出薄荷藏在哪一叢草",k:[["👃","點一叢聞聞"],["🔥","味道越濃越近"]],tip:"聞過的線索會讓不可能的草叢變暗。",w:"找到薄荷",l:""},
   cat2:{g:"找出真正的那一隻",k:[["👆","點貓＝走過去聞"],["👃","頭上出現 3 種味道"],["✅","味道一樣就點「就是牠」"]],w:"兩輪都找到",l:""},
   cat3:{g:"跟著小貓的腳印走",k:[["👀","身邊會浮出腳印"],["🐾","點小貓的那一個"],["🚫","鳥、老鼠、青蛙的不是"]],tip:"小貓的腳印：一個肉墊、四顆腳趾。",w:"走到石門底下",l:""},
-  cat4:{g:"跟好荷葉下的魚影",k:[["👀","盯著荷葉"],["👆","點牠躲的那片"]],w:"3 輪猜中越多越好",l:""},
+  cat4:{g:"跟好荷葉下的銀色魚影",k:[["👀","看魚躲進哪片"],["👆","點牠躲的那片"]],w:"共三輪，猜中越多星星越多",l:"不會失敗"},
   cat5:{g:"找出 3 個躲起來的菇菇小孩",k:[["👆","點一叢草"],["👂","數字＝旁邊有幾個"],["🍄","找到就跳出來"]],tip:"「旁邊」是一圈 8 格，斜的也算。",w:"3 個都找到",l:""},
   cat6:{g:"用貓的方式跟角角菇獸打招呼",k:[["👀","先看牠做什麼"],["👆","照順序點動作"],["🔄","做錯牠會再示範"]],w:"3 輪都做對",l:""},
   cat7:{g:"偷偷鑽進樹洞",k:[["✋","按住前進"],["❗","守衛醒了就放手"]],w:"走到樹洞",l:""},
