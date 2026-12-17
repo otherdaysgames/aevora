@@ -1232,6 +1232,18 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gnur.art.gh .mound .pl img,.gnur.art.gh .mound .pl svg{max-height:40px;max-width:44px}
 .gnur.art.gh .mound small{bottom:-6px;font-size:9px}
 .gnur.art.gh .mound.gglow::after{left:-4%;right:-4%;height:30px;border-radius:50%}
+.gnur.art.gh{container-type:size}
+.gnur.gh .gnrain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit}
+.gnur.gh .gnrain i{position:absolute;top:-20px;width:1.2px;height:var(--l);background:linear-gradient(#eef6ff00,#f4f9ffee);opacity:var(--o);transform:rotate(11deg);animation:gnrd linear infinite}
+@keyframes gnrd{to{transform:translate(-40px,260px) rotate(11deg)}}
+.gnur.gh .gnglass{position:absolute;inset:0;pointer-events:none;z-index:2}
+.gnur.gh .gnglass .gdot{position:absolute;width:4.5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,#e6f0f8dd 45%,#7f9bb4aa 75%,#7f9bb400);opacity:0;animation:gdot ease-out infinite}
+@keyframes gdot{0%{opacity:0;transform:scale(.3)}6%{opacity:.95;transform:scale(1)}70%{opacity:.8}100%{opacity:0}}
+.gnur.gh .gnglass .gslide{position:absolute;width:3.5px;height:5.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 40% 30%,#fff,#d7e6f2 55%,#8aa5bd);box-shadow:0 -7px 0 -1.2px #dfeaf4aa,0 -14px 0 -1.6px #dfeaf466;opacity:0;animation:gslide ease-in infinite}
+@keyframes gslide{0%,55%{opacity:0;transform:translateY(0)}60%{opacity:.95}95%{opacity:.7;transform:translateY(var(--d))}100%{opacity:0;transform:translateY(var(--d))}}
+.gnur.gh .nurcat{position:absolute;z-index:3;pointer-events:none}.gnur.gh .nurcat img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0003)}
+.gnur.gh .nurcat.wt{left:80.5%;bottom:5%;width:15%}.gnur.gh .nurcat.sl{left:81%;bottom:4%;width:17%}
+@media (prefers-reduced-motion:reduce){.gnur.gh .gnrain i,.gnur.gh .gnglass b{animation:none;opacity:.5}}
 .gnur.art .gnstar{position:absolute;left:79.8%;top:62.5%;width:11%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.95}
 .gnur.art .mound{position:absolute;width:30%;max-width:none;height:72px;margin:-56px 0 0 -15%;pointer-events:none}.gnur.art .mound>*{pointer-events:auto}
 .gnur.art .mound .soil,.gnur.art .mound.wet .soil,.gnur.art .mound.nurse .soil{left:10%;right:10%;bottom:4px;height:44px;border:0;border-radius:6px;background:none;box-shadow:none}
@@ -3064,7 +3076,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.8'};
+const BUILD={devAllowed:true,ver:'v0.80.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4498,7 +4510,7 @@ function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl
     ${gu?gUmbHTML(gu):''}
     <div class="basket" id="basket">${USE_ART?'<img src="assets/garden_basket2.webp" alt="" style="width:100%;height:100%;object-fit:contain">':BASKET_SVG}</div>
   </div>
-  ${gNurHTML()}
+  ${gNurHTML(catIn)}
   ${gardenCatHTML()}
   <p class="sub" id="ghint" style="margin:6px 0 2px;min-height:1.2em">${hint}</p>
   <div class="ghd"><b>${USE_ART?'<img class="gsbag" src="assets/garden_seedbag.webp" alt="">':'🌰'} 種子背包（${nS}）</b><select id="gfilt"><option value="">全部屬性</option>${Object.entries(ATTR).map(([k,n])=>`<option value="${k}" ${gFilt===k?'selected':''}>${n}</option>`).join('')}</select></div>
@@ -4537,13 +4549,29 @@ function openGarden(){gPickClose();gInit();if(gReady()&&catState()==='home'&&!S.
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
   const gu=$('gardup');if(gu)gu.onclick=()=>buyUp('garden',openGarden);skBind(openGarden);
-  if(KHON())khCat();gUmbRun();{const c=$('khcomp');if(c)c.onclick=()=>{c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge');$('ghint').textContent=pick(KHCOMP)}}{const r=$('glvr');if(r)r.onclick=openGRoute}
+  if(KHON())khCat();gUmbRun();gCatArea(1);{const c=$('khcomp');if(c)c.onclick=()=>{c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge');$('ghint').textContent=pick(KHCOMP)}}{const r=$('glvr');if(r)r.onclick=openGRoute}
 }
 /* v0.78.7 使用者 12-17：育苗床擴建的 3 格不放在石板小徑上，改成花園下方的「育苗區」木製種植箱（小徑保持空著）。 */
-function gNurHTML(){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
+/* 溫室玻璃的範圍（溫室圖的比例 x0,y0,x1,y1）：屋頂兩片、側面窗、正面窗 */
+const GHGLASS=[[.30,.10,.58,.30],[.60,.12,.86,.32],[.10,.33,.28,.62],[.30,.36,.55,.55],[.58,.36,.86,.52]];
+/* v0.80.9 Donut 在花園和育苗區之間走動：育苗區 = 溫室右邊，隔著玻璃看幼苗（暫用坐著往左看的姿勢）或靠著溫室睡覺 */
+let gCAt=null;
+function gCatArea(first){clearTimeout(gCAt);const n=$('nurcat'),g=$('khcat'),p=document.querySelector('.gcat p');if(!n||!document.body.contains(n))return;
+  if(first){if(p)p.dataset.g=p.innerHTML;n.dataset.on=Math.random()<.3?'1':''}else n.dataset.on=n.dataset.on?'':(Math.random()<.5?'1':'');
+  const on=!!n.dataset.on,night=S.phase>=2,cn=catNm(),sl=night||Math.random()<.4;
+  if(on){n.className='nurcat '+(sl?'sl':'wt');n.querySelector('img').src=catImg(sl?'curl':'sit_look')}
+  n.style.display=on?'':'none';if(g)g.style.visibility=on?'hidden':'';
+  if(p)p.innerHTML=on?(sl?(night?`${cn}靠著溫室睡著了，玻璃上映著一點月光。`:`${cn}靠著溫室打起盹來，尾巴捲在腳邊。`):pick([`${cn}坐在溫室旁邊，隔著玻璃盯著裡面的幼苗。`,`${cn}把鼻子貼近玻璃，好像在數幼苗長了幾片葉子。`])):(p.dataset.g||p.innerHTML);
+  gCAt=setTimeout(()=>gCatArea(),25000+Math.random()*20000)}
+function gNurHTML(catIn){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
   /* v0.80.4 使用者 12-17 定案：育苗區用長形常春藤玻璃溫室，三格種在溫室的長條花箱裡；幼苗由程式疊上去（溫室圖裡原本畫的幼苗已擦掉，暫時版） */
-  const GH={x:15,w:70,top:2.1,h:96.9,p:[[.47,.677],[.64,.655],[.81,.632]]};let j=0;
-  return `<div class="gnur art gh" style="--gnbg:url(${NA}garden_nursery_strip_v2.webp)"><span class="gnurh">育苗區</span><img class="ghouse" src="${NA}garden_glass_nursery_long_empty_tmp.webp" alt="" style="left:${GH.x}%;width:${GH.w}%;top:${GH.top}%"><div class="gnurb">${S.plots.map((p,i)=>{if(i<KH2.p.length)return '';const [fx,fy]=GH.p[Math.min(2,j++)];return moundHTML(p,i,`left:${(GH.x+GH.w*fx).toFixed(1)}%;top:${(GH.top+GH.h*fy).toFixed(1)}%`,'nbox')}).join('')}</div></div>`}
+  /* v0.80.9 溫室縮小約 10%，左右留位置（之後放花盆、工具、Donut）；下雨時雨滴打在玻璃上、偶爾滑下來，溫室裡面是乾的 */
+  const GH={x:18.5,w:63,top:11.8,h:87.2,p:[[.47,.677],[.64,.655],[.81,.632]]};let j=0;
+  const R=(a,b)=>a+Math.random()*(b-a);let rn='';
+  if(S.rain){for(let i=0;i<34;i++)rn+=`<i style="left:${R(0,112).toFixed(1)}%;--l:${R(8,16).toFixed(0)}px;--o:${R(.3,.7).toFixed(2)};animation-duration:${R(.55,.9).toFixed(2)}s;animation-delay:-${R(0,1).toFixed(2)}s"></i>`;
+    for(let i=0;i<24;i++){const g=GHGLASS[i%GHGLASS.length];rn+=`<b class="gdot" style="left:${(GH.x+GH.w*R(g[0],g[2])).toFixed(1)}%;top:${(GH.top+GH.h*R(g[1],g[3])).toFixed(1)}%;animation-delay:-${R(0,6).toFixed(2)}s;animation-duration:${R(4,7).toFixed(2)}s"></b>`}
+    for(let i=0;i<7;i++){const g=GHGLASS[(i*2+1)%GHGLASS.length];rn+=`<b class="gslide" style="left:${(GH.x+GH.w*R(g[0],g[2])).toFixed(1)}%;top:${(GH.top+GH.h*g[1]).toFixed(1)}%;--d:${(GH.h*(g[3]-g[1])*.9).toFixed(1)}cqh;animation-delay:-${R(0,9).toFixed(2)}s;animation-duration:${R(6,10).toFixed(2)}s"></b>`}}
+  return `<div class="gnur art gh" style="--gnbg:url(${NA}garden_nursery_strip_v2.webp)"><span class="gnurh">育苗區</span>${S.rain?`<span class="gnrain">${rn.split('<b')[0]}</span>`:''}<img class="ghouse" src="${NA}garden_glass_nursery_long_empty_tmp.webp" alt="" style="left:${GH.x}%;width:${GH.w}%;top:${GH.top}%">${S.rain?`<span class="gnglass">${'<b'+rn.split('<b').slice(1).join('<b')}</span>`:''}${catIn?'<span class="nurcat" id="nurcat"><img alt=""></span>':''}<div class="gnurb">${S.plots.map((p,i)=>{if(i<KH2.p.length)return '';const [fx,fy]=GH.p[Math.min(2,j++)];return moundHTML(p,i,`left:${(GH.x+GH.w*fx).toFixed(1)}%;top:${(GH.top+GH.h*fy).toFixed(1)}%`,'nbox')}).join('')}</div></div>`}
 /* v0.78.7 空地只顯示淡淡的嫩芽；手上沒拿種子時，點空地跳出小小的種植選單（選了就種下，之後點空地直接種同一種）。 */
 function gPickClose(){const o=$('gpick');if(o)o.remove();document.removeEventListener('pointerdown',gPickOut,true)}
 function gPickOut(e){const o=$('gpick');if(o&&!o.contains(e.target))gPickClose()}
