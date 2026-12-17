@@ -1235,8 +1235,11 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .mound.khL.sprout small,.gscene.kh .mound.khR.sprout small,.gscene.kh .mound.khL.seed small,.gscene.kh .mound.khR.seed small{bottom:6px}
 /* v0.81.20 Lv2 鑰匙孔：標籤一律放在植物正下方置中，不再往旁邊偏到石牆上 */
 .gscene.kh.kh2 .khcat{width:70px;margin:-53px 0 0 -35px}   /* v0.81.22 使用者：花園 Donut 整體放大約 20%（所有姿勢一起） */
-.gscene.kh.kh2 .mound small,.gscene.kh.kh2 .mound:is(.sprout,.seed,.ripe,.khL,.khR) small{left:50%;right:auto;transform:translateX(-50%);bottom:10px;font-size:9.5px;line-height:13px;padding:0 4px}
-.mound .esp{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;opacity:.42;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V12' stroke='%23fff8e4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 16q-7-1-8-7q7 0 8 7zM12 13q6-2 8-8q-7 1-8 8z' fill='%23fff8e4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #3b261866)}
+/* v0.82.2 成熟植物大約 +10%；標籤小一點、成熟的名字移到植物下方 */
+.gscene.kh.kh2 .mound.ripe .pl img,.gscene.kh.kh2 .mound.ripe .pl svg{max-height:56px;max-width:58px}
+.gscene.kh.kh2 .mound.ripe small{bottom:-4px!important;font-size:9px!important;line-height:12px!important}
+.gscene.kh.kh2 .mound small,.gscene.kh.kh2 .mound:is(.sprout,.seed,.ripe,.khL,.khR) small{left:50%;right:auto;transform:translateX(-50%);bottom:8px;font-size:9px;line-height:12px;padding:0 4px}
+.mound .esp{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;opacity:.62;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V12' stroke='%23a9d46e' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 16q-7-1-8-7q7 0 8 7zM12 13q6-2 8-8q-7 1-8 8z' fill='%23bfe57f'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #3b261866)}
 .gscene.kh2 .khcomp{position:absolute;left:66%;top:13.5%;width:8.5%;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:40}.gscene.kh2 .khcomp img{width:100%;display:block;filter:drop-shadow(0 2px 2px #3b261833)}.khcomp.nudge{animation:shk .35s}
 .gnur.art{padding:0;aspect-ratio:2172/724;background:var(--gnbg) center/cover;border:1px solid #c9b48d;overflow:visible}
 .gnur.art .gnurb{position:absolute;inset:0;display:block;z-index:2}
@@ -1300,6 +1303,8 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .basket{z-index:120}
 .gscene.kh .khcat{position:absolute;width:58px;margin:-44px 0 0 -29px;z-index:60;transition:left 2.5s linear,top 2.5s linear;pointer-events:none;transform:scaleX(var(--fl,1))}
 .gscene.kh .khcat img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}
+/* v0.82.2 使用者：Donut 腳下不要灰白底影，直接站在草地上；小跑步圖底下畫的影子也裁掉 */
+.gscene.kh2 .khcat img{filter:none}.gscene.kh .khcat img[src*="catmv_donut_trot"]{clip-path:inset(0 0 8% 0)}
 /* v0.81.19 使用者的花園姿勢圖比例不同：坐姿高度對齊原本的 sit_look（約 60px 高），不會突然變大隻 */
 .gscene.kh .khcat img[src*="cat_groom_v1"]{width:76%;margin:0 auto}
 .gscene.kh .khcat img[src$="cat_belly_up.webp"]{width:118%;margin-left:-9%;transform-origin:50% 85%;animation:khbel 3.2s ease-in-out infinite}   /* v0.81.25 使用者：翻肚撒嬌大一點、左右扭 */
@@ -3139,7 +3144,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.1'};
+const BUILD={devAllowed:true,ver:'v0.82.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7718,7 +7723,7 @@ function skNext(s){const l=skLv(s),d=SKILL[s];
   if(up&&up[1].lv===l+1)return {t:`下一階段：${up[1].n}・${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,need};
   return {t:`下一階段：${d.unl[l+1]}`,need}}
 function skBar(s){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp,lo=SKILL.need[l-1]||0,hi=l<SKILL.max?SKILL.need[l]:0,nx=skNext(s);
-  return `<button class="skbar${nx.ready?' ready':''}" data-skn="${s}"><b>${skIc(d)} ${d.n}・Lv${l} ${d.t[l]}</b><em>${hi?`${x-lo} / ${hi-lo}`:'MAX'}</em><span class="rushbar"><i style="width:${hi?Math.min(100,(x-lo)/(hi-lo)*100):100}%"></i></span>
+  return `<button class="skbar${nx.ready?' ready':''}" data-skn="${s}"><b>${skIc(d)} ${d.n}・Lv${l} ${d.t[l]}</b><em>${hi?`${x-lo} / ${hi-lo}`:'目前等級上限'}</em><span class="rushbar"><i style="width:${hi?Math.min(100,(x-lo)/(hi-lo)*100):100}%"></i></span>
   <small class="nx">${nx.t}${nx.need?`<br>距離 Lv${l+1} 還差 <b>${nx.need}</b> EXP`:''}</small><small class="skhow"><u>怎麼升級・成長手札 ›</u></small></button>`}
 function skBind(back){window.__skBack=back;$('panel').querySelectorAll('[data-skn]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.skn,back));$('panel').querySelectorAll('.uplock').forEach(b=>b.onclick=()=>openGrowth(b.dataset.us,back))}
 function openGrowth(s,back){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp;
