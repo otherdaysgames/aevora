@@ -3010,7 +3010,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.78.8'};
+const BUILD={devAllowed:true,ver:'v0.78.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4396,7 +4396,7 @@ const KH2={p:[[30,69],[20.2,57],[20.5,41],[30,28.5],[50.2,25.5],[70,29],[79.2,41
 const KH2ON=()=>G_ART.kh2&&KHON();
 function khPos(i,n){if(KH2ON()&&i<KH2.p.length)return KH2.p[i];const a=(KH.a0+(n>1?KH.span*i/(n-1):0))*Math.PI/180;return [KH.cx+KH.rx*Math.cos(a),KH.cy+KH.ry*Math.sin(a)]}
 function khBeds(cat){const n=S.plots.length,k2=KH2ON();return `<div class="khwrap">${k2?'':'<img class="khbed" src="assets/bed_keyhole.webp" alt="">'}${S.plots.map((p,i)=>{if(k2&&i>=KH2.p.length)return '';const [x,y]=khPos(i,n);const c=Math.cos((KH.a0+(n>1?KH.span*i/(n-1):0))*Math.PI/180),side=k2?(x<25?'khL':x>75?'khR':''):n>4&&Math.abs(c)>.8?(c<0?'khL':'khR'):'';return moundHTML(p,i,`left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--z:${Math.round(y)}`,side)}).join('')}${k2?`<button class="khcomp" id="khcomp" aria-label="堆肥籃"><img src="${NA}garden_compost_v1.webp" alt=""></button>`:''}${cat||''}</div>`}
-/* v0.78.8 使用者的藤編堆肥籃（garden_compost_v1）蓋在底圖中央的籃子上；目前只是裝飾，點了說一句話。 */
+/* v0.78.9 使用者的藤編堆肥籃（garden_compost_v1）蓋在底圖中央的籃子上；目前只是裝飾，點了說一句話。 */
 const KHCOMP=['堆肥籃裡是落葉、果皮和一點點泥土，慢慢會變成鬆軟的好土。','籃子裡暖暖的，聞起來像雨後的森林。','有人在籃邊插了一小枝薰衣草。是誰呢？'];
 let khT=0;
 function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S.phase>=2;let at=0;
