@@ -2697,7 +2697,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.2'};
+const BUILD={devAllowed:true,ver:'v0.75.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5230,7 +5230,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
   /* v0.72.3 環境聲層：在低語森林裡（各層、走廊、關卡）一直小聲循環，不跟背景音樂的空白一起停；
      劇情、回憶笛聲時壓到約 3 成；變成小雲時更輕、更空（少一點低頻）。離開森林就淡出。 */
   ambOn:null,
-  ambWant(){try{if(!S||!S.run||S.run.enc)return null;const r=MUSIC.sceneRaw();const live=typeof CS!=='undefined'&&CS.live;if(!/^forest/.test(r)&&!(live&&this.ambOn))return null;return 'AMB_FOREST'}catch(e){return null}},
+  ambWant(){try{if(!S||!S.run||S.run.enc)return null;if(S.run.form==='catform'&&S.run.floor===5)return null;  /* v0.75.3 使用者：貓咪第 5 關不要環境音，只留音樂，才聽得到沙沙聲 */const r=MUSIC.sceneRaw();const live=typeof CS!=='undefined'&&CS.live;if(!/^forest/.test(r)&&!(live&&this.ambOn))return null;return 'AMB_FOREST'}catch(e){return null}},
   ambTick(){if(!this.out||!this.ac()||this.ac().state!=='running')return;const id=this.ambWant(),a=this.ac(),t=a.currentTime;let n=this.ambOn;
     if(n&&n.id!==id){this.ambOn=null;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.setTargetAtTime(0,t,.9);setTimeout(()=>this.kill(n),5000);n=null}
     if(!id)return;
