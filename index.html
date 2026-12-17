@@ -2576,7 +2576,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.13'};
+const BUILD={devAllowed:true,ver:'v0.74.14'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4969,7 +4969,7 @@ window.MUSIC=MUSIC;
 /* v0.67.12 低語森林：依關卡換音樂（使用者：可愛動物用俏皮音樂、挑戰要有緊張感） */
 /* v0.67.15 使用者定版：10F 長老對決＝0083、挑戰關（4F 青蛙、快速反應、孢子）＝0102、可愛動物房間＝0080 */
 /* 使用者規則（2026-12-15）：古老的封印、封印的石頭、之後故事裡類似的封印橋段，一律用 Echoes of Home 開頭循環（SEAL_ECHOES / forest_seal） */
-const FMUS={sky2:'forest_cpiano',sky5:'forest_csoft',grovec:'forest_cecho',creature:'forest_kaku',kakufirst:'forest_kaku1',/* v0.67.50 使用者：4F 青蛙＝0176 */frog:'forest_frog',spot:'forest_mush',spotcat:'forest_fast',seal:'forest_seal',potion:'forest_seal',sealdonut:'forest_donut',rush:'forest_mush',spore:'forest_mush',boss:'forest_boss',tof:'forest_boss',md:'forest_boss',/* v0.67.42 使用者：魔藥推理＝魔藥的歌 Gentle Brew */mind:'forest_brew',cat4:'forest_frog',cat5:'forest_mush',cat6:'forest_kaku'};
+const FMUS={sky2:'forest_cpiano',sky5:'forest_csoft',grovec:'forest_cecho',creature:'forest_kaku',kakufirst:'forest_kaku1',/* v0.67.50 使用者：4F 青蛙＝0176 */frog:'forest_frog',spot:'forest_mush',spotcat:'forest_fast',seal:'forest_seal',potion:'forest_seal',sealdonut:'forest_donut',rush:'forest_mush',spore:'forest_mush',boss:'forest_boss',tof:'forest_boss',md:'forest_boss',/* v0.67.42 使用者：魔藥推理＝魔藥的歌 Gentle Brew */mind:'forest_brew',cat3:'forest_seal',cat4:'forest_frog',cat5:'forest_mush',cat6:'forest_kaku'};
 /* v0.67.45 使用者：春之妖精 0102＝Donut 的歌（散步地圖、屋頂跳跳），只在 Donut 玩的時候出現。蘑菇／青蛙這些非 Donut 關卡＝妖精たちの演奏会 0083；觀察力挑戰的「找假 Donut」版仍是 Donut 的歌 */
 const fmodOf=(mod,p)=>mod==='spot'&&p&&p.theme==='cat'?'spotcat':mod==='creature'&&!(S.kakuLog&&S.kakuLog.n)?'kakufirst':mod;
 /* ===== v0.66.92 Audio Manager（第一章音樂與聲音系統 v1.0）=====
