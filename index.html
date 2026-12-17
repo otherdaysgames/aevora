@@ -3064,7 +3064,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.6'};
+const BUILD={devAllowed:true,ver:'v0.80.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3679,7 +3679,7 @@ function bedRim(){return bedIn()?'<g pointer-events="none"><clipPath id="bedrim"
 const bedBy=()=>bedIn()?251:(USE_ART&&!S.catSill&&slotItem('cushion')==='cushion')?252:268;
 /* v0.75.7 使用者：窗台上縮成一團的 Donut 太大 → 窗台上趴／躺／睡的姿勢縮小一點 */
 const CATLIE={curl:1,sleep:1,loaf:1,lie_smile:1,belly:1,belly_up:1,bow:1,eat:1};
-function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:bedBy(),base=sill?56:49.6,w=base*(CATMUL[k]||1)*(sill&&!fl&&CATLIE[k]?.8:1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
+function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:bedBy(),base=49.6,w=base*(CATMUL[k]||1)*(sill&&!fl&&CATLIE[k]?.9:1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
 function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||hatOn())return;k=CATHOME[k]||k;if(!ART.cat[k]&&CATFLOOR[k])k=k==='sleep_ball2'?'curl':'playful';if(!ART.cat[k]||!CATAR[k])k='sit';if(window.DN&&DN.at&&!DN.busy&&document.getElementById('dnx')){dnPose(k,200);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{if(DN.at&&!DN.busy)dnPose(DN.sleep?'curl':'sit',200)},ms||1600);return}/* v0.70.5 Donut 在畫面前方時，表情換在牠身上 */catPlace(c,k);catFace.cur={k,u:Date.now()+(ms||1600)};clearTimeout(catFace.t);catFace.t=setTimeout(()=>{catFace.cur=null;const d=document.getElementById('catpic');if(d)catPlace(d,S.catSill?'sit':'curl')},ms||1600)}
 /* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
 function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
@@ -11061,11 +11061,11 @@ const dnFree=()=>dnOk()&&!dnSheet()&&!document.hidden;
 const dnPurr=()=>{try{AUD.cat('CAT_PURR')}catch(e){}};
 function dnApp(){const a=$('app'),r=a.getBoundingClientRect();return {a,r}}
 function dnSvg(x,y){const svg=$('scene').querySelector('svg.art');if(!svg)return null;const m=svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(m),{a,r}=dnApp();return [q.x-r.left,q.y-r.top+a.scrollTop,m.a]}
-function dnHomeBox(){const c=$('catpic');if(!c)return null;const b=c.getBoundingClientRect(),{a,r}=dnApp(),m=c.ownerSVGElement.getScreenCTM();return [b.left+b.width/2-r.left,b.bottom-r.top+a.scrollTop,(S.catSill?56:49.6)*(m?m.a:1)]}
+function dnHomeBox(){const c=$('catpic');if(!c)return null;const b=c.getBoundingClientRect(),{a,r}=dnApp(),m=c.ownerSVGElement.getScreenCTM();return [b.left+b.width/2-r.left,b.bottom-r.top+a.scrollTop,49.6*(m?m.a:1)]}
 function dnEBox(){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp(),svg=$('scene').querySelector('svg.art'),m=svg&&svg.getScreenCTM();return [s.left+s.width/2-r.left+8,s.bottom-r.top+a.scrollTop-6,49.6*(m?m.a:1)*1.12]}
 function dnEl(){let e=$('dnx');if(!e){e=document.createElement('div');e.id='dnx';e.innerHTML='<div class="dnb"><img alt=""><i class="lid l"></i><i class="lid r"></i></div>';$('app').appendChild(e);dnBindPet(e,true)}return e}
 function dnHideHome(on){const c=$('catpic'),g=c&&c.closest('.catimg');if(g)g.style.visibility=on?'hidden':''}
-function dnPose(k,ms){const e=dnEl();if(!ART.cat[k]||!CATAR[k])k='sit';e._k=k;const w=e._base*(CATMUL[k]||1)*(e._near||1)*(DN.lv===2&&CATLIE[k]?.8:1),h=w/CATAR[k];
+function dnPose(k,ms){const e=dnEl();if(!ART.cat[k]||!CATAR[k])k='sit';e._k=k;const w=e._base*(CATMUL[k]||1)*(e._near||1)*(DN.lv===2&&CATLIE[k]?.9:1),h=w/CATAR[k];
   e.style.transitionDuration=(ms||0)+'ms';e.style.width=w+'px';e.style.height=h+'px';e.style.left=(e._x-w/2)+'px';e.style.top=(e._y-h)+'px';
   e.querySelector('img').src=ART.cat[k];e.querySelector('.dnb').classList.toggle('sitp',k==='sit')}
 function dnAt(x,y,base,k,ms){const e=dnEl();e._x=x;e._y=y;e._base=base;e._near=1;e.style.display='block';dnPose(k||e._k||'sit',ms)}
@@ -11076,7 +11076,7 @@ function dnHome(){{const u=$('dnumb');if(u)u.remove()}DN.tok++;DN.busy=0;DN.at=n
 function dnFromHome(k){DN.lv=S.catSill?2:0;const b=dnHomeBox();if(!b)throw 0;dnAt(b[0],b[1],b[2],k||(S.catSill?'sit':'curl'),0);dnHideHome(true);DN.at=DN.at||'home';$('dnx').className=''}
 /* v0.79.4 使用者畫的 Donut 四格小跑（catmv_donut_trot1–4_v1，裁掉底下的影子）→ 小跑步走位用 */
 let DNTROT=false;(()=>{const got=[];[1,2,3,4].forEach(i=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=400;c.height=254;c.getContext('2d').drawImage(im,0,0);got[i-1]=c.toDataURL('image/png');
-  if(got.filter(Boolean).length===4){got.forEach((u,j)=>{ART.cat['trot_'+(j+1)]=u;CATAR['trot_'+(j+1)]=400/254;CATMUL['trot_'+(j+1)]=1.45});DNTROT=true}}catch(e){}};im.src='assets/catmv_donut_trot'+i+'_v1.webp'})})();
+  if(got.filter(Boolean).length===4){got.forEach((u,j)=>{ART.cat['trot_'+(j+1)]=u;CATAR['trot_'+(j+1)]=400/254;CATMUL['trot_'+(j+1)]=1.37});DNTROT=true}}catch(e){}};im.src='assets/catmv_donut_trot'+i+'_v1.webp'})})();
 async function dnMove(t,x,y,base,ms,gait){const e=dnEl();dnBubHide();const wk=DNJART&&/^(walk|trot)_/.test(e._k||''),fr=/^trot_/.test(e._k||'')?'trot_':'walk_';if(!wk)dnCls('g-'+gait,true);e._x=x;e._y=y;e._base=base;dnPose(e._k,ms);
   let iv=0;if(wk){let i=0;const im=e.querySelector('img');iv=setInterval(()=>{i=(i+1)%4;im.src=ART.cat[fr+(i+1)]},fr==='trot_'?95:gait==='trot'?110:170)}   /* 走路四格循環 */
   try{await dnW(ms,t)}finally{if(iv)clearInterval(iv);dnCls('g-'+gait,false)}}
@@ -11096,26 +11096,26 @@ async function dnBelly(t,lv){dnPose('belly',300);await dnW(500,t);dnPose('belly_
 var DNJART=false;   /* v0.75.7 使用者的移動素材到了：一張 sprite assets/dn_mv_v1.webp（跳 5 張＋走 4 張，全部面向右），載入後切成 ART.cat.jump_* / walk_1–4 */
 const DNJ={ready:'loaf',up:'paw_up',air:'playful',land:'loaf',down:'sit_look',recover:'sit'};
 const DNJT={ready:250,up:120,air:350,land:180,recover:250};
-const DNSPOT={sill:{p:[90,157],h:2,base:56},sillFloor:{p:[102,246],h:0},desk:{p:[140,190],h:1},deskR:{p:[228,191],h:1},deskFloor:{p:[150,250],h:0}};
+const DNSPOT={sill:{p:[90,157],h:2,base:49.6},sillFloor:{p:[102,246],h:0},desk:{p:[160,201],h:1},deskR:{p:[258,201],h:1},   /* v0.80.7 桌面前緣的空位（不踩到研缽、桌布、魔法書、藥水架） */deskFloor:{p:[150,250],h:0}};
 (()=>{const B=[['jump_ready',0,332,191],['jump_up',332,316,305],['jump_air',648,391,242],['jump_land',1039,311,286],['jump_down',1350,297,363],['walk_1',1647,325,305],['walk_2',1972,331,306],['walk_3',2303,343,298],['walk_4',2646,314,307]];
-  const im=new Image();im.onload=()=>{try{for(const [k,x,w,h] of B){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,-x,0);ART.cat[k]=c.toDataURL('image/png');CATAR[k]=w/h;CATMUL[k]=1.12*w/325}
+  const im=new Image();im.onload=()=>{try{for(const [k,x,w,h] of B){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,-x,0);ART.cat[k]=c.toDataURL('image/png');CATAR[k]=w/h;CATMUL[k]=1.12*w/325*(/^jump_/.test(k)?1.1:1)}   /* v0.80.7 跳躍格原圖貓比較小，放大到和坐姿一樣 */
     DNJ.ready='jump_ready';DNJ.up='jump_up';DNJ.air='jump_air';DNJ.land='jump_land';DNJ.down='sit_look';DNJART=true}catch(e){}};im.src='assets/dn_mv_v1.webp'})();
 function dnPawSfx(){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(MUSIC.ctx&&MUSIC.ctx())||CS.ac||(CS.ac=new (window.AudioContext||window.webkitAudioContext)()),t=A.currentTime;
   [[150,0,.09,.035],[105,.015,.12,.025]].forEach(([f,st,d,v])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+d+.02)})}catch(e){}}   /* 很輕的肉球落地聲 */
 /* 跳到 (x,y)：程式算拋物線，姿勢一段一段換 */
 async function dnJump(t,x,y,base,o){o=o||{};const e=dnEl(),x0=e._x,y0=e._y,b0=e._base,down=y>y0+4;
   e.style.transitionDuration='0ms';if(x<x0-2)dnCls('flipx',true);else if(x>x0+2)dnCls('flipx',false);
-  if(down&&Math.random()<.4){dnPose('paw_up');await dnW(600,t)}                       /* 下去前先伸一隻爪子試探高度 */
+  if(o.quick){}else if(down&&Math.random()<.4){dnPose('paw_up');await dnW(600,t)}                       /* 下去前先伸一隻爪子試探高度 */
   else if(down){dnPose(DNJ.down);await dnW(450,t)}                                   /* 低頭確認 */
-  if(!down){dnPose('sit_look');await dnW(500,t)}                                   /* v0.79.4 往上跳：先停下來抬頭看高度 */
-  dnPose(DNJ.ready);if(!down&&Math.random()<.5){await dnW(250,t);dnCls('wiggle',true);await dnW(520,t);dnCls('wiggle',false)}else await dnW(DNJT.ready+(down?0:300),t);   /* 蹲低、屁股扭兩下 */   /* 起跳前屁股扭兩下 */
+  if(!down&&!o.quick){dnPose('sit_look');await dnW(500,t)}                                   /* v0.79.4 往上跳：先停下來抬頭看高度 */
+  dnPose(DNJ.ready);if(!down&&!o.quick&&Math.random()<.5){await dnW(250,t);dnCls('wiggle',true);await dnW(520,t);dnCls('wiggle',false)}else await dnW(DNJT.ready+(down||o.quick?0:300),t);   /* 蹲低、屁股扭兩下 */   /* 起跳前屁股扭兩下 */
   dnPose(DNJ.up);await dnW(DNJT.up,t);dnPose(down&&DNJART?'jump_down':DNJ.air);
   const hgt=Math.max(26,Math.abs(y-y0)*.45+18)*(base/50),T=DNJT.air+Math.min(250,Math.hypot(x-x0,y-y0)*.6),t0=performance.now();
   await new Promise((res,rej)=>{const f=()=>{if(t!==DN.tok||!dnOk())return rej(0);const k=Math.min(1,(performance.now()-t0)/T);
     e._x=x0+(x-x0)*k;e._y=y0+(y-y0)*k-hgt*4*k*(1-k);e._base=b0+(base-b0)*k;dnPose(e._k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
   e._x=x;e._y=y;e._base=base;dnPose(DNJ.land);dnCls('land',true);dnPawSfx();if(o.onLand)o.onLand();await dnW(DNJT.land,t);dnCls('land',false);
-  dnPose(DNJ.recover);await dnW(DNJT.recover,t);dnCls('flipx',false);
-  if(!down&&o.lookBack!==false&&Math.random()<.3){await dnFlip(t);await dnW(500,t)}}   /* 跳上去後回頭看看玩家 */
+  if(o.quick){dnPose('sit');await dnW(120,t)}else{dnPose(DNJ.recover);await dnW(DNJT.recover,t);dnCls('flipx',false)}   /* 俐落版：落地後不轉頭 */
+  if(!down&&!o.quick&&o.lookBack!==false&&Math.random()<.3){await dnFlip(t);await dnW(500,t)}}   /* 跳上去後回頭看看玩家 */
 async function dnWalkTo(t,x,y,base,gait){const e=dnEl();const d=Math.hypot(x-e._x,y-e._y);if(d<3)return;if(x<e._x-2)dnCls('flipx',true);
   dnPose(gait==='trot'&&DNTROT?'trot_1':DNJART?'walk_1':gait==='trot'?'happy':'sit');await dnMove(t,x,y,base,Math.round(Math.max(500,d*(gait==='trot'?5:10))),gait||'walk');dnCls('flipx',false)}
 const dnPt=k=>{const s=DNSPOT[k],c=dnSvg(s.p[0],s.p[1]);return c&&[c[0],c[1],(s.base||49.6)*c[2]]};
@@ -11125,17 +11125,17 @@ function dnLevelNow(){return typeof DN.lv==='number'?DN.lv:(S.catSill?2:0)}   /*
 async function dnHop(t,x,y,base){const e=dnEl(),x0=e._x,y0=e._y,b0=e._base;e.style.transitionDuration='0ms';dnCls('flipx',x<x0-2);   /* v0.80.6 同一層的小跳一下 */
   dnPose(DNJ.ready);await dnW(220,t);dnPose(DNJ.up);await dnW(90,t);dnPose(DNJ.air);const T=420,hgt=16*(base/50),t0=performance.now();
   await new Promise((res,rej)=>{const f=()=>{if(t!==DN.tok||!dnOk())return rej(0);const k=Math.min(1,(performance.now()-t0)/T);e._x=x0+(x-x0)*k;e._y=y0+(y-y0)*k-hgt*4*k*(1-k);e._base=b0+(base-b0)*k;dnPose(e._k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
-  e._x=x;e._y=y;e._base=base;dnPose(DNJ.land);dnCls('land',true);dnPawSfx();await dnW(160,t);dnCls('land',false);dnPose('sit');await dnW(250,t)}
+  e._x=x;e._y=y;e._base=base;dnPose(DNJ.land);dnCls('land',true);dnPawSfx();await dnW(160,t);dnCls('land',false);dnPose('sit');await dnW(120,t)}
 async function dnGoTo(t,x,y,base,toLv,gait){const from=dnLevelNow();gait=gait||(catLv()>=6?'trot':'walk');
   if(from===toLv){await dnWalkTo(t,x,y,base,gait)}
   else if(from>0&&toLv>0){await dnJump(t,x,y,base)}                                    /* 高處 → 高處：直接大跳 */
-  else if(from===2&&toLv===0){const d=dnPt('desk'),r=dnPt('deskR'),f=dnPt('deskFloor');if(d){await dnJump(t,d[0],d[1],d[2],{lookBack:false});DN.lv=1}
-    if(r&&x>r[0]-10){await dnHop(t,r[0],r[1],r[2]);dnPose('sit');await dnW(250,t);await dnJump(t,x,y,base);DN.lv=0}   /* 窗台 → 桌 → 桌上跳一下 → 直接跳回右邊的窩 */
-    else{if(f)await dnJump(t,f[0],f[1],f[2]);DN.lv=0;await dnWalkTo(t,x,y,base,gait)}}
-  else if(from===0&&toLv===2){const e=dnEl(),r=dnPt('deskR'),d=dnPt('desk'),f=dnPt('deskFloor');
-    if(r&&e._x>r[0]-10){await dnJump(t,r[0],r[1],r[2],{lookBack:false});DN.lv=1;dnPose('sit');await dnW(300,t);await dnHop(t,d[0],d[1],d[2])}   /* v0.80.6 使用者：從右邊的圓墊直接跳上桌 → 在桌上跳一下 → 跳上窗台 */
-    else{if(f)await dnWalkTo(t,f[0],f[1],f[2],gait);if(d){await dnJump(t,d[0],d[1],d[2],{lookBack:false});DN.lv=1}}
-    dnCls('flipx',true);dnPose('sit_look');await dnW(400,t);await dnJump(t,x,y,base)}
+  else if(from===2&&toLv===0){const Q={quick:1},d=dnPt('desk'),r=dnPt('deskR'),f=dnPt('deskFloor');if(d){await dnJump(t,d[0],d[1],d[2],Q);DN.lv=1}   /* v0.80.7 使用者：俐落地跳，不左顧右盼 */
+    if(r&&x>r[0]-10){await dnHop(t,r[0],r[1],r[2]);await dnJump(t,x,y,base,Q);DN.lv=0}
+    else{if(f)await dnJump(t,f[0],f[1],f[2],Q);DN.lv=0;await dnWalkTo(t,x,y,base,gait)}}
+  else if(from===0&&toLv===2){const Q={quick:1},e=dnEl(),r=dnPt('deskR'),d=dnPt('desk'),f=dnPt('deskFloor');
+    if(r&&e._x>r[0]-10){await dnJump(t,r[0],r[1],r[2],Q);DN.lv=1;await dnHop(t,d[0],d[1],d[2])}   /* 從右邊的圓墊直接跳上桌 → 桌上跳一下 → 跳上窗台 */
+    else{if(f)await dnWalkTo(t,f[0],f[1],f[2],gait);if(d){await dnJump(t,d[0],d[1],d[2],Q);DN.lv=1}}
+    await dnJump(t,x,y,base,Q)}
   else if(from>0){const f=dnPt(from===2?'sillFloor':'deskFloor');if(f)await dnJump(t,f[0],f[1],f[2]);DN.lv=0;await dnWalkTo(t,x,y,base,gait)}   /* 先跳下來再走 */
   else{const f=dnPt(toLv===2?'sillFloor':'deskFloor');if(f)await dnWalkTo(t,f[0],f[1],f[2],gait);await dnJump(t,x,y,base)}              /* 先走到下面再跳上去 */
   DN.lv=toLv}
