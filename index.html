@@ -2232,6 +2232,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c9note.up{opacity:1;transform:translate(-50%,-90%) scale(1);animation:c9float 2.4s 1.6s ease-in-out infinite}
 @keyframes c9float{50%{translate:0 -5px}}
 .c9btns{justify-content:center;gap:10px;margin-top:6px}
+.c9t i[style]{background-size:100% 100%;background-position:center;border-radius:0}
+.c9t.cur .c9l[style]{filter:drop-shadow(0 0 7px #ffd76a)}
+.c9t.can .c9s[style]{filter:drop-shadow(0 0 5px #8fe06a) drop-shadow(0 0 2px #c9f5a8)}
+.c9t b{z-index:2}
 /* 10F 兩隻貓的林地 */
 .gkspot{transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center}
 .gkspot i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#ffe48a88 35%,#ffe48a00 70%);animation:gkglow 2.2s ease-in-out infinite}
@@ -2867,7 +2871,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.3'};
+const BUILD={devAllowed:true,ver:'v0.77.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7668,7 +7672,7 @@ function roomCat7(){catQuit();
    玩法不變（每塊肉球石板踩一次、只能走旁邊、不能踩兩次）。場景改成大鍋後面的小石室（俯視）。
    沒踩＝淺色石板；踩過＝肉球亮金光；可以去＝淡淡綠光。數字縮小留在角落當輔助。
    踩完 → 肉球依序亮一次、地面微微震動、寶箱從石板底下浮出、打開、紙條浮起來（點一下看結果）。C9ART＝使用者之後的美術（null＝暫代）。 */
-const C9ART={bg:null,idle:null,lit:null,chestC:null,chestO:null,note:null};
+const C9ART={bg:'cat9_ruins_bg_v1.webp',idle:'cat9_tile_idle_v1.webp',lit:'cat9_tile_lit_v1.webp',chestC:'cat9_chest_closed_v1.webp',chestO:'cat9_chest_open_v1.webp',note:'cat9_note_v1.webp'};  /* v0.77.4 使用者美術（art/cat9/src/cat9_sheet_src.png；兩張石板用同一個外框裁切，疊起來對齊） */
 const C9CHEST=open=>`<svg viewBox="0 0 100 90"><ellipse cx="50" cy="84" rx="40" ry="5" fill="#0002"/><rect x="12" y="40" width="76" height="42" rx="6" fill="#9a6a3e" stroke="#5e3d20" stroke-width="2.5"/><path d="M12 52h76" stroke="#5e3d20" stroke-width="2"/>`
   +(open?`<path d="M14 40 L22 8 H78 L86 40z" fill="#b07a48" stroke="#5e3d20" stroke-width="2.5"/><ellipse cx="50" cy="40" rx="34" ry="6" fill="#ffe9a0"/><path d="M30 40 l-6 -18 M50 38 v-24 M70 40 l6 -18" stroke="#fff3c4" stroke-width="3" opacity=".7" stroke-linecap="round"/>`
         :`<path d="M12 40 q0 -26 38 -26 q38 0 38 26z" fill="#b07a48" stroke="#5e3d20" stroke-width="2.5"/><path d="M22 30 q8 -6 14 -4 M60 24 q10 0 16 6" stroke="#7fa857" stroke-width="4" stroke-linecap="round" fill="none"/>`)
