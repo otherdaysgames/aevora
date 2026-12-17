@@ -1800,6 +1800,8 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .sntr{position:absolute;width:52px;translate:-50% -100%;z-index:5;pointer-events:none;transition:left .6s ease-in-out,top .6s ease-in-out}
 .sntr img{width:100%;display:block;filter:drop-shadow(0 3px 3px #0003)}.sntr img.fl{transform:scaleX(-1)}
 .sntr.walk img{animation:c2step .3s ease-in-out 2}
+.bush.sntap{animation:sntapg 1.2s ease}
+@keyframes sntapg{0%,60%{filter:drop-shadow(0 0 6px #ffe9a6) drop-shadow(0 0 12px #ffd97a)}}
 .sntr.sniffing{width:60px}.sntr.sniffing img{animation:snear .8s ease}
 @keyframes snear{20%{transform:var(--fx,) rotate(3deg) translateY(2px)}30%{transform:var(--fx,) rotate(-2deg)}40%{transform:var(--fx,) rotate(3deg) translateY(2px)}70%{transform:var(--fx,) translateY(3px)}}
 .sntr.sniffing img.fl{--fx:scaleX(-1)}
@@ -2723,7 +2725,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.13'};
+const BUILD={devAllowed:true,ver:'v0.75.14'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6610,7 +6612,7 @@ function sniffGame(o){
       if(h&&!b.dataset.done){b.dataset.done=1;b.insertAdjacentHTML('beforeend',`${h[1]===1||h[1]===2?`<i class="bscent s${h[1]}" style="background-image:url(${EBASE}cat1_scent_v1.webp)"></i>`:''}<em>${TXT[h[1]]}</em>`)}}
     $('snm').innerHTML=msg};
   const walk=(i,cb)=>{if(!tr){cb();return}const b=bush(i),fr=field.getBoundingClientRect(),br=b.getBoundingClientRect();const cx=br.left-fr.left+br.width/2,side=cx<fr.width/2?1:-1;
-    const im=tr.querySelector('img');tr.className='sntr walk';im.classList.toggle('fl',side<0);tr.style.left=(cx+side*br.width*0.62)+'px';tr.style.top=(br.bottom-fr.top-2)+'px';
+    const im=tr.querySelector('img');tr.className='sntr walk';im.classList.toggle('fl',side<0);tr.style.left=(cx+side*br.width*0.16)+'px';tr.style.top=(br.bottom-fr.top+12)+'px';b.classList.remove('sntap');void b.offsetWidth;b.classList.add('sntap');  /* v0.75.14 使用者：貓走到的位置跟點的草叢不一樣 → 站在那叢草的正前方，草叢亮一下 */
     setTimeout(()=>{tr.className='sntr sniffing';im.src=EBASE+'cat2_truffle_sniff_v3.webp';im.classList.toggle('fl',side>0);setTimeout(()=>{cb();},800)},620)};
   const ripple=(i,l)=>{const b=bush(i);if(l>2)return;const r=document.createElement('i');r.className='snrip s'+l;b.appendChild(r);setTimeout(()=>r.remove(),1600)};
   const stand=()=>{if(!tr)return;const im=tr.querySelector('img');im.src='assets/form_cat.webp';tr.className='sntr'};
