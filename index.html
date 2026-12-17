@@ -2230,8 +2230,13 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c9chest img,.c9chest svg,.c9note img,.c9note svg{width:100%;display:block}
 .c9note{position:absolute;width:20%;transform:translate(-50%,-10%) scale(.5);opacity:0;z-index:16;transition:transform 1.6s ease-out,opacity 1s;cursor:pointer;filter:drop-shadow(0 0 8px #fff3c4)}
 .c9note.up{opacity:1;transform:translate(-50%,-90%) scale(1);animation:c9float 2.4s 1.6s ease-in-out infinite}
-@keyframes c9float{50%{translate:0 -5px}}
+@keyframes c9float{50%{translate:0 -8px}}
 .c9btns{justify-content:center;gap:10px;margin-top:6px}
+.skyst.c9dim .c9t{opacity:.6;filter:brightness(.85);transition:opacity 1.2s,filter 1.2s}
+.skyst.cat9 .skyme.c9ear img{animation:c8perk .5s ease-out 2}
+.c9mote{position:absolute;z-index:17;width:5px;height:5px;border-radius:50%;background:#fff1b8;box-shadow:0 0 8px 3px #ffe08a;transform:translate(-50%,-50%);pointer-events:none;animation:c9mote 1.8s ease-out forwards}
+@keyframes c9mote{to{opacity:0;transform:translate(-50%,-50%) translate(var(--mx,0),-70px) scale(.5)}}
+.c9btns .btn{min-width:60%}
 .c9t i[style]{background-size:100% 100%;background-position:center;border-radius:0}
 .c9t.cur .c9l[style]{filter:drop-shadow(0 0 7px #ffd76a)}
 .c9t.can .c9s[style]{filter:drop-shadow(0 0 5px #8fe06a) drop-shadow(0 0 2px #c9f5a8)}
@@ -2871,7 +2876,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.11'};
+const BUILD={devAllowed:true,ver:'v0.77.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7701,7 +7706,7 @@ function roomCat9(){catQuit();
   const adj=(a,b)=>(Math.abs(a-b)===n)||(Math.abs(a-b)===1&&((a/n)|0)===((b/n)|0));
   const inner=`${A('bg')?'':'<div class="c9room"></div>'}<div class="c9niche"></div>`+Array.from({length:n*n},(_,i)=>on.has(i)
       ?`<button class="c9t" id="c9t${i}" data-p="${i}" style="left:${(X0+(i%n)*S9)/SKY_W*100}%;top:${(Y0+((i/n)|0)*S9)/SKY_H*100}%;width:${S9/SKY_W*100}%;height:${S9/SKY_H*100}%"><i class="c9s"${A('idle')?` style="background-image:url(${A('idle')})"`:''}></i><i class="c9l"${A('lit')?` style="background-image:url(${A('lit')})"`:''}></i><b></b></button>`
-      :`<i class="c9rub" style="left:${cx(i)/SKY_W*100}%;top:${cy(i)/SKY_H*100}%"></i>`).join('')
+      :'').join('')
     +`<div class="c9chest" id="c9c">${A('chestC')?`<img src="${A('chestC')}" alt="">`:C9CHEST(0)}</div><div class="c9note" id="c9n">${A('note')?`<img src="${A('note')}" alt="">`:C9NOTE}</div>`;
   const K=catStage({title:'第四個寶箱',intro:'大鍋後面藏著一間小小的石室。地上的石板都刻著淺淺的肉球印，你的肉球踩上去，涼涼的。',cls:'cat9',bg:A('bg'),inner,me:46,
     tip:'每一塊肉球石板都要<b>踩一次</b>，只能走<b>旁邊那一塊</b>，不能踩兩次。<br><small>點剛踩過的那塊＝退一步。</small>',below:'<div class="row c9btns"><button class="btn ghost" id="c9u">退一步</button><button class="btn ghost" id="c9r">從頭來</button></div>'});
@@ -7723,14 +7728,19 @@ function roomCat9(){catQuit();
     if(d.path.length===sol.length){d.done=1;draw();win();return}
     const stuck=![i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1].some(x=>x>=0&&on.has(x)&&!d.path.includes(x));
     K.tip(stuck?'你歪了歪頭……走不下去了。<small>退一步試試？</small>':`肉球印亮了起來。<small>（${d.path.length} / ${sol.length}）</small>`)});
-  const win=()=>{K.tip('最後一塊！');
+  /* v0.77.12 使用者：通關五步驟——石板依序亮 → 地底聲響、你豎起耳朵 → 寶箱浮出、石板變暗、你坐下看著寶箱 → 封印解開、金色光點 → 紙條浮起，按「閱讀紙條」或點紙條才結算 */
+  const win=()=>{K.tip('最後一塊肉球石板亮起來了！');const li=d.path[d.path.length-1];go(li);$('c9u').disabled=$('c9r').disabled=true;
     d.path.forEach((i,k)=>K.later(()=>{const e=$('c9t'+i);e.classList.remove('wave');void e.offsetWidth;e.classList.add('wave');try{CS.sfx(k%3?'plip':'soft')}catch(_){}},400+k*110));
-    const T=400+d.path.length*110+300;
-    K.later(()=>{K.st.classList.add('c9quake');try{CS.sfx('wind')}catch(_){}K.tip('地面輕輕震動了一下……')},T);
-    K.later(()=>{K.st.classList.remove('c9quake');const c=$('c9c');K.pos(c,180,Y0+n*S9/2+20);c.classList.add('up');K.pos(K.me,180-70,Y0+n*S9/2+40);try{CS.sfx('glass')}catch(_){}K.tip('一個小小的寶箱，從石板底下慢慢浮了上來。')},T+900);
+    const T=400+d.path.length*110+300,CX=180,CY=Y0+n*S9/2+20;
+    K.later(()=>{K.st.classList.add('c9quake');try{CS.sfx('wind')}catch(_){}const m=mi();if(m&&USE_ART){m.src=EBASE+'cat5_truffle_listen_v1.webp';m.style.width='40px'}K.me.classList.add('c9ear');K.tip('地底傳來輕輕的聲響……你停下腳步，豎起耳朵。')},T);
+    K.later(()=>{K.st.classList.remove('c9quake');K.st.classList.add('c9dim');const c=$('c9c');K.pos(c,CX,CY);c.classList.add('up');
+      /* 你停在最後一塊石板上；如果那塊剛好在寶箱位置，就往旁邊挪一點 */let px=cx(li),py=cy(li)+18;if(Math.abs(px-CX)<70&&Math.abs(py-CY-20)<70){px=CX+(px>=CX?92:-92);py=CY+46}K.pos(K.me,px,py);
+      const m=mi();if(m)m.style.transform=px>CX?'scaleX(-1)':'';try{CS.sfx('glass')}catch(_){}K.tip('一個小小的寶箱，從石板底下慢慢浮了上來。你坐下來，看著它。')},T+1200);
     K.later(()=>{const c=$('c9c');c.classList.add('open');c.innerHTML=A('chestO')?`<img src="${A('chestO')}" alt="">`:C9CHEST(1);try{CS.sfx('soft')}catch(_){}
-      const nt=$('c9n');K.pos(nt,180,Y0+n*S9/2-10);nt.classList.add('up');K.tip('「喀」一聲，寶箱自己打開了。一張泛黃的紙條，慢慢浮了起來。<br><small>點紙條看看</small>');
-      nt.onclick=()=>{K.stop=1;finish()}},T+2600)};
+      for(let q=0;q<10;q++)K.later(()=>K.add('c9mote','',CX+(Math.random()-.5)*60,CY-10-Math.random()*20),q*90);
+      K.tip('肉球封印自己解開了。「喀」一聲，寶箱打開，金色的光點飄了出來。')},T+3000);
+    K.later(()=>{const nt=$('c9n');K.pos(nt,CX,CY-10);nt.classList.add('up');K.tip('一張泛黃的紙條，慢慢浮了起來。');nt.onclick=()=>{K.stop=1;finish()};
+      const bw=document.querySelector('.c9btns');if(bw){bw.innerHTML='<button class="btn" id="c9read">閱讀紙條</button>';$('c9read').onclick=()=>{K.stop=1;finish()}}},T+4300)};
   const finish=()=>{const nf=Object.keys(FURN).filter(k=>!FURN[k].gift&&FURN[k].drop&&!(S.furn||{})[k]);const pool=[{gems:3},{inv:{catnip:1,scale:1}},{gold:50,gems:1},{inv:{scale:2}}];if(nf.length)pool.push({furn:pick(nf)});const b=d.back;
     catDone(b===0?3:b<=3?2:1,`<p>石板底下埋著一個小小的寶箱，蓋子上有一個貓的肉球封印。你的肉球一碰，「喀」一聲，自己打開了。</p><p class="dreammem">紙條上寫著：「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」</p><p class="sub">${b?`退了 ${b} 步（一步都沒退是三星）。`:'一步都沒有退。'}</p>`,pick(pool))};
 }
