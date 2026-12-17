@@ -3093,7 +3093,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.7'};
+const BUILD={devAllowed:true,ver:'v0.81.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11468,7 +11468,7 @@ function dnCurOut(found){if(DN.at!=='C')return;clearTimeout(DN.curT);clearInterv
     const s=dnPt('sill');if(s)await dnWalkTo(t,s[0],s[1],s[2],'walk');S.catSill=true;save();dnHome();render()})}
 /* 角角菇凳 */
 /* v0.81.7 可以跳上去的矮家具（使用者：沒買／沒擺的家具，不跳、不能點、不出現在路線裡）。在上面時 DN.lv=.5，要去別處先跳回地板 */
-const PERCH={stool:{hk:'stool',ok:()=>!!furnShown().stool,seat:()=>[180,238],down:[207,263],front:[181,273],bounce:1},
+const PERCH={stool:{hk:'stool',ok:()=>!!furnShown().stool,seat:()=>[180,250],down:[207,263],front:[181,273],bounce:1},
   side:{hk:'sidetable',ok:()=>!!slotItem('sidetable'),seat:()=>slotItem('sidetable')==='table_leaf'?[27,238]:[27,245],down:[60,283],front:[60,283]}};
 function dnPerchOk(k){try{return USE_ART&&PERCH[k].ok()}catch(e){return false}}
 function dnPerchPt(k,w){const P=PERCH[k],[dx,dy]=hOff(P.hk),p=w==='seat'?P.seat():P[w],c=dnSvg(p[0]+dx,p[1]+dy);return c&&[c[0],c[1],49.6*c[2],c[2]]}
