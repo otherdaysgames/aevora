@@ -2133,8 +2133,8 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c8f{stroke:#9d7a50;stroke-width:3;fill:none;stroke-linecap:round;transition:stroke .5s}
 .c8t.lit .c8i{stroke:#f6dc8e}.c8t.lit .c8f{stroke:#f1d27e}
 .c8t.lit .c8r svg{filter:drop-shadow(0 0 4px #ffe9a0)}
-.c8t.lit .c8r img{filter:sepia(.5) saturate(1.6) brightness(1.25) drop-shadow(0 0 5px #ffe28a)}
-.c8r img{transition:filter .6s}
+.c8t.lit .c8r img{filter:sepia(.6) saturate(1.8) brightness(1.45) drop-shadow(0 0 2px #fff3c0) drop-shadow(0 0 6px #ffd76a)}
+.c8r img{transition:filter .6s;filter:brightness(1.15) saturate(1.1) drop-shadow(0 0 1.2px #2e1d0f) drop-shadow(0 2px 2px #1d120899)}
 .c8t.hint .c8r{animation:c8hint 1.6s ease-in-out}
 @keyframes c8hint{25%,75%{box-shadow:inset 0 0 0 2px #ffe9a0,0 0 12px #ffe28a}50%{box-shadow:inset 0 0 0 1px #4a352066}}
 .c8in{width:34px;height:30px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at 30% 50%,#2a1c10,#2a1c1000 72%);z-index:9;pointer-events:none}
@@ -2145,7 +2145,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c8home.on::after{opacity:.9}
 .c8home.art::after{display:none}
 .c8kid{transform:translate(-50%,-85%);z-index:12;transition:left .3s ease-in-out,top .3s ease-in-out,opacity .3s;pointer-events:none}
-.c8kid .c5kid,.c8kid .mspr,.c8kid img{width:34px;height:34px;display:block}
+.c8kid .c5kid,.c8kid .mspr{width:34px;height:34px;display:block}.c8kid img{width:40px;display:block}
 .c8kid.lost{animation:c8lost 2.4s ease-in-out infinite}
 @keyframes c8lost{0%,100%{rotate:0deg}30%{rotate:-6deg}60%{rotate:5deg}}
 .c8kid.hopk>*{animation:c8hop .3s ease-out}
@@ -2792,7 +2792,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.76.1'};
+const BUILD={devAllowed:true,ver:'v0.76.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7756,7 +7756,7 @@ function roomCat6(){
    2 輪：3×3（最少 5～8 次）、4×4（最少 10～18 次）。每一盤都保證有解（從正確的路反推）。轉很多次都沒進展 → 下一格該轉的樹根輕輕閃一下。
    接通後小菇菇沿著發光的樹根蹦蹦跳跳回到蘑菇小屋，屋子亮燈、回頭揮手，你開心地豎起尾巴。C8ART＝使用者之後的美術（null＝先用暫代）。 */
 const C8R=(m,k)=>{k=((k%4)+4)%4;return ((m<<k)|(m>>(4-k)))&15};
-const C8ART={bg:null,soil:null,straight:null,corner:null,home:null,homeLit:null,lost:null,walk:null,wave:null,cheer:null};
+const C8ART={bg:'cat8_underground_bg_v1.webp',soil:'cat8_soil_tile_v1.webp',straight:'cat8_root_straight_v1.webp',corner:'cat8_root_corner_v1.webp',home:'cat8_mushroom_home_v1.webp',homeLit:'cat8_mushroom_home_lit_v1.webp',lost:'cat8_mushroom_lost_v1.webp',walk:'cat8_mushroom_walk_v1.webp',wave:'cat8_mushroom_wave_v1.webp',cheer:'cat8_truffle_cheer_v1.webp'};  /* v0.76.2 使用者美術（art/cat8/src；轉彎樹根往上移 25px 讓左端對齊格子中央） */
 const C8B={s:10,c:9};  /* 基礎方向：直線＝左右、轉彎＝左上（美術也照這個方向畫） */
 const C8PAR=[[5,8],[10,18]],C8HINT=[6,9],C8STAR=[4,10];
 const C8TILE=k=>{if(!k)return '';const a=C8ART[k==='s'?'straight':'corner'];if(a&&USE_ART)return `<img src="${EBASE+a}" alt="">`;
@@ -7790,7 +7790,7 @@ function roomCat8(){
     const S8=N===3?76:62,X0=(SKY_W-N*S8)/2-6,Y0=N===3?104:98,CY=r=>Y0+r*S8+S8/2;
     const HX=X0+N*S8+30,HW=N===3?60:54,EX=X0-22;
     const kidImg=k=>{const a=P(k);return a?`<img src="${a}" alt="">`:`<b class="c5kid" style="background-image:url(${EBASE}cat5_kids_v1.webp);background-position:${(g.r?1:0)*50}% 0"></b>`};
-    const inner=`<div class="c8soil"></div><div class="c8in" style="left:${(X0+2)/SKY_W*100}%;top:${CY(ent)/SKY_H*100}%"></div>`+
+    const inner=`${P('bg')?'':'<div class="c8soil"></div>'}<div class="c8in" style="left:${(X0+2)/SKY_W*100}%;top:${CY(ent)/SKY_H*100}%"></div>`+
       `<div class="c8home${P('home')?' art':''}" id="c8h" style="left:${HX/SKY_W*100}%;top:${CY(ext)/SKY_H*100}%;width:${HW/SKY_W*100}%">${USE_ART?`<img src="${P('home')||'assets/hs2_mush2.webp'}" alt="">`:'🏠'}</div>`+
       kind.map((k,i)=>`<div class="c8t${k?'':' empty'}" id="c8t${i}" data-i="${i}" style="left:${(X0+(i%N)*S8)/SKY_W*100}%;top:${(Y0+((i/N)|0)*S8)/SKY_H*100}%;width:${S8/SKY_W*100}%;height:${S8/SKY_H*100}%"><div class="c8r" style="transform:rotate(${rot[i]*90}deg)${P('soil')?`;background-image:url(${P('soil')})`:''}">${C8TILE(k)}</div></div>`).join('')+
       `<div class="c8kid lost" id="c8k">${USE_ART?kidImg('lost'):'🍄'}<i class="c8q">?</i></div>`;
