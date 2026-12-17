@@ -3145,7 +3145,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.4'};
+const BUILD={devAllowed:true,ver:'v0.82.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11636,13 +11636,13 @@ function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='
   if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnStool(true)}
 /* v0.81.4 使用者：餵食時 Donut 跑到菇凳前面的地板，站起來呼嚕，再吃（沒有菇凳就在原地站起來） */
 /* v0.81.12 使用者：餵食不再跳出餵食畫面 → 關掉面板，Donut 跑到小屋最前面中間，站起來呼嚕，再低頭吃（cat_eat 自帶小碗＋吃東西聲），吃完回原位 */
-/* v0.82.3 使用者：吃東西的聲音太激烈 → 只有最愛的食物才播放大口吃的聲音（貓草餅乾＝咬乾糧；便當類＝濕食）。普通小魚乾只有「嗯」＋呼嚕 */
-const DNFAV={treat:'dry',bento:'wet',moonbento:'wet',starpie:'wet',rainbow:'wet'};
-function dnEatSfx(f){const v=DNFAV[f];if(!v)return;try{AUD.cat(v==='wet'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}}
+/* v0.82.5 使用者：每種食物都有吃東西的聲音；開頭那聲「嗯」只有最愛的食物（DNFAV）才有 */
+const DNFAV={treat:1,moonbento:1,starpie:1,rainbow:1};
+function dnEatSfx(f){try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}}
 function dnFeed(f,line){if(!dnOk())return false;if(DN.at==='U'||DN.at==='C')dnHome();
   const roam=DN.at&&$('dnx')&&$('dnx').style.display!=='none';DN.tok++;DN.busy=0;dnCls('breath',false);DN.sleep=0;
   dnRun(async t=>{if(!roam)dnFromHome(S.catSill?'sit':'curl');await dnToE(t,'trot');DN.lv=0;
-    dnPose(catLv()>=DNSTAND_LV?'stand_beg':'sit');dnHmm();await dnW(650,t);dnStandPurr();await dnW(catLv()>=DNSTAND_LV?1300:700,t);dnPose('eat');dnEatSfx(f);await dnW(2800,t);
+    dnPose(catLv()>=DNSTAND_LV?'stand_beg':'sit');if(DNFAV[f]){dnHmm();await dnW(650,t)}dnStandPurr();await dnW(catLv()>=DNSTAND_LV?1300:700,t);dnPose('eat');dnEatSfx(f);await dnW(2800,t);
     dnPose('sit');dnAmb(line[0],`<span class="ambsub">${line[1]}</span>`);await dnW(1100,t);await dnBack(t)});return true}
 function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(g)g.remove();return}if(document.hidden)return;
   const sh=dnSheet();if(!sh&&++DN.hm>=15){DN.hm=0;dhAdd('home')}if(sh||DN.busy)return;
@@ -11675,7 +11675,7 @@ function feedCat(f){
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
   save();const line=[tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2'];
   if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnOk()){foodZoom(f);setTimeout(()=>{if(!dnFeed(f,line))foodPop(f,line[0],line[1])},1150);return}}   /* v0.82.2 使用者：先把食物放大給你看一下，再進入 Donut 跑過來吃 */
-  const st=catLv()>=DNSTAND_LV;if(st)catFace('stand_beg',1600);dnHmm();setTimeout(dnStandPurr,650);setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1600:1100);
+  const st=catLv()>=DNSTAND_LV;if(st)catFace('stand_beg',1600);if(DNFAV[f]){dnHmm();setTimeout(dnStandPurr,650)}else dnStandPurr();setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1600:1100);
   openCat();foodPop(f,line[0],line[1]);
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
