@@ -718,7 +718,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 #dnface .dfh{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fbf6ec;font-size:13px;text-shadow:0 1px 3px #0009;transition:opacity .5s;pointer-events:none}#dnface .dfh.gone{opacity:0}
 /* v0.72.0 Donut 2.0：Donut 的話用小泡泡貼在牠身邊；主畫面對話框平常只放小屋旁白 */
 #dnumb{position:absolute;z-index:3;cursor:pointer;-webkit-user-select:none;user-select:none}#dnumb img{position:absolute;pointer-events:none}
-#dnumb .uu{width:100%;left:0;top:0;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #0003)}#dnumb .uc{width:56%;left:34%;bottom:2%;transition:transform .35s ease-out}#dnumb.upk .uc{transform:translate(8%,-10%)}#dnumb .ua{width:100%;left:0;bottom:0;filter:drop-shadow(0 3px 3px #0002)}
+#dnumb .uu{width:100%;left:0;top:0;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #0003)}#dnumb .uc{width:56%;left:34%;bottom:2%;transition:transform .35s ease-out}#dnumb.upk .uc{transform:translate(8%,-10%)}#dnumb .ub,#dnumb .uc2,#dnumb .uf{top:0;height:100%}#dnumb .ua{width:100%;left:0;bottom:0;filter:drop-shadow(0 3px 3px #0002)}
 #dnbub{position:absolute;z-index:6;display:none;width:max-content;max-width:min(300px,92%);background:#fffaf0;border:1px solid #d9b778;border-radius:14px;padding:6px 12px;font-size:14.5px;line-height:1.45;color:#3f2e22;box-shadow:0 4px 12px #3f2e2230;text-align:center}
 #dnbub.on{display:block;animation:dnbubin .25s ease-out}#dnbub.out{opacity:0;transition:opacity .4s}
 #dnbub:after{content:'';position:absolute;left:var(--tx,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fffaf0}
@@ -4361,15 +4361,15 @@ function openBakery(){openShop('bakery')}
 /* ---------- 小屋擺設與家具目錄 ---------- */
 function furnCatHTML(){const own=S.furn||{};return Object.entries(FCAT).map(([c,cn])=>{const ks=Object.keys(FURN).filter(k=>FURN[k].cat===c);if(!ks.length)return `<h3 class="hcat">${cn}</h3><p class="sub">之後開放</p>`;
       return `<h3 class="hcat">${cn}</h3>${ks.map(k=>{const f=FURN[k],has=own[k],ok=furnNeedOk(f),can=!has&&!(f.gift&&!f.g)&&ok&&S.gold>=f.g&&(S.gems||0)>=(f.m||0);
-        return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${gI(f.g.toLocaleString())}${f.m?` + ${mI(f.m)}`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
+        return `<div class="item hitem">${furnThumb(k,48)}<div class="t"><b>${f.n}</b><small>${f.d}</small><span class="hchips"><i>${FSER[f.ser]||''}</i><i>${FTY[f.ty]||''}</i>${!has&&f.need?`<i class="${ok?'':'no'}">${furnNeedTxt(f)}</i>`:''}</span></div>${has?'<span class="tag">已擁有</span>':f.soon?'<span class="tag">美術製作中</span>':f.gift&&!f.g?'<span class="tag">生活禮物</span>':`<button class="btn" data-fbuy="${k}" ${can?'':'disabled'}>${gI(f.g.toLocaleString())}${f.m?` + ${mI(f.m)}`:''}</button>`}</div>`}).join('')}`}).join('')+`<p class="sub" style="margin-top:8px">之後陸續上架：更多壁紙（暖陽陶土）、研磨缽與澆水壺（工具升級）、Donut 的玩具。花園的花之後也能插進花瓶。</p>`}
 function bookListHTML(){const bs=S.books||{};return Object.entries(BOOKS).map(([k,b])=>`<div class="item hitem"><img src="${b.cov||`assets/furn2_${b.img}.webp`}" width="${b.cov?52:40}" height="52" alt="" style="object-fit:contain"><div class="t"><b>《${b.n}》</b><small>${bs[k]?((S.bookRead||{})[k]?'讀完了・可以再翻一次':'已收藏，還沒讀完'):b.tag||'一本小書'}</small></div>${bs[k]?`<button class="btn" data-bread="${k}">閱讀</button>`:`<button class="btn" data-bbuy="${k}" ${S.gold>=b.g?'':'disabled'}>${gI(b.g)}</button>`}</div>`).join('')}
 const furnCeleb=k=>{const f=FURN[k];sys(`${f.n} 搬進小屋了！`,`<div class="lvup celeb"><b>${furnThumb(k,150)}</b><p>${f.d}</p></div><p class="sub">在「小屋擺設」可以隨時換位置或收起來。</p>`)};
 function furnCatBind(re){$('panel').querySelectorAll('[data-fbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.fbuy;if(buyFurn(k)){furnCeleb(k);re()}})}
 function bookListBind(re){$('panel').querySelectorAll('[data-bbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.bbuy,bk=BOOKS[k];if(S.gold<bk.g||(S.books||{})[k])return;S.gold-=bk.g;glOut('furn',bk.g);S.books=S.books||{};S.books[k]=1;track('bookbuy');save();render();refreshBar();toast(`《${bk.n}》放上書架了`);re()});
   $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,re))}
 
-function furnThumb(k,sz){const f=FURN[k];if(f.sw)return `<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:8px;background:${f.sw} radial-gradient(circle at 30% 30%,#fff6,#0000 60%);box-shadow:inset 0 0 0 1px #0002"></span>`;if(USE_ART&&f.a2)return `<img src="assets/furn2_${a2Key(k)}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;return USE_ART&&f.img?`<img src="assets/furn_${f.img}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`:`<span style="font-size:${sz*.6}px">${f.ic||'🪑'}</span>`}
-function buyFurn(k){const f=FURN[k];if((S.furn||{})[k]||(f.gift&&!f.g)||!furnNeedOk(f)||S.gold<f.g||(S.gems||0)<(f.m||0))return false;
+function furnThumb(k,sz){const f=FURN[k];if(f.th)return `<img src="${f.th}" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;if(f.slot==='umbrella')return `<img src="assets/gear_umbrella.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain;opacity:.45;filter:grayscale(.6)">`;if(f.sw)return `<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:8px;background:${f.sw} radial-gradient(circle at 30% 30%,#fff6,#0000 60%);box-shadow:inset 0 0 0 1px #0002"></span>`;if(USE_ART&&f.a2)return `<img src="assets/furn2_${a2Key(k)}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;return USE_ART&&f.img?`<img src="assets/furn_${f.img}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`:`<span style="font-size:${sz*.6}px">${f.ic||'🪑'}</span>`}
+function buyFurn(k){const f=FURN[k];if(f.soon||(S.furn||{})[k]||(f.gift&&!f.g)||!furnNeedOk(f)||S.gold<f.g||(S.gems||0)<(f.m||0))return false;
   S.gold-=f.g;S.gems-=(f.m||0);glOut('furn',f.g);if(f.m)glOut('furn',f.m,1);fst('furn',{k,n:f.n});track('furnbuy');S.furn=S.furn||{};S.furn[k]=true;roomSet('home')[f.slot]=k;save();render();refreshBar();return true}
 function openHome(tab,back){tab=tab||'place';const own=S.furn||{};
   const rooms=`<div class="hroom">${Object.entries(SPACES).map(([k,r])=>`<span class="${r.open?'on':'lock'}">${r.open?'🏠':'🔒'} ${r.n}${r.open?'':'<small>之後開放</small>'}</span>`).join('')}</div>`;
@@ -5379,14 +5379,23 @@ const FURN={
   armillary:{n:'黃銅渾天儀',g:1800,m:0,d:'會慢慢轉動的星環。星象學的入門工具。',slot:'desk',cat:'magic',ser:'moon',ty:'deco',a2:'armillary'},
   catbed2:{n:'Donut 的圓窩',g:700,m:0,d:'圓圓的布窩，Donut 一進去就不想出來。',slot:'cushion',cat:'donut',ser:'forest',ty:'deco',a2:'catbed2'},
   cloth:{n:'葉紋桌巾',g:400,m:0,d:'鋪在工作桌上，邊緣有一圈蕾絲。',slot:'cloth',cat:'deco',ser:'spring',ty:'deco',a2:'clothP'},
-  candle:{n:'黃銅燭台',g:150,m:0,d:'晚上點起來，桌上會有一小圈暖光。',slot:'candle',cat:'deco',ser:'sun',ty:'deco',a2:'candle'}
+  candle:{n:'黃銅燭台',g:150,m:0,d:'晚上點起來，桌上會有一小圈暖光。',slot:'candle',cat:'deco',ser:'sun',ty:'deco',a2:'candle'},
+  /* v0.74.23 雨傘收藏系列（使用者 2026-12-17，售價是草案）：沒有特殊能力，只是 Donut 下雨天的不同秘密基地。
+     擁有的雨傘在「擺設」選一把；下雨時 Donut 有機會躲進選用的那把。soon = 美術還沒到，先列出來不能買。
+     美術：ua = 合成好的三張（傘＋Donut）前綴；之後分層的新傘用 lay:'umb_xxx' → assets/umb_xxx_back.webp / _front.webp，中間夾共用的 Donut 三姿勢 assets/umbcat_rest|peek|sleep.webp */
+  umb_forest:{n:'森林花語傘',g:300,m:0,d:'奶油綠的復古布傘，繡著小白花和星月。Donut 第一個找到的秘密基地。',slot:'umbrella',cat:'donut',ser:'forest',ty:'deco',th:'assets/cat_umbrella_rest.webp',ua:'assets/cat_umbrella_'},
+  umb_mush:{n:'蘑菇小屋傘',g:450,m:0,d:'圓圓的紅色蘑菇傘面，點著奶油色斑點。',slot:'umbrella',cat:'donut',ser:'forest',ty:'deco',soon:1},
+  umb_lotus:{n:'荷葉雨傘',g:400,m:0,d:'一整片荷葉做成的傘，葉緣微微捲起來。',slot:'umbrella',cat:'donut',ser:'spring',ty:'deco',soon:1},
+  umb_moon:{n:'月光蕾絲傘',g:650,m:0,d:'淡紫色花瓣傘面，垂著小小的星星和月亮。',slot:'umbrella',cat:'donut',ser:'moon',ty:'deco',soon:1},
+  umb_daisy:{n:'小雛菊傘',g:500,m:0,d:'白色花瓣撐開來，中間是鵝黃色的花心。',slot:'umbrella',cat:'donut',ser:'spring',ty:'deco',soon:1},
+  umb_jelly:{n:'水母琉璃傘',g:900,m:0,d:'半透明的淡藍紫色圓頂，傘緣像水母一樣輕輕波動。',slot:'umbrella',cat:'donut',ser:'moon',ty:'deco',soon:1}
 };
 const FCAT={space:'空間裝潢',life:'生活家具',magic:'魔法設備',know:'知識收藏',deco:'生活擺設',donut:'Donut 的家具'};
 const FSER={forest:'森林草本',spring:'春日花語',moon:'月夜星辰',sun:'暖陽陶土'};
 const FTY={deco:'裝飾',func:'功能',memo:'紀念'};
 /* 發展方式：style = 換風格（不分強弱）、collect = 逐件收藏（書、紀念品）、tool = 功能升級（研磨缽、澆水壺；外觀與能力分開選） */
 const NULLN={floorpot:'魔法植物',shelf:'舊書架',wallpaper:'灰泥牆',floor:'木地板'},NULLN2={floorpot:'原本的魔法植物',shelf:'原本的舊書架',wallpaper:'原本的灰泥牆',floor:'原本的木地板'};
-const FSLOT={floorpot:'盆栽',rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',cloth:'桌巾',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
+const FSLOT={umbrella:'雨傘',floorpot:'盆栽',rug:'地毯',cushion:'坐墊',stool:'矮凳',hlamp:'吊燈',tlamp:'檯燈',curtain:'窗簾',napmat:'窗邊睡墊',glasswin:'窗邊吊飾',chest:'收納',shelf:'書櫃',sidetable:'小桌',wallpaper:'壁紙',floor:'地板',desk:'桌上小物',cloth:'桌巾',vase:'花瓶',flower:'花',wall:'牆上掛飾',candle:'燭台'};
 /* 多空間預留：現在只有小屋開放，其他空間之後依專業等級、金幣、探索成就開放，各自有自己的家具位置。 */
 const SPACES={home:{n:'魔法小屋',d:'生活與陪伴',open:1},workshop:{n:'職人工坊',d:'專業創作'},studio:{n:'藝術家的工作室',d:'自由創作'},collection:{n:'珍奇收藏室',d:'收藏與展示'},greenhouse:{n:'琉璃溫室',d:'植物學進階'},shop:{n:'魔法商店',d:'經營與陳列'}};
 const roomSet=r=>{S.rooms=S.rooms||{};S.rooms[r]=S.rooms[r]||{set:{}};return S.rooms[r].set};
@@ -10127,14 +10136,17 @@ function dnAlbum(){if(!dnOk()||catLv()<5||!ART.cat.peek_1)return;clearTimeout(dn
    下雨天隨機：Donut 自己跑到地板上的雨傘底下，有時趴著看你、有時縮成一團睡覺。點雨傘 → 探頭看一下（偶爾說一句）。
    不需要家具、任務或獎勵。第一次發現時記一筆紀念文字（S.firsts.umbrella）。
    美術到了：把 UMBART 設成 true，並放 assets/cat_umbrella_rest / _peek / _sleep.webp（含雨傘、透明背景）。現在先用雨傘圖＋既有 Donut 姿勢代替。 */
+function umbNow(){S.furn=S.furn||{};if(!S.umbV){S.umbV=1;S.furn.umb_forest=true}const k=slotItem('umbrella');return k&&FURN[k]&&!FURN[k].soon?k:null}   /* 森林花語傘一開始就有（原本的彩蛋不用買） */
 var UMBART=true,UMBPOS=[128,280];
 const UMBL=['這裡是我的。','……你也想進來？','雨聲在這裡聽起來不一樣。','不可以收起來喔。','喵。'];
-function dnUmbDraw(st){let e=$('dnumb');const c=dnSvg(UMBPOS[0],UMBPOS[1]);if(!c)return;
-  if(!e){e=document.createElement('div');e.id='dnumb';e.innerHTML=UMBART?'<img class="ua" alt="">':'<img class="uc" alt=""><img class="uu" src="assets/gear_umbrella.webp" alt="">';$('app').appendChild(e);e.onclick=ev=>{ev.stopPropagation();dnUmbTap()}}
+function dnUmbDraw(st){let e=$('dnumb');const c=dnSvg(UMBPOS[0],UMBPOS[1]);if(!c)return;const F=FURN[DN.umbK||'umb_forest']||FURN.umb_forest;
+  if(e&&e.dataset.k!==(DN.umbK||'')){e.remove();e=null}
+  if(!e&&F.lay){e=document.createElement('div');e.id='dnumb';e.dataset.k=DN.umbK||'';e.innerHTML=`<img class="ua ub" src="assets/${F.lay}_back.webp" alt=""><img class="ua uc2" alt=""><img class="ua uf" src="assets/${F.lay}_front.webp" alt="">`;$('app').appendChild(e);e.onclick=ev=>{ev.stopPropagation();dnUmbTap()}}
+  if(!e){e=document.createElement('div');e.id='dnumb';e.dataset.k=DN.umbK||'';e.innerHTML=UMBART?'<img class="ua" alt="">':'<img class="uc" alt=""><img class="uu" src="assets/gear_umbrella.webp" alt="">';$('app').appendChild(e);e.onclick=ev=>{ev.stopPropagation();dnUmbTap()}}
   const w=(UMBART?84:80)*c[2],h=w;/* v0.74.22 使用者重畫的一致三張（正方形、同一把傘、同位置） */e.style.width=w+'px';e.style.height=h+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-h)+'px';e.dataset.st=st;
-  if(UMBART)e.querySelector('.ua').src='assets/cat_umbrella_'+st+'.webp';
+  if(F.lay)e.querySelector('.uc2').src='assets/umbcat_'+st+'.webp';else if(UMBART)e.querySelector('.ua').src=(F.ua||'assets/cat_umbrella_')+st+'.webp';
   else{const k=st==='sleep'?'curl':st==='peek'?'sit_look':'loaf';e.querySelector('.uc').src=ART.cat[k];e.classList.toggle('upk',st==='peek')}}
-function dnUmb(){if(UMBART&&!dnUmb.pre){dnUmb.pre=1;['rest','peek','sleep'].forEach(k=>{new Image().src='assets/cat_umbrella_'+k+'.webp'})}if(!S.rain||DN.at||DN.busy||!dnOk())return;DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
+function dnUmb(){const uk=umbNow();if(!uk||!S.rain||DN.at||DN.busy||!dnOk())return;DN.umbK=uk;{const F=FURN[uk];['rest','peek','sleep'].forEach(k=>{new Image().src=F.lay?'assets/umbcat_'+k+'.webp':(F.ua||'assets/cat_umbrella_')+k+'.webp'})}DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
   dnHideHome(true);dnUmbDraw(DN.umbSt);if(DN.umbSt==='sleep')dnZz(DN.umbEnd-Date.now());
   if(fst('umbrella'))setTimeout(()=>{if(DN.at==='U'&&dnBubOk())sayFull('','<b>〈雨傘下的秘密基地〉</b><br>她不討厭下雨。她只是喜歡在雨聲裡，擁有一個小小的世界。')},1600)}
 function dnUmbEnd(){const e=$('dnumb');if(e)e.remove();if(DN.at==='U'){DN.at=null;dnHideHome(false)}}
