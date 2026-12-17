@@ -1225,6 +1225,13 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh2 .khcomp{position:absolute;left:50.3%;top:43.6%;width:25.5%;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:40}.gscene.kh2 .khcomp img{width:100%;display:block;filter:drop-shadow(0 2px 2px #3b261833)}.khcomp.nudge{animation:shk .35s}
 .gnur.art{padding:0;aspect-ratio:2172/724;background:var(--gnbg) center/cover;border:1px solid #c9b48d;overflow:visible}
 .gnur.art .gnurb{position:absolute;inset:0;display:block;z-index:2}
+.gnur.art.gh{aspect-ratio:1.7;background:var(--gnbg) center bottom/cover}
+.gnur.art.gh .ghouse{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 3px #3b261833)}
+.gnur.art.gh .mound{width:15%;margin-left:-7.5%}
+.gnur.art.gh .mound .soil{left:0;right:0;height:26px}
+.gnur.art.gh .mound .pl img,.gnur.art.gh .mound .pl svg{max-height:40px;max-width:44px}
+.gnur.art.gh .mound small{bottom:-6px;font-size:9px}
+.gnur.art.gh .mound.gglow::after{left:-4%;right:-4%;height:30px;border-radius:50%}
 .gnur.art .gnstar{position:absolute;left:79.8%;top:62.5%;width:11%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.95}
 .gnur.art .mound{position:absolute;width:30%;max-width:none;height:72px;margin:-56px 0 0 -15%;pointer-events:none}.gnur.art .mound>*{pointer-events:auto}
 .gnur.art .mound .soil,.gnur.art .mound.wet .soil,.gnur.art .mound.nurse .soil{left:10%;right:10%;bottom:4px;height:44px;border:0;border-radius:6px;background:none;box-shadow:none}
@@ -3057,7 +3064,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.3'};
+const BUILD={devAllowed:true,ver:'v0.80.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4534,8 +4541,9 @@ function openGarden(){gPickClose();gInit();if(gReady()&&catState()==='home'&&!S.
 }
 /* v0.78.7 使用者 12-17：育苗床擴建的 3 格不放在石板小徑上，改成花園下方的「育苗區」木製種植箱（小徑保持空著）。 */
 function gNurHTML(){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
-  const X=[20.3,50,79.8];let j=0;
-  return `<div class="gnur art" style="--gnbg:url(${NA}garden_nursery_bg_v1.webp)"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,`left:${X[Math.min(2,j++)]}%;top:60%`,'nbox')).join('')}</div><img class="gnstar" src="${NA}garden_seedbed_emblem_v1.webp" alt=""></div>`}
+  /* v0.80.4 使用者 12-17 定案：育苗區用長形常春藤玻璃溫室，三格種在溫室的長條花箱裡；幼苗由程式疊上去（溫室圖裡原本畫的幼苗已擦掉，暫時版） */
+  const GH={x:15,w:70,top:2.1,h:96.9,p:[[.47,.677],[.64,.655],[.81,.632]]};let j=0;
+  return `<div class="gnur art gh" style="--gnbg:url(${NA}garden_nursery_strip_v2.webp)"><span class="gnurh">育苗區</span><img class="ghouse" src="${NA}garden_glass_nursery_long_empty_tmp.webp" alt="" style="left:${GH.x}%;width:${GH.w}%;top:${GH.top}%"><div class="gnurb">${S.plots.map((p,i)=>{if(i<KH2.p.length)return '';const [fx,fy]=GH.p[Math.min(2,j++)];return moundHTML(p,i,`left:${(GH.x+GH.w*fx).toFixed(1)}%;top:${(GH.top+GH.h*fy).toFixed(1)}%`,'nbox')}).join('')}</div></div>`}
 /* v0.78.7 空地只顯示淡淡的嫩芽；手上沒拿種子時，點空地跳出小小的種植選單（選了就種下，之後點空地直接種同一種）。 */
 function gPickClose(){const o=$('gpick');if(o)o.remove();document.removeEventListener('pointerdown',gPickOut,true)}
 function gPickOut(e){const o=$('gpick');if(o&&!o.contains(e.target))gPickClose()}
