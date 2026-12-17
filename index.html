@@ -3084,7 +3084,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.13'};
+const BUILD={devAllowed:true,ver:'v0.80.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8469,7 +8469,8 @@ const GROVE_CAT=[{x:52,y:100,hi:1,k:3,id:'jar',n:'高處的岩石',ux:98,uy:182}
 const GROVE_CAT_J=[{x:190,y:250,t:'只是一片普通的落葉。'},{x:168,y:120,t:'一朵很小的蘑菇對你們點點頭。'}];
 /* 物品圖：先借現有的圖，使用者畫好 cat10_item_*_v1.webp 之後換上（美術清單：貓咪篇_第10關_結尾_美術清單_v1.0.md） */
 const GKIT={jar:{n:'裝著夜光貓薄荷與銀鱗的玻璃罐',img:'tr_bottle.webp'},ribbon:{n:'纏著白色貓毛的舊緞帶',img:'tr_ribbon.webp'},note:{n:'輸了三十二局的紙條',img:'cat9_note_v1.webp'},tea:{n:'長老的蘑菇茶葉',img:'fi_leaf.webp'}};
-const CAT10CG={src:null};{const f='cat10_end_cg_v1.webp',im=new Image();im.onload=()=>{CAT10CG.src=im.src};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f}  /* 結尾插畫（使用者之後畫） */
+/* v0.80.1 使用者修過的結尾插畫：Donut 比較不蓬、Truffle 大一點（從手機截圖裁出來） */
+const CAT10CG={src:null};{const f='cat10_end_cg_v2.webp',im=new Image();im.onload=()=>{CAT10CG.src=im.src};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f}  /* 結尾插畫（使用者之後畫） */
 const GKART={};['jar','ribbon','note','tea'].forEach(k=>{const f='cat10_item_'+k+'_v1.webp',im=new Image();im.onload=()=>{GKART[k]=im.src};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f});
 const gkImg=k=>GKART[k]||('assets/'+GKIT[k].img);
 function gkLines(id,cn,extra){const C=t=>({s:'cat',t}),N=t=>({t});
