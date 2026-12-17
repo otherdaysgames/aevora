@@ -824,7 +824,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .catimg image{transition:opacity .2s}
 .hot{cursor:pointer}
 @media (hover:hover){.hot:hover .hl{opacity:.35}}.hot:focus-visible .hl{opacity:.35}
-.hl{opacity:0;transition:opacity .2s}
+.hl{opacity:0;transition:opacity .2s}.winview{width:min(78%,300px);aspect-ratio:96/90;margin:8px auto 0;border-radius:46% 46% 14px 14px;overflow:hidden;border:5px solid #c9a27a;box-shadow:inset 0 0 0 2px #fff8,0 4px 12px #0003}.winview svg{width:100%;height:100%;display:block}
 .spark{animation:tw 1.8s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
 .rain line{animation:fall .7s linear infinite}
@@ -3671,9 +3671,9 @@ function sceneSVG(){
   ${S.rain&&!night?winRain():''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
   ${keepShelfSVG()}
-  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+(shRich()?15:-12)} ${shelfRow(0)+.6})"><ellipse cx="0" cy="-.4" rx="12.5" ry="2" fill="#2a1a10" opacity=".32"/><ellipse cx="0" cy="-.8" rx="9" ry="1.1" fill="#2a1a10" opacity=".3"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-12.5" y="-19.6" width="25" height="19.1"/><rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
+  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+(shRich()?14:-12)} ${shelfRow(0)+.6})"><ellipse cx="0" cy="-.4" rx="10.8" ry="1.7" fill="#2a1a10" opacity=".3"/><ellipse cx="0" cy="-.7" rx="7.8" ry="1" fill="#2a1a10" opacity=".3"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-10.6" y="-16.7" width="21.25" height="16.2"/><rect class="hl" x="-13" y="-17" width="26" height="19" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
   ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+22-319} ${shelfRow(2)-165})"><circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text><rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
-  <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
+  <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<filter id="btdim"><feColorMatrix type="saturate" values=".72"/><feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".86"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter><g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="134.6" rx="10.5" ry="1.8" fill="#2a1a10" opacity=".32"/><ellipse cx="288" cy="134.4" rx="6.5" ry="1" fill="#2a1a10" opacity=".35"/>${f[3]?`<image filter="url(#btdim)" href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
@@ -3682,7 +3682,7 @@ function sceneSVG(){
   <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2]||fateWait())}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant">${f[1]?`${glow?'<circle cx="67" cy="214" r="36" fill="#ffe9a8" opacity=".14"/>':''}<g data-sl="floorpot">${slotItem('floorpot')&&FURN[slotItem('floorpot')].a2?`<ellipse cx="67" cy="255" rx="20" ry="2.5" fill="#3a281b" opacity=".22"/>`+a2Img(a2Key(slotItem('floorpot')),67,257,56):`<image href="${ART.obj.plant[1]}" x="44" y="188" width="46" height="68"/>`}</g>`:`<image href="${ART.obj.plant[0]}" x="44" y="186" width="46" height="70"/>`}<g transform="translate(0 14)" style="display:none"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}</g>${spark(90,184,canFix[1])}<rect class="hl" x="40" y="172" width="56" height="84" rx="6" fill="#fff"/></g>
   ${night?'<circle cx="194" cy="66" r="46" fill="#ffe9a8" opacity=".12"/>':''}
-  ${furnSVG(night)}${decoSVG()}${catT}${parcel}
+  ${furnSVG(night)}${decoSVG()}${window.HEDIT?'':`<g class="hot" data-h="window"><rect class="hl" x="52" y="58" width="84" height="78" rx="38" fill="#fff"/></g>${f[0]?'<g class="hot" data-h="cauldron"><rect class="hl" x="121" y="164" width="28" height="32" rx="6" fill="#fff"/></g>':''}`}${catT}${parcel}
   </svg>`;
   }
   return `<svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMax meet" role="img" aria-label="小屋內部">
@@ -3726,7 +3726,7 @@ function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)
   if(slot==='curtain'){if(key==='curtain2')return a2Img(key,cx,by+20,120,.85);/* 單邊窗簾：只掛一邊 */if(key==='curtainA')return a2Img(key,cx-22,by+18,66,1.2);return a2Img(key,cx+22,by+18,68,1.23)}
   if(slot==='vase'){const vh=w*(FA[key]||1);let fl='';const fk=slotItem('flower');if(key==='vase_glow'&&!fk)fl=`<radialGradient id="vgg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-vh*.45}" r="${night?20:8}" fill="url(#vgg)"/>`;if(fk&&key!=='pot_hydra'){const fw=FURN[fk].a2==='fl_lav'?12:17;fl=a2Img(FURN[fk].a2,cx,by-vh*.55,fw)}return fl+`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.42}" ry="1.6" fill="#3a281b" opacity=".2"/>`+a2Img(key,cx,by,w)}
   if(slot==='desk'&&key==='openbook'){const W=w*1.4;return `<ellipse cx="${cx}" cy="${by-1}" rx="${W*.4}" ry="1.5" fill="#3a281b" opacity=".2"/>`+a2Img(key,cx,by,W,sy)}   /* v0.80.9 使用者：桌上的植物圖鑑放大一點 */
-  let o=`${['rug','curtain','glasswin','wall','hlamp','napmat'].includes(slot)?'':`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.4}" ry="${Math.max(1.5,w*.05)}" fill="#3a281b" opacity=".2"/>`}`+a2Img(key,cx,by,w,sy);
+  let o=`${['rug','curtain','glasswin','wall','hlamp','napmat'].includes(slot)?'':`${['tlamp','candle','vase','desk'].includes(slot)?`<ellipse cx="${cx}" cy="${by-.8}" rx="${w*.26}" ry="1.2" fill="#3a281b" opacity=".16"/>`:`<ellipse cx="${cx}" cy="${by-1}" rx="${w*.4}" ry="${Math.max(1.5,w*.05)}" fill="#3a281b" opacity=".2"/>`}`}`+a2Img(key,cx,by,w,sy);
   if(slot==='candle'){o+=`<radialGradient id="cdg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.4}" r="${night?26:9}" fill="url(#cdg)" opacity="${night?1:.6}"/>`}
   if(slot==='tlamp')o=`<radialGradient id="lgw2"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.05}" r="${night?46:22}" fill="url(#lgw2)" opacity="${night?1:.55}"/>`+o;
   return o}
@@ -3743,7 +3743,7 @@ function furnBackSVG(){if(!USE_ART)return '';const k=slotItem('shelf');const {cx
   else if(FURN[k].a2)im=a2Img(a2Key(k),cx,b,w);
   else if(FURN[k].img){const W=84,H=W*1.585;im=`<ellipse cx="${cx}" cy="228" rx="44" ry="3" fill="#3a281b" opacity=".22"/><image href="assets/furn_${FURN[k].img}.webp" x="${cx-W/2}" y="${229-H}" width="${W}" height="${H}"/>`}
   return `<g data-sl="shelf">${im}</g>`}
-const fImg=k=>{const [x,y,w]=FPOS[k];return `<ellipse cx="${x+w/2}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/><image href="assets/furn_${k}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`};
+const fImg=k=>{const [x,y,w]=FPOS[k];return `${k==='lamp'?`<ellipse cx="${x+w/2}" cy="${y+w*.985}" rx="${w*.24}" ry="${w*.03}" fill="#3a281b" opacity=".14"/><ellipse cx="${x+w/2}" cy="${y+w*.985}" rx="${w*.13}" ry="${w*.018}" fill="#3a281b" opacity=".16"/>`:`<ellipse cx="${x+w/2}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/>`}<image href="assets/furn_${k}.webp" x="${x}" y="${y}" width="${w}" height="${w}"/>`};
 function furnSVG(night){
   const F=furnShown();let o='';
   const T=(dy,str)=>USE_ART?`<g transform="translate(0 ${dy})">${str}</g>`:str;
@@ -3898,6 +3898,8 @@ function hot(h){
   }else if(h==='bed'||h==='mat'){catToSpot(h==='mat');return;
   }else if(h==='dncur'){dnCurOut(true);return;
   }else if(h==='stool'){dnStoolGo();return;
+  }else if(h==='window'){openWinView();return;
+  }else if(h==='cauldron'){openLab();return;
   }else if(h==='sidetable'){dnPerchGo('side');return;
   }else if(h==='cat'){
     catTap();return;
@@ -3993,6 +3995,15 @@ function labCatShow(anim){const sc=$('lsc');if(!sc||!USE_ART||sc.querySelector('
 function labCatStand(){try{if(!USE_ART||catState()!=='home'||catLv()<DNSTAND_LV)return false;const B=brewResult(sel,meth);if(!B||B.res.fail)return false;const q=qScore(brewVec(sel,meth),meth,B.id,sel,qCtx());if(!q||q.stars<3)return false;
   const sc=$('lsc');if(!sc)return false;let d=sc.querySelector('.lcat');const up=()=>{const e=sc.querySelector('.lcat');if(!e)return;e.classList.remove('jump');e.classList.add('land','stand');const i=e.querySelector('img');if(i)i.src='assets/cat_stand_side.webp';dnStandPurr()};
   if(d)up();else{labCat=1;labCatShow(true);setTimeout(up,700)}return true}catch(e){return false}}
+/* v0.82.17 使用者：點窗戶 → 看看窗外（不加新按鈕） */
+function openWinView(){const night=S.phase>=2,bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day,t=S.t||0;
+  const when=night||t>=840?'夜晚':t<90?'清晨':t<360?'早上':t<660?'午後':'傍晚',wx=S.rain?'下著小雨':night?'晴朗的夜空':'晴天';
+  const ln=S.rain?pick(['雨滴順著玻璃慢慢滑下來。','遠遠的森林被雨洗成一片深綠。','雨聲沙沙的，像有人在外面翻書。'])
+    :night||t>=840?pick(['星星一顆一顆亮起來了。','月光落在窗台上，白白的。','遠遠的森林裡，好像有一點點光在飄。'])
+    :t<90?pick(['天剛亮，山谷裡還有一層薄霧。','有隻小鳥停在窗框上，又飛走了。']):t<360?pick(['天空很藍，雲走得很慢。','風吹過草地，像一片綠色的海。'])
+    :t<660?pick(['午後的陽光把山坡曬得暖暖的。','一朵雲停在山頂上，好像在休息。']):pick(['天空慢慢變成橘色。','太陽快要落到樹林後面了。']);
+  const sill=S.catSill&&S.catUnl&&catState()==='home'?`<p class="sub" style="text-align:center">${catNm()}也在窗台上，跟你一起看著外面。</p>`:'';
+  openSheet(`<h2>窗外</h2><p class="sub">${when}・${wx}</p><div class="winview"><svg viewBox="46 52 96 90" preserveAspectRatio="xMidYMid slice"><image href="${bg}" x="0" y="0" width="360" height="280" preserveAspectRatio="none"/>${S.rain&&!night?winRain():''}</svg></div><p style="text-align:center;margin:10px 0 4px">${ln}</p>${sill}<button class="btn" onclick="window.__close()">回到小屋</button>`)}
 function openLab(){labCat=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>{catAuto('lab');try{if(!labCat&&USE_ART&&S.catUnl&&!tvAct()&&catState()==='home'){labCat=1;labCatShow(true)}}catch(e){}},700)}   /* v0.82.13 使用者：平常進實驗桌 Donut 都會跳上來（旁白一天一次） */
 /* 第一位客人：在實驗桌上直接一步一步提示（不用記） */
 function marySteps(){const has=k=>sel.includes(k),ok1=has('moon'),ok2=has('cloud'),ok3=meth==='moon';
@@ -4030,7 +4041,7 @@ function drawLab(){
   potDrag($('pot'));
   $('pot').onclick=()=>{if(labBusy||!sel.length||potDrag.moved){potDrag.moved=false;return}stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');
     $('stirh').classList.add('on');$('stirh').innerHTML=stir>=3?'咕嘟……咕嘟……✨':stirTxt(stir);
-    if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');const st=labCatStand();setTimeout(()=>{labBusy=false;stir=0;brew()},(matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)+(st?1500:0))}};
+    if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');const st=labCatStand();setTimeout(()=>{labBusy=false;stir=0;brew()},(matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)+(st?2800:0))}};
 }
 /* ===== v0.38 魔藥品質：加權評分（試玩版，所有數字都在 QUAL，開發者模式可以調） ===== */
 const QUAL={
@@ -11656,8 +11667,8 @@ document.addEventListener('pointerdown',e=>{const b=$('dnbub');if(b&&b.classList
 function dnSlot(){if(S.rain)return 'rain';const t=S.t||0;if(dnLate()||t>=840)return 'late';if(t<90)return 'dawn';if(t<360)return 'morn';if(t<660)return 'noon';return 'eve'}
 const dnN=()=>catNm();
 const dnZz=ms=>{DN.zz=Date.now()+ms};   /* 睡著的這段時間，不為了播隨機動作把牠叫醒 */
-const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1,sidet:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2,sidet:2},
-  eve:{wait:3,window:2,yawn:1,curtain:2,stool:1,kaku:2},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
+const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1,groom:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1,sidet:1,groom:2,shelfup:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2,sidet:2,groom:2,shelfup:1},
+  eve:{wait:3,window:2,yawn:1,curtain:2,stool:1,kaku:2,groom:1,shelfup:2},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
 const DNACT={
   window:{n:()=>pick([`${dnN()}坐在窗邊，盯著外面的什麼東西看。`,`${dnN()}望著窗外，好像在想事情。`]),run:()=>catFace('sit_look',7000)},
   stretch:{n:()=>`${dnN()}伸了一個長長的懶腰。`,run:()=>dnRun(async t=>{dnFromHome('sit');await dnW(300,t);dnPose('bow',200);await dnW(1800,t);dnPose('sit',200);await dnW(600,t);dnHome()})},
@@ -11676,6 +11687,8 @@ const DNACT={
   curtain:{lv:3,ok:()=>!!dnCurKey()&&!S.rain,n:()=>'',run:()=>dnCurtain()},
   stool:{lv:2,ok:()=>dnStoolOk(),n:()=>'',run:()=>dnStool()},
   sidet:{lv:2,ok:()=>dnPerchOk('side'),n:()=>'',run:()=>dnPerch('side')},
+  groom:{lv:2,ok:()=>USE_ART&&!!slotItem('rug'),n:()=>'',run:()=>dnGroom()},
+  shelfup:{lv:3,ok:()=>USE_ART,n:()=>'',run:()=>dnShelfUp()},
   kaku:{lv:2,ok:()=>USE_ART&&!!(S.pets&&S.pets.tribeast),n:()=>'',run:()=>dnKaku()},
   purr:{lv:5,n:()=>'',run:()=>{dnPurr();catFace('lie_smile',5000)}}};   /* 呼嚕不需要旁白 */
 /* 偶爾才說一句；越親密說得越少 */
@@ -11760,6 +11773,17 @@ function dnPerch(k,tap){if(!dnPerchOk(k)||DN.at||DN.busy||!dnOk())return false;c
 /* v0.81.1 使用者：有時候跑去角角菇獸前面坐著，看著牠 */
 function dnKaku(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const c=dnSvg(160,268);if(!c)throw 0;
   await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit_look');await dnW(2600,t);dnPose('loaf');await dnW(4000+Math.random()*4000,t);dnPose('sit');await dnW(900,t);await dnBack(t)});return true}
+/* v0.82.17 使用者：地毯上舔毛（花園的舔毛圖）；書櫃前站起來往上看（側面站立圖，親密度夠才站） */
+ART.cat.groom='assets/cat_groom_v1.webp';CATAR.groom=291/367;CATMUL.groom=.85;
+function dnRugPt(){const o=hOff('rug');return [228+o[0],266+o[1]]}
+function dnGroom(){if(DN.at||DN.busy||!dnOk()||!slotItem('rug'))return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const p=dnRugPt(),c=dnSvg(p[0],p[1]);if(!c)throw 0;
+  await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit');await dnW(700,t);dnPose('groom');await dnW(5000+Math.random()*3000,t);dnPose('sit');await dnW(900,t);
+  if(Math.random()<.4){dnPose('loaf');await dnW(4000+Math.random()*3000,t)}await dnBack(t)});return true}
+var SHUPF=true;   /* 書櫃在右邊：站起來要面向右上（在書桌右端） */
+function dnShelfUp(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const P=DNSPOT.deskR.p,c=dnSvg(P[0],P[1]);if(!c)throw 0;
+  await dnGoTo(t,c[0],c[1],49.6*c[2],1);DN.lv=1;dnCls('flipx',SHUPF);dnPose('sit_look');await dnW(1100,t);
+  if(catLv()>=DNSTAND_LV){dnPose('stand_side');dnStandPurr();await dnW(2800,t);dnPose('sit_look');await dnW(1400,t)}else await dnW(1800,t);
+  dnPose('sit');await dnW(700,t);await dnBack(t)});return true}
 function dnPerchGo(k){const lv=catLv();if(catState()!=='home'||!dnPerchOk(k))return;if(DN.at==='C'){dnCurOut(true);return}
   if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnPerch(k,true)}
 function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='C'){dnCurOut(true);return}
@@ -12292,7 +12316,7 @@ function openDev(tab){
     <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}${b('c10','重置浮雲第10關（沒看過）')}${b('k10','重置貓咪第10關（沒看過）')}</div>
     <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
     <h3>時間和天氣</h3><p class="sub">第 ${S.day} 天 ${clockTxt()}・${S.rain?'下雨':'晴天'}・現實日期 ${today()}${devOff()?`（偏移 ${devOff()} 天）`:''}</p>
-    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('dnkaku','Donut 看角角菇獸')}${b('dnside','Donut 跳邊桌')}${b('next','睡到隔天')}</div>
+    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('dnkaku','Donut 看角角菇獸')}${b('dnside','Donut 跳邊桌')}${b('dngift','Donut 送禮物')}${b('dngroom','Donut 地毯舔毛')}${b('dnshelf','Donut 書櫃看書')}${b('next','睡到隔天')}</div>
     <div class="row">${b('d+1','現實日期 +1 天')}${b('d0','日期回到今天')}${b('enc','今天的奇遇重來')}${S.travel&&S.travel.active?b('tvback','白貓旅行馬上回來'):''}</div>`}
   if(tab==='save')body=`<p class="sub">你現在在「開發存檔」。正式存檔完全沒有被動到。開發存檔的雲端同步也是分開的（saves_dev）。</p>
     <div class="row">${b('real','切回正式存檔')}</div>
@@ -12353,6 +12377,9 @@ function devDo(a,btn){
     case 'dncur':S.rain=false;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at&&DN.at!=='C')dnHome();if(!dnCurKey()){toast('先在小屋擺設放一款窗簾');return}if(!dnCurtain())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnstool':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnStoolOk()){toast('先在小屋擺設放角角菇凳');return}if(!dnStool())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnside':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnPerchOk('side')){toast('先在小屋擺設放一張小圓桌');return}if(!dnPerch('side'))toast('Donut 現在不在家或在忙')},300);break;
+    case 'dngift':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnOk()){toast('Donut 現在不在家');return}S.dgShow=null;{const g=$('dngift');if(g)g.remove()}S.dgPend='flower';save();dnGiftRun()},300);break;
+    case 'dngroom':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!slotItem('rug')){toast('先在小屋擺設放一張地毯');return}if(!dnGroom())toast('Donut 現在不在家或在忙')},300);break;
+    case 'dnshelf':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnShelfUp())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnkaku':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!(S.pets&&S.pets.tribeast)){toast('角角菇獸還沒來小屋');return}if(!dnKaku())toast('Donut 現在不在家或在忙')},300);break;
     case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;DN.at=null;DN.busy=false;dnUmb();if(DN.at!=='U')toast(catState()!=='home'?'Donut 現在不在家':hatOn()?'Donut 戴著頭套時不會躲傘，先到衣櫃把頭套拿掉':'Donut 正在忙，等一下再按')},500);return;
     case 'next':save();closeSheet();wake(true,0);return;
