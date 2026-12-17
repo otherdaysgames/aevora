@@ -3145,7 +3145,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.3'};
+const BUILD={devAllowed:true,ver:'v0.82.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11636,7 +11636,9 @@ function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='
   if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnStool(true)}
 /* v0.81.4 使用者：餵食時 Donut 跑到菇凳前面的地板，站起來呼嚕，再吃（沒有菇凳就在原地站起來） */
 /* v0.81.12 使用者：餵食不再跳出餵食畫面 → 關掉面板，Donut 跑到小屋最前面中間，站起來呼嚕，再低頭吃（cat_eat 自帶小碗＋吃東西聲），吃完回原位 */
-function dnEatSfx(f){try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}}
+/* v0.82.3 使用者：吃東西的聲音太激烈 → 只有最愛的食物才播放大口吃的聲音（貓草餅乾＝咬乾糧；便當類＝濕食）。普通小魚乾只有「嗯」＋呼嚕 */
+const DNFAV={treat:'dry',bento:'wet',moonbento:'wet',starpie:'wet',rainbow:'wet'};
+function dnEatSfx(f){const v=DNFAV[f];if(!v)return;try{AUD.cat(v==='wet'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}}
 function dnFeed(f,line){if(!dnOk())return false;if(DN.at==='U'||DN.at==='C')dnHome();
   const roam=DN.at&&$('dnx')&&$('dnx').style.display!=='none';DN.tok++;DN.busy=0;dnCls('breath',false);DN.sleep=0;
   dnRun(async t=>{if(!roam)dnFromHome(S.catSill?'sit':'curl');await dnToE(t,'trot');DN.lv=0;
