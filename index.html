@@ -747,6 +747,11 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .gscene .gumb .gm{left:14%;right:6%;bottom:6%;height:20%}.gscene .gumb .gm.ph{border-radius:50%;background:radial-gradient(#f3e7c9,#e4d2a8 70%,#0000 72%);box-shadow:0 2px 3px #0002}
 .gscene .gumb .gk{left:30%;bottom:9%;width:42%;filter:drop-shadow(0 2px 2px #0003);transition:left 1.3s ease-in-out,bottom 1.3s ease-in-out}
 .gscene .gumb .gk.run{left:150%;bottom:-40%}.gscene .gumb .gk.run.go{left:30%;bottom:9%}.gscene .gumb .gk.ear{animation:dnear .25s ease-in-out 2}.gscene .gumb .gk.go{animation:snwalk .35s ease-in-out infinite}
+.gscene.kh2 .gumb{left:-1%;top:auto;bottom:1%;width:26%}
+.gscene .gumb .gm.ph{background:radial-gradient(closest-side,#3b26182e,#3b261800);box-shadow:none;height:12%;bottom:8%}
+.gscene .gumb .gdr{position:absolute;width:2px;height:7px;border-radius:2px;background:linear-gradient(#eef6ff00,#eef6ffe6);opacity:0;animation:gdrip 1.6s ease-in infinite;pointer-events:none;z-index:3}
+@keyframes gdrip{0%{opacity:0;transform:translateY(0)}15%{opacity:.95}100%{opacity:0;transform:translateY(46px)}}
+.gscene .gumb .gk.tw{animation:dnear .25s ease-in-out 2}
 .gscene .gumb .gc{left:0;top:0;width:100%;filter:drop-shadow(0 3px 3px #0003)}.gscene .gumb .gc.ph{width:96%;transform:rotate(-6deg)}.gscene .gumb .gp{left:0;top:0;width:100%}
 #dnx.flipx .dnb img{transform:scaleX(-1)}
 #dnx.wiggle .dnb{animation:dnwg .26s ease-in-out 2}@keyframes dnwg{0%,100%{transform:none}30%{transform:skewX(3deg)}70%{transform:skewX(-3deg)}}
@@ -1207,11 +1212,21 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .mound.wet .soil{background:radial-gradient(ellipse,#1f130bdd,#1f130b00 72%)}
 .gscene.kh .mound .pl{bottom:22px}.gscene.kh .mound .pl img,.gscene.kh .mound .pl svg{max-height:44px;max-width:46px;width:auto}
 .gscene.kh .mound small{font-size:10px;padding:0 5px;max-width:70px;overflow:hidden;text-overflow:ellipsis}.gscene.kh .mound.ripe small{max-width:110px}.gscene.kh .mound .mutic i{right:-5px;top:-2px}
-.gscene.kh2 .mound.empty:not(.wet) .soil{background:none}
+.gscene.kh2 .mound .soil,.gscene.kh2 .mound.wet .soil{background:none}
+.gscene.kh2 .mound .pl{bottom:15px}.gscene.kh2 .mound .pl img,.gscene.kh2 .mound .pl svg,.gscene.kh2 .mound .pl .mutic{max-height:50px;max-width:52px}
+.gscene.kh2 .mound .glow{bottom:18px}
 .gscene.kh .mound.sprout small,.gscene.kh .mound.seed small,.gnur .mound.sprout small,.gnur .mound.seed small{font-size:8.5px;padding:0 4px;line-height:1.35;bottom:-7px;opacity:.92}
 .gscene.kh .mound.khL.sprout small,.gscene.kh .mound.khR.sprout small,.gscene.kh .mound.khL.seed small,.gscene.kh .mound.khR.seed small{bottom:6px}
 .mound .esp{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;opacity:.42;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V12' stroke='%23fff8e4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 16q-7-1-8-7q7 0 8 7zM12 13q6-2 8-8q-7 1-8 8z' fill='%23fff8e4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #3b261866)}
 .gscene.kh2 .khcomp{position:absolute;left:50.3%;top:43.6%;width:25.5%;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:40}.gscene.kh2 .khcomp img{width:100%;display:block;filter:drop-shadow(0 2px 2px #3b261833)}.khcomp.nudge{animation:shk .35s}
+.gnur.art{padding:0;aspect-ratio:2172/724;background:var(--gnbg) center/cover;border:1px solid #c9b48d;overflow:visible}
+.gnur.art .gnurb{position:absolute;inset:0;display:block}
+.gnur.art .mound{position:absolute;width:30%;max-width:none;height:72px;margin:-56px 0 0 -15%;pointer-events:none}.gnur.art .mound>*{pointer-events:auto}
+.gnur.art .mound .soil,.gnur.art .mound.wet .soil,.gnur.art .mound.nurse .soil{left:10%;right:10%;bottom:4px;height:44px;border:0;border-radius:6px;background:none;box-shadow:none}
+.gnur.art .mound.wet .soil{background:radial-gradient(ellipse,#1f130b33,#1f130b00 70%)}
+.gnur.art .mound .pl{bottom:16px}.gnur.art .mound .esp{bottom:18px}
+.gnur.art .mound small{bottom:-14px}.gnur.art .mound .nurtag{top:auto;bottom:62px}
+.gnur.art .mound.gglow::after{left:12%;right:12%;bottom:0;height:46px;border-radius:8px}
 .gnur{position:relative;margin:8px 0 2px;padding:16px 10px 6px;border-radius:14px;background:linear-gradient(#e9dfc5,#ddd0b0);border:1px solid #c9b48d;box-shadow:inset 0 1px 0 #fff8}
 .gnurh{position:absolute;top:-9px;left:12px;font:600 11px system-ui;color:#5b4430;background:#f7efdc;border:1px solid #c9b48d;border-radius:8px;padding:0 7px}
 .gnurb{display:flex;justify-content:space-around;gap:6px}
@@ -4444,8 +4459,10 @@ function gUmbState(){if(!(USE_ART&&G_ART.bg)||catState()!=='home'||!slotItem('gu
 const GUMBART=false;
 function gUmbCat(st){return GUMBART?'assets/umbcat_'+st+'.webp':catImg(st==='sleep'?'curl':st==='peek'?'sit_look':'loaf')}
 function gUmbHTML(st){const L=GUMBART?['<img class="gm" src="assets/gumb_mat.webp" alt="">','<img class="gp" src="assets/gumb_pole.webp" alt="">','<img class="gc" src="assets/gumb_canopy.webp" alt="">']:['<i class="gm ph"></i>','','<img class="gc ph" src="assets/gear_umbrella.webp" alt="">'];
-  return `<div class="gumb" id="gumb">${L[0]}<img class="gk" id="gumbk" src="${gUmbCat(st)}" alt="">${L[1]}${L[2]}</div>`}
+  const dr=S.rain?[[12,44],[30,52],[70,50],[88,40]].map(([x,y],i)=>`<i class="gdr" style="left:${x}%;top:${y}%;animation-delay:-${(i*.45).toFixed(2)}s;animation-duration:${(1.4+i*.17).toFixed(2)}s"></i>`).join(''):'';
+  return `<div class="gumb" id="gumb">${L[0]}<img class="gk" id="gumbk" src="${gUmbCat(st)}" alt="">${L[1]}${L[2]}${dr}</div>`}
 function gUmbRun(){const g=$('gumb');if(!g)return;const k=$('gumbk'),st=gUmbState();
+  clearTimeout(gUmbRun.tw);const tw=()=>{const e=$('gumbk');if(!e||!document.body.contains(e))return;if(!e.classList.contains('run')){e.classList.remove('tw');void e.offsetWidth;e.classList.add('tw')}gUmbRun.tw=setTimeout(tw,5000+Math.random()*7000)};gUmbRun.tw=setTimeout(tw,3500);
   g.onclick=e=>{e.stopPropagation();if(g._pk)return;g._pk=1;k.src=gUmbCat('peek');if(Math.random()<.4)try{AUD.cat('CAT_PURR')}catch(e){}setTimeout(()=>{g._pk=0;if($('gumbk'))$('gumbk').src=gUmbCat(gUmbState()||'rest')},2200)};
   /* 下雨天第一次打開花園：Donut 本來在花園裡，耳朵動了一下，匆匆跑到傘下 */
   if(S.rain&&S.gumbRun!==S.day){S.gumbRun=S.day;save();k.src=catImg('sit_look');k.classList.add('run');
@@ -4508,7 +4525,8 @@ function openGarden(){gPickClose();gInit();if(gReady()&&catState()==='home'&&!S.
 }
 /* v0.78.7 使用者 12-17：育苗床擴建的 3 格不放在石板小徑上，改成花園下方的「育苗區」木製種植箱（小徑保持空著）。 */
 function gNurHTML(){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
-  return `<div class="gnur"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,'','nbox')).join('')}</div></div>`}
+  const X=[20.3,50,79.8];let j=0;
+  return `<div class="gnur art" style="--gnbg:url(${NA}garden_nursery_bg_v1.webp)"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,`left:${X[Math.min(2,j++)]}%;top:60%`,'nbox')).join('')}</div></div>`}
 /* v0.78.7 空地只顯示淡淡的嫩芽；手上沒拿種子時，點空地跳出小小的種植選單（選了就種下，之後點空地直接種同一種）。 */
 function gPickClose(){const o=$('gpick');if(o)o.remove();document.removeEventListener('pointerdown',gPickOut,true)}
 function gPickOut(e){const o=$('gpick');if(o&&!o.contains(e.target))gPickClose()}
@@ -4522,6 +4540,7 @@ function gPick(i,el){gPickClose();const sd=Object.entries(S.seeds).filter(([k,n]
 function rainHTML(){const R=(a,b)=>a+Math.random()*(b-a);let o='';
   for(let i=0;i<72;i++)o+=`<i style="left:${R(0,118).toFixed(1)}%;--l:${R(9,22).toFixed(0)}px;--o:${R(.35,.8).toFixed(2)};animation-duration:${R(.6,1).toFixed(2)}s;animation-delay:-${R(0,1).toFixed(2)}s"></i>`;
   for(let i=0;i<10;i++)o+=`<b style="left:${R(8,92).toFixed(1)}%;top:${R(52,94).toFixed(1)}%;animation-delay:-${R(0,1.7).toFixed(2)}s;animation-duration:${R(1.4,2.1).toFixed(2)}s"></b>`;
+  if(KH2ON())KH2.p.forEach(([x,y],i)=>{if(i%2)return;o+=`<b style="left:${(x+R(-4,4)).toFixed(1)}%;top:${(y+R(-2,3)).toFixed(1)}%;animation-delay:-${R(0,2).toFixed(2)}s;animation-duration:${R(1.6,2.4).toFixed(2)}s;opacity:.7"></b>`});
   return `<span class="rainl" aria-hidden="true">${o}</span>`}
 /* ===== v0.77.0 花園等級（使用者 2026-12-17 規格 v0.1）=====
    Lv1 小屋花圃 4 格 → Lv2 鑰匙孔花園 9 格。不看天數：累積收成 12 次＋做過 5 種不同魔藥，打開花園時 Donut 發現小徑（劇情《被遺忘的花園》）。
@@ -11839,7 +11858,7 @@ function devDo(a,btn){
     case 'fate':S.fate=v;S.fateDay=S.day;if(v==='rain')S.rain=true;msg('今日命運牌已設定');return re();
     case 't':S.t=+v;S.phase=phaseOf(S.t);S.warned=S.t>=960;return re();
     case 'rain':S.rain=!S.rain;return re();
-    case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;DN.at=null;DN.busy=false;dnUmb();if(DN.at!=='U')toast('Donut 現在不在家，或正在忙')},500);return;
+    case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;DN.at=null;DN.busy=false;dnUmb();if(DN.at!=='U')toast(catState()!=='home'?'Donut 現在不在家':hatOn()?'Donut 戴著頭套時不會躲傘，先到衣櫃把頭套拿掉':'Donut 正在忙，等一下再按')},500);return;
     case 'next':save();closeSheet();wake(true,0);return;
     case 'd+1':try{localStorage.setItem('aevora-devoff',devOff()+1)}catch(e){}msg('現實日期 +1 天（白貓奇遇、長老禮物等每日內容會換）');return re();
     case 'd0':try{localStorage.removeItem('aevora-devoff')}catch(e){}return re();
