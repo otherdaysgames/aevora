@@ -3165,7 +3165,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.9'};
+const BUILD={devAllowed:true,ver:'v0.82.10'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5262,7 +5262,7 @@ function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=
    有禮物 → 縫隙柔和金光＋慢慢閃的小星星（不用驚嘆號）。第一下：開箱、禮物浮出來；第二下（點禮物或寶箱）：拆開（沿用 parcelPop 和原本的獎勵）。
    多份就一份一份浮出來，拆完寶箱關上。沒有禮物時點寶箱＝打開回憶寶箱（旅行寶物集＋一起的回憶）。
    Donut 自己送的葉子／羽毛／小花維持 v0.81.18 的「叼到你面前」，收下後記在回憶寶箱的「一起的回憶」。 */
-const CHART={1:'assets/furn_chest_wood.webp',2:'assets/furn_chest_flower.webp',3:'assets/furn_chest.webp',open:'assets/furn_chest_open.webp'};   /* v0.82.1 使用者美術（art/chest/src）：木箱、花紋寶箱、打開的月亮鎖寶箱（三個階段共用）；月亮鎖關閉＝舊的 furn_chest */
+const CHART={1:'assets/furn_chest_wood.webp',2:'assets/furn_chest_flower.webp',3:'assets/furn_chest_moon.webp',open:'assets/furn_chest_open.webp'};   /* v0.82.1 使用者美術（art/chest/src）：木箱、花紋寶箱、打開的月亮鎖寶箱（三個階段共用）；月亮鎖關閉＝舊的 furn_chest */
 const CHSFX={open:'soft',magic:'glass'};   /* 預留：木箱開啟聲、輕柔魔法音效。之後有專用音檔就改這裡 */
 function chSfx(k){try{CS.sfx(CHSFX[k])}catch(_){}}
 const CHN={1:'木箱',2:'花紋寶箱',3:'月亮鎖的回憶寶箱'};
@@ -6243,7 +6243,7 @@ const FURN={
   curtain:{n:'蕾絲綁帶窗簾',g:700,drop:1,m:2,d:'奶油色蕾絲，用金色的環輕輕綁起來。',slot:'curtain',cat:'space',ser:'spring',ty:'deco',ic:'🪟',a2:'curtainC'},
   napmat:{n:'白貓專屬小睡墊',gift:1,g:600,m:0,d:'生活第 7 天的禮物。',slot:'napmat',cat:'donut',ser:'spring',ty:'memo',ic:'🛏️',a2:'napmat'},
   glasswin:{n:'琉璃窗戶裝飾',gift:1,g:800,m:0,d:'生活第 14 天的禮物。',slot:'glasswin',cat:'deco',ser:'moon',ty:'memo',ic:'🔮',a2:'glasswin'},
-  memorial:{n:'月亮花紋寶箱',gift:1,g:1500,m:0,d:'生活第 30 天的禮物。放著這間小屋的回憶。',slot:'chest',cat:'life',ser:'sun',ty:'memo',img:'chest'},
+  memorial:{n:'月亮花紋寶箱',gift:1,g:1500,m:0,d:'生活第 30 天的禮物。放著這間小屋的回憶。',slot:'chest',cat:'life',ser:'sun',ty:'memo',img:'chest_moon'},
   shelf_forest:{n:'森林草本書櫃',g:1800,m:0,d:'鼠尾草綠的書櫃，層架上有渾天儀、魔藥瓶和小提燈。',slot:'shelf',cat:'know',ser:'forest',ty:'deco',img:'bookshelf2',need:{lv:3},back:1},
   table_leaf:{n:'葉紋小圓桌',g:1200,m:0,d:'桌面嵌著葉子花環和一顆小星星。',slot:'sidetable',cat:'life',ser:'forest',ty:'deco',img:'roundtable',need:{lv:2}},
   rug_flower:{n:'花草地毯',g:500,m:0,d:'奶油色的圓地毯，繡著一圈小花和葉子。',slot:'rug',cat:'space',ser:'spring',ty:'deco',a2:'rug_flower'},
