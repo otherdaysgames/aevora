@@ -1244,7 +1244,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gnur.gh .gnglass .gslide{position:absolute;width:3.5px;height:5.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 40% 30%,#fff,#d7e6f2 55%,#8aa5bd);box-shadow:0 -7px 0 -1.2px #dfeaf4aa,0 -14px 0 -1.6px #dfeaf466;opacity:0;animation:gslide ease-in infinite}
 @keyframes gslide{0%,55%{opacity:0;transform:translateY(0)}60%{opacity:.95}95%{opacity:.7;transform:translateY(var(--d))}100%{opacity:0;transform:translateY(var(--d))}}
 .gnur.gh .nurcat{position:absolute;z-index:3;pointer-events:none}.gnur.gh .nurcat img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0003)}
-.gnur.gh .nurcat.wt{left:80.5%;bottom:5%;width:15%}.gnur.gh .nurcat.sl{left:81%;bottom:4%;width:17%}
+.gnur.gh .nurcat.wt{left:79.5%;bottom:5%;width:15.5%}.gnur.gh .nurcat.sl{left:81%;bottom:4%;width:17%}
 @media (prefers-reduced-motion:reduce){.gnur.gh .gnrain i,.gnur.gh .gnglass b{animation:none;opacity:.5}}
 .gnur.art .gnstar{position:absolute;left:79.8%;top:62.5%;width:11%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.95}
 .gnur.art .mound{position:absolute;width:30%;max-width:none;height:72px;margin:-56px 0 0 -15%;pointer-events:none}.gnur.art .mound>*{pointer-events:auto}
@@ -1273,6 +1273,12 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .basket{z-index:120}
 .gscene.kh .khcat{position:absolute;width:58px;margin:-44px 0 0 -29px;z-index:60;transition:left 2.5s linear,top 2.5s linear;pointer-events:none;transform:scaleX(var(--fl,1))}
 .gscene.kh .khcat img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}
+.gscene.kh .khfx{position:absolute;pointer-events:none;z-index:61;transform:translate(-50%,-50%)}
+.gscene.kh .khfx.bfly{width:5.5%;animation:khbf 2.4s ease-in-out infinite}
+@keyframes khbf{0%{transform:translate(-50%,-50%) rotate(-6deg)}25%{transform:translate(-20%,-90%) rotate(8deg) scaleX(.55)}50%{transform:translate(20%,-60%) rotate(-4deg)}75%{transform:translate(-10%,-110%) rotate(6deg) scaleX(.6)}100%{transform:translate(-50%,-50%) rotate(-6deg)}}
+.gscene.kh .khfx.bird{width:6%;animation:khbd 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes khbd{0%,70%,100%{transform:translate(-50%,-50%)}78%{transform:translate(-50%,-62%)}86%{transform:translate(-50%,-50%) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.gscene.kh .khfx{animation:none}}
 .gscene.kh .khcat.walking img{animation:snwalk .35s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.gscene.kh .khcat{transition:none}}
 
@@ -3084,7 +3090,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.13'};
+const BUILD={devAllowed:true,ver:'v0.80.14'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4476,6 +4482,7 @@ const KH2ON=()=>G_ART.kh2&&KHON();
 /* v0.79.0 下雨、沒有花園小雨傘時，Donut 躲在左上角大樹下（看得到牠，旁白也照這個位置寫） */
 KH2.rain=[11,25,'loaf'];
 const gRainCat=()=>KH2ON()&&S.rain&&catState()==='home'&&!gUmbState();
+function gRainDrops(){if(gRainDrops.d!==S.day+':'+S.t){gRainDrops.d=S.day+':'+S.t;gRainDrops.v=Math.random()<.35}return gRainDrops.v}
 function khPos(i,n){if(KH2ON()&&i<KH2.p.length)return KH2.p[i];const a=(KH.a0+(n>1?KH.span*i/(n-1):0))*Math.PI/180;return [KH.cx+KH.rx*Math.cos(a),KH.cy+KH.ry*Math.sin(a)]}
 function khBeds(cat){const n=S.plots.length,k2=KH2ON();return `<div class="khwrap">${k2?'':'<img class="khbed" src="assets/bed_keyhole.webp" alt="">'}${S.plots.map((p,i)=>{if(k2&&i>=KH2.p.length)return '';const [x,y]=khPos(i,n);const c=Math.cos((KH.a0+(n>1?KH.span*i/(n-1):0))*Math.PI/180),side=k2?(x<25?'khL':x>75?'khR':''):n>4&&Math.abs(c)>.8?(c<0?'khL':'khR'):'';return moundHTML(p,i,`left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--z:${Math.round(y)}`,side)}).join('')}${k2?`<button class="khcomp" id="khcomp" aria-label="堆肥籃"><img src="${NA}garden_compost_v1.webp" alt=""></button>`:''}${cat||''}</div>`}
 /* v0.78.9 使用者的藤編堆肥籃（garden_compost_v1）蓋在底圖中央的籃子上；目前只是裝飾，點了說一句話。 */
@@ -4484,14 +4491,21 @@ let khT=0;
 /* v0.80.12 Donut 的花園日常（使用者 12-17）：中央草地是 Donut 的專屬空間（之後每一級花園都保留）。
    隨機行為，沒有獎勵也沒有任務；只用現有、沒戴圍巾的姿勢。缺的姿勢（舔毛、聞花、撥水珠、追蝴蝶、看小鳥、隔玻璃看嫩芽）等美術。 */
 const KH2C=[50.5,47];
-const KH2LIFE=[{w:30,p:'belly',t:'{c}在中央的草地上翻開肚子，曬著太陽。'},{w:20,p:'look',t:'{c}坐在草地中間發呆，看著天上的雲。'},{w:15,p:'lie',t:'{c}趴在草地上，瞇著眼睛。'},{w:15,p:'loaf',t:'{c}縮成一顆麵包，窩在草地中間。'},{w:20,p:'look',at:'ripe',t:'{c}跑到開花的{n}旁邊，坐著看了好一會兒。'}];
+const KH2LIFE=[{w:26,p:'belly',t:'{c}在中央的草地上翻開肚子，曬著太陽。'},{w:14,p:'look',t:'{c}坐在草地中間發呆，看著天上的雲。'},{w:10,p:'lie',t:'{c}趴在草地上，瞇著眼睛。'},{w:10,p:'loaf',t:'{c}縮成一顆麵包，窩在草地中間。'},
+  {w:14,p:'groom',t:'{c}坐在草地上，認真地舔著前腳。'},{w:20,p:'sniff',at:'ripe',t:'{c}跑到開花的{n}旁邊，湊過去聞了聞。'},{w:8,p:'chase',fx:'bfly',t:'一隻小蝴蝶飛過，{c}跳起來想抓牠。'},{w:7,p:'bird',fx:'bird',t:'柵欄上停了一隻小麻雀，{c}抬頭盯著牠看。'}];
+/* v0.80.13 使用者的花園日常姿勢（donut_garden_poses_sheet_v1）：沒有的就用原本的 catImg */
+const GPOSE={groom:'cat_groom_v1',sniff:'cat_sniff_flower_v1',chase:'cat_chase_butterfly_v1',bird:'cat_watch_bird_v1',glass:'cat_watch_glass_v1',drops:'cat_paw_drops_v1'};
+const gPose=p=>GPOSE[p]?NA+GPOSE[p]+'.webp':catImg(p);
 function khLife(el,first){const night=S.phase>=2,cn=catNm(),ripe=S.plots.map((p,i)=>p&&p.age>=1&&i<KH2.p.length?i:-1).filter(i=>i>=0);
   let b,x=KH2C[0]+(Math.random()*6-3),y=KH2C[1]+(Math.random()*4-2),n='',fl=Math.random()<.5?1:-1;
   if(night)b={p:'sleep',t:'{c}窩在中央的草地上睡著了。'};
   else{const pool=KH2LIFE.filter(z=>z.at!=='ripe'||ripe.length);let r=Math.random()*pool.reduce((a,z)=>a+z.w,0);b=pool.find(z=>(r-=z.w)<0)||pool[0];
     if(b.at==='ripe'){const i=pick(ripe),[px,py]=KH2.p[i];x=px+(KH2C[0]-px)*.38;y=py+(KH2C[1]-py)*.38+2;fl=px>x?-1:1;n=PL(S.plots[i].k).n}}
   const txt=b.t.replace('{c}',cn).replace('{n}',n),img=el.querySelector('img'),p=document.querySelector('.gcat p');
-  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.style.setProperty('--fl',fl);e2.querySelector('img').src=catImg(b.p);if(p){p.dataset.g=txt;if(!($('nurcat')&&$('nurcat').dataset.on))p.innerHTML=txt}};
+  document.querySelectorAll('.khfx').forEach(e=>e.remove());
+  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.style.setProperty('--fl',b.fx?1:fl);e2.querySelector('img').src=gPose(b.p);
+    if(b.fx){const w=e2.parentNode,f=document.createElement('img');f.className='khfx '+b.fx;f.alt='';f.src=NA+(b.fx==='bfly'?'garden_butterfly_v1':'garden_bird_v1')+'.webp';
+      if(b.fx==='bfly'){f.style.left=(parseFloat(e2.style.left)+9)+'%';f.style.top=(parseFloat(e2.style.top)-14)+'%'}else{f.style.left='76%';f.style.top='7.5%'}w.appendChild(f)}if(p){p.dataset.g=txt;if(!($('nurcat')&&$('nurcat').dataset.on))p.innerHTML=txt}};
   if(first){el.style.left=x+'%';el.style.top=y+'%';done();return}
   const ox=parseFloat(el.style.left)||KH2C[0];el.classList.add('walking');el.style.setProperty('--fl',x<ox?-1:1);img.src=catImg('walk');el.style.left=x+'%';el.style.top=y+'%';khT=setTimeout(done,2600)}
 function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S.phase>=2;let at=0;
@@ -4523,14 +4537,14 @@ function gUmbRun(){const g=$('gumb');if(!g)return;const k=$('gumbk'),st=gUmbStat
     setTimeout(()=>{if(!$('gumbk'))return;k.classList.remove('run','go');k.src=gUmbCat(st||'rest')},2700)}}
 function gardenCatHTML(){const st=catState(),cn=catNm();
   const grow=S.plots.some(p=>p),ripe=S.plots.some(p=>p&&p.age>=1);
-  const gu=gUmbState();const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:gu?(S.rain?`${cn}躲在花園的小雨傘下，聽著雨滴落在傘面上。`:S.phase>=2?`${cn}窩在小雨傘下的睡墊上睡著了。`:`${cn}在小雨傘的影子下乘涼。`):S.rain?(gRainCat()?(S.phase>=2?`${cn}縮在角落的大樹下睡著了，雨聲沙沙的。`:grow?`${cn}躲在角落的大樹下，看著雨滴打在葉子上。`:`${cn}躲在角落的大樹下，看著雨水把花圃的泥土打濕。`):grow?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:`${cn}躲在屋簷下，看著雨水把花圃的泥土打濕。`):S.phase>=2?(KHON()?`${cn}在花圃中間窩成一團，在月光下睡著了。`:grow?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:`${cn}在月光下繞著空空的花圃走了一圈，好像在想明天要種什麼。`):ripe?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:grow?pick([`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印，還好沒踩到新芽。`]):pick([`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,`${cn}趴在空空的花圃中間曬太陽，好像在等你種點什麼。`,`${cn}用爪子在泥土上挖了一個小洞，又假裝什麼都沒做。`]);
+  const gu=gUmbState();const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:gu?(S.rain?`${cn}躲在花園的小雨傘下，聽著雨滴落在傘面上。`:S.phase>=2?`${cn}窩在小雨傘下的睡墊上睡著了。`:`${cn}在小雨傘的影子下乘涼。`):S.rain?(gRainCat()?(S.phase>=2?`${cn}縮在角落的大樹下睡著了，雨聲沙沙的。`:gRainDrops()?`${cn}躲在大樹下，伸出前腳撥了撥葉子上滴下來的水珠。`:grow?`${cn}躲在角落的大樹下，看著雨滴打在葉子上。`:`${cn}躲在角落的大樹下，看著雨水把花圃的泥土打濕。`):grow?`${cn}躲在屋簷下，看著雨滴打在葉子上。`:`${cn}躲在屋簷下，看著雨水把花圃的泥土打濕。`):S.phase>=2?(KHON()?`${cn}在花圃中間窩成一團，在月光下睡著了。`:grow?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:`${cn}在月光下繞著空空的花圃走了一圈，好像在想明天要種什麼。`):ripe?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:grow?pick([`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印，還好沒踩到新芽。`]):pick([`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,`${cn}趴在空空的花圃中間曬太陽，好像在等你種點什麼。`,`${cn}用爪子在泥土上挖了一個小洞，又假裝什麼都沒做。`]);
   return `<div class="gcat">${st==='away'?(USE_ART?'<img class="gcml" src="assets/ui_letter.webp" alt="">':'<span class="gcm">✉️</span>'):`<img src="${catImg(S.phase>=2?'sit':'lie')}" alt="">`}<p>${t}</p>${USE_ART?'<img class="gpaw" src="assets/ui_paw.webp" alt="">':'<i>🐾</i>'}</div>`}
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
   const gu=gUmbState();const catIn=catState()==='home'&&!S.rain&&!gu;
   return `<div class="gtip"><span>${USE_ART?'<img src="assets/garden_sprout.webp" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-3px">':'🌱'} ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
   <div class="gscene ${KHON()?'kh':''} ${KH2ON()?'kh2':''} ${gLv()>=2?'glv2':''} ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}" ${gLv()>=2?`style="--glbg:url(${NA}${G_ART.kh2?'garden_lv2_bg_v2':'garden_bg_lv2'}.webp)"`:''}><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?rainHTML():''}
     ${catIn&&!KHON()?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
-    ${KHON()?khBeds(catIn?`<span class="khcat" id="khcat" style="left:${(KH2ON()?KH2.spots:KH.spots)[0][0]}%;top:${(KH2ON()?KH2.spots:KH.spots)[0][1]}%"><img src="${catImg(S.phase>=2?'sleep':'lie')}" alt=""></span>`:gRainCat()?`<span class="khcat" style="left:${KH2.rain[0]}%;top:${KH2.rain[1]}%"><img src="${catImg(S.phase>=2?'curl':KH2.rain[2])}" alt=""></span>`:''):`<div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>`}
+    ${KHON()?khBeds(catIn?`<span class="khcat" id="khcat" style="left:${(KH2ON()?KH2.spots:KH.spots)[0][0]}%;top:${(KH2ON()?KH2.spots:KH.spots)[0][1]}%"><img src="${catImg(S.phase>=2?'sleep':'lie')}" alt=""></span>`:gRainCat()?`<span class="khcat" style="left:${KH2.rain[0]}%;top:${KH2.rain[1]}%"><img src="${S.phase>=2?catImg('curl'):gRainDrops()?gPose('drops'):catImg(KH2.rain[2])}" alt=""></span>`:''):`<div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>`}
     ${gu?gUmbHTML(gu):''}
     <div class="basket" id="basket">${USE_ART?'<img src="assets/garden_basket2.webp" alt="" style="width:100%;height:100%;object-fit:contain">':BASKET_SVG}</div>
   </div>
@@ -4583,7 +4597,7 @@ let gCAt=null;
 function gCatArea(first){clearTimeout(gCAt);const n=$('nurcat'),g=$('khcat'),p=document.querySelector('.gcat p');if(!n||!document.body.contains(n))return;
   if(first){if(p)p.dataset.g=p.innerHTML;n.dataset.on=Math.random()<.3?'1':''}else n.dataset.on=n.dataset.on?'':(Math.random()<.5?'1':'');
   const on=!!n.dataset.on,night=S.phase>=2,cn=catNm(),grow=S.plots.some((q,i)=>i>=KH2.p.length&&q&&q.age<1),sl=night||!grow||Math.random()<.3;
-  if(on){n.className='nurcat '+(sl?'sl':'wt');n.querySelector('img').src=catImg(sl?'curl':'sit_look')}
+  if(on){n.className='nurcat '+(sl?'sl':'wt');n.querySelector('img').src=sl?catImg('curl'):gPose('glass')}
   n.style.display=on?'':'none';if(g)g.style.visibility=on?'hidden':'';
   if(p)p.innerHTML=on?(sl?(night?`${cn}靠著溫室睡著了，玻璃上映著一點月光。`:`${cn}靠著溫室打起盹來，尾巴捲在腳邊。`):pick([`${cn}坐在溫室旁邊，隔著玻璃盯著裡面的幼苗。`,`${cn}把鼻子貼近玻璃，好像在數幼苗長了幾片葉子。`])):(p.dataset.g||p.innerHTML);
   gCAt=setTimeout(()=>gCatArea(),25000+Math.random()*20000)}
