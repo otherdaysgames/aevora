@@ -3100,7 +3100,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.12'};
+const BUILD={devAllowed:true,ver:'v0.81.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11168,10 +11168,10 @@ function catToSpot(sill){const cn=catNm(),pl=sill?'窗邊的小睡墊':'牠的�
    隱藏座標：A 窗邊睡墊／B 貓窩（原本的 catpic）、C 魔法書桌、E 玩家陪伴區（畫面最下方，畫大一點＝靠近玩家）。
    新美術到了：DNFR 填影格（ART.cat 的 key 或圖檔路徑），就會取代程式動畫的替代版。 */
 var DNFR={blink:null,knead:null,belly:null,rub:null,peek:null};
-/* v0.70.6 使用者的踩奶 4 張＋探頭 2 張：assets/dn_kp_v1.webp（上排踩奶 394×299 ×4，下排探頭 408×256 ×2），載入後切成 ART.cat.knead_1–4 / peek_1–2 */
+/* v0.70.6 使用者的踩奶 4 張＋探頭 2 張：assets/dn_kp_v1.webp（上排踩奶 394×299 ×4，下排探頭 408×256 ×2），載入後切成 ART.cat.knead_1–4 / peek_1–2 ；v0.81.13 使用者：踩奶圖去掉藍色星星領巾（程式修圖），並縮小到跟其他姿勢一樣 1.45→1.1 */
 (()=>{const im=new Image();im.onload=()=>{const cut=(x,y,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,-x,-y);return c.toDataURL('image/png')};
-  try{for(let i=0;i<4;i++){ART.cat['knead_'+(i+1)]=cut(i*394,0,394,299);CATAR['knead_'+(i+1)]=394/299;CATMUL['knead_'+(i+1)]=1.45}
-    for(let i=0;i<2;i++)ART.cat['peek_'+(i+1)]=cut(i*408,299,408,256)}catch(e){}};im.src='assets/dn_kp_v1.webp'})();
+  try{for(let i=0;i<4;i++){ART.cat['knead_'+(i+1)]=cut(i*394,0,394,299);CATAR['knead_'+(i+1)]=394/299;CATMUL['knead_'+(i+1)]=1.1}
+    for(let i=0;i<2;i++)ART.cat['peek_'+(i+1)]=cut(i*408,299,408,256)}catch(e){}};im.src='assets/dn_kp_v2.webp'})();
 function dhAdd(k,n){S.dh=S.dh||{};S.dh[k]=(S.dh[k]||0)+(n||1)}
 function dhLv(k){const v=((S&&S.dh||{})[k])||0;return v>=60?3:v>=25?2:v>=8?1:0}
 var DSPOT={C:[160,190]};
