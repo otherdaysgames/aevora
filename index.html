@@ -2871,7 +2871,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.8'};
+const BUILD={devAllowed:true,ver:'v0.77.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4379,6 +4379,9 @@ function gStory(){const cn=catNm(),T=NA;
     {say:cn,t:'「喵？」'},
     {narr:'藤蔓後面，似乎藏著一條小徑。'},
     {hold:go=>gWeeds(1,go)},
+    {fade:'white',t:700},
+    {bg:T+'garden_unlock_reveal_v1.webp',pic:T+'garden_unlock_reveal_v1.webp',sfx:'soft'},
+    {fade:'clear',t:1000},
     {narr:'雜草底下，露出一條長滿青苔的石板小徑，<br>還有一圈古老的環形花圃。'},
     {narr:'石縫間，還留著幾顆尚未發芽的種子。'},
     {badge:{h:'在石縫裡找到',t:'舊日的種子',s:gift.map(k=>PL(k).n).join('・')}},
