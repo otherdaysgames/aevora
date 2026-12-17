@@ -1549,6 +1549,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 
 .goal{background:#fbf0d8;border-color:#d9b778}
 .goal span{color:#9a6a2a}
+.goal.lite{display:block;width:max-content;max-width:calc(100% - 24px);margin:0 auto 4px;padding:3px 14px;font-size:12.5px;border-radius:999px;background:#fbf0d899;border-color:#d9b77866;color:#8a6a48;letter-spacing:.5px}.goal.lite span{margin-right:6px;font-weight:400}
 .bub{color:#F7F1E8}
 /* v0.65.36 夢境泡泡改成米色卡片（跟收穫卡同風格） */
 .bub.lt{width:31%;aspect-ratio:auto;min-height:128px;border-radius:16px;border:1.5px solid #e3cfa6;background:#fbf6ec;color:#4a3524;box-shadow:0 2px 8px #8a6a4022;padding:10px 4px 8px;justify-content:flex-start;gap:6px}
@@ -3196,7 +3197,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.15'};
+const BUILD={devAllowed:true,ver:'v0.82.16'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3646,7 +3647,7 @@ function sceneSVG(){
   const book=f[0]
     ?`<path d="M150 186 l24 -6 l24 6 v4 l-24 -6 l-24 6z" fill="#f7f1e8"/><path d="M150 186 l24 -6 v-2 l-24 6z M174 178 l24 6 v2" fill="#e3d6f5"/><circle cx="174" cy="180" r="18" fill="#ffe9a8" opacity=".18"/>`
     :`<rect x="152" y="176" width="40" height="10" rx="2" fill="#6b5a8a"/><rect x="152" y="174" width="40" height="4" rx="2" fill="#8574a6"/>`;
-  const cards=USE_ART?(f[2]?`${glow?'':'<circle cx="222" cy="176" r="22" fill="#ffe9a8" opacity=".18"/>'}<image href="${ART.obj.cards[1]}" x="205" y="155" width="35" height="40"/>`:`<image href="${ART.obj.cards[0]}" x="199" y="163" width="46" height="41"/>`):f[2]
+  const cards=USE_ART?(f[2]?`${glow?'':'<circle cx="222" cy="184" r="17" fill="#ffe9a8" opacity=".18"/>'}<image href="${ART.obj.cards[1]}" x="208.5" y="166" width="28" height="32"/>`:`<image href="${ART.obj.cards[0]}" x="199" y="163" width="46" height="41"/>`):f[2]
     ?`<rect x="210" y="170" width="16" height="22" rx="2" fill="#f7f1e8" stroke="#D9B778"/><rect x="214" y="166" width="16" height="22" rx="2" fill="#3d3366" stroke="#D9B778"/><circle cx="222" cy="177" r="3" fill="#D9B778"/>`
     :`<rect x="206" y="180" width="14" height="9" rx="1" fill="#3d3366" transform="rotate(-20 213 184)"/><rect x="222" y="181" width="14" height="9" rx="1" fill="#3d3366" transform="rotate(15 229 185)"/><rect x="214" y="186" width="14" height="9" rx="1" fill="#3d3366"/>`;
   const bottle=`<path d="M296 112 h10 v6 q8 6 8 16 q0 12 -13 12 q-13 0 -13 -12 q0 -10 8 -16z" fill="#ADDDE5" opacity=".55"/><path d="M294 128 l8 6 l-4 8" stroke="#302A48" stroke-width="1.5" fill="none"/>`;
@@ -3670,14 +3671,14 @@ function sceneSVG(){
   ${S.rain&&!night?winRain():''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
   ${keepShelfSVG()}
-  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+22} ${shelfRow(0)})"><ellipse cx="0" cy="0" rx="12" ry="1.6" fill="#0003"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-14" y="-20.5" width="28" height="21.4"/><rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
+  ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+(shRich()?15:-12)} ${shelfRow(0)+.6})"><ellipse cx="0" cy="-.4" rx="12.5" ry="2" fill="#2a1a10" opacity=".32"/><ellipse cx="0" cy="-.8" rx="9" ry="1.1" fill="#2a1a10" opacity=".3"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-12.5" y="-19.6" width="25" height="19.1"/><rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
   ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+22-319} ${shelfRow(2)-165})"><circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text><rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
   <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
   <g class="hot" data-h="collar">${(()=>{const r=f[4]?0.692:0.747,ch=CLR.w*r,cy=CLR.b-ch;return `<ellipse cx="${CLR.x+CLR.w/2}" cy="${CLR.b-1}" rx="${CLR.w*0.42}" ry="1.8" fill="#0002"/><image href="${ART.obj.collar[f[4]?1:0]}" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}"/>${spark(CLR.x+CLR.w,cy+2,canFix[4])}<rect class="hl" x="${CLR.x}" y="${cy}" width="${CLR.w}" height="${ch}" rx="6" fill="#fff"/>`})()}</g>
   <ellipse cx="194" cy="232" rx="70" ry="6" fill="#0002"/>
   <rect x="132" y="190" width="124" height="9" rx="3" fill="#9a6a44"/><rect x="132" y="196" width="124" height="4" fill="#7a5034"/><rect x="142" y="200" width="8" height="30" fill="#7a5034"/><rect x="238" y="200" width="8" height="30" fill="#7a5034"/>
   ${f[0]?`<image class="tbl" href="${ART.obj.table[0]}" x="${TBL.x}" y="${TBL.y}" width="${TBL.w}" height="${TBL.w*249/480}"/>${slotItem('cloth')&&FURN[slotItem('cloth')].a2?'<g data-sl="cloth">'+clothSVG(FURN[slotItem('cloth')].a2)+'</g>':''}`:''}
-  <g class="hot" data-h="book">${f[0]?`<circle cx="172" cy="172" r="24" fill="#ffe9a8" opacity=".22"/><image href="${ART.obj.book[1]}" x="152" y="144" width="40" height="48"/>`:`<image href="${ART.obj.book[0]}" x="150" y="150" width="40" height="43"/>`}${spark(196,152,canFix[0])}<rect class="hl" x="146" y="142" width="52" height="52" rx="6" fill="#fff"/></g>
+  <g class="hot" data-h="book">${f[0]?`<circle cx="172" cy="178" r="24" fill="#ffe9a8" opacity=".22"/><image href="${ART.obj.book[1]}" x="152" y="151" width="40" height="48"/>`:`<image href="${ART.obj.book[0]}" x="150" y="156" width="40" height="43"/>`}${spark(196,152,canFix[0])}<rect class="hl" x="146" y="142" width="52" height="52" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="cards">${cards}${spark(238,166,canFix[2]||fateWait())}<rect class="hl" x="202" y="160" width="40" height="34" rx="6" fill="#fff"/></g>
   <g class="hot" data-h="plant">${f[1]?`${glow?'<circle cx="67" cy="214" r="36" fill="#ffe9a8" opacity=".14"/>':''}<g data-sl="floorpot">${slotItem('floorpot')&&FURN[slotItem('floorpot')].a2?`<ellipse cx="67" cy="255" rx="20" ry="2.5" fill="#3a281b" opacity=".22"/>`+a2Img(a2Key(slotItem('floorpot')),67,257,56):`<image href="${ART.obj.plant[1]}" x="44" y="188" width="46" height="68"/>`}</g>`:`<image href="${ART.obj.plant[0]}" x="44" y="186" width="46" height="70"/>`}<g transform="translate(0 14)" style="display:none"><path d="M48 218 h34 l-5 22 h-24z" fill="#b0705a"/><rect x="46" y="214" width="38" height="6" rx="2" fill="#c98a6e"/>${plantPot}</g>${spark(90,184,canFix[1])}<rect class="hl" x="40" y="172" width="56" height="84" rx="6" fill="#fff"/></g>
   ${night?'<circle cx="194" cy="66" r="46" fill="#ffe9a8" opacity=".12"/>':''}
@@ -3729,11 +3730,12 @@ function a2Slot(slot,night){const k=slotItem(slot);if(!k||!FURN[k].a2||!USE_ART)
   if(slot==='candle'){o+=`<radialGradient id="cdg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.4}" r="${night?26:9}" fill="url(#cdg)" opacity="${night?1:.6}"/>`}
   if(slot==='tlamp')o=`<radialGradient id="lgw2"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${cx}" cy="${by-w*1.05}" r="${night?46:22}" fill="url(#lgw2)" opacity="${night?1:.55}"/>`+o;
   return o}
-const FPOS={chest:[296,181,58],cushion:[252,191,80],stool:[158,218,44],lamp:[244,156,44],bookshelf:[-12,138,98],roundtable:[0,226,54]};
+const FPOS={chest:[307,190,50],cushion:[252,191,80],stool:[158,218,44],lamp:[244,156,44],bookshelf:[-12,138,98],roundtable:[0,226,54]};
 /* 書架：背景的壁龕已拿掉，書架是一件真的家具（沒擺別的書架時 = 原本的舊書架） */
 const SHB={cx:287,w:88,b:186};
 const shelfTop=()=>SHB.b-SHB.w*(FA.shelf0||1.182);
-const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx+14,165]:[SHB.cx-25,shelfRow(0)]};
+const shRich=()=>{const k=slotItem('shelf');return !!k&&FURN[k].a2==='shelf'&&bookShelfLv()>=1};   /* 拱形書架買了書以後，上層畫有渾天儀、小杯子和長春藤 */
+const bottleAt=()=>{const k=slotItem('shelf');return k&&FURN[k].img?[SHB.cx+14,165]:shRich()?[SHB.cx-25,shelfRow(0)]:[SHB.cx+29,shelfRow(1)]};   /* v0.82.15 使用者：書架上層＝珍藏（寶盒），中層＝書＋香水瓶，下層＝命運牌等小物 */
 const shelfRow=i=>{const t=shelfTop(),h=SHB.b-t;return t+h*[.423,.66,.883][i]};
 function furnBackSVG(){if(!USE_ART)return '';const k=slotItem('shelf');const {cx,w,b}=SHB;let im='';
   if(!k){im=a2Img('shelf0',cx,b,w);
@@ -5383,14 +5385,14 @@ function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.oncl
 /* v0.82.14 書中紀念（使用者 2026-12-17）：同一份資料 S.bookKeep，三個地方看得到——小屋擺設的書架清單、回憶寶箱、小屋書架上的實體小擺飾。
    S.bookKeep[x].show：0＝收起，其他＝擺在書架上（舊存檔預設擺上）。只擺在原本的舊書架上（換別的書架時先不顯示）。 */
 const keepOn=x=>{const k=(S.bookKeep||{})[x];return !!k&&k.show!==0};
-const KEEPPOS={letter:[1,34,15],leaf:[1,-7,12],stamp:[2,36,12]};   /* [第幾層, 離書架中心的位移, 寬]；玻璃小貓不在這裡，牠在窗台（使用者推薦） */
+const KEEPPOS={letter:[0,27,15,3.5],leaf:[1,-7,12],stamp:[2,36,12]};   /* [第幾層, 離書架中心的位移, 寬]；玻璃小貓不在這裡，牠在窗台（使用者推薦） */
 const keepWhere=x=>x==='pcat'?'窗台':'書架';
 function keepSillSVG(){if(!USE_ART||S.intro||!keepOn('pcat'))return '';const night=S.phase>=2,cx=48,by=157,w=18;   /* 白天：偶爾一閃淡淡的彩虹折射；晚上：映著月光 */
   const fx=night?`<circle cx="${cx}" cy="${by-w*.55}" r="10" fill="#cfe4ff" opacity=".22" class="pkmoon"/>`
     :`<ellipse class="pkprism" cx="${cx+11}" cy="${by-.6}" rx="7" ry="1.3" fill="url(#pkrb)"/><path class="pkglint" d="M${cx+3} ${by-w+2} l1 2.4 l2.4 1 l-2.4 1 l-1 2.4 l-1 -2.4 l-2.4 -1 l2.4 -1z" fill="#fff"/>`;
   return `<g class="hot" data-h="keep_pcat"><linearGradient id="pkrb"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".65" stop-color="#b6f0d2"/><stop offset="1" stop-color="#b9c8ff"/></linearGradient>${fx}<ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1" fill="#0002"/><image href="assets/keep_pcat2.webp" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" opacity="${night?.9:1}" style="${night?'filter:brightness(.85) saturate(.8) hue-rotate(10deg)':''}"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}
 function keepShelfSVG(){if(!USE_ART||S.intro)return '';if(slotItem('shelf'))return keepSillSVG();return keepSillSVG()+
-  Object.keys(KEEPPOS).filter(keepOn).map(x=>{const [r,dx,w]=KEEPPOS[x],cx=SHB.cx+dx,by=shelfRow(r),src=`assets/keep_${x==='pcat'?'pcat2':x}.webp`;
+  Object.keys(KEEPPOS).filter(keepOn).map(x=>{const [r,dx,w,dy]=KEEPPOS[x],cx=SHB.cx+dx,by=shelfRow(r)+(dy||0),src=`assets/keep_${x==='pcat'?'pcat2':x}.webp`;
     return `<g class="hot" data-h="keep_${x}"><ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1.2" fill="#0003"/><image href="${src}" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}).join('')}
 function keepShow(x,re){const K=BOOKKEEP[x];if(!K||!(S.bookKeep||{})[x])return;const L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'',on=keepOn(x),other=x!=='pcat'&&!!slotItem('shelf'),W=keepWhere(x);
   openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>
@@ -6254,7 +6256,7 @@ function goal(){
   const all=Object.keys(POTIONS).length+Object.keys(HIDDEN).length;
   if(S.dewTut===1){const m=DEW_USE.find(k=>(S.inv[k]||0)<1),st=m&&matStep(m);if(st)return Object.assign({},st,{id:'gdew_'+st.id,t:'做晨露魔藥：'+st.t});
     return {id:'gdew',t:'到實驗桌做一瓶晨露魔藥（角角菇＋鈴鈴草，冒險力 +1）',b:'lab',cat:'「下次出門前，記得帶瓶晨露魔藥。」'}}
-  return {id:'g12',t:`自由生活：收集全部配方（${Object.keys(S.found).length}/${all}）`,cat:'「第一章結束了。不過，這裡的生活還很長。」'};
+  return {id:'g12',lite:1,t:`魔藥研究手札　${Object.keys(S.found).length} / ${all}`,cat:'「第一章結束了。不過，這裡的生活還很長。」'};
 }
 /* 變身藥缺料：只給一個現在就能做的動作（買種子 → 種下 → 等成熟 → 採收） */
 function matStep(k){
@@ -12387,7 +12389,7 @@ function render(){try{b7Scan()}catch(e){}
     ['bag','🎒','背包',true,openBag],
   ];
   const g=goal();
-  $('goal').innerHTML=`<span>✦ 目標</span>${g.t}`;$('goal').onclick=()=>$('goal').classList.toggle('open');if(!$('hrow'))$('goal').insertAdjacentHTML('afterend','<div id="hrow"></div>');{let f=$('fatebox');if(!f){$('hrow').insertAdjacentHTML('beforeend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=()=>fx('priest')?openBook():openFate()}{const P=!S.intro&&ptState();let r=$('ptrib');if(P){if(!r){$('hrow').insertAdjacentHTML('afterbegin','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`${uiSm('journal','📜')} 手札 Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
+  $('goal').innerHTML=g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`;$('goal').classList.toggle('lite',!!g.lite);$('goal').onclick=()=>$('goal').classList.toggle('open');   /* v0.82.15 使用者：自由生活不是主線任務 → 輕量小標籤，不佔空間 */if(!$('hrow'))$('goal').insertAdjacentHTML('afterend','<div id="hrow"></div>');{let f=$('fatebox');if(!f){$('hrow').insertAdjacentHTML('beforeend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=()=>fx('priest')?openBook():openFate()}{const P=!S.intro&&ptState();let r=$('ptrib');if(P){if(!r){$('hrow').insertAdjacentHTML('afterbegin','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`${uiSm('journal','📜')} 手札 Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
   if(S.lastGoal!==g.id){S.lastGoal=g.id;if(g.cat)say('白貓',g.cat,g.cat);save()}
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   const fglow=fateOn()&&!fateDrawn();
