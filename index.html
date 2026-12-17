@@ -3122,7 +3122,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.24'};
+const BUILD={devAllowed:true,ver:'v0.81.25'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8477,7 +8477,7 @@ const CATMV={
   rot(el,d){const im=CATMV.img(el);if(im)im.style.rotate=(d||0)+'deg'},
   cls(el,c,ms){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)},
   wait:(K,ms)=>new Promise(r=>setTimeout(()=>{if(K.alive())r()},ms)),
-  /* v0.81.23 使用者：跳上去像在飛 → 遠近感：越往畫面後方（y 越小）貓越小，跟 Donut 在家裡跳的做法一樣 */
+  /* v0.81.25 使用者：跳上去像在飛 → 遠近感：越往畫面後方（y 越小）貓越小，跟 Donut 在家裡跳的做法一樣 */
   dep(el,y){el.style.scale=Math.max(.56,Math.min(1,.56+.44*(y-140)/280)).toFixed(3)},
   at(K,el,x,y){el._p={x,y};K.pos(el,x,y);CATMV.dep(el,y)},
   /* 位移（arc＝拋物線最高點比起點、終點高多少） */
