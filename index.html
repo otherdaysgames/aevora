@@ -2007,29 +2007,48 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c5b.kid .mspr{width:40px;height:40px;animation:c5pop .5s ease}
 @keyframes c5pop{from{transform:translateY(16px) scale(.5);opacity:0}}
 /* 6F 打招呼 */
-.c6beast{left:66%;top:58%;width:36%;transform:translate(-50%,-50%);z-index:10}
-.c6beast img{width:100%;display:block;filter:drop-shadow(0 4px 3px #0003)}
-.c6beast.go.g-blink img{animation:c6blink .9s ease}
-.c6beast.go.g-tail img,.skyme.go.g-tail{animation:c6tail .9s ease}
-.c6beast.go.g-nose img,.skyme.go.g-nose{animation:c6nose .9s ease}
-.c6beast.go.g-roll img,.skyme.go.g-roll{animation:c6roll .9s ease}
-.skyme.go.g-blink{animation:c6blink .9s ease}
-@keyframes c6blink{30%,60%{transform:scaleY(.86)}}
-@keyframes c6tail{25%{rotate:-8deg}50%{rotate:8deg}75%{rotate:-5deg}}
-@keyframes c6nose{40%{translate:-10% 0}}
-@keyframes c6roll{50%{rotate:-25deg;translate:0 6%}}
-.c6beast.tilt img{transform:rotate(-14deg);transition:.3s}
+.c6beast{width:34%;transform:translate(-50%,-50%) scaleX(-1);z-index:12;transition:left 1s ease,top 1s ease}
+.c6beast img{width:100%;display:block;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px #0002)}
+.skyst.cat6 .skyme{transition:left 1s ease,top 1s ease;z-index:13}
+.skyst.cat6 .skyme img{transform-origin:50% 100%}
+.c6gnd{width:30%;height:5%;border-radius:50%;background:radial-gradient(ellipse,#3d5a2a55,#3d5a2a00 70%);transform:translate(-50%,-50%);z-index:5;transition:left 1s ease}
+.c6gnd.me{width:26%}
+.c6beast.go.g-blink img,.skyme.go.g-blink img{animation:c6blink 1.1s ease}
+.c6beast.go.g-tail img{animation:c6hat 1.1s ease-in-out}
+.skyme.go.g-tail img{animation:c6tail 1.1s ease-in-out}
+.c6beast.go.g-nose img{animation:c6nose 1.1s ease}
+.skyme.go.g-nose img{animation:c6nose 1.1s ease}
+.c6beast.go.g-roll img,.skyme.go.g-roll img{animation:c6roll 1.2s ease}
+@keyframes c6blink{35%,65%{transform:translateY(3%) scaleY(.94)}}
+@keyframes c6hat{20%{rotate:-4deg}45%{rotate:4deg}70%{rotate:-2deg}}
+@keyframes c6tail{20%{rotate:2deg}40%{rotate:-2deg}60%{rotate:2deg}80%{rotate:-1deg}}
+@keyframes c6nose{45%,60%{translate:12% 0}}
+@keyframes c6roll{40%,65%{rotate:-22deg;translate:0 4%}}
+.c6beast.tilt img{rotate:12deg;transition:rotate .4s}
 .c6beast.happy img{animation:c6hap .6s ease 2}
-@keyframes c6hap{50%{transform:translateY(-10%)}}
-.c6bub{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);display:flex;gap:2px;background:#fffaf0;border:1.5px solid #e2cf9a;border-radius:14px;padding:3px 8px;min-height:26px;opacity:0;transition:.25s;white-space:nowrap}
-.c6bub.on{opacity:1}
-.c6bub b{font-size:20px;font-weight:normal}
-.c6bub b.new{animation:c5pop .35s ease}
-.c6bub.mine{left:29%;top:58%;bottom:auto;z-index:620}
+.c6beast.wait img{animation:c6wait 2.4s ease-in-out infinite}
+@keyframes c6hap{50%{transform:translateY(-8%)}}
+@keyframes c6wait{50%{transform:translateY(-1.5%)}}
+.c6beast.nose img{translate:10% 0;transition:translate .6s}
+.skyme.nose img{transform:scaleX(-1);transition:.4s}
+.c6say{transform:translate(-50%,-50%);z-index:20;display:flex;align-items:center;gap:5px;white-space:nowrap;background:#fffaf0;border:1.5px solid #e2cf9a;border-radius:16px;padding:5px 11px;font-size:14px;color:#5a3f2c;box-shadow:0 2px 6px #0001;opacity:0;transition:opacity .3s}
+.c6say.on{opacity:1}
+.c6say small{color:#a08a68;font-size:11px}
+.c6say .c6is{width:20px;height:20px}
+.c6heart{width:34px;height:34px;transform:translate(-50%,-50%) scale(0);z-index:21;background:radial-gradient(circle at 30% 30%,#f2a7a7,#d97c86);clip-path:path('M17 31C9 25 2 19 2 11.5A7.5 7.5 0 0 1 17 7a7.5 7.5 0 0 1 15 4.5C32 19 25 25 17 31z');transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.c6heart.on{transform:translate(-50%,-50%) scale(1);animation:c6hf 2s ease-in-out .5s infinite}
+@keyframes c6hf{50%{translate:0 -6px}}
+.c6fr{inset:0!important;left:0!important;top:0!important;width:100%;height:100%;transform:none!important;z-index:800;background:#fff8;cursor:pointer;animation:c5pop .5s ease}
+.c6fr img{width:100%;height:100%;object-fit:cover;display:block}
+.c6fr span{position:absolute;right:10px;bottom:10px;background:#fffaf0e6;border-radius:12px;padding:3px 10px;font-size:13px;color:#5a3f2c}
 .c6bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
-.c6g{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:1.5px solid #e2cf9a;background:#fffaf0;color:#5a3f2c;font-size:12.5px}
-.c6g b{font-size:24px;font-weight:normal;line-height:1.1}
+.c6g{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:14px;border:1.5px solid #e2cf9a;background:#fffaf0;color:#6b5238;font-size:13px}
+.c6g .c6is{width:28px;height:28px}
+.c6is{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#8a6a48}
+.c6ia{display:block;width:34px;height:34px;background-size:400% 100%;background-repeat:no-repeat}
 .c6g:active{transform:scale(.95);background:#fff2d0}
+.c6g.hit{animation:c6hit .4s ease}
+@keyframes c6hit{40%{background:#fff0c8;border-color:#c9a24f}}
 /* 8F 樹根 */
 .skyst.cat8{background:#6f5638}
 .c8soil{inset:0;background:radial-gradient(circle at 20% 30%,#7d6343 0 12%,transparent 13%),radial-gradient(circle at 70% 80%,#644c31 0 10%,transparent 11%),linear-gradient(#806445,#5f4830);opacity:.9}
@@ -2676,7 +2695,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.30'};
+const BUILD={devAllowed:true,ver:'v0.75.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5639,7 +5658,7 @@ function leaveTower(){RULESNOW=null;
   openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p><button class="btn" onclick="window.__close()">好</button>`);
 }
 /* 魔法生物奇遇 */
-const BEAST_TALK=['長老其實很怕輸，所以他打牌的時候會一直喝茶。','第 7 關牆角那個樹洞，守衛每次只睡一下下喔。','河裡的魚影不是魚，是月亮掉下來的鱗片。','以前有個人常常帶著一隻白貓來這裡，那隻貓……跟你旁邊這隻好像。','第 9 關的寶箱有四個，第四個只有鼻子靈的才找得到。'];
+const BEAST_TALK=['長老其實很怕輸，所以他打牌的時候會一直喝茶。','第 7 關牆角那個樹洞，守衛每次只睡一下下喔。','河裡的魚影不是魚，是月亮掉下來的鱗片。','以前有個人常常帶著一隻白色的貓來這裡。牠也會跟我打招呼喔。','第 9 關的寶箱有四個，第四個只有鼻子靈的才找得到。'];
 /* v0.66.70 使用者：角角菇獸沒有對錯，每種選擇都有可愛的反應；只悄悄記錄相遇（S.kakuLog，之後的長期相遇用） */
 const KAKU_REACT={
   calm:{t:k=>`牠捧著${PLANTS[k].n}慢慢吃完，打了一個小小的嗝，然後從菇傘底下抖出一份小禮物給你。`,rw:k=>({gold:15,gems:1,seeds:{[k]:1}})},
@@ -7378,31 +7397,57 @@ function roomCat5(){
 
 /* ---------- 第 6 關：用貓的方式打招呼（跟動物溝通） ----------
    角角菇獸做幾個動作（眨眼、搖尾巴、碰鼻子、翻肚子），你照著做一次。3 輪：2、3、4 個動作。做錯牠會歪頭，再示範一次。 */
-const C6G={blink:{n:'慢慢眨眼',i:'😌'},tail:{n:'搖搖尾巴',i:'〰️'},nose:{n:'碰碰鼻子',i:'👃'},roll:{n:'翻個肚子',i:'🙃'}};
+/* v0.75.0 使用者改版：看角色的肢體動作，不是背 Emoji。兩個角色站在草地上面對面；三輪 2/3/4 個動作，角角菇獸越來越靠近；
+   做錯 → 歪頭、慢慢再示範一次（沒有錯誤音效）；最後碰碰鼻子＝交到朋友。C6ART 是使用者之後的美術（null＝先用現有圖＋動畫）。 */
+const C6G={blink:{n:'慢慢眨眼',s:'眨眼',k:'角角菇獸慢慢閉上眼睛，又慢慢睜開。'},tail:{n:'搖搖尾巴',s:'搖尾巴',k:'角角菇獸輕輕晃了晃菇帽。'},nose:{n:'碰碰鼻子',s:'碰鼻子',k:'角角菇獸往前探了探頭。'},roll:{n:'翻個肚子',s:'翻肚子',k:'角角菇獸往後一躺，露出圓圓的肚子。'}};
+const C6ART={icons:null,friend:null,t:{blink:null,tail:null,nose:null,roll:null},k:{blink:null,tail:null,nose:null,roll:null}};
+const C6ICO={blink:'<path d="M5 13c3 4 11 4 14 0"/><path d="M7 15.5l-1.5 2M12 16.5v2.3M17 15.5l1.5 2"/>',
+  tail:'<path d="M6 20c-2-4 0-8 4-8s5-3 3-6"/><path d="M15 4c1.5.5 2.5 1.8 2.5 3.2" opacity=".6"/><path d="M18.5 3c2 1 3 2.8 3 4.6" opacity=".35"/>',
+  nose:'<path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 9a3.8 3.8 0 0 1 7 1.8C19 15.6 12 20 12 20z"/>',
+  roll:'<path d="M4 9l2-5 3.5 3.5h5L18 4l2 5v3a8 8 0 0 1-16 0z"/><circle cx="9" cy="12" r=".9" fill="currentColor"/><circle cx="15" cy="12" r=".9" fill="currentColor"/><path d="M11 15.2c.5.6 1.5.6 2 0"/>'};
+const c6ico=k=>C6ART.icons&&USE_ART?`<i class="c6ia" style="background-image:url(${EBASE+C6ART.icons});background-position:${Object.keys(C6G).indexOf(k)*100/3}% 0"></i>`:`<svg class="c6is" viewBox="0 0 24 24">${C6ICO[k]}</svg>`;
 function roomCat6(){
   const LEN=[2,3,4],ks=Object.keys(C6G);
-  const inner=`<div class="c6beast" id="c6k"><img src="assets/kaku_beast.webp" alt=""><div class="c6bub" id="c6kb"></div></div><div class="c6bub mine" id="c6mb"></div>`;
-  const K=catStage({title:'貓咪的招呼',intro:'角角菇獸歪著頭看你。動物之間打招呼，不用說話。',cls:'cat6',bg:'assets/bg_cg_fly.webp',inner,me:66,
-    tip:'先看角角菇獸做什麼，再<b>照著順序</b>點下面的動作。',below:`<div class="c6bar">${ks.map(k=>`<button class="c6g" data-g="${k}"><b>${C6G[k].i}</b><span>${C6G[k].n}</span></button>`).join('')}</div>`});
-  K.pos(K.me,104,330);
+  const KX=[268,250,232],TX=[96,112,126],GY=316;  /* 每一輪角角菇獸靠近一點 */
+  const TIMG=EBASE+'cat5_truffle_listen_v1.webp',KIMG='assets/kaku_beast.webp';
+  const inner=`<div class="c6gnd" id="c6gk"></div><div class="c6gnd me" id="c6gt"></div><div class="c6beast" id="c6k"><img src="${KIMG}" alt=""></div><div class="c6say" id="c6kb"></div><div class="c6heart" id="c6h"></div>`;
+  const K=catStage({title:'貓咪的招呼',intro:'角角菇獸歪著頭看你。動物之間打招呼，不用說話。',cls:'cat6',bg:EBASE+'cat5_forest_bg_v1.webp',inner,me:96,
+    tip:'先看角角菇獸<b>怎麼動</b>，再照著順序做一次。',below:`<div class="c6bar">${ks.map(k=>`<button class="c6g" data-g="${k}">${c6ico(k)}<span>${C6G[k].s}</span></button>`).join('')}</div>`});
   const g={r:0,seq:[],in:[],miss:0,busy:1,done:0};
-  const kb=$('c6kb'),mb=$('c6mb'),ke=$('c6k');
+  const kb=$('c6kb'),ke=$('c6k'),ki=ke.querySelector('img'),ti=()=>K.me.querySelector('img');
+  if(ti()&&USE_ART){ti().src=TIMG}
+  const place=()=>{K.pos(ke,KX[g.r],GY-58);K.pos($('c6gk'),KX[g.r],GY);K.pos(K.me,TX[g.r],GY-44);K.pos($('c6gt'),TX[g.r],GY);K.pos(kb,KX[g.r],GY-150);K.pos($('c6h'),(KX[g.r]+TX[g.r])/2,GY-120)};
+  place();
   const hud=()=>{K.hud.innerHTML=`💬 第 <b>${g.r+1}</b> / 3 輪`};
-  const demo=()=>{g.busy=1;g.in=[];mb.innerHTML='';kb.innerHTML='';hud();let j=0;
-    const nx=()=>{if(!K.alive())return;if(j>=g.seq.length){K.later(()=>{kb.classList.remove('on');g.busy=0;K.tip('換你了。<b>照著順序</b>做一次。')},700);return}
-      const k=g.seq[j++];kb.classList.add('on');kb.innerHTML=g.seq.slice(0,j).map((q,i)=>`<b class="${i===j-1?'new':''}">${C6G[q].i}</b>`).join('');ke.className='c6beast g-'+k;void ke.offsetWidth;ke.classList.add('go');try{CS.sfx('soft')}catch(_){}
-      K.tip(`角角菇獸${C6G[k].n}。`);K.later(nx,1150)};K.later(nx,600)};
-  const newRound=()=>{g.seq=Array.from({length:LEN[g.r]},()=>pick(ks));demo()};
+  const kpose=k=>{ki.src=k&&C6ART.k[k]&&USE_ART?EBASE+C6ART.k[k]:KIMG};
+  const tpose=k=>{const m=ti();if(m&&USE_ART)m.src=k&&C6ART.t[k]?EBASE+C6ART.t[k]:TIMG};
+  const kdo=k=>{ke.className='c6beast g-'+k;void ke.offsetWidth;ke.classList.add('go');kpose(k);K.later(()=>{kpose(null)},1000)};
+  const demo=slow=>{g.busy=1;g.in=[];hud();let j=0;const step=slow?1700:1250;
+    document.querySelectorAll('.c6g').forEach(b=>b.classList.remove('hit'));
+    const nx=()=>{if(!K.alive())return;if(j>=g.seq.length){K.later(()=>{kb.classList.remove('on');ke.className='c6beast wait';g.busy=0;K.tip('換你了。<b>照著順序</b>做一次。')},600);return}
+      const k=g.seq[j++];kb.classList.add('on');kb.innerHTML=`${c6ico(k)}<span>${C6G[k].n}…</span><small>${j} / ${g.seq.length}</small>`;kdo(k);try{CS.sfx('soft')}catch(_){}
+      K.tip(C6G[k].k);K.later(nx,step)};K.later(nx,slow?400:700)};
+  const RIN=['角角菇獸有點好奇地看著你。','角角菇獸主動往你這邊靠近了一點。','角角菇獸開心地跳了一下，好像想跟你一起玩。'];
+  const newRound=()=>{g.seq=Array.from({length:LEN[g.r]},()=>pick(ks));place();K.tip(RIN[g.r]);ke.className='c6beast'+(g.r===2?' happy':'');K.later(()=>demo(false),900)};
   document.querySelectorAll('.c6g').forEach(b=>b.onclick=()=>{if(g.busy||g.done)return;const k=b.dataset.g;g.in.push(k);
-    K.me.className='skyme catme g-'+k;void K.me.offsetWidth;K.me.classList.add('go');mb.classList.add('on');mb.innerHTML=g.in.map(q=>`<b>${C6G[q].i}</b>`).join('');
+    K.me.className='skyme catme g-'+k;void K.me.offsetWidth;K.me.classList.add('go');tpose(k);K.later(()=>tpose(null),1000);
+    b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
     const i=g.in.length-1;
-    if(g.seq[i]!==k){g.miss++;g.busy=1;ke.className='c6beast tilt';K.tip('角角菇獸歪了歪頭：「……？」牠再做一次給你看。');K.later(()=>{mb.classList.remove('on');demo()},1500);return}
-    if(g.in.length===g.seq.length){g.busy=1;ke.className='c6beast happy';try{CS.sfx('glass')}catch(_){}
-      if(g.r<2){K.tip(['角角菇獸開心地晃了晃角。','角角菇獸往你這邊靠近了一步。'][g.r]);g.r++;K.later(()=>{mb.classList.remove('on');newRound()},1700)}
-      else{g.done=1;const im=ke.querySelector('img');if(im&&typeof spr6==='function'&&spr6('kaku_happy_v1'))im.src=spr6('kaku_happy_v1');K.tip('角角菇獸用角輕輕碰了碰你的鼻子。');K.later(()=>{K.stop=1;finish()},2400)}}});
-  const finish=()=>{const st=g.miss===0?3:g.miss===1?2:1;const line=pick(BEAST_TALK);S.kakuLog=Object.assign({n:0},S.kakuLog);S.kakuLog.cat=(S.kakuLog.cat||0)+1;
-    catDone(st,`<p>打完招呼以後，角角菇獸的「咕嚕咕嚕」，你突然全部聽得懂了。</p><div class="bosstalk"><span>${USE_ART?'<img class="spk" src="assets/kaku_beast.webp" alt="">':'🍄'}</span><p>角角菇獸：「${line}」</p></div><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……牠說什麼？算了，我才不想知道。」</p></div><p class="sub">${g.miss?`做錯了 ${g.miss} 次（全部一次就對是三星）。`:'每一輪都一次就做對了。'}</p>`,{gold:15,inv:{kaku:2}})};
-  hud();K.later(newRound,500);
+    if(g.seq[i]!==k){g.miss++;g.busy=1;K.later(()=>{ke.className='c6beast tilt';K.tip('角角菇獸歪了歪頭：「……？」<br>牠再慢慢做一次給你看。')},500);K.later(()=>demo(true),2100);return}
+    K.tip(`你${C6G[k].n}。<small>（${g.in.length} / ${g.seq.length}）</small>`);
+    if(g.in.length===g.seq.length){g.busy=1;K.later(()=>{ke.className='c6beast happy';try{CS.sfx('glass')}catch(_){}
+      if(g.r<2){K.tip(['角角菇獸的眼睛亮了一下。牠好像有點喜歡你。','角角菇獸咕嚕了一聲，開心地晃了晃角。'][g.r]);K.later(()=>{g.r++;newRound()},1800)}
+      else{g.done=1;friends()}},700)}});
+  /* 最後：兩個一起走到中間，碰碰鼻子 */
+  const friends=()=>{K.tip('角角菇獸慢慢走過來……');const cx=180;
+    K.later(()=>{K.pos(ke,cx+38,GY-58);K.pos($('c6gk'),cx+38,GY);K.pos(K.me,cx-40,GY-44);K.pos($('c6gt'),cx-40,GY);kb.classList.remove('on')},500);
+    K.later(()=>{K.me.className='skyme catme nose';ke.className='c6beast nose';const m=ti();if(m&&USE_ART)m.src=EBASE+'cat2_truffle_sniff_v3.webp';K.pos($('c6h'),cx,GY-120);$('c6h').classList.add('on');try{CS.sfx('soft')}catch(_){}
+      K.tip('你們輕輕碰了碰鼻子。<br>不用說話，也知道對方的意思了。')},1500);
+    K.later(()=>{if(C6ART.friend&&USE_ART){const ov=K.add('c6fr','',180,216);ov.innerHTML=`<img src="${EBASE+C6ART.friend}" alt=""><span>點一下繼續</span>`;ov.onclick=()=>{K.stop=1;finish()}}else{K.stop=1;finish()}},4200)};
+  const finish=()=>{const st=g.miss===0?3:g.miss<=2?2:1;S.kakuLog=Object.assign({n:0},S.kakuLog);S.kakuLog.cat=(S.kakuLog.cat||0)+1;
+    const kh=`<span>${USE_ART?'<img class="spk" src="assets/kaku_beast.webp" alt="">':'🍄'}</span>`;
+    catDone(st,`<p>打完招呼以後，角角菇獸的「咕嚕咕嚕」，你突然全部聽得懂了。</p><div class="bosstalk">${kh}<p>角角菇獸：「以前也有一個人，常常帶著一隻白色的貓來這裡。牠也會這樣跟我打招呼。」</p></div><p>角角菇獸望向${catNm()}，歪了歪頭。</p><div class="bosstalk">${kh}<p>角角菇獸：「……好像喔。」</p></div><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……牠說什麼？算了，我才不想知道。」</p></div><p class="sub">${g.miss?`做錯了 ${g.miss} 次（每輪都一次就對是三星）。`:'每一輪都一次就做對了。'}</p>`,{gold:15,inv:{kaku:2}})};
+  hud();K.later(newRound,400);
 }
 
 /* ---------- 第 8 關：地底的通道（轉樹根） ----------
@@ -9145,7 +9190,7 @@ const RULES_MORE={
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。認錯越少星星越多。',lose:'不會失敗。'},
   cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
   cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲：沙沙幾下＝旁邊一圈 8 格裡躲著幾個小孩，也會出現數字。','靜悄悄（0）＝旁邊都沒有。','用聲音和數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
-  cat6:{t:'貓咪的招呼',goal:'照著角角菇獸的動作，跟牠打招呼。',how:['角角菇獸會做幾個動作：慢慢眨眼、搖搖尾巴、碰碰鼻子、翻個肚子。','看完以後，照同樣的順序點下面的按鈕。','3 輪：2 個、3 個、4 個動作。'],win:'3 輪都做對就過關，聽得懂牠說的話。做錯越少星星越多。',lose:'不會失敗。做錯牠會再示範一次。'},
+  cat6:{t:'貓咪的招呼',goal:'照著角角菇獸的動作，跟牠打招呼。',how:['角角菇獸會用身體打招呼：慢慢眨眼、輕輕搖尾巴（晃菇帽）、碰碰鼻子、翻個肚子。','看清楚牠怎麼動，再照同樣的順序點下面的按鈕。','3 輪：2 個、3 個、4 個動作。'],win:'3 輪都做對就過關，聽得懂牠說的話。做錯越少星星越多。',lose:'不會失敗。做錯牠會再示範一次。'},
   cat7:{t:'牆角的樹洞',goal:'溜過打瞌睡的菇菇守衛，鑽進樹洞。',how:['按住「悄悄前進」往前走。','守衛睜開眼睛時要放手、不要動。'],win:'走到樹洞就過關。沒被發現是三星。',lose:'被看到只會退回入口。'},
   cat8:{t:'地底的通道',goal:'轉動地底的樹根，把入口接到小蘑菇的家。',how:['點一格樹根，它會轉 90 度。','從左邊入口接上的樹根會發光。','發光的路接到右邊的家，小蘑菇就會走回家。'],win:'2 個小蘑菇都回家就過關。轉的次數越少星星越多。',lose:'不會失敗。'},
   cat9:{t:'第四個寶箱',goal:'把每塊肉球石板都踩過一次。',how:['從亮的石板出發，只能走上下左右旁邊那一塊。','每塊石板剛好踩一次。走不下去可以退一步。'],win:'全部踩完就打開寶箱。退的步數越少星星越多。',lose:'不會失敗。'},
@@ -9197,7 +9242,7 @@ const RULES={
   cat3:{g:"跟著小貓的腳印走",k:[["👀","身邊會浮出腳印"],["🐾","點小貓的那一個"],["🚫","鳥、老鼠、青蛙的不是"]],tip:"小貓的腳印：一個肉墊、四顆腳趾。",w:"走到石門底下",l:""},
   cat4:{g:"跟好荷葉下的銀色魚影",k:[["👀","看魚躲進哪片"],["👆","點牠躲的那片"]],w:"共三輪，猜中越多星星越多",l:"不會失敗"},
   cat5:{g:"找出 3 個躲起來的菇菇小孩",k:[["👆","點一叢草"],["👂","沙沙幾下＝旁邊幾個"],["🍄","找到就跳出來"]],tip:"「旁邊」是一圈 8 格，斜的也算。聽得越少，星星越多。",w:"3 個都找到",l:""},
-  cat6:{g:"用貓的方式跟角角菇獸打招呼",k:[["👀","先看牠做什麼"],["👆","照順序點動作"],["🔄","做錯牠會再示範"]],w:"3 輪都做對",l:""},
+  cat6:{g:"用貓的方式跟角角菇獸打招呼",k:[["👀","看牠怎麼動"],["👆","照順序做一次"],["🔄","做錯牠會慢慢再示範"]],w:"3 輪都做對",l:""},
   cat7:{g:"偷偷鑽進樹洞",k:[["✋","按住前進"],["❗","守衛醒了就放手"]],w:"走到樹洞",l:""},
   cat8:{g:"幫小蘑菇接通回家的路",k:[["👆","點樹根＝轉一下"],["✨","接上的會發光"],["🍄","接到家就回家"]],w:"2 個小蘑菇都回家",l:""},
   cat9:{g:"每塊石板踩一次",k:[["🐾","只能走旁邊"],["🚫","不能重複踩"]],w:"全部踩完",l:""},
