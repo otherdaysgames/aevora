@@ -1154,6 +1154,21 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .endseq .e1,.endseq .e2,.endseq .e3{opacity:0;animation:endin 1s ease forwards}.endseq .e1+.e1{animation-delay:1.2s}.endseq .e2{animation-delay:3.4s}.endseq .e3{animation-delay:6s}
 @keyframes endin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.endseq .e1,.endseq .e2,.endseq .e3{animation:none;opacity:1}}
+.gscene.art.glv2{background-image:var(--glbg,url(assets/garden_bg_lv2.webp))}
+.gscene.art.glv2.night{background-image:linear-gradient(#120e2ccc,#1a1a3ab3),var(--glbg,url(assets/garden_bg_lv2.webp))}
+.gscene.art.glv2.rainy{background-image:linear-gradient(#4c5a7399,#5e6f8a80),var(--glbg,url(assets/garden_bg_lv2.webp))}
+/* v0.77.0 花園等級卡、升級路線、升級劇情的雜草 */
+.glvic{display:inline-block;flex:none;border-radius:50%;background-size:500% 100%;background-repeat:no-repeat;box-shadow:0 1px 3px #0002}
+.glvc{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:#fffaf0;border:1px solid #e6d6b4}
+.glvc>div{flex:1;min-width:0}.glvc b{display:block;font-size:14px}.glvc small{display:block;font-size:12px;opacity:.8}.glvc .glvp{margin-top:3px;color:#8a6a3a;opacity:1}
+.glvr .gl .glvic{margin-right:4px}.glvr .gl.fut .glvic{filter:grayscale(.5) opacity(.7)}
+#gweeds{position:absolute;inset:0;pointer-events:none;background:none!important;border:0;box-shadow:none;padding:0;margin:0}
+#gweeds .gwd{position:absolute;border-radius:0!important;box-shadow:none!important;background:none!important;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;filter:drop-shadow(0 3px 3px #0004);transition:transform .6s ease-in,opacity .6s ease-in}
+#gweeds.act .gwd{pointer-events:auto;cursor:pointer;animation:gwsway 2.4s ease-in-out infinite}
+#gweeds .gwd.gone{opacity:0;transform:translate(-50%,-50%) translate(calc(var(--r)*9),-40%) rotate(calc(var(--r)*6)) scale(.7);pointer-events:none;animation:none}
+#gweeds .gwtip{position:absolute;left:0;right:0;bottom:-46px;text-align:center;color:#fff;font-size:15px;opacity:0;transition:opacity .5s;text-shadow:0 1px 4px #000a}
+#gweeds.act .gwtip{opacity:1}
+@keyframes gwsway{0%,100%{transform:translate(-50%,-50%) rotate(var(--r))}50%{transform:translate(-50%,-50%) rotate(calc(var(--r)*-1))}}
 .gscene.kh{height:auto;aspect-ratio:1000/880}
 .gscene.kh .khwrap{position:absolute;left:3%;right:3%;bottom:3%;aspect-ratio:900/612}
 .gscene.kh .khbed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 4px 4px #0003)}
@@ -2821,7 +2836,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.76.4'};
+const BUILD={devAllowed:true,ver:'v0.77.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3223,8 +3238,7 @@ function gainExp(n){
   if(S.talent==='power')n=Math.round(n*(1+.2*trank()));
   S.exp+=n;
   while(S.lv<10&&S.exp>=LV[S.lv]){S.lv++;
-    const perk={2:'白貓好像比較願意理你了。',3:'花園多了 2 格。',4:'稱號變成「見習魔法師」。',5:'實驗桌可以放第 4 種材料。',6:'客人開始口耳相傳你的名字。',7:'命運牌每天可以重抽 1 次；客人變多。',8:'你對植物的聲音越來越敏感。',9:'小鎮的人開始跟你打招呼。',10:'稱號變成「正式居民」，小屋變成溫暖的魔法之家。'}[S.lv];
-    if(S.lv===3)S.plots.push(null,null);
+    const perk={2:'白貓好像比較願意理你了。',3:'你照顧植物的手越來越穩了。',4:'稱號變成「見習魔法師」。',5:'實驗桌可以放第 4 種材料。',6:'客人開始口耳相傳你的名字。',7:'命運牌每天可以重抽 1 次；客人變多。',8:'你對植物的聲音越來越敏感。',9:'小鎮的人開始跟你打招呼。',10:'稱號變成「正式居民」，小屋變成溫暖的魔法之家。'}[S.lv];
     sys('系統提示',`${call()}，等級提升！Lv.${S.lv}<br>${perk}`);
     if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
   }
@@ -4213,7 +4227,7 @@ function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S
   khT=setTimeout(go,5000)}
 let gTab='plant',gFilt='';
 /* ---- 花園雨傘：Donut 依天氣自己決定要不要待在傘下 ---- */
-function gUmbState(){if(!KHON()||catState()!=='home'||!slotItem('gumbrella'))return null;if(gUmbState.day!==S.day+':'+(S.rain?1:0)+':'+S.phase){gUmbState.day=S.day+':'+(S.rain?1:0)+':'+S.phase;
+function gUmbState(){if(!(USE_ART&&G_ART.bg)||catState()!=='home'||!slotItem('gumbrella'))return null;if(gUmbState.day!==S.day+':'+(S.rain?1:0)+':'+S.phase){gUmbState.day=S.day+':'+(S.rain?1:0)+':'+S.phase;
     gUmbState.v=S.rain?(Math.random()<.5?'sleep':'rest'):S.phase>=2?(Math.random()<.5?'sleep':null):(Math.random()<.35?'rest':null)}   /* 雨天一定躲進來；晴天有時乘涼；晚上有時在下面睡 */
   return gUmbState.v}
 const GUMBART=false;
@@ -4234,7 +4248,7 @@ function gardenCatHTML(){const st=catState(),cn=catNm();
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
   const gu=gUmbState();const catIn=catState()==='home'&&!S.rain&&!gu;
   return `<div class="gtip"><span>${USE_ART?'<img src="assets/garden_sprout.webp" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-3px">':'🌱'} ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
-  <div class="gscene ${KHON()?'kh':''} ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}"><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?rainHTML():''}
+  <div class="gscene ${KHON()?'kh':''} ${gLv()>=2?'glv2':''} ${G_ART.bg?'art':''} ${G_ART.plot&&USE_ART?'gplotart':''} ${S.plots.length>6?'g9':''} ${S.rain?'rainy':''} ${S.phase>=2?'night':''}" ${gLv()>=2?`style="--glbg:url(${NA}garden_bg_lv2.webp)"`:''}><span class="hills"></span><span class="sun"></span><span class="fence"></span>${S.rain?rainHTML():''}
     ${catIn&&!KHON()?`<img class="gsleep" src="${catImg('sleep')}" alt="">`:''}
     ${KHON()?khBeds(catIn?`<span class="khcat" id="khcat" style="left:${KH.spots[0][0]}%;top:${KH.spots[0][1]}%"><img src="${catImg(S.phase>=2?'sleep':'lie')}" alt=""></span>`:''):`<div class="beds n${S.plots.length>6?9:S.plots.length>4?6:4}">${S.plots.map((p,i)=>moundHTML(p,i)).join('')}</div>`}
     ${gu?gUmbHTML(gu):''}
@@ -4244,6 +4258,7 @@ function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl
   <p class="sub" id="ghint" style="margin:6px 0 2px;min-height:1.2em">${hint}</p>
   <div class="ghd"><b>${USE_ART?'<img class="gsbag" src="assets/garden_seedbag.webp" alt="">':'🌰'} 種子背包（${nS}）</b><select id="gfilt"><option value="">全部屬性</option>${Object.entries(ATTR).map(([k,n])=>`<option value="${k}" ${gFilt===k?'selected':''}>${n}</option>`).join('')}</select></div>
   <div class="tools" id="tools">${seeds.length?fl.length?fl.map(([k,n])=>`<button class="tool ${gSeed===k?'on':''}" data-sk="${k}"><span class="n">${n}</span>${plantIcon(k,40)}<small>${PL(k).n}種子</small><i class="sat">${ingAttr(k)}</i></button>`).join(''):'<p class="sub">沒有這個屬性的種子。</p>':'<p class="sub">沒有種子了，可以去小鎮的四季種子屋買。</p>'}</div>
+  ${gLvHTML()}
   ${gardenUpHTML()}`}
 function gardenCross(){const bl=skLv('bot'),on=bl>=5;const pairs=[];
   S.plots.forEach((p,i)=>{if(!p||!PL(p.k)||!PL(p.k).mut)return;adjPlots(i).forEach(j=>{const q=S.plots[j];if(j>i&&q&&PL(q.k)&&PL(q.k).mut&&q.k!==p.k)pairs.push([p.k,q.k])})});
@@ -4253,10 +4268,11 @@ function gardenCross(){const bl=skLv('bot'),on=bl>=5;const pairs=[];
   <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/garden_sprout.webp" alt="">':'🌿'} 花圃上的組合</b>${pairs.length?`<div class="list">${pairs.map(([x,y])=>`<div class="item">${plantIcon(x,30)}<span>×</span>${plantIcon(y,30)}<div class="t"><b>${PL(x).n} × ${PL(y).n}</b><small>${on?'收成時可能雜交':'Lv5 之後才會雜交'}</small></div></div>`).join('')}</div>`:'<p class="sub">現在沒有相鄰的兩種變異植物。變異種子可以從採收、9 樓獎勵或植物學 Lv4 的禮物得到。</p>'}</div>
   <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_regbook.webp" alt="">':'📗'} 你培育出的新品種（${vs.length}）</b>${vs.length?`<div class="list">${vs.map(([k,v])=>`<div class="item">${plantIcon(k,34)}<div class="t"><b>${v.n}</b><small>${(v.d||'').replace(/。$/,'')}${v.day?`${v.d?'　':''}第 ${v.day} 天`:''}</small></div></div>`).join('')}</div>`:'<p class="sub">還沒有。第一個新品種會記在這裡。</p>'}</div>`}
 function gardenRaise(){const ms=Object.entries(S.seeds).filter(([k,n])=>n>0&&PL(k)&&PL(k).mut),nb=S.nurse!=null&&S.nurse>=0&&S.nurse<S.plots.length;
-  return `<div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_nurture.webp" alt="">':'🪴'} 育苗床</b><p>${nb?'育苗床上的變異植物收成後會自動重新發芽，不用再花種子。':'花圃擴建之後會多一塊育苗床，用來穩定培育變異植物。'}</p>${nb?`<p class="sub">目前：${S.plots[S.nurse]?PL(S.plots[S.nurse].k).n:'空著'}</p>`:''}</div>
+  return `<div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/ui_nurture.webp" alt="">':'🪴'} 育苗床</b><p>${nb?'育苗床上的變異植物收成後會自動重新發芽，不用再花種子。':'鑰匙孔花園之後，植物學 Lv3 可以加一塊育苗床，用來穩定培育變異植物。'}</p>${nb?`<p class="sub">目前：${S.plots[S.nurse]?PL(S.plots[S.nurse].k).n:'空著'}</p>`:''}</div>
   <div class="gbox"><b>${USE_ART?'<img class="gbic" src="assets/garden_seedbag.webp" alt="">':'✨'} 手上的變異種子</b>${ms.length?`<div class="tools">${ms.map(([k,n])=>`<div class="tool"><span class="n">${n}</span>${plantIcon(k,40)}<small>${PL(k).n}</small><i class="sat">${ingAttr(k)}</i></div>`).join('')}</div>`:'<p class="sub">還沒有變異種子。</p>'}</div>
   <div class="gbox dim"><b>${USE_ART?'<img class="gbic" src="assets/shop_flask.webp" alt="">':'🧪'} 肥料與特殊培育</b><p class="sub">植物學 Lv6 之後開放</p></div>`}
-function openGarden(){if(S.fixed[1]&&!Object.keys(S.plantSeen||{}).length&&!Object.values(S.seeds||{}).some(n=>n>0)){S.seeds.cloud=(S.seeds.cloud||0)+2;setTimeout(()=>toast('白貓叼來了一小包雲高麗種子'),500)}
+function openGarden(){gInit();if(gReady()&&catState()==='home'&&!S.run&&!CS.live){gStory();return}
+  if(S.fixed[1]&&!Object.keys(S.plantSeen||{}).length&&!Object.values(S.seeds||{}).some(n=>n>0)){S.seeds.cloud=(S.seeds.cloud||0)+2;setTimeout(()=>toast('白貓叼來了一小包雲高麗種子'),500)}
   S.newBtn.garden=false;
   const seeds=Object.entries(S.seeds).filter(([,n])=>n>0);
   if(gSeed&&!(S.seeds[gSeed]>0))gSeed=null;
@@ -4276,13 +4292,67 @@ function openGarden(){if(S.fixed[1]&&!Object.keys(S.plantSeen||{}).length&&!Obje
   $('panel').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{gSeed=b.dataset.sk;openGarden()});
   $('panel').querySelectorAll('.mound').forEach(b=>b.onclick=()=>gardenTap(+b.dataset.i,b));
   const gu=$('gardup');if(gu)gu.onclick=()=>buyUp('garden',openGarden);skBind(openGarden);
-  if(KHON())khCat();gUmbRun();
+  if(KHON())khCat();gUmbRun();{const r=$('glvr');if(r)r.onclick=openGRoute}
 }
 function rainHTML(){const R=(a,b)=>a+Math.random()*(b-a);let o='';
   for(let i=0;i<72;i++)o+=`<i style="left:${R(0,118).toFixed(1)}%;--l:${R(9,22).toFixed(0)}px;--o:${R(.35,.8).toFixed(2)};animation-duration:${R(.6,1).toFixed(2)}s;animation-delay:-${R(0,1).toFixed(2)}s"></i>`;
   for(let i=0;i<10;i++)o+=`<b style="left:${R(8,92).toFixed(1)}%;top:${R(52,94).toFixed(1)}%;animation-delay:-${R(0,1.7).toFixed(2)}s;animation-duration:${R(1.4,2.1).toFixed(2)}s"></b>`;
   return `<span class="rainl" aria-hidden="true">${o}</span>`}
-function KHON(){return G_ART.kh&&USE_ART&&G_ART.bg}
+/* ===== v0.77.0 花園等級（使用者 2026-12-17 規格 v0.1）=====
+   Lv1 小屋花圃 4 格 → Lv2 鑰匙孔花園 9 格。不看天數：累積收成 12 次＋做過 5 種不同魔藥，打開花園時 Donut 發現小徑（劇情《被遺忘的花園》）。
+   首次升級免費；原本的植物和生長進度都保留。Lv3–5 只放升級路線預告。數值都在 GLV，試玩後再調。
+   舊存檔：已經超過 4 格的（玩家 Lv3 或花圃擴建）直接算 Lv2，補到 9 格（有育苗床的補到 10 格），不拿走任何一格或植物。 */
+const GLV={need:{harvest:12,potions:5},max:2,gift:[2,3],
+  lv:[null,{n:'小屋花圃',p:4,t:'遊戲初期'},{n:'鑰匙孔花園',p:9,t:'環形花圃、中央堆肥籃、石板小徑'},{n:'新月花園',p:12,t:'夜間花卉、Donut 的休息區、月光植物'},{n:'曼陀羅花園',p:18,t:'稀有植物、混合種植、植物共生'},{n:'水岸秘境花園',p:24,t:'水生植物、小池塘、特殊魔藥材料'}]};
+function gInit(){if(!S||!S.plots)return;if(S.gLv==null)S.gLv=S.plots.length>4?2:1;
+  if(S.gLv>=2){const n=GLV.lv[2].p+(S.gExt?1:0);while(S.plots.length<n)S.plots.push(null)}}
+function gLv(){if(S.gLv==null)gInit();return S.gLv||1}
+const gPotN=()=>Object.keys(S.found||{}).filter(k=>S.found[k]).length+Object.keys(S.famFound||{}).filter(k=>!(S.found||{})[k]).length;
+const gHarvN=()=>(S.acts&&S.acts.harvest)||0;
+function gReady(){return gLv()===1&&gHarvN()>=GLV.need.harvest&&gPotN()>=GLV.need.potions}
+const gRouteIc=(i,sz)=>`<i class="glvic" style="width:${sz}px;height:${sz}px;background-image:url(${NA}glv_route_v1.webp);background-position:${(i-1)*25}% 0"></i>`;
+function gLvHTML(){const L=gLv(),d=GLV.lv[L],cn=catNm();
+  const pr=L===1?`<small class="glvp">${gHarvN()>=GLV.need.harvest&&gPotN()>=GLV.need.potions?`${cn}好像在花園角落發現了什麼……`:`${cn}最近常盯著石牆角落那叢雜草。<br>收成 ${Math.min(gHarvN(),GLV.need.harvest)}/${GLV.need.harvest}・做過的魔藥 ${Math.min(gPotN(),GLV.need.potions)}/${GLV.need.potions} 種`}</small>`:'';
+  return `<div class="glvc">${gRouteIc(L,52)}<div><b>花園 Lv${L}・${d.n}</b><small>${S.plots.length} 格花圃</small>${pr}</div><button class="btn ghost sm" id="glvr">升級路線 ›</button></div>`}
+function openGRoute(){const L=gLv();
+  openSheet(`<div class="labhd"><h2>花園・升級路線</h2><button class="btn ghost sm" id="grback">返回</button></div>
+  <p class="sub">一步一步擴建，打造屬於你的魔法花園。</p>
+  <div class="grw glvr">${GLV.lv.slice(1).map((d,i)=>{const lv=i+1,st=lv<=L?'on':lv<=GLV.max?'next':'fut';
+    return `<div class="gl ${st}">${gRouteIc(lv,58)}<div><b>Lv${lv}・${d.n}</b><small>${d.p} 格・${d.t}</small></div><em>${lv===L?'目前':lv<L?'✦':lv<=GLV.max?'種植＋研究魔藥':'之後開放'}</em></div>`}).join('')}</div>
+  <p class="sub" style="margin-top:10px">花園的等級和造型是分開的：升級不會換掉你喜歡的花圃造型，之後也可以自由挑選。</p>`);
+  $('grback').onclick=openGarden}
+/* 升級劇情《被遺忘的花園》：第一幕 發現／第二幕 點雜草清理／第三幕 甦醒。美術先用暫代圖（使用者的概念圖裁切＋Lv2 背景合成），之後換正式圖 */
+const GWEEDS=[[50,62,58,'b'],[66,40,46,'a'],[33,50,50,'c'],[60,18,40,'b'],[44,30,44,'a'],[74,60,40,'c']];  /* [x%,y%,寬%,草] 蓋住拱門和舊石板 */
+function gWeeds(on,go){const p=$('cspic');if(!p)return;let w=$('gweeds');
+  if(!w){w=document.createElement('div');w.id='gweeds';w.innerHTML=GWEEDS.map(([x,y,sz,k],i)=>`<img class="gwd" data-i="${i}" src="${NA}cat1_grass_${k}_v1.webp" alt="" style="left:${x}%;top:${y}%;width:${sz}%;--r:${(i%2?-1:1)*(4+i*2)}deg">`).join('')+'<p class="gwtip">輕點雜草，把它們撥開</p>';p.appendChild(w)}
+  if(!on)return;w.classList.add('act');let left=GWEEDS.length;
+  w.querySelectorAll('.gwd').forEach(el=>el.onclick=e=>{e.stopPropagation();if(el.classList.contains('gone'))return;el.classList.add('gone');try{CS.sfx('rustle'+(1+Math.floor(Math.random()*2)))}catch(_){}
+    if(--left<=0){w.classList.remove('act');try{CS.sfx('soft')}catch(_){}setTimeout(go,800)}})}
+function gStory(){const cn=catNm(),T=NA;
+  const pool=Object.keys(PLANTS);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const gift=pool.slice(0,GLV.gift[1]);S.gGift=gift;save();
+  CS.play([
+    {bg:T+'garden_story_path_tmp.webp',pic:T+'garden_story_path_tmp.webp',sfx:'breeze'},
+    {fade:'clear',t:1200},{fx:()=>gWeeds(0),wait:300},
+    {narr:`${cn}在花園的角落停下腳步，<br>伸出小爪子，撥了撥覆蓋在石牆上的藤蔓。`},
+    {say:cn,t:'「喵？」'},
+    {narr:'藤蔓後面，似乎藏著一條小徑。'},
+    {hold:go=>gWeeds(1,go)},
+    {narr:'雜草底下，露出一條長滿青苔的石板小徑，<br>還有一圈古老的環形花圃。'},
+    {narr:'石縫間，還留著幾顆尚未發芽的種子。'},
+    {badge:{h:'在石縫裡找到',t:'舊日的種子',s:gift.map(k=>PL(k).n).join('・')}},
+    {fade:'white',t:1100},
+    {bg:T+'garden_reveal_tmp.webp',pic:T+'garden_reveal_tmp.webp',parts:'motes',sfx:'glass',fx:()=>{const w=$('gweeds');if(w)w.remove()}},
+    {fade:'clear',t:1600},
+    {narr:'原來，花園比想像中還要大。'},
+    {narr:'在你來到這裡以前，<br>似乎也有人很用心地照顧過這片土地。'},
+    {card:{en:'GARDEN Lv.2',t:'鑰匙孔花園',sub:`花圃 4 格 → ${GLV.lv[2].p} 格`,line:'原本種下的植物都還在，生長進度也保留著。'}}
+  ],{onEnd:gUpgrade})}
+function gUpgrade(){if(gLv()>=2){openGarden();return}S.gLv=2;gInit();
+  const gift=(S.gGift&&S.gGift.length?S.gGift:Object.keys(PLANTS).slice(0,GLV.gift[1]));delete S.gGift;
+  gift.forEach(k=>S.seeds[k]=(S.seeds[k]||0)+GLV.gift[0]);S.newBtn.garden=false;try{fst('garden2',{})}catch(e){}save();openGarden();
+  setTimeout(()=>{try{popItems(gift.map(k=>({ic:itemIc('seeds',k),n:PL(k).n+'種子',c:GLV.gift[0],d:'藏在石縫裡的舊種子，被人細心地分好、包好。'})),'舊日的種子')}catch(e){}},700)}
+function KHON(){return G_ART.kh&&USE_ART&&G_ART.bg&&gLv()>=2}
 let gBusy=false,gMsg='';
 function gardenTap(i,el){
   if(gBusy)return;const p=S.plots[i];
@@ -4920,6 +4990,7 @@ function firstsInit(){
 }
 function track(ev,n=1){
   if(ev!=='earn'){S.acts=S.acts||{};S.acts[ev]=(S.acts[ev]||0)+n}
+  if((ev==='harvest'||ev==='brew')&&typeof gReady==='function'&&gReady())S.newBtn.garden=true;  /* v0.77.0 花園升級劇情準備好了 → 花園按鈕亮起 */
   const j=S.journal;if(!j||j.day!==S.day)return;
   j.tasks.forEach(x=>{const t=TASKS[x.k];if(t.ev!==ev||x.p>=t.need)return;x.p=Math.min(t.need,x.p+n);if(x.p>=t.need)setTimeout(()=>toast(`📖 手札完成：${t.t}`),300)});
   jPay();
@@ -6930,14 +7001,14 @@ const SKILL={
   max:5,need:[0,40,120,260,480,760,1100,1500,2000,2600],  /* 累計經驗到 need[i] → Lv i+1。max = 目前做好的最高等級；之後開放只要改 max */
   bot:{n:'植物學',i:'🌱',xp:{plant:2,newKind:15,harvest:5,mutate:30,cross:50},how:'種植 +2・收成 +5・第一次種新品種 +15・發現變異 +30・培育新品種 +50',
     t:['','植物學徒','綠芽照護者','花園管理者','異種探索者','魔法育種師','自然術士','森林園藝師','琉璃溫室主人','月光培育師','自然之賢者'],
-    unl:['','種子包上看得到兩種屬性','收成時有機會長出「變異植物」','花園擴建：+2 格和 1 個育苗床','變異植物會掉下變異種子','相鄰的兩種變異植物可以雜交出新品種','魔法肥料','自動灌溉、再次擴建','琉璃魔法溫室','月光花園','傳說植物培育']},
+    unl:['','種子包上看得到兩種屬性','收成時有機會長出「變異植物」','育苗床：鑰匙孔花園多 1 塊培育變異植物的地','變異植物會掉下變異種子','相鄰的兩種變異植物可以雜交出新品種','魔法肥料','自動灌溉、再次擴建','琉璃魔法溫室','月光花園','傳說植物培育']},
   alc:{n:'魔藥學',i:'⚗️',xp:{brew:3,newProfile:20,newPotion:30,gift:12,myRec:25},how:'煉藥 +3・新組合 +20・新魔藥 +30・送禮 +12・取名招牌 +25',
     t:['','見習調藥師','魔藥學徒','魔藥調製師','配方研究員','魔法煉金師','魔藥創造者','元素轉化師','高階煉金術師','秘法研究者','傳奇魔藥師'],
     unl:['','自由研究：每種新組合都寫進實驗筆記','放材料時可以預覽鍋子裡的屬性','實驗桌升級：多 1 格材料和「雲霧蒸餾」','3★ 魔藥可以送給客人，換稀有種子','替沒有名字的配方取名，變成你的招牌','進階萃取技法','材料屬性轉化','特殊條件魔藥','傳說配方研究','自創專屬魔藥技法']},
   tiers:[[1,'學徒階段','學習基礎操作，累積經驗就能升級'],[4,'職人階段','開始研究、創造與培育'],[7,'專家階段','進階工具、特殊空間、稀有材料'],[10,'大師階段','完成大師作品，取得稱號與證書']],
   trial:[5,10],
   future:[['經營學','s_shop','交易、委託','店面擴建與熟客'],['冒險學','s_adventure','探索、挑戰','新區域與探索能力'],['星象學','s_astro','觀測、研究','天象預測'],['調香學','s_scent','香氣創作','香水工坊'],['琉璃工藝','s_glass','藝術製作','琉璃工坊']],
-  up:{garden:{n:'花圃擴建',sk:'bot',lv:3,g:1500,d:'+2 格花圃，和 1 個育苗床（變異植物種在這裡，收成後會自己再長一次）'},
+  up:{garden:{n:'育苗床',sk:'bot',lv:3,g:1500,d:'鑰匙孔花園多 1 塊育苗床（變異植物種在這裡，收成後會自己再長一次）'},
       lab:{n:'實驗桌升級',sk:'alc',lv:3,g:2000,d:'鍋子多 1 格材料，多一種手法「雲霧蒸餾」（每種屬性 −1）'}},
   mutChance:[0,0,.12,.15,.18,.2],         /* 依植物學等級，每次採收 */
   crossChance:.4,myMax:3,myCust:.6,signLv:3,
@@ -7107,14 +7178,15 @@ function signTxt(){const sp=specialty();return `${S.name||'無名者'}的${sp.b>
 /* ---- 升級 ---- */
 const hasUp=k=>k==='garden'?!!S.gExt:!!S.labUp;
 function upHTML(k,id){const u=SKILL.up[k];if(hasUp(k))return '';const l=skLv(u.sk);
+  if(k==='garden'&&gLv()<2)return '';  /* v0.77.0 育苗床要在鑰匙孔花園（花園 Lv2）之後 */
   if(l<u.lv)return `<button class="sub uplock" data-us="${u.sk}">🔒 ${SKILL[u.sk].n} Lv${u.lv} 可以${u.n}（${u.g.toLocaleString()} 金幣）・還差 ${Math.max(0,SKILL.need[u.lv-1]-S.sk[u.sk].xp)} 經驗　<u>怎麼練？</u></button>`;
   return `<div class="upcard"><div><b>${u.n}</b><small>${u.d}</small></div><button class="btn" id="${id}" ${S.gold<u.g?'disabled':''}>${u.g.toLocaleString()} 金幣</button></div>`}
 const gardenUpHTML=()=>upHTML('garden','gardup'),labUpHTML=()=>upHTML('lab','labup');
 const SKHOW={bot:SKILL.bot.how,alc:SKILL.alc.how};
-const UPSHORT={garden:()=>`${S.plots.length} 格 → ${S.plots.length+3} 格（含育苗床）`,lab:()=>`${maxSlots()} 格 → ${maxSlots()+1} 格＋雲霧蒸餾`};
+const UPSHORT={garden:()=>`${S.plots.length} 格 → ${S.plots.length+1} 格（育苗床）`,lab:()=>`${maxSlots()} 格 → ${maxSlots()+1} 格＋雲霧蒸餾`};
 function skNext(s){const l=skLv(s),d=SKILL[s];
   const up=Object.entries(SKILL.up).find(([k,u])=>u.sk===s&&!hasUp(k));
-  if(up&&l>=up[1].lv)return {t:`可以${up[1].n}了：${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,ready:1};
+  if(up&&l>=up[1].lv&&!(up[0]==='garden'&&gLv()<2))return {t:`可以${up[1].n}了：${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,ready:1};
   if(l>=SKILL.max)return {t:`Lv${l+1}「${d.t[l+1]||''}」之後開放`};
   const need=SKILL.need[l]-S.sk[s].xp;
   if(up&&up[1].lv===l+1)return {t:`下一階段：${up[1].n}・${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,need};
@@ -7133,7 +7205,7 @@ function openGrowth(s,back){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp;
   $('gback').onclick=()=>back?back():closeSheet();$('panel').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.go,back))}
 function buyUp(k,back){const u=SKILL.up[k];if(hasUp(k)||skLv(u.sk)<u.lv||S.gold<u.g)return;
   S.gold-=u.g;glOut('upgrade',u.g);
-  if(k==='garden'){S.gExt=1;S.plots.push(null,null,null);S.nurse=S.plots.length-1}else S.labUp=1;
+  if(k==='garden'){if(gLv()<2)return;S.gExt=1;S.plots.push(null);S.nurse=S.plots.length-1}else S.labUp=1;
   save();render();back();sys(`✦ ${u.n}完成`,`<div class="lvup"><b>${USE_ART?`<img src="assets/${k==='garden'?'garden_sprout':'ui_lab'}.webp" alt="" style="width:64px;height:64px;object-fit:contain">`:(k==='garden'?'🌱':'⚗️')}</b><p>${u.d}</p></div>`)}
 
 /* ---- 實驗筆記 ---- */
@@ -9354,7 +9426,7 @@ function catInit(){try{earthMigrate()}catch(e){}if(S.mems)S.mems=S.mems.map(m=>/
   if(S.paw==null)S.paw=0;
   if(!S.catUnl&&(tvCount()||tvAct()||Object.keys(S.cards).length||(S.daily.done||[]).length))S.catUnl=1;
   // 舊存檔第一次進入新版：依照已經玩過的進度給白貓一個起點
-  firstsInit();dgInit();skInit();catAway();
+  firstsInit();dgInit();skInit();gInit();catAway();
   setTimeout(()=>{try{const l=+localStorage.getItem('aev_dnlast')||0;dnGreet(l?(Date.now()-l)/36e5:0)}catch(e){}},2800);/* v0.70.0 Donut 迎接你 */
   if(DEV&&!S.devInit){S.devInit=1;S.gold=Math.max(S.gold||0,DEVCFG.gold);S.encTix=(S.encTix||0)+DEVCFG.tix;S.devInf=true}
   if(DEV&&!S.devInit2){S.devInit2=1;S.encTix=Math.max(S.encTix||0,DEVCFG.tix)}
@@ -11145,6 +11217,7 @@ function openDev(tab){
     <h3>金幣</h3><div class="row">${b('g+1e4','+1萬')}${b('g+1e5','+10萬')}${b('g+1e6','+100萬')}${b('g-1e4','−1萬')}${b('g0','歸零')}</div>
     <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}${b('trs','旅行寶物 全部 +3')}</div>
     <h3>技能（植物學 Lv${skLv('bot')}・魔藥學 Lv${skLv('alc')}）</h3><div class="row">${b('xb','植物學 +50 經驗')}${b('xa','魔藥學 +50 經驗')}${b('mutseed','變異種子 ×6')}${b('xr','技能和升級歸零')}</div>
+    <h3>花園等級（Lv${gLv()}・收成 ${gHarvN()}・魔藥 ${gPotN()} 種）</h3><div class="row">${b('gst','重看花園升級劇情')}${b('g1','花園回到 Lv1（只留前 4 格）')}</div>
     <h3>冒險力</h3><div class="row">${b('inf',aeInf()?'無限：開（點一下關掉）':'無限：關（點一下打開）')}${b('efull','補滿')}${b('e0','歸零（測試用完）')}</div>
     <h3>全部解鎖</h3><div class="row">${b('rec','全部配方')}${b('furn','全部家具')}${b('fix','修好 5 個物件')}${b('floors','森林全關卡')}</div>
     <h3>魔藥品質公式（試玩中，存在這台裝置）</h3><div class="qdev">${[['w.str','強度權重'],['w.har','協調權重'],['w.pur','純度權重'],['w.tech','技法權重'],['tiers.0','兩星門檻'],['tiers.1','三星門檻'],['str.min','強度 0 分'],['str.full','強度滿分'],['har.tol','協調容許差'],['pur.lo','純度 0 分'],['pur.hi','純度滿分'],['specMax','特殊上限']].map(([k,n])=>{const [a,b]=k.split('.');const v=b==null?QUAL[a]:QUAL[a][b];return `<label>${n}<input data-qk="${k}" type="number" step="${v<1?'0.05':'1'}" value="${v}"></label>`}).join('')}</div>
@@ -11194,6 +11267,8 @@ function devDo(a,btn){
     case 'xb':skGain('bot',50,1);return re();
     case 'xa':skGain('alc',50,1);return re();
     case 'mutseed':for(let i=0;i<6;i++){const m=randMut();S.seeds[m]=(S.seeds[m]||0)+1}msg('變異種子 ×6');return re();
+    case 'gst':S.gLv=1;S.acts=S.acts||{};S.acts.harvest=Math.max(gHarvN(),GLV.need.harvest);GLV.need.potions>gPotN()&&Object.keys(POTIONS).slice(0,GLV.need.potions).forEach(x=>S.found[x]=true);save();closeSheet();setTimeout(openGarden,300);return;
+    case 'g1':S.gLv=1;S.gExt=0;S.nurse=null;S.plots=S.plots.slice(0,4);msg('花園回到 Lv1');return re();
     case 'xr':S.sk={bot:{xp:0},alc:{xp:0}};S.sign=0;msg('技能歸零（擴建和升級保留）');return re();
     case 'cat':devCatRes();msg('白貓資源已加入');return re();
     case 'inf':S.devInf=!aeInf();return re();
