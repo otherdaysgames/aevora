@@ -2725,7 +2725,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.15'};
+const BUILD={devAllowed:true,ver:'v0.75.16'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7467,12 +7467,12 @@ function roomCat5(){
 /* v0.75.0 使用者改版：看角色的肢體動作，不是背 Emoji。兩個角色站在草地上面對面；三輪 2/3/4 個動作，角角菇獸越來越靠近；
    做錯 → 歪頭、慢慢再示範一次（沒有錯誤音效）；最後碰碰鼻子＝交到朋友。C6ART 是使用者之後的美術（null＝先用現有圖＋動畫）。 */
 const C6G={blink:{n:'慢慢眨眼',s:'眨眼',k:'角角菇獸慢慢閉上眼睛，又慢慢睜開。'},tail:{n:'搖搖尾巴',s:'搖尾巴',k:'角角菇獸輕輕晃了晃菇帽。'},nose:{n:'碰碰鼻子',s:'碰鼻子',k:'角角菇獸往前探了探頭。'},roll:{n:'翻個肚子',s:'翻肚子',k:'角角菇獸往後一躺，露出圓圓的肚子。'}};
-const C6ART={icons:'cat6_icons_v1.webp',friend:'cat6_friend_v2.webp',  /* v0.75.1 使用者素材表（art/cat6/src/cat6_sheet_src.png） */
-  t:{idle:'cat6_truffle_idle_v1.webp',blink:'cat6_truffle_blink_v2.webp',tail:'cat6_truffle_tail_v2.webp',nose:'cat6_truffle_nose_v2.webp',roll:'cat6_truffle_belly_v2.webp',smile:'cat6_truffle_smile_v2.webp',half:null,side:null,wiggle:null},  /* half/side/wiggle：追加美術 v1.1 到了再填 */  /* v0.75.2 使用者單張圖（v2） */
+const C6ART={icons:'cat6_icons_v2.webp',friend:'cat6_friend_v2.webp',  /* v0.75.1 使用者素材表（art/cat6/src/cat6_sheet_src.png） */
+  t:{idle:'cat6_truffle_idle_v1.webp',blink:'cat6_truffle_blink_v2.webp',tail:'cat6_truffle_tail_v2.webp',nose:'cat6_truffle_nose_v2.webp',roll:'cat6_truffle_belly_v2.webp',smile:'cat6_truffle_smile_v2.webp',half:'cat6_truffle_half_v1.webp',side:'cat6_truffle_side_v1.webp',wiggle:'cat6_truffle_wiggle_v1.webp'},  /* v0.75.16 追加美術 v1.1 */  /* half/side/wiggle：追加美術 v1.1 到了再填 */  /* v0.75.2 使用者單張圖（v2） */
   k:{idle:'cat6_kaku_idle_v1.webp',blink:'cat6_kaku_blink_v2.webp',tail:'cat6_kaku_tilt_v2.webp',nose:'cat6_kaku_nose_v2.webp',roll:'cat6_kaku_belly_v2.webp',happy:'cat6_kaku_happy_v1.webp',calm:'cat6_kaku_calm_v1.webp'}};
 const C6NOSE={t:120,k:108};
 const C6WAG={body:'cat6_truffle_wag_body_v1.webp',tail:'cat6_truffle_wag_tail_v1.webp'};  /* 從 cat6_truffle_tail_v2 切出來：身體＋尾巴（尾巴根部在 19.2% 58.6%） */  /* 一邊做「碰鼻子」、另一邊站著時，鼻尖剛好碰到的中心距離（px）；做動作的那一邊只往前移到這裡 */
-const C6TW={idle:100,blink:120,tail:108,nose:140,roll:128,smile:120,half:110,side:130,wiggle:128},C6KW={idle:100,blink:92,tail:110,nose:96,roll:116,happy:98,calm:108};  /* 每張圖的寬度（站姿＝100） */
+const C6TW={idle:100,blink:120,tail:108,nose:140,roll:128,smile:120,half:100,side:138,wiggle:126},C6KW={idle:100,blink:92,tail:110,nose:96,roll:116,happy:98,calm:108};  /* 每張圖的寬度（站姿＝100） */
 const C6ICO={blink:'<path d="M5 13c3 4 11 4 14 0"/><path d="M7 15.5l-1.5 2M12 16.5v2.3M17 15.5l1.5 2"/>',
   tail:'<path d="M6 20c-2-4 0-8 4-8s5-3 3-6"/><path d="M15 4c1.5.5 2.5 1.8 2.5 3.2" opacity=".6"/><path d="M18.5 3c2 1 3 2.8 3 4.6" opacity=".35"/>',
   nose:'<path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 9a3.8 3.8 0 0 1 7 1.8C19 15.6 12 20 12 20z"/>',
