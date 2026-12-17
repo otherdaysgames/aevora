@@ -718,7 +718,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 #dnface .dfh{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fbf6ec;font-size:13px;text-shadow:0 1px 3px #0009;transition:opacity .5s;pointer-events:none}#dnface .dfh.gone{opacity:0}
 /* v0.72.0 Donut 2.0：Donut 的話用小泡泡貼在牠身邊；主畫面對話框平常只放小屋旁白 */
 #dnumb{position:absolute;z-index:3;cursor:pointer;-webkit-user-select:none;user-select:none}#dnumb img{position:absolute;pointer-events:none}
-#dnumb .uu{width:100%;left:0;top:0;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #0003)}#dnumb .uc{width:56%;left:34%;bottom:2%;transition:transform .35s ease-out}#dnumb.upk .uc{transform:translate(8%,-10%)}#dnumb .ua{width:100%;left:0;bottom:0}
+#dnumb .uu{width:100%;left:0;top:0;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #0003)}#dnumb .uc{width:56%;left:34%;bottom:2%;transition:transform .35s ease-out}#dnumb.upk .uc{transform:translate(8%,-10%)}#dnumb .ua{width:100%;left:0;bottom:0;filter:drop-shadow(0 3px 3px #0002)}
 #dnbub{position:absolute;z-index:6;display:none;width:max-content;max-width:min(300px,92%);background:#fffaf0;border:1px solid #d9b778;border-radius:14px;padding:6px 12px;font-size:14.5px;line-height:1.45;color:#3f2e22;box-shadow:0 4px 12px #3f2e2230;text-align:center}
 #dnbub.on{display:block;animation:dnbubin .25s ease-out}#dnbub.out{opacity:0;transition:opacity .4s}
 #dnbub:after{content:'';position:absolute;left:var(--tx,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fffaf0}
@@ -2612,7 +2612,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.20'};
+const BUILD={devAllowed:true,ver:'v0.74.21'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10033,14 +10033,14 @@ function dnAlbum(){if(!dnOk()||catLv()<5||!ART.cat.peek_1)return;clearTimeout(dn
    下雨天隨機：Donut 自己跑到地板上的雨傘底下，有時趴著看你、有時縮成一團睡覺。點雨傘 → 探頭看一下（偶爾說一句）。
    不需要家具、任務或獎勵。第一次發現時記一筆紀念文字（S.firsts.umbrella）。
    美術到了：把 UMBART 設成 true，並放 assets/cat_umbrella_rest / _peek / _sleep.webp（含雨傘、透明背景）。現在先用雨傘圖＋既有 Donut 姿勢代替。 */
-var UMBART=false,UMBPOS=[122,278];
+var UMBART=true,UMBPOS=[128,280];/* v0.74.21 使用者的三張圖到了（640×440，下緣對齊） */
 const UMBL=['這裡是我的。','……你也想進來？','雨聲在這裡聽起來不一樣。','不可以收起來喔。','喵。'];
 function dnUmbDraw(st){let e=$('dnumb');const c=dnSvg(UMBPOS[0],UMBPOS[1]);if(!c)return;
   if(!e){e=document.createElement('div');e.id='dnumb';e.innerHTML=UMBART?'<img class="ua" alt="">':'<img class="uc" alt=""><img class="uu" src="assets/gear_umbrella.webp" alt="">';$('app').appendChild(e);e.onclick=ev=>{ev.stopPropagation();dnUmbTap()}}
-  const w=80*c[2];e.style.width=w+'px';e.style.height=w+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-w)+'px';e.dataset.st=st;
+  const w=(UMBART?96:80)*c[2],h=UMBART?w*440/640:w;e.style.width=w+'px';e.style.height=h+'px';e.style.left=(c[0]-w/2)+'px';e.style.top=(c[1]-h)+'px';e.dataset.st=st;
   if(UMBART)e.querySelector('.ua').src='assets/cat_umbrella_'+st+'.webp';
   else{const k=st==='sleep'?'curl':st==='peek'?'sit_look':'loaf';e.querySelector('.uc').src=ART.cat[k];e.classList.toggle('upk',st==='peek')}}
-function dnUmb(){if(!S.rain||DN.at||DN.busy||!dnOk())return;DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
+function dnUmb(){if(UMBART&&!dnUmb.pre){dnUmb.pre=1;['rest','peek','sleep'].forEach(k=>{new Image().src='assets/cat_umbrella_'+k+'.webp'})}if(!S.rain||DN.at||DN.busy||!dnOk())return;DN.at='U';DN.umbEnd=Date.now()+(150+Math.random()*150)*1000;DN.umbSt=Math.random()<.5?'sleep':'rest';
   dnHideHome(true);dnUmbDraw(DN.umbSt);if(DN.umbSt==='sleep')dnZz(DN.umbEnd-Date.now());
   if(fst('umbrella'))setTimeout(()=>{if(DN.at==='U'&&dnBubOk())sayFull('','<b>〈雨傘下的秘密基地〉</b><br>她不討厭下雨。她只是喜歡在雨聲裡，擁有一個小小的世界。')},1600)}
 function dnUmbEnd(){const e=$('dnumb');if(e)e.remove();if(DN.at==='U'){DN.at=null;dnHideHome(false)}}
