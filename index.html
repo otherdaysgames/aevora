@@ -726,6 +726,8 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .gscene .gumb .gk.run{left:150%;bottom:-40%}.gscene .gumb .gk.run.go{left:30%;bottom:9%}.gscene .gumb .gk.ear{animation:dnear .25s ease-in-out 2}.gscene .gumb .gk.go{animation:snwalk .35s ease-in-out infinite}
 .gscene.kh2 .gumb{left:-1%;top:auto;bottom:1%;width:26%}
 .gscene .gumb .gm.ph{background:radial-gradient(closest-side,#3b26182e,#3b261800);box-shadow:none;height:12%;bottom:8%}
+.gscene .gumb.g2 .gk{left:0;bottom:0;width:100%;filter:drop-shadow(0 2px 2px #3b261833);transition:none}
+.gscene.kh2 .gumb.g2{width:24%}
 .gscene .gumb .gdr{position:absolute;width:2px;height:7px;border-radius:2px;background:linear-gradient(#eef6ff00,#eef6ffe6);opacity:0;animation:gdrip 1.6s ease-in infinite;pointer-events:none;z-index:3}
 @keyframes gdrip{0%{opacity:0;transform:translateY(0)}15%{opacity:.95}100%{opacity:0;transform:translateY(46px)}}
 .gscene .gumb .gk.tw{animation:dnear .25s ease-in-out 2}
@@ -1192,12 +1194,15 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh2 .mound .soil,.gscene.kh2 .mound.wet .soil{background:none}
 .gscene.kh2 .mound .pl{bottom:15px}.gscene.kh2 .mound .pl img,.gscene.kh2 .mound .pl svg,.gscene.kh2 .mound .pl .mutic{max-height:50px;max-width:52px}
 .gscene.kh2 .mound .glow{bottom:18px}
+.mound .gspr.gseed{width:30px;height:20px}.mound .gspr.gsprout{width:34px;height:30px}.mound .gspr.gseedling{width:42px;height:40px}.mound .gspr.gbud{width:46px;height:46px}
+.gscene.kh2 .mound .gspr.gseed{width:34px;height:22px}.gscene.kh2 .mound .gspr.gseedling{width:46px;height:44px}.gscene.kh2 .mound .gspr.gbud{width:50px;height:50px}
 .gscene.kh .mound.sprout small,.gscene.kh .mound.seed small,.gnur .mound.sprout small,.gnur .mound.seed small{font-size:8.5px;padding:0 4px;line-height:1.35;bottom:-7px;opacity:.92}
 .gscene.kh .mound.khL.sprout small,.gscene.kh .mound.khR.sprout small,.gscene.kh .mound.khL.seed small,.gscene.kh .mound.khR.seed small{bottom:6px}
 .mound .esp{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;opacity:.42;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V12' stroke='%23fff8e4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 16q-7-1-8-7q7 0 8 7zM12 13q6-2 8-8q-7 1-8 8z' fill='%23fff8e4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #3b261866)}
 .gscene.kh2 .khcomp{position:absolute;left:50.3%;top:43.6%;width:25.5%;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:40}.gscene.kh2 .khcomp img{width:100%;display:block;filter:drop-shadow(0 2px 2px #3b261833)}.khcomp.nudge{animation:shk .35s}
 .gnur.art{padding:0;aspect-ratio:2172/724;background:var(--gnbg) center/cover;border:1px solid #c9b48d;overflow:visible}
-.gnur.art .gnurb{position:absolute;inset:0;display:block}
+.gnur.art .gnurb{position:absolute;inset:0;display:block;z-index:2}
+.gnur.art .gnstar{position:absolute;left:79.8%;top:62.5%;width:11%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.95}
 .gnur.art .mound{position:absolute;width:30%;max-width:none;height:72px;margin:-56px 0 0 -15%;pointer-events:none}.gnur.art .mound>*{pointer-events:auto}
 .gnur.art .mound .soil,.gnur.art .mound.wet .soil,.gnur.art .mound.nurse .soil{left:10%;right:10%;bottom:4px;height:44px;border:0;border-radius:6px;background:none;box-shadow:none}
 .gnur.art .mound.wet .soil{background:radial-gradient(ellipse,#1f130b33,#1f130b00 70%)}
@@ -3029,7 +3034,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.79.4'};
+const BUILD={devAllowed:true,ver:'v0.79.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4394,10 +4399,13 @@ let gSeed=null;
 const CAN_SVG='<svg viewBox="0 0 40 32" width="40" height="32"><path d="M8 12 h20 v16 h-20z" fill="#8aa4c8" stroke="#2f2540" stroke-width="1.5"/><path d="M28 16 l10 -8" stroke="#8aa4c8" stroke-width="4" stroke-linecap="round"/><path d="M10 12 q8 -10 16 0" stroke="#2f2540" stroke-width="2" fill="none"/></svg>';
 const BASKET_SVG='<svg viewBox="0 0 48 42" width="48" height="42"><path d="M8 18 q16 -22 32 0" stroke="#a07850" stroke-width="3" fill="none"/><path d="M4 18 h40 l-5 20 h-30z" fill="#c49a6c" stroke="#8a6446" stroke-width="2"/><path d="M8 24 h32 M10 31 h28" stroke="#8a6446"/></svg>';
 const sproutSVG=k=>`<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 46 V24" stroke="#6fae7a" stroke-width="3"/><path d="M24 32 q-13 -2 -15 -13 q13 0 15 13z" fill="#86c08b"/><path d="M24 27 q11 -4 15 -15 q-13 2 -15 15z" fill="#9fd4a8"/><circle cx="24" cy="22" r="3.5" fill="${PL(k).c}"/></svg>`;
+function gStage(p){const w=p.wt==null?null:((p.wd===S.day?S.t:S.t+1440)-p.wt);return w==null||w<150?'sprout':w<420?'seedling':'bud'}
 function moundHTML(p,i,sty,cls){
   const st=!p?'empty':p.age>=1?'ripe':p.w?'sprout':'seed';
   const n=p?PL(p.k).n:'',nur=i===S.nurse;
-  const inner=st==='empty'?'':st==='seed'?(USE_ART?'<img class="gspr" src="assets/garden_seed.webp" alt="">':'<i class="seedbump"></i>'):st==='sprout'?(USE_ART?'<img class="gspr" src="assets/garden_sprout.webp" alt="">':sproutSVG(p.k)):plantIcon(p.k,54);
+  /* v0.79.5 使用者的無泥土生長圖：種子 → 嫩芽 → 幼苗 → 花苞（澆水後隨著時間長，只是畫面，不影響收成） */
+  const gs=st==='sprout'?gStage(p):'';
+  const inner=st==='empty'?'':st==='seed'?(USE_ART?`<img class="gspr gseed" src="${NA}garden_seed_v3.webp" alt="">`:'<i class="seedbump"></i>'):st==='sprout'?(USE_ART?`<img class="gspr g${gs}" src="${NA}garden_${gs}_v3.webp" alt="">`:sproutSVG(p.k)):plantIcon(p.k,54);
   const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`✦ ${n}`;
   return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''} ${cls||''}" data-i="${i}" ${sty?`style="${sty}"`:''} aria-label="${n&&st!=='ripe'?n+'・':''}${st==='ripe'?n+'・可採收':lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span>${st==='empty'?'<span class="esp" aria-hidden="true"></span>':`<small>${lab}</small>`}</button>`;
 }
@@ -4433,15 +4441,16 @@ let gTab='plant',gFilt='';
 function gUmbState(){if(!(USE_ART&&G_ART.bg)||catState()!=='home'||!slotItem('gumbrella'))return null;if(gUmbState.day!==S.day+':'+(S.rain?1:0)+':'+S.phase){gUmbState.day=S.day+':'+(S.rain?1:0)+':'+S.phase;
     gUmbState.v=S.rain?(Math.random()<.5?'sleep':'rest'):S.phase>=2?(Math.random()<.5?'sleep':null):(Math.random()<.35?'rest':null)}   /* 雨天一定躲進來；晴天有時乘涼；晚上有時在下面睡 */
   return gUmbState.v}
-const GUMBART=false;
-function gUmbCat(st){return GUMBART?'assets/umbcat_'+st+'.webp':catImg(st==='sleep'?'curl':st==='peek'?'sit_look':'loaf')}
-function gUmbHTML(st){const L=GUMBART?['<img class="gm" src="assets/gumb_mat.webp" alt="">','<img class="gp" src="assets/gumb_pole.webp" alt="">','<img class="gc" src="assets/gumb_canopy.webp" alt="">']:['<i class="gm ph"></i>','','<img class="gc ph" src="assets/gear_umbrella.webp" alt="">'];
+const GUMBART=false,GUMB2=true;   /* v0.79.5 使用者的雨傘＋Donut 整張圖（坐 / 睡） */
+function gUmbCat(st){if(GUMB2)return NA+'gumbcat_'+(st==='sleep'?'sleep':'sit')+'_v1.webp';return GUMBART?'assets/umbcat_'+st+'.webp':catImg(st==='sleep'?'curl':st==='peek'?'sit_look':'loaf')}
+function gUmbHTML(st){if(GUMB2)return `<div class="gumb g2" id="gumb"><img class="gk" id="gumbk" src="${gUmbCat(st)}" alt=""></div>`;const L=GUMBART?['<img class="gm" src="assets/gumb_mat.webp" alt="">','<img class="gp" src="assets/gumb_pole.webp" alt="">','<img class="gc" src="assets/gumb_canopy.webp" alt="">']:['<i class="gm ph"></i>','','<img class="gc ph" src="assets/gear_umbrella.webp" alt="">'];
   const dr=S.rain?[[12,44],[30,52],[70,50],[88,40]].map(([x,y],i)=>`<i class="gdr" style="left:${x}%;top:${y}%;animation-delay:-${(i*.45).toFixed(2)}s;animation-duration:${(1.4+i*.17).toFixed(2)}s"></i>`).join(''):'';
   return `<div class="gumb" id="gumb">${L[0]}<img class="gk" id="gumbk" src="${gUmbCat(st)}" alt="">${L[1]}${L[2]}${dr}</div>`}
 function gUmbRun(){const g=$('gumb');if(!g)return;const k=$('gumbk'),st=gUmbState();
   clearTimeout(gUmbRun.tw);const tw=()=>{const e=$('gumbk');if(!e||!document.body.contains(e))return;if(!e.classList.contains('run')){e.classList.remove('tw');void e.offsetWidth;e.classList.add('tw')}gUmbRun.tw=setTimeout(tw,5000+Math.random()*7000)};gUmbRun.tw=setTimeout(tw,3500);
   g.onclick=e=>{e.stopPropagation();if(g._pk)return;g._pk=1;k.src=gUmbCat('peek');if(Math.random()<.4)try{AUD.cat('CAT_PURR')}catch(e){}setTimeout(()=>{g._pk=0;if($('gumbk'))$('gumbk').src=gUmbCat(gUmbState()||'rest')},2200)};
   /* 下雨天第一次打開花園：Donut 本來在花園裡，耳朵動了一下，匆匆跑到傘下 */
+  if(GUMB2)return;
   if(S.rain&&S.gumbRun!==S.day){S.gumbRun=S.day;save();k.src=catImg('sit_look');k.classList.add('run');
     setTimeout(()=>{if(!$('gumbk'))return;k.classList.add('ear')},500);
     setTimeout(()=>{if(!$('gumbk'))return;k.classList.remove('ear');k.src=catImg('happy');k.classList.add('go')},1300);
@@ -4503,7 +4512,7 @@ function openGarden(){gPickClose();gInit();if(gReady()&&catState()==='home'&&!S.
 /* v0.78.7 使用者 12-17：育苗床擴建的 3 格不放在石板小徑上，改成花園下方的「育苗區」木製種植箱（小徑保持空著）。 */
 function gNurHTML(){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
   const X=[20.3,50,79.8];let j=0;
-  return `<div class="gnur art" style="--gnbg:url(${NA}garden_nursery_bg_v1.webp)"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,`left:${X[Math.min(2,j++)]}%;top:60%`,'nbox')).join('')}</div></div>`}
+  return `<div class="gnur art" style="--gnbg:url(${NA}garden_nursery_bg_v1.webp)"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,`left:${X[Math.min(2,j++)]}%;top:60%`,'nbox')).join('')}</div><img class="gnstar" src="${NA}garden_seedbed_emblem_v1.webp" alt=""></div>`}
 /* v0.78.7 空地只顯示淡淡的嫩芽；手上沒拿種子時，點空地跳出小小的種植選單（選了就種下，之後點空地直接種同一種）。 */
 function gPickClose(){const o=$('gpick');if(o)o.remove();document.removeEventListener('pointerdown',gPickOut,true)}
 function gPickOut(e){const o=$('gpick');if(o&&!o.contains(e.target))gPickClose()}
@@ -4594,7 +4603,7 @@ function gardenTap(i,el){
     if((!gSeed||!(S.seeds[gSeed]>0))&&Object.values(S.seeds).some(n=>n>0)){gPick(i,el);return}
     if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');t.scrollIntoView({block:'center',behavior:'smooth'});const t1=t.querySelector('.tool');if(t1&&goal().id==='g3b')t1.classList.add('gglow');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去小鎮的四季種子屋買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
-    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant+(nk&&S.skBF2?SKILL.bot.xp.newKind:0);const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
+    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain,...(S.rain?{wt:S.t,wd:S.day}:{})};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant+(nk&&S.skBF2?SKILL.bot.xp.newKind:0);const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
   if(p.age>=1){
     gBusy=true;el.classList.add('harvesting');const n=2+(p.w?1:0)+(fx('queen')?1:0);
@@ -4603,7 +4612,7 @@ function gardenTap(i,el){
   }
   if(!p.w){
     gBusy=true;el.insertAdjacentHTML('beforeend',`<span class="wcan">${USE_ART?'<img src="assets/garden_can.webp" alt="" style="width:100%;height:100%;object-fit:contain">':CAN_SVG}</span>${[0,1,2].map(d=>`<i class="drop" style="left:${42+d*8}%;animation-delay:${.2+d*.12}s"></i>`).join('')}`);
-    setTimeout(()=>{p.w=true;gMsg=`澆好水了！明天${PL(p.k).n}會多收 1 份。`;track('water');save();gBusy=false;openGarden()},800/slow);return;
+    setTimeout(()=>{p.w=true;p.wt=S.t;p.wd=S.day;gMsg=`澆好水了！明天${PL(p.k).n}會多收 1 份。`;track('water');save();gBusy=false;openGarden()},800/slow);return;
   }
   el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');$('ghint').textContent=`${PL(p.k).n}喝飽水了，正在努力長大。明天就能採收。`;
 }
