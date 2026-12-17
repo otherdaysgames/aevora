@@ -3263,7 +3263,9 @@ const bedIn=()=>USE_ART&&!S.catSill&&slotItem('cushion')&&FURN[slotItem('cushion
 function bedRim(){return bedIn()?'<g pointer-events="none"><clipPath id="bedrim"><path d="M256 231.6 H267.1 A25.2 8.6 0 0 0 317.6 231.6 H328 V269 H256Z"/></clipPath><image href="assets/furn2_catbed2.webp" x="257" y="219.6" width="70" height="48.4" preserveAspectRatio="none" clip-path="url(#bedrim)"/></g>':''}
 /* v0.70.1 使用者：流蘇軟墊上的 Donut 太低（坐在墊子前面）→ 依墊子種類決定 Donut 坐的高度 */
 const bedBy=()=>bedIn()?251:(USE_ART&&!S.catSill&&slotItem('cushion')==='cushion')?252:268;
-function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:bedBy(),base=sill?56:49.6,w=base*(CATMUL[k]||1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
+/* v0.75.7 使用者：窗台上縮成一團的 Donut 太大 → 窗台上趴／躺／睡的姿勢縮小一點 */
+const CATLIE={curl:1,sleep:1,loaf:1,lie_smile:1,belly:1,belly_up:1,bow:1,eat:1};
+function catPlace(c,k){const sill=S.catSill,fl=CATFLOOR[k],cx=fl?(sill?150:200):sill?89:292.5,by=fl?(sill?262:270):sill?157:bedBy(),base=sill?56:49.6,w=base*(CATMUL[k]||1)*(sill&&!fl&&CATLIE[k]?.8:1),h=w/(CATAR[k]||1);c.setAttribute('href',ART.cat[k]);c.setAttribute('x',(cx-w/2).toFixed(1));c.setAttribute('y',(by-h).toFixed(1));c.setAttribute('width',w.toFixed(1));c.setAttribute('height',h.toFixed(1))}
 function catFace(k,ms){const c=document.getElementById('catpic');if(!c||!USE_ART||S.catHat==='mushhat')return;k=CATHOME[k]||k;if(!ART.cat[k]&&CATFLOOR[k])k=k==='sleep_ball2'?'curl':'playful';if(!ART.cat[k]||!CATAR[k])k='sit';if(window.DN&&DN.at&&!DN.busy&&document.getElementById('dnx')){dnPose(k,200);clearTimeout(catFace.t);catFace.t=setTimeout(()=>{if(DN.at&&!DN.busy)dnPose(DN.sleep?'curl':'sit',200)},ms||1600);return}/* v0.70.5 Donut 在畫面前方時，表情換在牠身上 */catPlace(c,k);catFace.cur={k,u:Date.now()+(ms||1600)};clearTimeout(catFace.t);catFace.t=setTimeout(()=>{catFace.cur=null;const d=document.getElementById('catpic');if(d)catPlace(d,S.catSill?'sit':'curl')},ms||1600)}
 /* 畫面比 9:7 高時，把地板往前延伸（鏡像＋往近處放大，像透視），不再用平平的木條補 */
 function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!svg||!USE_ART)return;
@@ -10109,7 +10111,7 @@ function dnHomeBox(){const c=$('catpic');if(!c)return null;const b=c.getBounding
 function dnEBox(){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp(),svg=$('scene').querySelector('svg.art'),m=svg&&svg.getScreenCTM();return [s.left+s.width/2-r.left+8,s.bottom-r.top+a.scrollTop-6,49.6*(m?m.a:1)*1.12]}
 function dnEl(){let e=$('dnx');if(!e){e=document.createElement('div');e.id='dnx';e.innerHTML='<div class="dnb"><img alt=""><i class="lid l"></i><i class="lid r"></i></div>';$('app').appendChild(e);dnBindPet(e,true)}return e}
 function dnHideHome(on){const c=$('catpic'),g=c&&c.closest('.catimg');if(g)g.style.visibility=on?'hidden':''}
-function dnPose(k,ms){const e=dnEl();if(!ART.cat[k]||!CATAR[k])k='sit';e._k=k;const w=e._base*(CATMUL[k]||1)*(e._near||1),h=w/CATAR[k];
+function dnPose(k,ms){const e=dnEl();if(!ART.cat[k]||!CATAR[k])k='sit';e._k=k;const w=e._base*(CATMUL[k]||1)*(e._near||1)*(DN.lv===2&&CATLIE[k]?.8:1),h=w/CATAR[k];
   e.style.transitionDuration=(ms||0)+'ms';e.style.width=w+'px';e.style.height=h+'px';e.style.left=(e._x-w/2)+'px';e.style.top=(e._y-h)+'px';
   e.querySelector('img').src=ART.cat[k];e.querySelector('.dnb').classList.toggle('sitp',k==='sit')}
 function dnAt(x,y,base,k,ms){const e=dnEl();e._x=x;e._y=y;e._base=base;e._near=1;e.style.display='block';dnPose(k||e._k||'sit',ms)}
@@ -10118,7 +10120,9 @@ const dnW=(ms,t)=>new Promise((res,rej)=>setTimeout(()=>t===DN.tok&&dnOk()?res()
 async function dnRun(fn){if(DN.busy||!dnOk())return;const t=++DN.tok;DN.busy=1;try{await fn(t)}catch(e){if(t===DN.tok)dnHome()}finally{if(t===DN.tok)DN.busy=0}}
 function dnHome(){{const u=$('dnumb');if(u)u.remove()}DN.tok++;DN.busy=0;DN.at=null;DN.sleep=0;const e=$('dnx');if(e){e.style.display='none';e.className=''}dnHideHome(false)}
 function dnFromHome(k){DN.lv=S.catSill?2:0;const b=dnHomeBox();if(!b)throw 0;dnAt(b[0],b[1],b[2],k||(S.catSill?'sit':'curl'),0);dnHideHome(true);DN.at=DN.at||'home';$('dnx').className=''}
-async function dnMove(t,x,y,base,ms,gait){const e=dnEl();dnBubHide();dnCls('g-'+gait,true);e._x=x;e._y=y;e._base=base;dnPose(e._k,ms);await dnW(ms,t);dnCls('g-'+gait,false)}
+async function dnMove(t,x,y,base,ms,gait){const e=dnEl();dnBubHide();const wk=DNJART&&/^walk_/.test(e._k||'');if(!wk)dnCls('g-'+gait,true);e._x=x;e._y=y;e._base=base;dnPose(e._k,ms);
+  let iv=0;if(wk){let i=0;const im=e.querySelector('img');iv=setInterval(()=>{i=(i+1)%4;im.src=ART.cat['walk_'+(i+1)]},gait==='trot'?110:170)}   /* 走路四格循環 */
+  try{await dnW(ms,t)}finally{if(iv)clearInterval(iv);dnCls('g-'+gait,false)}}
 async function dnBlink(t,n){const e=dnEl();if(DNFR.blink){for(const f of DNFR.blink){e.querySelector('img').src=ART.cat[f]||f;await dnW(260,t)}dnPose('sit');return}
   if(e._k!=='sit')dnPose('sit');for(let i=0;i<(n||1);i++){dnCls('blink',false);void e.offsetWidth;dnCls('blink',true);await dnW(1350,t);dnCls('blink',false)}}
 async function dnFlip(t){dnCls('turn',true);await dnW(700,t);dnCls('turn',false)}
@@ -10132,11 +10136,13 @@ async function dnBelly(t,lv){dnPose('belly',300);await dnW(500,t);dnPose('belly_
    不再像「會飛的神仙貓」：同高度用走的／小跑；不同高度用跳的（壓低蓄力 → 起跳 → 拋物線飛躍 → 前腳落地 → 恢復，約 1 秒）。
    地點有高度：sill 窗台（高）、desk 書桌（中）、floor 地板（貓窩、地毯、玩家旁邊 E、雨傘）。從地板上高處：先走到下面，再跳上去；高處下地板：先低頭確認，再往下跳。
    關鍵姿勢美術到了：把檔案放好、DNJART 設 true（assets/cat_jump_ready/up/air/land/down.webp、cat_walk_1–4.webp）。現在用既有姿勢代替。 */
-var DNJART=false;
+var DNJART=false;   /* v0.75.7 使用者的移動素材到了：一張 sprite assets/dn_mv_v1.webp（跳 5 張＋走 4 張，全部面向右），載入後切成 ART.cat.jump_* / walk_1–4 */
 const DNJ={ready:'loaf',up:'paw_up',air:'playful',land:'loaf',down:'sit_look',recover:'sit'};
 const DNJT={ready:250,up:120,air:350,land:180,recover:250};
 const DNSPOT={sill:{p:[90,157],h:2,base:56},sillFloor:{p:[102,246],h:0},desk:{p:[140,190],h:1},deskFloor:{p:[150,250],h:0}};
-(()=>{if(!DNJART)return;['ready','up','air','land','down'].forEach(k=>{const im=new Image();im.onload=()=>{ART.cat['jump_'+k]=im.src;CATAR['jump_'+k]=im.naturalWidth/im.naturalHeight;DNJ[k==='down'?'down':k]='jump_'+k};im.src='assets/cat_jump_'+k+'.webp'})})();
+(()=>{const B=[['jump_ready',0,332,191],['jump_up',332,316,305],['jump_air',648,391,242],['jump_land',1039,311,286],['jump_down',1350,297,363],['walk_1',1647,325,305],['walk_2',1972,331,306],['walk_3',2303,343,298],['walk_4',2646,314,307]];
+  const im=new Image();im.onload=()=>{try{for(const [k,x,w,h] of B){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,-x,0);ART.cat[k]=c.toDataURL('image/png');CATAR[k]=w/h;CATMUL[k]=1.12*w/325}
+    DNJ.ready='jump_ready';DNJ.up='jump_up';DNJ.air='jump_air';DNJ.land='jump_land';DNJ.down='sit_look';DNJART=true}catch(e){}};im.src='assets/dn_mv_v1.webp'})();
 function dnPawSfx(){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(MUSIC.ctx&&MUSIC.ctx())||CS.ac||(CS.ac=new (window.AudioContext||window.webkitAudioContext)()),t=A.currentTime;
   [[150,0,.09,.035],[105,.015,.12,.025]].forEach(([f,st,d,v])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+d+.02)})}catch(e){}}   /* 很輕的肉球落地聲 */
 /* 跳到 (x,y)：程式算拋物線，姿勢一段一段換 */
@@ -10145,7 +10151,7 @@ async function dnJump(t,x,y,base,o){o=o||{};const e=dnEl(),x0=e._x,y0=e._y,b0=e.
   if(down&&Math.random()<.4){dnPose('paw_up');await dnW(600,t)}                       /* 下去前先伸一隻爪子試探高度 */
   else if(down){dnPose(DNJ.down);await dnW(450,t)}                                   /* 低頭確認 */
   dnPose(DNJ.ready);if(!down&&Math.random()<.35){dnCls('wiggle',true);await dnW(520,t);dnCls('wiggle',false)}else await dnW(DNJT.ready,t);   /* 起跳前屁股扭兩下 */
-  dnPose(DNJ.up);await dnW(DNJT.up,t);dnPose(down&&ART.cat.jump_down?'jump_down':DNJ.air);
+  dnPose(DNJ.up);await dnW(DNJT.up,t);dnPose(down&&DNJART?'jump_down':DNJ.air);
   const hgt=Math.max(26,Math.abs(y-y0)*.45+18)*(base/50),T=DNJT.air+Math.min(250,Math.hypot(x-x0,y-y0)*.6),t0=performance.now();
   await new Promise((res,rej)=>{const f=()=>{if(t!==DN.tok||!dnOk())return rej(0);const k=Math.min(1,(performance.now()-t0)/T);
     e._x=x0+(x-x0)*k;e._y=y0+(y-y0)*k-hgt*4*k*(1-k);e._base=b0+(base-b0)*k;dnPose(e._k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
@@ -10153,7 +10159,7 @@ async function dnJump(t,x,y,base,o){o=o||{};const e=dnEl(),x0=e._x,y0=e._y,b0=e.
   dnPose(DNJ.recover);await dnW(DNJT.recover,t);dnCls('flipx',false);
   if(!down&&o.lookBack!==false&&Math.random()<.3){await dnFlip(t);await dnW(500,t)}}   /* 跳上去後回頭看看玩家 */
 async function dnWalkTo(t,x,y,base,gait){const e=dnEl();const d=Math.hypot(x-e._x,y-e._y);if(d<3)return;if(x<e._x-2)dnCls('flipx',true);
-  dnPose(gait==='trot'?'happy':'sit');await dnMove(t,x,y,base,Math.round(Math.max(500,d*(gait==='trot'?5:10))),gait||'walk');dnCls('flipx',false)}
+  dnPose(DNJART?'walk_1':gait==='trot'?'happy':'sit');await dnMove(t,x,y,base,Math.round(Math.max(500,d*(gait==='trot'?5:10))),gait||'walk');dnCls('flipx',false)}
 const dnPt=k=>{const s=DNSPOT[k],c=dnSvg(s.p[0],s.p[1]);return c&&[c[0],c[1],(s.base||49.6)*c[2]]};
 /* 現在在哪一層（用 Donut 的位置判斷） */
 function dnLevelNow(){return DN.at==='home'?(S.catSill?2:0):DN.lv||0}
