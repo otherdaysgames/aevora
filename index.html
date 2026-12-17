@@ -1233,6 +1233,8 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gnur.art.gh .mound small{bottom:-6px;font-size:9px}
 .gnur.art.gh .mound.gglow::after{left:-4%;right:-4%;height:30px;border-radius:50%}
 .gnur.art.gh{container-type:size}
+.gnur.art.gh .mound .nurtag{display:none}
+.gnur.art.gh .ghtag{position:absolute;bottom:1.5%;transform:translateX(-50%);z-index:4;font:600 10px system-ui;font-style:normal;background:#d9b778;color:#3a281b;border-radius:6px;padding:0 6px;white-space:nowrap;pointer-events:none}
 .gnur.gh .gnrain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit}
 .gnur.gh .gnrain i{position:absolute;top:-20px;width:1.2px;height:var(--l);background:linear-gradient(#eef6ff00,#f4f9ffee);opacity:var(--o);transform:rotate(11deg);animation:gnrd linear infinite}
 @keyframes gnrd{to{transform:translate(-40px,260px) rotate(11deg)}}
@@ -3076,7 +3078,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.11'};
+const BUILD={devAllowed:true,ver:'v0.80.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4473,7 +4475,21 @@ function khBeds(cat){const n=S.plots.length,k2=KH2ON();return `<div class="khwra
 /* v0.78.9 使用者的藤編堆肥籃（garden_compost_v1）蓋在底圖中央的籃子上；目前只是裝飾，點了說一句話。 */
 const KHCOMP=['堆肥籃裡是落葉、果皮和一點點泥土，慢慢會變成鬆軟的好土。','籃子裡暖暖的，聞起來像雨後的森林。','有人在籃邊插了一小枝薰衣草。是誰呢？'];
 let khT=0;
+/* v0.80.12 Donut 的花園日常（使用者 12-17）：中央草地是 Donut 的專屬空間（之後每一級花園都保留）。
+   隨機行為，沒有獎勵也沒有任務；只用現有、沒戴圍巾的姿勢。缺的姿勢（舔毛、聞花、撥水珠、追蝴蝶、看小鳥、隔玻璃看嫩芽）等美術。 */
+const KH2C=[50.5,47];
+const KH2LIFE=[{w:30,p:'belly',t:'{c}在中央的草地上翻開肚子，曬著太陽。'},{w:20,p:'look',t:'{c}坐在草地中間發呆，看著天上的雲。'},{w:15,p:'lie',t:'{c}趴在草地上，瞇著眼睛。'},{w:15,p:'loaf',t:'{c}縮成一顆麵包，窩在草地中間。'},{w:20,p:'look',at:'ripe',t:'{c}跑到開花的{n}旁邊，坐著看了好一會兒。'}];
+function khLife(el,first){const night=S.phase>=2,cn=catNm(),ripe=S.plots.map((p,i)=>p&&p.age>=1&&i<KH2.p.length?i:-1).filter(i=>i>=0);
+  let b,x=KH2C[0]+(Math.random()*6-3),y=KH2C[1]+(Math.random()*4-2),n='',fl=Math.random()<.5?1:-1;
+  if(night)b={p:'sleep',t:'{c}窩在中央的草地上睡著了。'};
+  else{const pool=KH2LIFE.filter(z=>z.at!=='ripe'||ripe.length);let r=Math.random()*pool.reduce((a,z)=>a+z.w,0);b=pool.find(z=>(r-=z.w)<0)||pool[0];
+    if(b.at==='ripe'){const i=pick(ripe),[px,py]=KH2.p[i];x=px+(KH2C[0]-px)*.38;y=py+(KH2C[1]-py)*.38+2;fl=px>x?-1:1;n=PL(S.plots[i].k).n}}
+  const txt=b.t.replace('{c}',cn).replace('{n}',n),img=el.querySelector('img'),p=document.querySelector('.gcat p');
+  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.style.setProperty('--fl',fl);e2.querySelector('img').src=catImg(b.p);if(p){p.dataset.g=txt;if(!($('nurcat')&&$('nurcat').dataset.on))p.innerHTML=txt}};
+  if(first){el.style.left=x+'%';el.style.top=y+'%';done();return}
+  const ox=parseFloat(el.style.left)||KH2C[0];el.classList.add('walking');el.style.setProperty('--fl',x<ox?-1:1);img.src=catImg('walk');el.style.left=x+'%';el.style.top=y+'%';khT=setTimeout(done,2600)}
 function khCat(){clearTimeout(khT);const c=$('khcat');if(!c)return;const night=S.phase>=2;let at=0;
+  if(KH2ON()){khLife(c,1);const go=()=>{const el=$('khcat');if(!el||!document.body.contains(el)){khT=0;return}khLife(el);khT=setTimeout(go,14000+Math.random()*10000)};khT=setTimeout(go,12000+Math.random()*6000);return}
   const go=()=>{const el=$('khcat');if(!el||!document.body.contains(el)){khT=0;return}
     const SP=KH2ON()?KH2.spots:KH.spots,pool=night?[0,2,5]:[0,1,3,4,5,2],nx=pool[(pool.indexOf(at)+1+Math.floor(Math.random()*(pool.length-1)))%pool.length],[x,y,pose]=SP[nx],[ox]=SP[at];
     const img=el.querySelector('img');el.classList.add('walking');el.style.setProperty('--fl',x<ox?-1:1);img.src=catImg('walk');
@@ -4560,7 +4576,7 @@ const GHGLASS=[[.30,.10,.58,.30],[.60,.12,.86,.32],[.10,.33,.28,.62],[.30,.36,.5
 let gCAt=null;
 function gCatArea(first){clearTimeout(gCAt);const n=$('nurcat'),g=$('khcat'),p=document.querySelector('.gcat p');if(!n||!document.body.contains(n))return;
   if(first){if(p)p.dataset.g=p.innerHTML;n.dataset.on=Math.random()<.3?'1':''}else n.dataset.on=n.dataset.on?'':(Math.random()<.5?'1':'');
-  const on=!!n.dataset.on,night=S.phase>=2,cn=catNm(),sl=night||Math.random()<.4;
+  const on=!!n.dataset.on,night=S.phase>=2,cn=catNm(),grow=S.plots.some((q,i)=>i>=KH2.p.length&&q&&q.age<1),sl=night||!grow||Math.random()<.3;
   if(on){n.className='nurcat '+(sl?'sl':'wt');n.querySelector('img').src=catImg(sl?'curl':'sit_look')}
   n.style.display=on?'':'none';if(g)g.style.visibility=on?'hidden':'';
   if(p)p.innerHTML=on?(sl?(night?`${cn}靠著溫室睡著了，玻璃上映著一點月光。`:`${cn}靠著溫室打起盹來，尾巴捲在腳邊。`):pick([`${cn}坐在溫室旁邊，隔著玻璃盯著裡面的幼苗。`,`${cn}把鼻子貼近玻璃，好像在數幼苗長了幾片葉子。`])):(p.dataset.g||p.innerHTML);
@@ -4573,7 +4589,7 @@ function gNurHTML(catIn){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
   if(S.rain){for(let i=0;i<34;i++)rn+=`<i style="left:${R(0,112).toFixed(1)}%;--l:${R(8,16).toFixed(0)}px;--o:${R(.3,.7).toFixed(2)};animation-duration:${R(.55,.9).toFixed(2)}s;animation-delay:-${R(0,1).toFixed(2)}s"></i>`;
     for(let i=0;i<24;i++){const g=GHGLASS[i%GHGLASS.length];rn+=`<b class="gdot" style="left:${(GH.x+GH.w*R(g[0],g[2])).toFixed(1)}%;top:${(GH.top+GH.h*R(g[1],g[3])).toFixed(1)}%;animation-delay:-${R(0,6).toFixed(2)}s;animation-duration:${R(4,7).toFixed(2)}s"></b>`}
     for(let i=0;i<7;i++){const g=GHGLASS[(i*2+1)%GHGLASS.length];rn+=`<b class="gslide" style="left:${(GH.x+GH.w*R(g[0],g[2])).toFixed(1)}%;top:${(GH.top+GH.h*g[1]).toFixed(1)}%;--d:${(GH.h*(g[3]-g[1])*.9).toFixed(1)}cqh;animation-delay:-${R(0,9).toFixed(2)}s;animation-duration:${R(6,10).toFixed(2)}s"></b>`}}
-  return `<div class="gnur art gh" style="--gnbg:url(${NA}garden_nursery_strip_v2.webp)"><span class="gnurh">育苗區</span>${S.rain?`<span class="gnrain">${rn.split('<b')[0]}</span>`:''}<img class="ghouse" src="${NA}garden_glass_nursery_long_empty_tmp.webp" alt="" style="left:${GH.x}%;width:${GH.w}%;top:${GH.top}%">${S.rain?`<span class="gnglass">${'<b'+rn.split('<b').slice(1).join('<b')}</span>`:''}${catIn?'<span class="nurcat" id="nurcat"><img alt=""></span>':''}<div class="gnurb">${S.plots.map((p,i)=>{if(i<KH2.p.length)return '';const [fx,fy]=GH.p[Math.min(2,j++)];return moundHTML(p,i,`left:${(GH.x+GH.w*fx).toFixed(1)}%;top:${(GH.top+GH.h*fy).toFixed(1)}%`,'nbox')}).join('')}</div></div>`}
+  return `<div class="gnur art gh" style="--gnbg:url(${NA}garden_nursery_strip_v2.webp)"><span class="gnurh">育苗區</span>${S.rain?`<span class="gnrain">${rn.split('<b')[0]}</span>`:''}<img class="ghouse" src="${NA}garden_glass_nursery_long_empty_tmp.webp" alt="" style="left:${GH.x}%;width:${GH.w}%;top:${GH.top}%">${S.rain?`<span class="gnglass">${'<b'+rn.split('<b').slice(1).join('<b')}</span>`:''}${catIn?'<span class="nurcat" id="nurcat"><img alt=""></span>':''}<div class="gnurb">${S.plots.map((p,i)=>{if(i<KH2.p.length)return '';const [fx,fy]=GH.p[Math.min(2,j++)];return moundHTML(p,i,`left:${(GH.x+GH.w*fx).toFixed(1)}%;top:${(GH.top+GH.h*fy).toFixed(1)}%`,'nbox')}).join('')}</div>${S.nurse>=KH2.p.length&&S.nurse<S.plots.length?`<em class="ghtag" style="left:${(GH.x+GH.w*GH.p[Math.min(2,S.nurse-KH2.p.length)][0]).toFixed(1)}%">育苗床</em>`:''}</div>`}
 /* v0.78.7 空地只顯示淡淡的嫩芽；手上沒拿種子時，點空地跳出小小的種植選單（選了就種下，之後點空地直接種同一種）。 */
 function gPickClose(){const o=$('gpick');if(o)o.remove();document.removeEventListener('pointerdown',gPickOut,true)}
 function gPickOut(e){const o=$('gpick');if(o&&!o.contains(e.target))gPickClose()}
