@@ -497,7 +497,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .occ b{font-size:15px;line-height:1.3;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.occ small{font-size:12px;color:var(--ui-ink2)}
 .ocst{font-style:normal;font-size:13px;color:var(--ui-ink2);margin-top:2px}.ocst.own{color:#6f8048}.ocst.no{color:#a0675a}.ocst.pr{color:var(--ui-ink);font-weight:700}
 .occ.has .ocim{background:#efe6d0}.occ.soon .ocim img{opacity:.45;filter:grayscale(.6)}
-.occ.plan{border-style:dashed;opacity:.8}.occ.plan .ocim i{font-style:normal;font-size:13px;color:var(--ui-ink2);padding:8px;text-align:center}
+.occ.plan{border-style:dashed}.occ.plan .ocim i{font-style:normal;font-size:13px;color:var(--ui-ink2);padding:8px;text-align:center}
 .occ.lock .ocim img,.occ.lock .ocim>span{filter:brightness(0);opacity:.18}
 .ocmemo{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:8px 12px;border-radius:var(--r-card);border:1px solid var(--ui-gold);background:linear-gradient(90deg,#fbf3df,var(--ui-paper));color:var(--ui-ink);font:inherit;text-align:left}
 .ocmi{display:flex;flex:none}.ocmi>span{margin-right:-6px}.ocmi .lock img{filter:brightness(0);opacity:.18}.ocmt{flex:1;display:flex;flex-direction:column}.ocmt small{font-size:12px;color:var(--ui-ink2)}.ocmemo>i{font-style:normal;font-size:22px;color:var(--ui-gold-ink)}
@@ -3057,7 +3057,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.3'};
+const BUILD={devAllowed:true,ver:'v0.80.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4962,7 +4962,7 @@ const OAKTAB={all:'全部',space:'空間裝潢',life:'生活家具',deco:'生活
 const OAK={t:'all',s:'',o:''};
 const furnTab=f=>f.slot==='gumbrella'?'garden':({know:f.slot==='shelf'?'life':'deco',magic:'deco'})[f.cat]||f.cat;
 /* 花園設備：規劃中（只顯示名字，還不能買；美術到了再變成真的家具） */
-const GPLAN=[{n:'玻璃育苗溫室',ser:'forest',d:'保護幼苗'},{n:'木製遮雨棚',ser:'sun',d:'Donut 的午睡角落'},{n:'花園長椅',ser:'forest',d:'和動物朋友坐一下'}];
+const GPLAN=[{n:'玻璃育苗溫室',ser:'forest',d:'保護幼苗',img:'furn2_greenhouse'},{n:'木製遮雨棚',ser:'sun',d:'Donut 的午睡角落',img:'garden_shelter_v1'},{n:'花園長椅',ser:'forest',d:'和動物朋友坐一下',img:'furn2_bench'},{n:'花園休息亭',ser:'forest',d:'戶外睡覺、朋友來訪',img:'garden_pavilion_v1'}];  /* v0.80.4 使用者的溫室、長椅水彩圖（art/furn/src/garden_greenhouse_bench_src.png）；設備本身還沒做，維持規劃中 */
 const LIFEDAY=k=>(LIFE.find(m=>m.furn===k)||{}).d;
 function furnCatHTML(){const own=S.furn||{},gifts=Object.keys(FURN).filter(k=>FURN[k].gift),gN=gifts.filter(k=>own[k]).length;
   const ks=Object.keys(FURN).filter(k=>{const f=FURN[k];if(f.gift)return false;if(OAK.t!=='all'&&furnTab(f)!==OAK.t)return false;if(OAK.s&&f.ser!==OAK.s)return false;if(OAK.o==='yes'&&!own[k])return false;if(OAK.o==='no'&&own[k])return false;return true});
@@ -4971,10 +4971,10 @@ function furnCatHTML(){const own=S.furn||{},gifts=Object.keys(FURN).filter(k=>FU
   const card=k=>{const f=FURN[k],has=own[k];
     const st=has?'<em class="ocst own">✓ 已擁有</em>':f.soon?'<em class="ocst">美術製作中</em>':!furnNeedOk(f)?`<em class="ocst no">需要 ${furnNeedTxt(f)}</em>`:`<em class="ocst pr">${gI(f.g.toLocaleString())}${f.m?` + ${mI(f.m)}`:''}</em>`;
     return `<button class="occ${has?' has':''}${f.soon?' soon':''}" data-ocd="${k}"><span class="ocim">${furnThumb(k,96)}</span><b>${f.n}</b><small>${FSER[f.ser]||''}</small>${st}</button>`};
-  const plan=OAK.t==='garden'&&OAK.o!=='yes'?GPLAN.filter(p=>!OAK.s||p.ser===OAK.s).map(p=>`<div class="occ plan"><span class="ocim"><i>${p.d}</i></span><b>${p.n}</b><small>${FSER[p.ser]}</small><em class="ocst">規劃中</em></div>`).join(''):'';
+  const plan=OAK.t==='garden'&&OAK.o!=='yes'?GPLAN.filter(p=>!OAK.s||p.ser===OAK.s).map(p=>`<div class="occ plan"><span class="ocim">${USE_ART&&p.img?`<img src="assets/${p.img}.webp" width="96" height="96" alt="" style="object-fit:contain">`:`<i>${p.d}</i>`}</span><b>${p.n}</b><small>${FSER[p.ser]}</small><em class="ocst">規劃中・${p.d}</em></div>`).join(''):'';
   const memo=OAK.t==='all'||OAK.t==='donut'?`<button class="ocmemo" id="ocmemo"><span class="ocmi">${gifts.map(k=>`<span class="${own[k]?'':'lock'}">${furnThumb(k,34)}</span>`).join('')}</span><span class="ocmt"><b>紀念家具</b><small>生活的禮物，店裡不賣・${gN}/${gifts.length}</small></span><i>›</i></button>`:'';
   return tabs+flt+memo+(ks.length||plan?`<div class="ocgrid">${ks.map(card).join('')}${plan}</div>`:`<p class="sub ocnone">沒有符合的家具。換個分類或風格看看。</p>`)
-    +(OAK.t==='garden'?'<p class="sub">之後還會有：花園休息亭、琉璃花園燈、小型鳥浴池。</p>':'')}
+    +(OAK.t==='garden'?'<p class="sub">之後還會有：琉璃花園燈、小型鳥浴池。</p>':'')}
 function furnCatBind(re){const P=$('panel'),keep=()=>{const t=P.querySelector('.octabs');OAK.x=t?t.scrollLeft:0;OAK.y=P.scrollTop},
     back=()=>{re();requestAnimationFrame(()=>{const p=$('panel'),t=p.querySelector('.octabs');p.scrollTop=OAK.y||0;if(t)t.scrollLeft=OAK.x||0})};
   const t0=P.querySelector('.octabs');if(t0&&OAK.x)t0.scrollLeft=OAK.x;
