@@ -1161,7 +1161,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .glvic{display:inline-block;flex:none;border-radius:50%;background-size:500% 100%;background-repeat:no-repeat;box-shadow:0 1px 3px #0002}
 .glvc{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:#fffaf0;border:1px solid #e6d6b4}
 .glvc>div{flex:1;min-width:0}.glvc b{display:block;font-size:14px}.glvc small{display:block;font-size:12px;opacity:.8}.glvc .glvp{margin-top:3px;color:#8a6a3a;opacity:1}
-.glvr .gl .glvic{margin-right:4px}.glvr .gl.fut .glvic{filter:grayscale(.5) opacity(.7)}
+.glvr .gl .glvic{margin-right:4px}.glvr .gl.fut .glvic{filter:grayscale(.5) opacity(.7)}.glvr .gl.fut[data-glart] .glvic{filter:none}
 #gweeds{position:absolute;inset:0;pointer-events:none;background:none!important;border:0;box-shadow:none;padding:0;margin:0}
 #gweeds .gwd{position:absolute;border-radius:0!important;box-shadow:none!important;background:none!important;transform:translate(-50%,-50%) rotate(var(--r));pointer-events:none;filter:drop-shadow(0 3px 3px #0004);transition:transform .6s ease-in,opacity .6s ease-in}
 #gweeds.act .gwd{pointer-events:auto;cursor:pointer;animation:gwsway 2.4s ease-in-out infinite}
@@ -2990,7 +2990,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.78.4'};
+const BUILD={devAllowed:true,ver:'v0.78.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4463,14 +4463,14 @@ function rainHTML(){const R=(a,b)=>a+Math.random()*(b-a);let o='';
    舊存檔：已經超過 4 格的（玩家 Lv3 或花圃擴建）直接算 Lv2，補到 9 格（有育苗床的補到 10 格），不拿走任何一格或植物。 */
 const GLV={need:{harvest:12,potions:5},max:2,bedAdd:3,  /* bedAdd = 育苗床擴建多的格數（含 1 塊育苗床；使用者 12-17 定案沿用 +3） */
   gift:[2,3],
-  lv:[null,{n:'小屋花圃',p:4,t:'遊戲初期'},{n:'鑰匙孔花園',p:9,t:'環形花圃、中央堆肥籃、石板小徑'},{n:'新月花園',p:12,t:'夜間花卉、Donut 的休息區、月光植物'},{n:'曼陀羅花園',p:18,t:'稀有植物、混合種植、植物共生'},{n:'水岸秘境花園',p:24,t:'水生植物、小池塘、特殊魔藥材料'}]};
+  lv:[null,{n:'小屋花圃',p:4,t:'遊戲初期'},{n:'鑰匙孔花園',p:9,t:'環形花圃、中央堆肥籃、石板小徑'},{n:'新月花園',p:12,t:'夜間花卉、Donut 的休息區、月光植物',art:'garden_lv3_concept_v1'},{n:'曼陀羅花園',p:18,t:'稀有植物、混合種植、植物共生'},{n:'水岸秘境花園',p:24,t:'水生植物、小池塘、特殊魔藥材料'}]};
 function gInit(){if(!S||!S.plots)return;if(S.gLv==null)S.gLv=S.plots.length>4?2:1;
   if(S.gLv>=2){const n=GLV.lv[2].p+(S.gExt?GLV.bedAdd:0);while(S.plots.length<n)S.plots.push(null)}}
 function gLv(){if(S.gLv==null)gInit();return S.gLv||1}
 const gPotN=()=>Object.keys(S.found||{}).filter(k=>S.found[k]).length+Object.keys(S.famFound||{}).filter(k=>!(S.found||{})[k]).length;
 const gHarvN=()=>(S.acts&&S.acts.harvest)||0;
 function gReady(){return gLv()===1&&gHarvN()>=GLV.need.harvest&&gPotN()>=GLV.need.potions}
-const gRouteIc=(i,sz)=>`<i class="glvic" style="width:${sz}px;height:${sz}px;background-image:url(${NA}glv_route_v2.webp);background-position:${(i-1)*25}% 0"></i>`;
+const gRouteIc=(i,sz)=>`<i class="glvic" style="width:${sz}px;height:${sz}px;background-image:url(${NA}glv_route_v3.webp);background-position:${(i-1)*25}% 0"></i>`;
 function gLvHTML(){const L=gLv(),d=GLV.lv[L],cn=catNm();
   const pr=L===1?`<small class="glvp">${gHarvN()>=GLV.need.harvest&&gPotN()>=GLV.need.potions?`${cn}好像在花園角落發現了什麼……`:`${cn}最近常盯著石牆角落那叢雜草。<br>收成 ${Math.min(gHarvN(),GLV.need.harvest)}/${GLV.need.harvest}・做過的魔藥 ${Math.min(gPotN(),GLV.need.potions)}/${GLV.need.potions} 種`}</small>`:'';
   return `<div class="glvc">${gRouteIc(L,52)}<div><b>花園 Lv${L}・${d.n}</b><small>${S.plots.length} 格花圃</small>${pr}</div><button class="btn ghost sm" id="glvr">升級路線 ›</button></div>`}
@@ -4478,8 +4478,9 @@ function openGRoute(){const L=gLv();
   openSheet(`<div class="labhd"><h2>花園・升級路線</h2><button class="btn ghost sm" id="grback">返回</button></div>
   <p class="sub">一步一步擴建，打造屬於你的魔法花園。</p>
   <div class="grw glvr">${GLV.lv.slice(1).map((d,i)=>{const lv=i+1,st=lv<=L?'on':lv<=GLV.max?'next':'fut';
-    return `<div class="gl ${st}">${gRouteIc(lv,58)}<div><b>Lv${lv}・${d.n}</b><small>${d.p} 格・${d.t}</small></div><em>${lv===L?'目前':lv<L?'✦':lv<=GLV.max?'種植＋研究魔藥':'之後開放'}</em></div>`}).join('')}</div>
+    return `<div class="gl ${st}" ${d.art?`data-glart="${lv}" style="cursor:pointer"`:''}>${gRouteIc(lv,58)}<div><b>Lv${lv}・${d.n}</b><small>${d.p} 格・${d.t}</small></div><em>${lv===L?'目前':lv<L?'✦':lv<=GLV.max?'下一步':'之後開放'}</em></div>`}).join('')}</div>
   <p class="sub" style="margin-top:10px">花園的等級和造型是分開的：升級不會換掉你喜歡的花圃造型，之後也可以自由挑選。</p>`);
+  $('panel').querySelectorAll('[data-glart]').forEach(r=>r.onclick=()=>{const d=GLV.lv[+r.dataset.glart];sys(d.n+'・概念圖',`<img src="${NA}${d.art}.webp" alt="" style="width:100%;border-radius:12px;display:block;margin:4px 0 10px"><p>之後開放。夜晚的花會發光，Donut 也會有自己的小窩。</p>`,0,'好期待')});
   $('grback').onclick=openGarden}
 /* 升級劇情《被遺忘的花園》：第一幕 發現／第二幕 點雜草清理／第三幕 甦醒。美術先用暫代圖（使用者的概念圖裁切＋Lv2 背景合成），之後換正式圖 */
 const GWEEDS=[[72,50,40,'b'],[82,66,36,'a'],[64,70,32,'c'],[76,30,34,'b'],[19,56,36,'a'],[14,76,32,'c']];  /* [x%,y%,寬%,草] 蓋住拱門和舊石板 */
