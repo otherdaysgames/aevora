@@ -3061,6 +3061,12 @@ body{font-family:var(--ui-font)}
 .dbub{transform-box:fill-box;transform-origin:20% 100%;animation:dbub 3.2s ease-in-out infinite}@keyframes dbub{50%{transform:translateY(-3px) scale(1.04)}}
 .b7g{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}.b7g .b7e{width:72px;height:auto;flex:none}.b7g p{margin:0;font-size:14px;line-height:1.65;text-align:left}
 .whis{background:#eef4e3;border-radius:10px;padding:6px 10px;color:#4c6236}
+
+/* v0.81.11 頂部資訊列永遠一行（使用者 12-17：冒險力一直跳到第二行，整個畫面跟著跳）：不換行、時間數字等寬、名字太長就縮成…、窄螢幕縮小間距與字 */
+.bar{flex-wrap:nowrap!important;overflow:hidden}.bar>*{flex-shrink:0}.bar .sp{flex:1 1 0;min-width:0}
+.bar #me{flex-shrink:1;min-width:34px;overflow:hidden}.bar #me{text-overflow:ellipsis}
+.bar,#clk{font-variant-numeric:tabular-nums}
+.bar{gap:2px;padding-left:4px;padding-right:4px;font-size:min(13px,3vw)}.bar .pill{padding-left:5px;padding-right:5px;font-size:inherit}.bar .pill .uism{width:1.25em;height:1.25em}
 </style>
 </head>
 <body>
@@ -3093,7 +3099,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.3'};
+const BUILD={devAllowed:true,ver:'v0.81.11'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3481,7 +3487,7 @@ function say(who,text,hint){
   if(who==='白貓')who=catNm();text=catTx(text);if(isCat)text=text.replace(/Donut/g,catNm());
   /* v0.72.0 Donut 2.0：在小屋看得到 Donut 時，牠的話變成身邊的小泡泡；動作描述變成旁白 */
   /* v0.72.2 使用者的全域規則：彈窗、小遊戲、劇情、結算、換場時，Donut 的日常話直接取消（不排隊）；故事台詞用 sayFull 不受影響 */
-  if(isCat&&!window.__sayFull&&!S.intro&&catState()==='home'&&!/<small|<br/.test(text.replace(/<span class="catmenu">[\s\S]*$/,''))){if(dnBlocked())return;if(dnBubOk()&&dnSpeak(text))return}
+  if(isCat&&!window.__sayFull&&!S.intro&&catState()==='home'&&!/<small|<br/.test(text.replace(/<span class="catmenu">[\s\S]*$/,''))){if(dnBlocked()&&!window.__tapSay)return;if(dnBubOk()&&dnSpeak(text))return}   /* v0.81.9 點 Donut 是玩家主動的動作：選單一定要出現 */
   $('story').classList.remove('amb');if(window.__sayFull)try{dnBubHide()}catch(e){}
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text
   /* v0.64.5：選單開著時，首頁的對話框被蓋住，按了像沒反應 → 同時在畫面上方顯示 */
@@ -3650,7 +3656,7 @@ function furnSVG(night){
   if(F.glasswin&&!A2('glasswin'))o+=T(30,`<circle cx="62" cy="56" r="7" fill="#f3a6c8" opacity=".55"/><circle cx="114" cy="56" r="7" fill="#ADDDE5" opacity=".6"/><circle cx="88" cy="40" r="6" fill="#D9B778" opacity=".6"/><circle cx="64" cy="90" r="5" fill="#b7d98b" opacity=".5"/><circle cx="112" cy="90" r="5" fill="#b9aed9" opacity=".6"/>`);
   if(F.curtain&&!A2('curtain'))o+=T(22,`<path d="M34 26 q10 40 0 86 h14 q-8 -40 2 -86z M142 26 q-10 40 0 86 h-14 q8 -40 -2 -86z" fill="#B9AED9" opacity=".85"/><path d="M30 24 H146" stroke="#D9B778" stroke-width="3"/>`);
   o+=MV('rug',a2Slot('rug',night)+cap(()=>{if(F.rug&&!A2('rug'))o+=`<ellipse cx="190" cy="252" rx="70" ry="14" fill="#5a4c8a"/><ellipse cx="190" cy="252" rx="58" ry="10" fill="none" stroke="#D9B778" stroke-dasharray="3 5"/><path d="M190 246 l2 4 l4 1 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -1z" fill="#ffe9a8" class="spark"/>`;}));
-  const fl=[['sidetable',a2Slot('sidetable',night)+(USE_ART&&F.table_leaf?fImg('roundtable'):'')],['chest',cap(()=>{if(F.memorial&&USE_ART)o+=fImg('chest');else if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;})],['cushion',a2Slot('cushion',night)+cap(()=>{if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;})],['stool',cap(()=>{if(F.stool&&USE_ART)o+=`<g class="hot" data-h="stool">${fImg('stool')}</g>`;else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;})]];
+  const fl=[['sidetable',(x=>x&&!window.HEDIT?`<g class="hot" data-h="sidetable">${x}</g>`:x)(a2Slot('sidetable',night)+(USE_ART&&F.table_leaf?fImg('roundtable'):''))],['chest',cap(()=>{if(F.memorial&&USE_ART)o+=fImg('chest');else if(F.memorial)o+=`<rect x="160" y="78" width="44" height="34" rx="2" fill="#f7f1e8" stroke="#D9B778" stroke-width="3"/><path d="M168 106 l14 -14 l14 14z" fill="#6b5a8a"/><rect x="176" y="98" width="6" height="8" fill="#D9B778"/><circle cx="194" cy="88" r="3" fill="#ffe9a8"/>`;})],['cushion',a2Slot('cushion',night)+cap(()=>{if(F.cushion&&USE_ART&&slotItem('cushion')==='cushion')o+=fImg('cushion');else if(F.cushion)o+=`<ellipse cx="300" cy="252" rx="30" ry="8" fill="#c98a8a"/><ellipse cx="300" cy="249" rx="26" ry="6" fill="#e3a7a7"/>`;})],['stool',cap(()=>{if(F.stool&&USE_ART)o+=`<g class="hot" data-h="stool">${fImg('stool')}</g>`;else if(F.stool)o+=`<g><ellipse cx="190" cy="262" rx="13" ry="2.5" fill="#0003"/><rect x="187" y="244" width="6" height="18" rx="2" fill="#e8dcc8"/><ellipse cx="190" cy="243" rx="14" ry="7" fill="#c96a5a"/><circle cx="184" cy="241" r="2" fill="#f7f1e8"/><circle cx="194" cy="243" r="2" fill="#f7f1e8"/></g>`;})]];
   fl.sort((a,b)=>hBy(a[0])-hBy(b[0])).forEach(([sl,str])=>{o+=MV(sl,sl==='cushion'&&str&&!window.HEDIT?`<g class="hot" data-h="bed">${str}</g>`:str);if(sl==='sidetable'&&vaseOnSt)o+=MV('vase',a2Slot('vase',night))});
   if(S.pets&&S.pets.tribeast)o+=USE_ART?`<g class="bob"><ellipse cx="114" cy="254" rx="16" ry="3" fill="#0003"/><image href="assets/kaku_beast.webp" x="94" y="208" width="40" height="44"/></g>`:`<g class="bob"><ellipse cx="118" cy="244" rx="13" ry="3" fill="#0003"/><path d="M105 236 q0 -14 13 -14 q13 0 13 14z" fill="#c9b8ec"/><path d="M111 224 l-3 -6 M125 224 l3 -6 M118 222 v-7" stroke="#c9b8ec" stroke-width="2.5" stroke-linecap="round"/><rect x="112" y="236" width="12" height="8" rx="3" fill="#f7f1e8"/><circle cx="115" cy="239" r="1" fill="#302A48"/><circle cx="121" cy="239" r="1" fill="#302A48"/></g>`;
   o+=MV('desk',a2Slot('desk',night))+(vaseLow?MV('vase',a2Slot('vase',night)):'')+MV('tlamp',a2Slot('tlamp',night)+cap(()=>{if(F.tlamp_vine&&USE_ART)o+=`<radialGradient id="lgw"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><circle class="lampglow" cx="${FPOS.lamp[0]+FPOS.lamp[2]/2}" cy="${FPOS.lamp[1]+FPOS.lamp[2]*.25}" r="${night?46:22}" fill="url(#lgw)" opacity="${night?1:.55}"/>${fImg('lamp')}`;}))+MV('candle',a2Slot('candle',night))+(()=>{const x=a2Slot('hlamp',night);return x?`<g data-sl="hlamp">${x}</g>`:''})();
@@ -3699,6 +3705,7 @@ function hEdit(back){window.HEDIT=true;closeSheet();render();let b=$('hedbar');i
 /* v0.67.17 使用者：小屋裡 Donut 每個姿勢要一樣大、在家不戴領巾、玩球之後改在地上 → 有領巾的姿勢換成沒領巾的；依姿勢比例算大小，腳底對齊 */
 const CATAR={sleep_ball2:1.379,belly_ball2:1.934,sit:.992,happy:.847,surprised:.927,annoyed:.982,laugh:.903,paw_up:.797,playful:.922,sit_look:.969,curl:1.17,sleep:1.418,loaf:1.441,lie_smile:1.207,belly:1.338,belly_up:1.403,bow:1.331,eat:1.587,peek:2.439};
 const CATMUL={sleep_ball2:1.15,belly_ball2:1.3,curl:1.15,sleep:1.3,loaf:1.25,lie_smile:1.2,belly:1.3,belly_up:1.3,bow:1.35,eat:1.3,peek:1.2};
+ART.cat.stand_beg='assets/cat_stand_beg.webp';CATAR.stand_beg=369/600;CATMUL.stand_beg=.72;ART.cat.stand_side='assets/cat_stand_side.webp';CATAR.stand_side=313/600;CATMUL.stand_side=.61;   /* v0.81.3 站起來（吃東西、很興奮時） */
 ART.cat.sit_innocent='assets/cat_sit_innocent.webp';CATAR.sit_innocent=529/600;CATMUL.sit_innocent=.8;   /* v0.81.0 若無其事地坐好（使用者的圖） */
 const CATHOME={pout:'annoyed',stretch:'bow',leap:'playful',sleep_ball:'sleep_ball2',belly_ball:'belly_ball2',reach_up:'paw_up',stand_up:'paw_up',crouch:'loaf',reach:'playful',walk:'sit',peek:'sit_look'};
 /* v0.67.18 玩毛線球：跳到地板上（沒領巾的新圖） */const CATFLOOR={sleep_ball2:1,belly_ball2:1};
@@ -3789,6 +3796,7 @@ function hot(h){
   }else if(h==='bed'||h==='mat'){catToSpot(h==='mat');return;
   }else if(h==='dncur'){dnCurOut(true);return;
   }else if(h==='stool'){dnStoolGo();return;
+  }else if(h==='sidetable'){dnPerchGo('side');return;
   }else if(h==='cat'){
     catTap();return;
   }else if(h==='travelnote'){openCatLetter();return
@@ -11232,7 +11240,7 @@ async function dnJump(t,x,y,base,o){o=o||{};const e=dnEl(),x0=e._x,y0=e._y,b0=e.
   e._x=x;e._y=y;e._base=base;dnPose(DNJ.land);dnCls('land',true);dnPawSfx();if(o.onLand)o.onLand();await dnW(o.quick?110:DNJT.land,t);dnCls('land',false);
   if(o.quick){}else{dnPose(DNJ.recover);await dnW(DNJT.recover,t);dnCls('flipx',false)}   /* 俐落版：落地後不轉頭 */
   if(!down&&!o.quick&&o.lookBack!==false&&Math.random()<.3){await dnFlip(t);await dnW(500,t)}}   /* 跳上去後回頭看看玩家 */
-async function dnWalkTo(t,x,y,base,gait){const e=dnEl();const d=Math.hypot(x-e._x,y-e._y);if(d<3)return;if(x<e._x-2)dnCls('flipx',true);
+async function dnWalkTo(t,x,y,base,gait){const e=dnEl();const d=Math.hypot(x-e._x,y-e._y);if(d<3)return;if(Math.abs(x-e._x)>2)dnCls('flipx',x<e._x);   /* v0.81.6 每一段都面向前進方向（之前往右走時沒轉回來，看起來在倒退） */
   dnPose(gait==='trot'&&DNTROT?'trot_1':DNJART?'walk_1':gait==='trot'?'happy':'sit');await dnMove(t,x,y,base,Math.round(Math.max(500,d*(gait==='trot'?5:10))),gait||'walk');dnCls('flipx',false)}
 const dnPt=k=>{const s=DNSPOT[k],c=dnSvg(s.p[0],s.p[1]);return c&&[c[0],c[1],(s.base||49.6)*c[2]]};
 /* 現在在哪一層（用 Donut 的位置判斷） */
@@ -11242,7 +11250,8 @@ async function dnHop(t,x,y,base){const e=dnEl(),x0=e._x,y0=e._y,b0=e._base;e.sty
   dnPose(DNJ.ready);await dnW(150,t);dnPose(DNJ.up);await dnW(80,t);dnPose(DNJ.air);const T=380,hgt=16*(base/50),t0=performance.now();
   await new Promise((res,rej)=>{const f=()=>{if(t!==DN.tok||!dnOk())return rej(0);const k=Math.min(1,(performance.now()-t0)/T);e._x=x0+(x-x0)*k;e._y=y0+(y-y0)*k-hgt*4*k*(1-k);e._base=b0+(base-b0)*k;dnPose(e._k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
   e._x=x;e._y=y;e._base=base;dnPose(DNJ.land);dnCls('land',true);dnPawSfx();await dnW(110,t);dnCls('land',false)}
-async function dnGoTo(t,x,y,base,toLv,gait){const from=dnLevelNow();gait=gait||(catLv()>=6?'trot':'walk');
+async function dnGoTo(t,x,y,base,toLv,gait){if(DN.lv===.5){const f=DN.lowDown;if(f)await dnJump(t,f[0],f[1],f[2],{quick:1});DN.lv=0}   /* v0.81.7 在菇凳／邊桌上：先跳回地板，再照路線走（不會一步跳上窗台） */
+  const from=dnLevelNow();gait=gait||(catLv()>=6?'trot':'walk');
   if(from===toLv){await dnWalkTo(t,x,y,base,gait)}
   else if(from>0&&toLv>0){await dnJump(t,x,y,base)}                                    /* 高處 → 高處：直接大跳 */
   else if(from===2&&toLv===0){const Q={quick:1},d=dnPt('desk'),r=dnPt('deskR'),f=dnPt('deskFloor');if(d){await dnJump(t,d[0],d[1],d[2],Q);DN.lv=1}   /* v0.80.7 使用者：俐落地跳，不左顧右盼 */
@@ -11307,7 +11316,7 @@ function dnBindPet(el,isE){let st=null,lp=null,dist=0,last=null,n=0;
   el.addEventListener('pointerdown',e=>{if(window.HEDIT||!dnOk())return;st=[e.clientX,e.clientY];last=st;dist=0;n=0;clearTimeout(lp);
     lp=setTimeout(()=>{lp=null;st=null;DN.noClick=Date.now()+700;if(navigator.vibrate)navigator.vibrate(12);dnFace()},480);
     window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)})}
-function dnTapE(){if(DN.busy)return;const lv=catLv();DN.idle=Date.now();
+function dnTapE(){if(DN.busy){DN.idle=Date.now();catTap();return}   /* v0.81.9 在菇凳、邊桌上或走路中點牠，也要出現選單 */const lv=catLv();DN.idle=Date.now();
   if(DN.sleep){dnPurr();dnCls('twitch',false);void $('dnx').offsetWidth;dnCls('twitch',true);catTap();return}   /* 睡著了：耳朵動一下，繼續睡 */
   dnRun(async t=>{if(lv>=3)await dnBlink(t);else{dnPose('sit_look');await dnW(900,t)}if(Math.random()<.4)dnPurr();DN.rest=Math.max(DN.rest,Date.now()+60000)});catTap()}   /* v0.70.5 點牠一樣會出現 摸摸／照顧 選單 */
 function dnStroke(n,isE){const lv=catLv();DN.idle=Date.now();if(n===1)dhAdd('pet');
@@ -11382,7 +11391,7 @@ document.addEventListener('pointerdown',e=>{const b=$('dnbub');if(b&&b.classList
 function dnSlot(){if(S.rain)return 'rain';const t=S.t||0;if(dnLate()||t>=840)return 'late';if(t<90)return 'dawn';if(t<360)return 'morn';if(t<660)return 'noon';return 'eve'}
 const dnN=()=>catNm();
 const dnZz=ms=>{DN.zz=Date.now()+ms};   /* 睡著的這段時間，不為了播隨機動作把牠叫醒 */
-const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2},
+const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1,sidet:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2,sidet:2},
   eve:{wait:3,window:2,yawn:1,curtain:2,stool:1,kaku:2},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
 const DNACT={
   window:{n:()=>pick([`${dnN()}坐在窗邊，盯著外面的什麼東西看。`,`${dnN()}望著窗外，好像在想事情。`]),run:()=>catFace('sit_look',7000)},
@@ -11401,6 +11410,7 @@ const DNACT={
   umb:{n:()=>'',run:()=>dnUmb()},
   curtain:{lv:3,ok:()=>!!dnCurKey()&&!S.rain,n:()=>'',run:()=>dnCurtain()},
   stool:{lv:2,ok:()=>dnStoolOk(),n:()=>'',run:()=>dnStool()},
+  sidet:{lv:2,ok:()=>dnPerchOk('side'),n:()=>'',run:()=>dnPerch('side')},
   kaku:{lv:2,ok:()=>USE_ART&&!!(S.pets&&S.pets.tribeast),n:()=>'',run:()=>dnKaku()},
   purr:{lv:5,n:()=>'',run:()=>{dnPurr();catFace('lie_smile',5000)}}};   /* 呼嚕不需要旁白 */
 /* 偶爾才說一句；越親密說得越少 */
@@ -11466,23 +11476,33 @@ function dnCurOut(found){if(DN.at!=='C')return;clearTimeout(DN.curT);clearInterv
     dnPose('sit_innocent');await dnW(found?3200:2200,t);if(found&&catLv()>=5&&Math.random()<.5)dnPurr();
     const s=dnPt('sill');if(s)await dnWalkTo(t,s[0],s[1],s[2],'walk');S.catSill=true;save();dnHome();render()})}
 /* 角角菇凳 */
-const STOOLP={seat:[180,229],side:[207,263]};
-function dnStoolOk(){try{return USE_ART&&!!furnShown().stool}catch(e){return false}}
-function dnStoolPt(k){const [dx,dy]=hOff('stool'),p=STOOLP[k],c=dnSvg(p[0]+dx,p[1]+dy);return c&&[c[0],c[1],49.6*c[2],c[2]]}
-function dnStool(){if(!dnStoolOk()||DN.at||DN.busy||!dnOk())return false;
-  dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const f=dnStoolPt('side'),s=dnStoolPt('seat');if(!f||!s)throw 0;
-    await dnGoTo(t,f[0],f[1],f[2],0);DN.lv=0;
-    await dnJump(t,s[0],s[1],s[2],{quick:1});DN.lv=1;dnPose('sit');                                          /* 短腿跳上去 */
-    const e=$('dnx');e.style.setProperty('--sb',(33*s[3]*.14).toFixed(1)+'px');dnCls('sbn',false);void e.offsetWidth;dnCls('sbn',true);
-    const g=document.querySelector('#scene [data-mv="stool"]');if(g){g.classList.remove('stbn');void g.getBoundingClientRect();g.classList.add('stbn')}   /* 凳子彈兩下 */
-    await dnW(950,t);dnCls('sbn',false);if(g)g.classList.remove('stbn');
-    dnPose('sit_innocent');await dnW(3600,t);dnPose('sit_look');await dnW(2200,t);dnPose('sit');await dnW(1800+Math.random()*3000,t);   /* 一臉若無其事 */
+/* v0.81.7 可以跳上去的矮家具（使用者：沒買／沒擺的家具，不跳、不能點、不出現在路線裡）。在上面時 DN.lv=.5，要去別處先跳回地板 */
+const PERCH={stool:{hk:'stool',ok:()=>!!furnShown().stool,seat:()=>[180,244],down:[207,263],front:[181,273],bounce:1},
+  side:{hk:'sidetable',ok:()=>!!slotItem('sidetable'),seat:()=>slotItem('sidetable')==='table_leaf'?[27,238]:[27,245],down:[60,283],front:[60,283]}};
+function dnPerchOk(k){try{return USE_ART&&PERCH[k].ok()}catch(e){return false}}
+function dnPerchPt(k,w){const P=PERCH[k],[dx,dy]=hOff(P.hk),p=w==='seat'?P.seat():P[w],c=dnSvg(p[0]+dx,p[1]+dy);return c&&[c[0],c[1],49.6*c[2],c[2]]}
+const dnStoolOk=()=>dnPerchOk('stool'),dnStoolPt=k=>dnPerchPt('stool',k==='side'?'down':k),dnStool=tap=>dnPerch('stool',tap);
+function dnPerch(k,tap){if(!dnPerchOk(k)||DN.at||DN.busy||!dnOk())return false;const P=PERCH[k];
+  dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const f=dnPerchPt(k,'down'),s=dnPerchPt(k,'seat'),fr=dnPerchPt(k,'front');if(!f||!s||!fr)throw 0;
+    await dnGoTo(t,fr[0],fr[1],fr[2],0);DN.lv=0;dnPose('sit');await dnW(tap?200:500,t);   /* v0.81.3 使用者：先站在菇凳最前面，偶爾站起來 */
+    if(!tap&&k==='stool'&&Math.random()<.6){dnPose('stand_side');await dnW(1500+Math.random()*800,t);dnPose('sit');await dnW(450,t);if(Math.random()<.35){dnPose('stand_side');await dnW(1100,t);dnPose('sit');await dnW(400,t)}}
+    await dnJump(t,s[0],s[1],s[2],{quick:1});DN.lv=.5;DN.lowDown=f;dnPose('sit');                                 /* 短腿跳上去 */
+    let g=null;if(P.bounce){const e=$('dnx');e.style.setProperty('--sb',(33*s[3]*.14).toFixed(1)+'px');dnCls('sbn',false);void e.offsetWidth;dnCls('sbn',true);
+      g=document.querySelector('#scene [data-mv="stool"]');if(g){g.classList.remove('stbn');void g.getBoundingClientRect();g.classList.add('stbn')}}   /* 凳子彈兩下 */
+    await dnW(P.bounce?950:400,t);dnCls('sbn',false);if(g)g.classList.remove('stbn');
+    {const e=$('dnx');e.style.transitionDuration='0ms';e._y-=(k==='stool'?4.5:0)*s[3];dnPose('sit_innocent');await dnW(3600,t);e._y+=(k==='stool'?4.5:0)*s[3];}dnPose('sit_look');   /* v0.82.x 這張圖尾巴垂得比較低，坐在菇凳上要抬高一點 */await dnW(2200,t);if(k==='side'&&Math.random()<.5){dnPose('loaf');await dnW(5000+Math.random()*5000,t)}dnPose('sit');await dnW(1800+Math.random()*3000,t);   /* 一臉若無其事 */
     await dnJump(t,f[0],f[1],f[2],{quick:1});DN.lv=0;await dnBack(t)});return true}
 /* v0.81.1 使用者：有時候跑去角角菇獸前面坐著，看著牠 */
 function dnKaku(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const c=dnSvg(160,268);if(!c)throw 0;
   await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit_look');await dnW(2600,t);dnPose('loaf');await dnW(4000+Math.random()*4000,t);dnPose('sit');await dnW(900,t);await dnBack(t)});return true}
+function dnPerchGo(k){const lv=catLv();if(catState()!=='home'||!dnPerchOk(k))return;if(DN.at==='C'){dnCurOut(true);return}
+  if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnPerch(k,true)}
 function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='C'){dnCurOut(true);return}
-  if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnStool()}
+  if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnStool(true)}
+/* v0.81.4 使用者：餵食時 Donut 跑到菇凳前面的地板，站起來呼嚕，再吃（沒有菇凳就在原地站起來） */
+function dnFeedStand(f){if(!dnStoolOk()||DN.busy||DN.at||!dnOk())return false;const fr=dnStoolPt('front');if(!fr)return false;
+  dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');await dnGoTo(t,fr[0],fr[1],fr[2],0,'trot');DN.lv=0;
+    dnPose('stand_beg');try{AUD.cat('CAT_PURR')}catch(e){}await dnW(1700,t);dnPose('eat');await dnW(2400,t);dnPose('sit');await dnW(900,t);await dnBack(t)});return true}
 function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(g)g.remove();return}if(document.hidden)return;
   const sh=dnSheet();if(!sh&&++DN.hm>=15){DN.hm=0;dhAdd('home')}if(sh||DN.busy)return;
   const now=Date.now(),idle=(now-DN.idle)/1000,lv=catLv(),cd=k=>(DN.cd[k]||0)<now,set=(k,s)=>DN.cd[k]=now+s*1000,hb=dhLv('home');
@@ -11512,7 +11532,7 @@ function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
-  save();catFace('eat',2200);/* v0.69.4 使用者：不同食物不同聲音：便當＝濕食，小魚乾／森林零食／貓草餅乾＝咬乾糧 */try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}
+  save();if(!dnFeedStand(f)){catFace('stand_beg',1500);try{AUD.cat('CAT_PURR')}catch(e){}setTimeout(()=>catFace('eat',2200),1500)}/* v0.81.3 使用者：餵食時 Donut 先站起來、呼嚕（真實 Donut 吃東西時會站起來） */const _ft=f;setTimeout(()=>{try{AUD.cat(_ft==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}},1500);if(0)/* v0.69.4 使用者：不同食物不同聲音：便當＝濕食，小魚乾／森林零食／貓草餅乾＝咬乾糧 */try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_EAT_DRY2','CAT_EAT_DRY3']))}catch(e){}
   openCat();foodPop(f,tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2');
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
@@ -11859,7 +11879,8 @@ function catTapCtx(){const ph=S.phase;
   if(ph===0)return pick([['stretch','（伸了一個好長的懶腰）「……早。」'],['sit','「早。」']]);
   return null}
 const pick1=a=>Math.random()<.55?a[0]:pick(a);   /* 第一個（通常是不說話的動作）比較常出現 */
-function catTap(){
+function catTap(){window.__tapSay=true;try{catTap0()}finally{window.__tapSay=false}}
+function catTap0(){
   track('cat');
   const now=Date.now();CATTAP.n=now-CATTAP.t<5000?CATTAP.n+1:1;CATTAP.t=now;
   /* v0.70.0 Lv3 起偶爾慢慢眨眼（Lv4 起更常）；眨完馬上再點一下，會再眨一次 */
@@ -11998,7 +12019,7 @@ function openDev(tab){
     <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}${b('c10','重置浮雲第10關（沒看過）')}${b('k10','重置貓咪第10關（沒看過）')}</div>
     <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
     <h3>時間和天氣</h3><p class="sub">第 ${S.day} 天 ${clockTxt()}・${S.rain?'下雨':'晴天'}・現實日期 ${today()}${devOff()?`（偏移 ${devOff()} 天）`:''}</p>
-    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('dnkaku','Donut 看角角菇獸')}${b('next','睡到隔天')}</div>
+    <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('dnkaku','Donut 看角角菇獸')}${b('dnside','Donut 跳邊桌')}${b('next','睡到隔天')}</div>
     <div class="row">${b('d+1','現實日期 +1 天')}${b('d0','日期回到今天')}${b('enc','今天的奇遇重來')}${S.travel&&S.travel.active?b('tvback','白貓旅行馬上回來'):''}</div>`}
   if(tab==='save')body=`<p class="sub">你現在在「開發存檔」。正式存檔完全沒有被動到。開發存檔的雲端同步也是分開的（saves_dev）。</p>
     <div class="row">${b('real','切回正式存檔')}</div>
@@ -12057,6 +12078,7 @@ function devDo(a,btn){
     case 'rain':S.rain=!S.rain;return re();
     case 'dncur':S.rain=false;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at&&DN.at!=='C')dnHome();if(!dnCurKey()){toast('先在小屋擺設放一款窗簾');return}if(!dnCurtain())toast('Donut 現在不在家或在忙')},300);break;
     case 'dnstool':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnStoolOk()){toast('先在小屋擺設放角角菇凳');return}if(!dnStool())toast('Donut 現在不在家或在忙')},300);break;
+    case 'dnside':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!dnPerchOk('side')){toast('先在小屋擺設放一張小圓桌');return}if(!dnPerch('side'))toast('Donut 現在不在家或在忙')},300);break;
     case 'dnkaku':closeSheet();setTimeout(()=>{try{render()}catch(e){}DN.busy=0;if(DN.at)dnHome();if(!(S.pets&&S.pets.tribeast)){toast('角角菇獸還沒來小屋');return}if(!dnKaku())toast('Donut 現在不在家或在忙')},300);break;
     case 'umbnow':S.rain=true;save();closeSheet();setTimeout(()=>{try{render()}catch(e){}if(DN.at==='U')return;DN.at=null;DN.busy=false;dnUmb();if(DN.at!=='U')toast(catState()!=='home'?'Donut 現在不在家':hatOn()?'Donut 戴著頭套時不會躲傘，先到衣櫃把頭套拿掉':'Donut 正在忙，等一下再按')},500);return;
     case 'next':save();closeSheet();wake(true,0);return;
