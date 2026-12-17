@@ -3121,7 +3121,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.22'};
+const BUILD={devAllowed:true,ver:'v0.81.23'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11209,6 +11209,7 @@ function dnOk(){try{return USE_ART&&S&&!S.intro&&S.catUnl&&catState()==='home'&&
 const dnSheet=()=>$('sheet').classList.contains('on');
 const dnFree=()=>dnOk()&&!dnSheet()&&!document.hidden;
 const dnPurr=()=>{try{AUD.cat('CAT_PURR')}catch(e){}};
+function dnHmm(){try{AUD.last['CAT_HMM']=0;AUD.cat('CAT_HMM')}catch(e){}}   /* v0.81.21 使用者：餵食時先「嗯」一聲，再呼嚕 */
 function dnStandPurr(){try{AUD.last['CAT_PURR']=0;AUD.cat('CAT_PURR')}catch(e){}}   /* v0.81.16 使用者：站起來時一定有呼嚕聲（跳過 15 秒冷卻） */
 function dnApp(){const a=$('app'),r=a.getBoundingClientRect();return {a,r}}
 function dnSvg(x,y){const svg=$('scene').querySelector('svg.art');if(!svg)return null;const m=svg.getScreenCTM();if(!m)return null;const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(m),{a,r}=dnApp();return [q.x-r.left,q.y-r.top+a.scrollTop,m.a]}
@@ -11543,7 +11544,7 @@ function dnEatSfx(f){try{AUD.cat(f==='bento'?'CAT_EAT':pick(['CAT_EAT_DRY','CAT_
 function dnFeed(f,line){if(!dnOk())return false;if(DN.at==='U'||DN.at==='C')dnHome();
   const roam=DN.at&&$('dnx')&&$('dnx').style.display!=='none';DN.tok++;DN.busy=0;dnCls('breath',false);DN.sleep=0;
   dnRun(async t=>{if(!roam)dnFromHome(S.catSill?'sit':'curl');await dnToE(t,'trot');DN.lv=0;
-    if(catLv()>=DNSTAND_LV){dnPose('stand_beg');dnStandPurr();await dnW(1800,t)}else{dnPose('sit');await dnW(700,t)}dnPose('eat');dnEatSfx(f);await dnW(2800,t);
+    dnPose(catLv()>=DNSTAND_LV?'stand_beg':'sit');dnHmm();await dnW(650,t);dnStandPurr();await dnW(catLv()>=DNSTAND_LV?1300:700,t);dnPose('eat');dnEatSfx(f);await dnW(2800,t);
     dnPose('sit');dnAmb(line[0],`<span class="ambsub">${line[1]}</span>`);await dnW(1100,t);await dnBack(t)});return true}
 function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(g)g.remove();return}if(document.hidden)return;
   const sh=dnSheet();if(!sh&&++DN.hm>=15){DN.hm=0;dhAdd('home')}if(sh||DN.busy)return;
@@ -11576,7 +11577,7 @@ function feedCat(f){
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
   save();const line=[tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2'];
   if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnFeed(f,line))return}
-  const st=catLv()>=DNSTAND_LV;if(st){catFace('stand_beg',1500);dnStandPurr()}setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1500:200);
+  const st=catLv()>=DNSTAND_LV;if(st)catFace('stand_beg',1600);dnHmm();setTimeout(dnStandPurr,650);setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1600:1100);
   openCat();foodPop(f,line[0],line[1]);
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
