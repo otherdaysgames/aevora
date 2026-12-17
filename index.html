@@ -1196,6 +1196,14 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .mound.khL.sprout small,.gscene.kh .mound.khR.sprout small,.gscene.kh .mound.khL.seed small,.gscene.kh .mound.khR.seed small{bottom:6px}
 .mound .esp{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;opacity:.42;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V12' stroke='%23fff8e4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 16q-7-1-8-7q7 0 8 7zM12 13q6-2 8-8q-7 1-8 8z' fill='%23fff8e4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #3b261866)}
 .gscene.kh2 .khcomp{position:absolute;left:50.3%;top:43.6%;width:25.5%;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:40}.gscene.kh2 .khcomp img{width:100%;display:block;filter:drop-shadow(0 2px 2px #3b261833)}.khcomp.nudge{animation:shk .35s}
+.gnur.art{padding:0;aspect-ratio:2172/724;background:var(--gnbg) center/cover;border:1px solid #c9b48d;overflow:visible}
+.gnur.art .gnurb{position:absolute;inset:0;display:block}
+.gnur.art .mound{position:absolute;width:30%;max-width:none;height:72px;margin:-56px 0 0 -15%;pointer-events:none}.gnur.art .mound>*{pointer-events:auto}
+.gnur.art .mound .soil,.gnur.art .mound.wet .soil,.gnur.art .mound.nurse .soil{left:10%;right:10%;bottom:4px;height:44px;border:0;border-radius:6px;background:none;box-shadow:none}
+.gnur.art .mound.wet .soil{background:radial-gradient(ellipse,#1f130b33,#1f130b00 70%)}
+.gnur.art .mound .pl{bottom:16px}.gnur.art .mound .esp{bottom:18px}
+.gnur.art .mound small{bottom:-14px}.gnur.art .mound .nurtag{top:auto;bottom:62px}
+.gnur.art .mound.gglow::after{left:12%;right:12%;bottom:0;height:46px;border-radius:8px}
 .gnur{position:relative;margin:8px 0 2px;padding:16px 10px 6px;border-radius:14px;background:linear-gradient(#e9dfc5,#ddd0b0);border:1px solid #c9b48d;box-shadow:inset 0 1px 0 #fff8}
 .gnurh{position:absolute;top:-9px;left:12px;font:600 11px system-ui;color:#5b4430;background:#f7efdc;border:1px solid #c9b48d;border-radius:8px;padding:0 7px}
 .gnurb{display:flex;justify-content:space-around;gap:6px}
@@ -3021,7 +3029,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.79.3'};
+const BUILD={devAllowed:true,ver:'v0.79.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4494,7 +4502,8 @@ function openGarden(){gPickClose();gInit();if(gReady()&&catState()==='home'&&!S.
 }
 /* v0.78.7 使用者 12-17：育苗床擴建的 3 格不放在石板小徑上，改成花園下方的「育苗區」木製種植箱（小徑保持空著）。 */
 function gNurHTML(){if(!KH2ON()||S.plots.length<=KH2.p.length)return '';
-  return `<div class="gnur"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,'','nbox')).join('')}</div></div>`}
+  const X=[20.3,50,79.8];let j=0;
+  return `<div class="gnur art" style="--gnbg:url(${NA}garden_nursery_bg_v1.webp)"><span class="gnurh">育苗區</span><div class="gnurb">${S.plots.map((p,i)=>i<KH2.p.length?'':moundHTML(p,i,`left:${X[Math.min(2,j++)]}%;top:60%`,'nbox')).join('')}</div></div>`}
 /* v0.78.7 空地只顯示淡淡的嫩芽；手上沒拿種子時，點空地跳出小小的種植選單（選了就種下，之後點空地直接種同一種）。 */
 function gPickClose(){const o=$('gpick');if(o)o.remove();document.removeEventListener('pointerdown',gPickOut,true)}
 function gPickOut(e){const o=$('gpick');if(o&&!o.contains(e.target))gPickClose()}
