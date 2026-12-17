@@ -1451,7 +1451,19 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .ana{margin-top:6px;font-size:13px;line-height:1.6}.ana .q{color:var(--soft)}.pvw.res>small{font-size:11px;color:var(--soft)}
 .prb{display:flex;gap:6px;align-items:center;margin-top:3px}.prb .rushbar{flex:1;height:6px;margin:0}.prb em{font:600 11px system-ui;font-style:normal;color:var(--gold);white-space:nowrap}.prh{font-size:11px;color:var(--soft)}.fst{font-style:normal;color:var(--gold);font-size:10px;margin-left:2px}
 .pvw.rad{display:block}.pvw.rad .radr{flex-direction:row;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.pvw.rad .radr b{font-size:13px}
-@media (max-height:900px){.labscene{height:150px}.labscene .kettle{width:170px;height:136px}}
+@media (max-height:900px){.labscene .kettle{width:170px;height:136px}}
+/* v0.82.13 使用者：實驗桌在高手機上下面空一大塊、鍋子畫面變小 → 鍋子畫面依螢幕高度長高（150–250px） */
+/* v0.82.13 使用者「實驗桌畫面被壓縮、下方大片空白」→ 接近全螢幕；鍋子場景吃掉剩下的高度（200–400px），提示移到場景上方，技法卡加高，材料區加「左右滑動」 */
+.panel.labpanel{min-height:94%;max-height:94%;display:flex;flex-direction:column}
+.panel.labpanel>.labc{flex:1 0 auto;display:flex;flex-direction:column}
+.labc>*{flex:none}
+.labc>.labscene{height:clamp(210px,calc(100dvh - 600px),360px)}
+.labc .labscene .kettle{width:min(60%,236px);height:auto;aspect-ratio:5/4}.labc .labscene .kettle svg{width:100%;height:100%}
+.labc>.stirhint{position:static;transform:none;display:block;width:max-content;max-width:100%;margin:2px auto 6px;font-size:13px;background:#5b4536;color:#fbecc4;white-space:normal}
+.labc .fires{margin:8px 0 6px;gap:6px}.labc .fire{min-height:66px;padding:8px 4px;gap:2px}.labc .fire small{font-size:10.5px;margin-top:2px}
+.jarhd{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 0}.jarhd b{font-size:14px;color:var(--ink)}.jarhd small{font-size:11.5px;color:var(--soft);animation:jhint 2.4s ease-in-out infinite}@keyframes jhint{50%{opacity:.45}}
+.labc .jars{-webkit-mask-image:linear-gradient(90deg,#000 86%,#0000);mask-image:linear-gradient(90deg,#000 86%,#0000)}
+@media (max-height:720px){.labc>.labscene{min-height:150px}}
 .ctabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 8px;padding-bottom:2px}.ctabs button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;color:inherit}.ctabs .on{background:#5a3f2c;color:#f3d38a;border-color:#5a3f2c}
 .hearts{color:#e07a8a;font-size:16px;margin:2px 0}.hearts small{color:var(--soft);font-size:12px;margin-left:4px}
 .cgl{display:flex;flex-direction:column;gap:6px}.cgr{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;color:inherit}.cgh{display:flex;justify-content:space-between}.cgh b{font-size:14px}.cgh span{font-size:12px;color:var(--gold)}.cgr .rushbar{display:block;height:6px;margin:4px 0}.cgr small{display:block;font-size:12px;color:var(--soft)}.cgr .cgw{font-size:11px}
@@ -3165,7 +3177,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.12'};
+const BUILD={devAllowed:true,ver:'v0.82.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3958,7 +3970,7 @@ function labCatShow(anim){const sc=$('lsc');if(!sc||!USE_ART||sc.querySelector('
 function labCatStand(){try{if(!USE_ART||catState()!=='home'||catLv()<DNSTAND_LV)return false;const B=brewResult(sel,meth);if(!B||B.res.fail)return false;const q=qScore(brewVec(sel,meth),meth,B.id,sel,qCtx());if(!q||q.stars<3)return false;
   const sc=$('lsc');if(!sc)return false;let d=sc.querySelector('.lcat');const up=()=>{const e=sc.querySelector('.lcat');if(!e)return;e.classList.remove('jump');e.classList.add('land','stand');const i=e.querySelector('img');if(i)i.src='assets/cat_stand_side.webp';dnStandPurr()};
   if(d)up();else{labCat=1;labCatShow(true);setTimeout(up,700)}return true}catch(e){return false}}
-function openLab(){labCat=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>catAuto('lab'),700)}
+function openLab(){labCat=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>{catAuto('lab');try{if(!labCat&&USE_ART&&S.catUnl&&!tvAct()&&catState()==='home'){labCat=1;labCatShow(true)}}catch(e){}},700)}   /* v0.82.13 使用者：平常進實驗桌 Donut 都會跳上來（旁白一天一次） */
 /* 第一位客人：在實驗桌上直接一步一步提示（不用記） */
 function marySteps(){const has=k=>sel.includes(k),ok1=has('moon'),ok2=has('cloud'),ok3=meth==='moon';
   const st=(d,t)=>`<li class="${d?'done':''}">${d?'✓':'○'} ${t}</li>`;
@@ -3970,8 +3982,8 @@ function drawLab(){
   openSheet(`<div class="labc ${tutMary()?'tutm':''}"><div class="labhd"><h2>魔法實驗桌</h2><button class="btn ghost sm" id="tonote"><img class="uism" src="assets/ui_note.webp" alt=""> 筆記</button><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
   ${tutMary()?marySteps():skBar('alc')+labReqHTML()}
   ${!tutMary()&&S.brewed<2?`<p class="sub labtip">${ready?`選好火候，<b>點鍋子攪拌 3 下</b>就會煉成。`:`沒有標準答案，任何組合都會煉出東西。`}</p>`:''}
+  <div class="stirhint go ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):'👆 點鍋子攪拌 3 下'):`👇 點下面的材料丟進鍋子（最多 ${maxSlots()} 份）`}</div>
   <div class="labscene m-${meth} ${USE_ART?'art':''}" id="lsc"><i class="shelfl"></i><i class="shelfr"></i>
-    <div class="stirhint go ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):'👆 點鍋子攪拌 3 下'):`👇 點下面的材料丟進鍋子（最多 ${maxSlots()} 份）`}</div>
     <span class="potn">${sel.length} / ${maxSlots()}</span>${ready?'<button class="labclr" id="clr">倒掉</button>':''}
     <div class="tfx t-${meth}">${techFx(meth)}</div>
     <button class="kettle ${justAdded?'splash':''} ${sel.some(isRare)?'rare':''}" id="pot" aria-label="攪拌鍋子" ${ready?'':'disabled'}>${cauldronSVG(pv?attrCol(pv):mixCol(sel),sel)}</button>
@@ -3980,9 +3992,10 @@ function drawLab(){
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
   <div class="pvw rad">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>${reqGap(pv)}
   ${catLabHint()}${catSenseHTML()}
+  <div class="jarhd"><b>材料背包</b><small>← 左右滑動 →</small></div>
   <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,56)}<b>${p.n}</b><span class="jrows">${ingAttrRows(k,aL>=2)}</span></button>`}).join('')}</div>
   ${sel.length?'':labUpHTML()}</div>`);
-  justAdded=false;{const j=$('jars');if(j&&drawLab.sx)j.scrollLeft=drawLab.sx;if(j)j.onscroll=()=>drawLab.sx=j.scrollLeft}
+  $('panel').classList.add('labpanel');justAdded=false;{const j=$('jars');if(j&&drawLab.sx)j.scrollLeft=drawLab.sx;if(j)j.onscroll=()=>drawLab.sx=j.scrollLeft}
   $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(labBusy||sel.length>=maxSlots())return;labBusy=true;const k=b.dataset.p;
     flyTo(b.querySelector('svg')||b,$('pot'),plantIcon(k,40),()=>{sel.push(k);stir=0;labBusy=false;justAdded=true;drawLab()})});
   $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(labBusy)return;meth=b.dataset.m;drawLab()});
