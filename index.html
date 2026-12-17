@@ -5839,7 +5839,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
     MOTIF4_SKY:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'sfx',t:'主旋律前四音・天空記憶拼滿（長笛，Other Days 原創）',cd:4000,duck:1},
-    EARTH_ACC:{g:0.26,src:'audio/earth_remembers_acc_v1.mp3',cat:'story',t:'大地記得・只有伴奏（沒有旋律；v0.80.13 長老劇情鋪底，Other Days 原創）'},EARTH_MOTIF:{g:0.3,src:'audio/earth_remembers_motif_v1.mp3',cat:'story',t:'大地記得・第一句 Do Re Sol Mi（鋼琴，「原來，你還在等她啊。」，Other Days 原創）'},
+    EARTH_ACC:{g:0.36,keep:1,src:'audio/earth_remembers_acc_v1.mp3',cat:'story',t:'大地記得・只有伴奏（沒有旋律；v0.80.13 長老劇情鋪底，Other Days 原創）'},EARTH_MOTIF:{g:0.38,keep:1,src:'audio/earth_remembers_motif_v1.mp3',cat:'story',t:'大地記得・第一句 Do Re Sol Mi（鋼琴，「原來，你還在等她啊。」，Other Days 原創）'},
     EARTH_REM:{g:0.3,src:'audio/earth_remembers_v1.mp3',cat:'story',t:'大地記得 The Earth Remembers（鋼琴，只用主旋律前四音；Other Days 原創，v0.78.4 使用者選 C 版）'},
     MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v2.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版 v2（長笛，Other Days 原創；v0.72.33 使用者：再慢一點 → v1 的 0.82 倍速，音高不變；半速太慢）'},
     /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
@@ -5896,7 +5896,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     if(this.load[id])return this.load[id];const a=this.ac();
     const f1=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});/* v0.72.19 Claude 版放不下的新音檔，改從 Pages 拿 */
     return this.load[id]=f1(L.src).catch(()=>/^https?:/.test(L.src)?Promise.reject(0):f1('https://otherdaysgames.github.io/aevora/'+L.src)).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(B=>{this.buf[id]=B;this.load[id]=null;this.trim(id);return B}).catch(()=>{this.load[id]=null;return null})},
-  trim(keep){const big=Object.keys(this.buf).filter(k=>this.lib[k].cat!=='sfx'&&this.lib[k].cat!=='cat');if(big.length<=2)return;big.filter(k=>k!==keep&&!(this.cur&&this.cur.id===k)).slice(0,big.length-2).forEach(k=>delete this.buf[k])},
+  trim(keep){const big=Object.keys(this.buf).filter(k=>this.lib[k].cat!=='sfx'&&this.lib[k].cat!=='cat'&&!this.lib[k].keep);  /* keep：先下載好的劇情音樂（貓咪第 10 關長老），用完才放掉 */if(big.length<=2)return;big.filter(k=>k!==keep&&!(this.cur&&this.cur.id===k)).slice(0,big.length-2).forEach(k=>delete this.buf[k])},
   src(B,dest,gain){const a=this.ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=B;g.gain.value=gain==null?1:gain;s.connect(g);g.connect(dest);return {s,g}},
   /* 背景音樂：同一組歌單不重播；換組淡出淡入；播完留一段安靜再選下一首（片段只播一次，官方 loop 檔連播 2 遍） */
   bgm(pk){if(!this.init())return;if(pk&&this.cur&&this.cur.pk===pk)return;this.stopBgm(this.cur&&this.cur.pk==='title'?.7:.5);if(!pk)return;
@@ -8510,8 +8510,10 @@ function gkFlute(){C10A.bgm(.12,.6);C10A.one('MOTIF4_RIBBON',.4).then(n=>{const 
 /* v0.80.13 使用者：回到長老身邊＝《大地記得》的伴奏（沒有旋律），一路鋪到「……原來，你還在等她啊。」才帶入第一句；
    點對話不會重播；白貓甩尾巴時讓餘韻自己散掉。整段用同一個 lock，背景音樂不會插進來。 */
 const C10M={on:0,tok:0,n:null,m:null,iv:0,
+  /* v0.81.4 使用者（iPhone）：長老對話時音樂沒出來 → 進林地就先下載、解碼好，對話一開就立刻淡入（不再晚 4 秒、也更大聲一點） */
+  pre(){try{if(AUD.init()){AUD.get('EARTH_ACC');AUD.get('EARTH_MOTIF')}}catch(e){}},
   start(){if(this.on)return;try{if(!AUD.init())return}catch(e){return}this.on=1;const tok=this.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.5);MUSIC.stopSynth&&MUSIC.stopSynth();
-    AUD.get('EARTH_ACC').then(B=>{if(!this.on||this.tok!==tok||!B||this.m)return;const a=AUD.ac(),t=a.currentTime+1.4,n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_ACC.g,t+3);this.n=n});
+    AUD.get('EARTH_ACC').then(B=>{if(!this.on||this.tok!==tok||!B||this.m)return;const a=AUD.ac(),t=a.currentTime+.25,n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_ACC.g,t+1.4);this.n=n});
     clearInterval(this.iv);this.iv=setInterval(()=>{if(!S.run&&!(typeof CS!=='undefined'&&CS.live))this.stop(1)},1500)},
   fade(n,tc){if(!n)return;try{const a=AUD.ac(),t=a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.setTargetAtTime(0,t,tc);setTimeout(()=>AUD.kill(n),tc*6000)}catch(e){}},
   motif(){if(!this.on)this.start();if(this.m)return;const tok=this.tok;this.m=1;
@@ -8519,9 +8521,10 @@ const C10M={on:0,tok:0,n:null,m:null,iv:0,
       this.fade(this.n,.9);this.n=null})},
   /* hold：後面馬上接《大地記得》結尾劇情，先不把背景音樂放回來（最多等 10 秒） */
   stop(fade,hold){if(!this.on)return;this.on=0;clearInterval(this.iv);fade=fade==null?1:fade;this.fade(this.n,fade);if(this.m&&this.m!==1)this.fade(this.m,fade);this.n=this.m=null;const tok=this.tok;
-    if(AUD.lock===tok)setTimeout(()=>{if(AUD.lock===tok){AUD.lock=0;MUSIC.pick()}},hold?10000:fade*1000+600)}};
+    if(AUD.lock===tok)setTimeout(()=>{if(AUD.lock===tok){AUD.lock=0;MUSIC.pick()}},hold?10000:fade*1000+600);
+    setTimeout(()=>{if(!this.on){delete AUD.buf.EARTH_ACC;delete AUD.buf.EARTH_MOTIF}},fade*6000+500)}};
 function groveCatGame(d,firstCards){
-  const r=S.run,cn=catNm();r.c10=r.c10||[];RULESNOW='cat10';if(window.MUSIC&&MUSIC.c10mus){MUSIC.c10mus=null;setTimeout(()=>MUSIC.pick(),60)}
+  const r=S.run,cn=catNm();r.c10=r.c10||[];RULESNOW='cat10';C10M.pre();if(window.MUSIC&&MUSIC.c10mus){MUSIC.c10mus=null;setTimeout(()=>MUSIC.pick(),60)}
   const inner=GROVE_CAT.map((q,i)=>`<div class="gkspot ${q.hi?'hi':'lo'} ${d.got.includes(i)?'got':''}" id="gks${i}" data-i="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><i></i></div>`).join('')+GROVE_CAT_J.map((q,i)=>`<div class="gkjunk" data-j="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"></div>`).join('')+
     `<div class="gkdonut" id="gkd">${USE_ART?'<img src="assets/cat_sit.webp" alt="">':'🐈'}</div><div class="gkstory" id="gkst"></div>`;
   const K=catStage({title:'兩隻貓的林地',intro:`林地裡有 4 個發光的地方。高處交給你，低處就交給${cn}吧。`,cls:'cat10',bg:'assets/bg_grove.webp',inner,me:48,
