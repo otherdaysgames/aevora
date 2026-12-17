@@ -2670,7 +2670,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.28'};
+const BUILD={devAllowed:true,ver:'v0.74.29'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5139,6 +5139,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     AMB_WIND:{src:null,cat:'amb'},AMB_LAKE:{src:null,cat:'amb'},AMB_RAIN:{src:null,cat:'amb'},
     /* Donut（暫用外部錄音；之後換成真實 Donut 的錄音） */
     CAT_MEOW:{g:1,src:'audio/cat_purr_meow_pixabay.mp3',cat:'cat',t:'Cat Purring and Meow — Pixabay',cd:180000},
+  C5_RUSTLE1:{g:.3,src:'audio/sfx_cat5_rustle1_v1.mp3',cat:'sfx',t:'5F 沙沙聲 ×1（使用者合成，v0.74.29）',cd:100},C5_RUSTLE2:{g:.3,src:'audio/sfx_cat5_rustle2_v1.mp3',cat:'sfx',t:'5F 沙沙聲 ×2',cd:100},C5_RUSTLE3:{g:.3,src:'audio/sfx_cat5_rustle3_v1.mp3',cat:'sfx',t:'5F 沙沙聲 ×3',cd:100},
   CAT_MEOW_SOFT:{g:.45,src:'audio/sfx_cat_meow_soft_v1.mp3',cat:'cat',t:'輕輕的一聲貓叫（剪自 Cat Purring and Meow — Pixabay，v0.74.5）',cd:2000},
     CAT_PURR:{g:.55,src:'audio/donut_purr_real_v2.mp3',cat:'cat',t:'Donut 的呼嚕聲（真實錄音）— Other Days',cd:15000},CAT_HMM:{g:0.5,src:'audio/donut_hmm_real_v1.mp3',cat:'cat',t:'Donut 不太爽的「嗯」（真實錄音）— Other Days',cd:2000},CAT_EAT:{g:.35,src:'audio/donut_eat_wet_v1.mp3',cat:'cat',t:'Donut 吃濕食的聲音（真實錄音，v0.69.4）— Other Days',cd:3000},CAT_EAT_DRY:{g:.3,src:'audio/donut_eat_kibble_v2_1.mp3',cat:'cat',t:'Donut 咬乾糧 A（真實錄音）— Other Days',cd:1500},CAT_EAT_DRY2:{g:.3,src:'audio/donut_eat_kibble_v2_2.mp3',cat:'cat',t:'Donut 咬乾糧 B（真實錄音）— Other Days',cd:1500},CAT_EAT_DRY3:{g:.3,src:'audio/donut_eat_kibble_v2_3.mp3',cat:'cat',t:'Donut 咬乾糧 C（真實錄音）— Other Days',cd:1500},CAT_MEW:{src:null,cat:'cat'},CAT_BABY:{src:null,cat:'cat'},CAT_BREATH:{src:null,cat:'cat'},CAT_STEP:{src:null,cat:'cat'}
   },
@@ -7344,7 +7345,7 @@ function roomCat5(){
   K.pos(K.me,180,408);
   const mi=()=>K.me.querySelector('img');const pose=k=>{const m=mi();if(m&&USE_ART)m.src=k&&C5ART[k]?EBASE+C5ART[k]:'assets/form_cat.webp'};
   const near=i=>{const x=i%N,y=(i/N)|0;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&a<N&&b>=0&&b<N&&kids.has(b*N+a))n++}return n};
-  const rustle=(e,n)=>{if(!n){try{CS.sfx('breeze')}catch(_){}return}try{CS.sfx('rustle'+Math.min(3,n))}catch(_){}
+  const rustle=(e,n)=>{if(!n)return;  /* v0.74.29 使用者：0＝保持安靜；1–3＝使用者的沙沙聲音檔 */try{AUD.play('C5_RUSTLE'+Math.min(3,n))}catch(_){try{CS.sfx('rustle'+Math.min(3,n))}catch(__){}}
     e.style.setProperty('--rn',n);e.classList.remove('rust');void e.offsetWidth;e.classList.add('rust');setTimeout(()=>e.classList.remove('rust'),400*n+300)};
   document.querySelectorAll('.c5b').forEach(e=>e.onclick=()=>{if(g.done||g.busy)return;const i=+e.dataset.i;if(g.open.has(i))return;g.busy=1;g.open.add(i);g.tap++;hud();
     K.pos(K.me,X0+(i%N)*W+W/2,Y0+((i/N)|0)*W+W/2+44);K.me.className='skyme catme c5walk';pose('crouch');
@@ -7355,7 +7356,7 @@ function roomCat5(){
         K.tip(['「哇！被找到了！」第一個小孩笑著跳出來。','「你怎麼知道我在這裡？」第二個小孩縮了縮菇傘。','「……我躲得最好耶。」最後一個小孩不甘心地跳出來。'][g.found-1]);
         if(g.found>=KIDS){g.done=1;K.later(party,1200);return}}
       else{const n=near(i);e.classList.add('heard');e.querySelector('em').innerHTML=`<span class="c5n${n?'':' q'}"><b>${n}</b></span>`;rustle(e,n);
-        K.tip(n?['','輕輕一聲沙沙……周圍躲著 <b>1</b> 個小孩。','沙沙、沙沙。周圍躲著 <b>2</b> 個小孩。','沙沙沙沙！周圍躲著 <b>3</b> 個小孩！'][Math.min(3,n)]:'只有微風吹過。周圍<b>沒有</b>小孩。')}
+        K.tip(n?['','輕輕一聲沙沙……周圍躲著 <b>1</b> 個小孩。','沙沙、沙沙。周圍躲著 <b>2</b> 個小孩。','沙沙沙沙！周圍躲著 <b>3</b> 個小孩！'][Math.min(3,n)]:'靜悄悄的。周圍<b>沒有</b>小孩。')}
       K.later(()=>{K.me.className='skyme catme';pose(null);g.busy=0},700)},1150)});
   /* 三個小孩一起跳出來，圍著你轉圈圈 */
   const party=()=>{try{CS.sfx('glass')}catch(_){}K.me.className='skyme catme';pose(null);
@@ -9135,7 +9136,7 @@ const RULES_MORE={
   cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','牠的味道寫在下面：窗邊的陽光、曬過的毯子、小魚乾。','味道完全一樣，就點牠下面的「就是牠」。'],win:'兩輪都找到就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。認錯越少星星越多。',lose:'不會失敗。'},
   cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
-  cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲：沙沙幾下＝旁邊一圈 8 格裡躲著幾個小孩，也會出現數字。','只有微風聲（0）＝旁邊都沒有。','用聲音和數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
+  cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲：沙沙幾下＝旁邊一圈 8 格裡躲著幾個小孩，也會出現數字。','靜悄悄（0）＝旁邊都沒有。','用聲音和數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
   cat6:{t:'貓咪的招呼',goal:'照著角角菇獸的動作，跟牠打招呼。',how:['角角菇獸會做幾個動作：慢慢眨眼、搖搖尾巴、碰碰鼻子、翻個肚子。','看完以後，照同樣的順序點下面的按鈕。','3 輪：2 個、3 個、4 個動作。'],win:'3 輪都做對就過關，聽得懂牠說的話。做錯越少星星越多。',lose:'不會失敗。做錯牠會再示範一次。'},
   cat7:{t:'牆角的樹洞',goal:'溜過打瞌睡的菇菇守衛，鑽進樹洞。',how:['按住「悄悄前進」往前走。','守衛睜開眼睛時要放手、不要動。'],win:'走到樹洞就過關。沒被發現是三星。',lose:'被看到只會退回入口。'},
   cat8:{t:'地底的通道',goal:'轉動地底的樹根，把入口接到小蘑菇的家。',how:['點一格樹根，它會轉 90 度。','從左邊入口接上的樹根會發光。','發光的路接到右邊的家，小蘑菇就會走回家。'],win:'2 個小蘑菇都回家就過關。轉的次數越少星星越多。',lose:'不會失敗。'},
