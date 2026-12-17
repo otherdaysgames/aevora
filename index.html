@@ -1903,6 +1903,15 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c5b .c5rs.art{inset:auto;left:38%;top:-58%;width:100%;aspect-ratio:1;background-size:300% 100%;background-repeat:no-repeat;z-index:3;filter:drop-shadow(0 0 2px #fffbe8) drop-shadow(0 0 5px #fffbe8cc)}
 .c5b.rust .c5rs.art{background-color:transparent;animation:c5rsa .4s ease-in-out var(--rn,1)}
 @keyframes c5rsa{0%{opacity:0;transform:translateY(4px) scale(.9)}30%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.c5run{z-index:700;transform:translate(-50%,-100%);pointer-events:none}
+.c5run .c5kid,.c5run .mspr{width:46px;height:46px;animation:none}
+.c5run.hop .c5kid,.c5run.hop .mspr{animation:c5hop .5s ease 2}
+@keyframes c5hop{50%{transform:translateY(-16px)}}
+.skyst.c5party .c5nw{opacity:0;transition:opacity .5s}
+.c5nw{z-index:720;transform:translate(-50%,-50%);pointer-events:none;animation:c5pop .35s ease}
+.skyst.cat5 .skyme.c5ear img{animation:c5earw .45s ease}
+@keyframes c5earw{0%,100%{transform:rotate(-10deg)}35%{transform:rotate(-6deg) translateY(-1px)}70%{transform:rotate(-12deg)}}
+.skyst.cat5 .skyme.c5ear img{animation-fill-mode:forwards}
 .c5ring{width:0;height:0;z-index:700;animation:c5spin 2.4s linear infinite}
 .c5ring .mspr{position:absolute;width:40px;height:40px;left:-20px;top:-20px;transform:rotate(var(--a)) translateY(-52px) rotate(calc(-1 * var(--a)));animation:c5pop .5s ease both}
 @keyframes c5spin{to{transform:rotate(360deg)}}
@@ -2706,7 +2715,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.7'};
+const BUILD={devAllowed:true,ver:'v0.75.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6337,6 +6346,7 @@ const CS={live:false,
     if(k==='glass'){/* v0.67.38 使用者：拿到金幣的「叮」太大聲 → 音量減半（約 -33 LUFS，跟其他音效一樣） */[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.03))}
     if(k==='soft'){/* v0.67.39 屋頂：變彩虹、坐上雲朵的輕輕一聲（比 glass 小很多） */[1568,2093,2637].forEach((f,i)=>tone(f,i*.08,1.2,.012))}
     if(k==='page'){tone(380,0,.12,.03,'triangle')}
+    if(/^giggle[123]$/.test(k)){/* v0.75.8 菇菇小孩短短的笑聲「嘻嘻嘻」，三個小孩音高不同 */const f0=[0,880,1175,740][+k.slice(-1)];[0,1,2,3].forEach(i=>{const o=A.createOscillator(),g=A.createGain(),st=t+i*.085;o.type='triangle';o.frequency.setValueAtTime(f0*(1.12-i*.04),st);o.frequency.exponentialRampToValueAtTime(f0*(.92-i*.03),st+.07);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.045,st+.01);g.gain.exponentialRampToValueAtTime(.0005,st+.075);o.connect(g);g.connect(A.destination);o.start(st);o.stop(st+.09)})}
     if(k==='c4hit'){/* v0.75.5 使用者：貓咪第 4 關抓到魚＝清楚的「叮」 */[1319,1760,2637].forEach((f,i)=>tone(f,i*.07,1.1,.06))}
     if(k==='c4miss'){/* 沒抓到：兩聲低低的「咚、咚」，告訴你這一下結束了 */tone(523,0,.22,.06,'triangle');tone(392,.16,.3,.06,'triangle')}
     if(k==='c4go'){/* 小魚躲好、換你選：明亮的一聲 */tone(1175,0,.5,.05);tone(1760,.06,.6,.035)}
@@ -7410,20 +7420,32 @@ function roomCat5(){
   document.querySelectorAll('.c5b').forEach(e=>e.onclick=()=>{if(g.done||g.busy)return;const i=+e.dataset.i;if(g.open.has(i))return;g.busy=1;g.open.add(i);g.tap++;hud();
     K.pos(K.me,X0+(i%N)*W+W/2,Y0+((i/N)|0)*W+W/2+44);K.me.className='skyme catme c5walk';pose('crouch');
     K.later(()=>{K.me.className='skyme catme c5tilt';pose('listen')},450);  /* 耳朵動一下、歪頭聽 */
+    K.later(()=>{K.me.classList.add('c5ear')},950);  /* v0.75.8 使用者：先停半秒、耳朵轉一轉，再出現數字 */
     K.later(()=>{
-      if(kids.has(i)){g.found++;K.me.className='skyme catme c5pawm';pose('paw');e.classList.add('kid');e.querySelector('em').innerHTML=USE_ART?kidH(g.found-1,''):'🍄';
+      if(kids.has(i)){g.found++;hud();try{CS.sfx('giggle'+g.found)}catch(_){}K.me.className='skyme catme c5pawm';pose('paw');e.classList.add('kid');e.querySelector('em').innerHTML=USE_ART?kidH(g.found-1,''):'🍄';
         try{CS.sfx('plip')}catch(_){}K.later(()=>{try{CS.sfx('soft')}catch(_){}},180);
         K.tip(['「哇！被找到了！」第一個小孩笑著跳出來。','「你怎麼知道我在這裡？」第二個小孩縮了縮菇傘。','「……我躲得最好耶。」最後一個小孩不甘心地跳出來。'][g.found-1]);
         if(g.found>=KIDS){g.done=1;K.later(party,1200);return}}
-      else{const n=near(i);e.classList.add('heard');e.querySelector('em').innerHTML=`<span class="c5n${n?'':' q'}"><b>${n}</b></span>`;rustle(e,n);
+      else{const n=near(i);e.classList.add('heard');K.add('c5nw',`<span class="c5n${n?'':' q'}"><b>${n}</b></span>`,X0+(i%N)*W+W/2,Y0+((i/N)|0)*W+W/2-6);rustle(e,n);
         K.tip(n?['','輕輕一聲沙沙……周圍躲著 <b>1</b> 個小孩。','沙沙、沙沙。周圍躲著 <b>2</b> 個小孩。','沙沙沙沙！周圍躲著 <b>3</b> 個小孩！'][Math.min(3,n)]:'靜悄悄的。周圍<b>沒有</b>小孩。')}
-      K.later(()=>{K.me.className='skyme catme';pose(null);g.busy=0},700)},1150)});
+      K.later(()=>{K.me.className='skyme catme';pose(null);g.busy=0},700)},1600)});
   /* 三個小孩一起跳出來，圍著你轉圈圈 */
+  /* v0.75.8 使用者：三個小孩保持直立，沿著你身邊的橢圓跑（經過後面被你擋住、經過前面擋住你），最後一起跳一下。
+     用的是草叢裡原本那三個小孩（從草叢跑過來），不另外複製；慶祝移到草地中間，不會被邊緣切到。 */
   const party=()=>{try{CS.sfx('glass')}catch(_){}K.me.className='skyme catme';pose(null);
-    const cx=Math.max(70,Math.min(SKY_W-70,parseFloat(K.me.style.left)/100*SKY_W)),cy=Math.max(80,Math.min(SKY_H-80,parseFloat(K.me.style.top)/100*SKY_H-20));  /* 圈圈不要超出畫面 */
-    const ring=K.add('c5ring','',cx,cy);ring.innerHTML=[0,1,2].map(j=>kidH(j,`--a:${j*120}deg`)).join('');
-    K.tip('三個菇菇小孩一起跳出來，圍著你轉圈圈。<br>「你的耳朵怎麼這麼厲害！」');
-    K.later(()=>{K.stop=1;finish()},3200)};
+    const cx=180,cy=250;K.pos(K.me,cx,cy);K.st.classList.add('c5party');
+    const kb=[...document.querySelectorAll('.c5b.kid')].map((e,j)=>{const r=e.getBoundingClientRect(),sr=K.st.getBoundingClientRect();const sx=(r.left+r.width/2-sr.left)/sr.width*SKY_W,sy=(r.top+r.height*.3-sr.top)/sr.height*SKY_H;
+      const k=e.querySelector('em .c5kid,em .mspr');const h=k?k.outerHTML:'🍄';e.querySelector('em').innerHTML='';const o=K.add('c5run',h,sx,sy);return {o,sx,sy,a0:j*2.094}});
+    const RX=74,RY=30,T0=Date.now(),RUN=700,LAP=2600,LAPS=1.5;
+    const tick=()=>{if(!K.alive())return;const t=Date.now()-T0;let done=false;
+      kb.forEach((k,j)=>{let x,y,z=700,b=0;
+        if(t<RUN){const u=t/RUN,a=k.a0;x=k.sx+(cx+RX*Math.cos(a)-k.sx)*u;y=k.sy+(cy+8+RY*Math.sin(a)-k.sy)*u;b=Math.abs(Math.sin(u*Math.PI*3))*6}
+        else{const tt=Math.min(t-RUN,LAP*LAPS),a=k.a0+tt/LAP*Math.PI*2;x=cx+RX*Math.cos(a);y=cy+8+RY*Math.sin(a);z=Math.sin(a)>0?700:500;b=Math.abs(Math.sin(tt/130+j))*5;if(tt>=LAP*LAPS)done=true}
+        k.o.style.zIndex=z;K.pos(k.o,x,y-b)});
+      if(!done){requestAnimationFrame(tick);return}
+      kb.forEach(k=>k.o.classList.add('hop'));try{CS.sfx('soft')}catch(_){}K.later(()=>{K.stop=1;finish()},1300)};
+    requestAnimationFrame(tick);
+    K.tip('三個菇菇小孩一起跳出來，圍著你跑圈圈。<br>「你的耳朵怎麼這麼厲害！」')};
   const finish=()=>{const st=g.tap<=C5STAR[0]?3:g.tap<=C5STAR[1]?2:1;
     catDone(st,`<p>三個菇菇小孩一起跳出來，圍著你轉圈圈。</p><p>菇菇小孩：「你的耳朵怎麼這麼厲害！」</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……那當然。我們可是貓。」</p></div><p class="sub">聽了 ${g.tap} 次（${C5STAR[0]} 次以內是三星）。</p>`,{gold:20,inv:{kaku:2}})};
 }
