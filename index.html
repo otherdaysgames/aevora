@@ -3145,7 +3145,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.5'};
+const BUILD={devAllowed:true,ver:'v0.82.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11249,10 +11249,10 @@ const fullTxt=f=>f>=80?'吃得飽飽的':f>=50?'剛剛好':'肚子有點空';
 const statWord=v=>v>=40?'非常高':v>=20?'很不錯':v>=8?'慢慢長大中':'剛開始';
 /* 料理大圖彈出（v0.65.14）：做好、餵食、放進行囊時，讓水彩料理大大地出現一下 */
 function foodZoom(f){const o=$('fzoom');if(o)o.remove();const d=document.createElement('div');d.id='fzoom';d.innerHTML=`<img src="assets/food_${f}.webp" alt="">`;document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},800)}
-function foodPop(f,t,sub){const F=CATFOOD[f];if(!USE_ART||!F||!F.ie){toast(t);return}
+function foodPop(f,t,sub,ms){   /* v0.82.6 使用者：餵食時先跳出原本的放大食物卡（跟以前一樣），再進 Donut 跑過來吃 */const F=CATFOOD[f];if(!USE_ART||!F||!F.ie){toast(t);return}
   const o=document.getElementById('fpop');if(o)o.remove();
   const d=document.createElement('div');d.id='fpop';d.innerHTML=`<div class="fpc"><img src="assets/food_${f}.webp" alt=""><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>`;
-  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),350)},2000)}
+  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),350)},ms||2000)}
 /* v0.69.7 使用者：叫 Donut 會不會過來，看親密度。Lv1–2 只遠遠看你；Lv3–5 慢慢走過來；Lv6 以上一叫就小跑步衝過來（呼嚕）。不加親密度、不扣任何東西 */
 function callCat(){if(catState()!=='home'){toast(`${catNm()}去旅行了，叫了也聽不到。`);return}
   closeSheet();const lv=catLv(),night=S.phase>=2;
@@ -11674,7 +11674,7 @@ function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
   save();const line=[tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2'];
-  if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnOk()){foodZoom(f);setTimeout(()=>{if(!dnFeed(f,line))foodPop(f,line[0],line[1])},1150);return}}   /* v0.82.2 使用者：先把食物放大給你看一下，再進入 Donut 跑過來吃 */
+  if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnOk()){foodPop(f,line[0],line[1],1400);setTimeout(()=>{dnFeed(f,line)},1650);return}}   /* v0.82.2 使用者：先把食物放大給你看一下，再進入 Donut 跑過來吃 */
   const st=catLv()>=DNSTAND_LV;if(st)catFace('stand_beg',1600);if(DNFAV[f]){dnHmm();setTimeout(dnStandPurr,650)}else dnStandPurr();setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1600:1100);
   openCat();foodPop(f,line[0],line[1]);
 }
