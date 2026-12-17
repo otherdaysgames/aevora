@@ -2052,8 +2052,8 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c6beast.wait img{animation:c6wait 2.4s ease-in-out infinite}
 @keyframes c6hap{50%{transform:translateY(-8%)}}
 @keyframes c6wait{50%{transform:translateY(-1.5%)}}
-.c6beast.nose img{translate:-4% 0;transition:translate .6s}
-.skyme.nose img{translate:4% 0;transition:translate .6s}
+.c6beast.nose img{transition:translate .6s}
+.skyme.nose img{transition:translate .6s}  /* v0.75.13 結尾碰鼻子：距離用 C6NOSE 算好，不再往前推 */
 .c6cue{z-index:22;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fffaf0;border:1.5px solid #e2cf9a;box-shadow:0 2px 8px #0002;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;animation:c6cuein .5s ease both;transition:opacity .45s}
 .c6cue .c6ia{width:44px;height:44px}.c6cue .c6is{width:28px;height:28px}
 .c6cue.out{opacity:0}
@@ -2723,7 +2723,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.12'};
+const BUILD={devAllowed:true,ver:'v0.75.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7516,7 +7516,7 @@ function roomCat6(){
       else{g.done=1;friends()}},700)}});
   /* 最後：兩個一起走到中間，碰碰鼻子 */
   const friends=()=>{K.tip('角角菇獸慢慢走過來……');const cx=180;
-    K.later(()=>{K.pos(ke,cx+46,GY+8);K.pos($('c6gk'),cx+46,GY);K.pos(K.me,cx-66,GY+8);K.pos($('c6gt'),cx-66,GY);kb.classList.remove('on')},500);
+    K.later(()=>{const hx=(C6NOSE.t+4)/2;K.pos(ke,cx+hx,GY+8);K.pos($('c6gk'),cx+hx,GY);K.pos(K.me,cx-hx,GY+8);K.pos($('c6gt'),cx-hx,GY);kb.classList.remove('on')},500);
     K.later(()=>{K.me.className='skyme catme nose';ke.className='c6beast nose';tpose('nose');kpose('blink');K.pos($('c6h'),cx,GY-120);$('c6h').classList.add('on');try{CS.sfx('soft')}catch(_){}
       K.tip('你們輕輕碰了碰鼻子。<br>不用說話，也知道對方的意思了。')},1500);
     K.later(()=>{if(C6ART.friend&&USE_ART){const ov=K.add('c6fr','',180,216);ov.innerHTML=`<img src="${EBASE+C6ART.friend}" alt=""><span>點一下繼續</span>`;ov.onclick=()=>{K.stop=1;finish()}}else{K.stop=1;finish()}},4200)};
