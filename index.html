@@ -853,9 +853,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mchd{text-align:center;padding:6px 4px 10px;border-bottom:1px solid #e3d3b4;margin-bottom:4px}.mchd h2{margin:4px 0 6px;font-size:22px}.mchd p{margin:0;color:#7a6650;font-size:14px}.mchd small{display:block;margin-top:6px;color:#9a8466;font-size:12px}
 .mclist{display:flex;flex-direction:column}
 .mcrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid #eadcc0;text-align:left;color:inherit;font:inherit;cursor:pointer}
-.mcic{flex:0 0 64px;width:64px;height:64px;border-radius:14px;background:#fffaf0;box-shadow:0 1px 4px #0001;display:flex;align-items:center;justify-content:center;overflow:hidden}.mcic img{width:54px;height:54px;object-fit:contain}
+.mcic{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:14px;background:#fffaf0;box-shadow:0 1px 4px #0001;display:flex;align-items:center;justify-content:center;overflow:hidden}.mcic img{width:54px;height:54px;object-fit:contain}
 .mct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.mct b{font-size:16px}.mct small{color:#7a6650;font-size:13px;line-height:1.45}
 .mcbar{display:block;height:5px;border-radius:3px;background:#e6dcc8;margin-top:4px;overflow:hidden}.mcbar i{display:block;height:100%;background:#9cae86;border-radius:3px}
+.mcnew{position:absolute;right:3px;top:1px;font-style:normal;font-size:15px;color:#d9a830;text-shadow:0 0 4px #fff6d0,0 0 2px #fff}
 .mcgo{flex:0 0 auto;font-size:26px;color:#a89070;padding-right:4px}
 .mcclose{width:100%;margin-top:14px}
 .mcalb{display:flex;flex-direction:column;gap:14px;padding-top:6px}
@@ -3203,7 +3204,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.17'};
+const BUILD={devAllowed:true,ver:'v0.82.18'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5343,7 +5344,10 @@ const KEEPSAKE={ribbon:{n:'纏著白色貓毛的舊緞帶',img:()=>gkImg('ribbon
 function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE).length,dg=S.dgifts||{},cn=catNm();
   const gifts=Object.keys(DGIFT).filter(k=>dg[k]),ks=Object.keys(KEEPSAKE).filter(k=>KEEPSAKE[k].has()),bk=Object.keys(BOOKKEEP),bn=bk.filter(x=>(S.bookKeep||{})[x]).length;
   const next=lv===1?`再收集 ${Math.max(1,15-n)} 件旅行寶物，寶箱會換上花紋。`:lv===2?'在這裡生活滿 30 天，寶箱會掛上月亮鎖。':'';
-  const row=(id,img,t,sub,extra)=>`<button class="mcrow" id="${id}"><span class="mcic"><img src="${img}" alt=""></span><span class="mct"><b>${t}</b><small>${sub}</small>${extra||''}</span><span class="mcgo">›</span></button>`;
+  /* 有還沒看過的新東西 → 分類插畫右上角一顆小金星（不用紅點） */
+  const cnt={mc1:n,mc2:Object.values(dg).reduce((a,b)=>a+b,0),mc3:ks.length,mc4:bn};S.mcSeen=S.mcSeen||{};if(!S.mcSeen.init){S.mcSeen=Object.assign({init:1},cnt);save()}
+  const seen=id=>{if(S.mcSeen[id]!==cnt[id]){S.mcSeen[id]=cnt[id];save()}};
+  const row=(id,img,t,sub,extra)=>`<button class="mcrow" id="${id}"><span class="mcic">${cnt[id]>(S.mcSeen[id]||0)?'<i class="mcnew">✦</i>':''}<img src="${img}" alt=""></span><span class="mct"><b>${t}</b><small>${sub}</small>${extra||''}</span><span class="mcgo">›</span></button>`;
   openSheet(`<div class="mchd"><h2>${cn} 的回憶寶箱</h2><p>一起走過的日子，會慢慢把它裝滿。</p>${next?`<small>${CHN[lv]}・${next}</small>`:''}</div>
   <div class="mclist">
   ${row('mc1','assets/ui_treasure.webp','旅途中的收藏',`旅行寶物・${n} / ${N}`,`<i class="mcbar"><i style="width:${Math.round(n/N*100)}%"></i></i>`)}
@@ -5352,10 +5356,10 @@ function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE)
   ${row('mc4','assets/keep_letter.webp','藏在書頁裡的秘密',`書中紀念・${bn} / ${bk.length}`)}
   </div><button class="btn ghost mcclose" id="mcx">${back?'返回':'闔上寶箱'}</button>`);
   const me=()=>openMemChest(back);
-  $('mc1').onclick=()=>openTreasure(me);
-  $('mc2').onclick=()=>memAlbum(`${cn} 的小心意`,'牠特地帶回來送給你的東西。',gifts.map(k=>({img:DGIFT[k].img,n:DGIFT[k].n,cat:`${cn} 的小心意`,t:DGLINE[k]||'',day:(S.dgDay||{})[k],c:dg[k]})),`${cn}還沒有送你東西。也許哪天早上，桌邊會多出一個小驚喜。`,me);
-  $('mc3').onclick=()=>memAlbum('冒險留下的痕跡','那些曾經去過的地方與相遇。',ks.map(k=>{const K=KEEPSAKE[k];return {img:K.img(),n:K.n,cat:K.at,t:K.t,day:K.day&&K.day()}}),'還是空的。一起出去走走吧。',me);
-  $('mc4').onclick=()=>memBooks(me);
+  $('mc1').onclick=()=>{seen('mc1');openTreasure(me)};
+  $('mc2').onclick=()=>seen('mc2')||memAlbum(`${cn} 的小心意`,'牠特地帶回來送給你的東西。',gifts.map(k=>({img:DGIFT[k].img,n:DGIFT[k].n,cat:`${cn} 的小心意`,t:DGLINE[k]||'',day:(S.dgDay||{})[k],c:dg[k]})),`${cn}還沒有送你東西。也許哪天早上，桌邊會多出一個小驚喜。`,me);
+  $('mc3').onclick=()=>seen('mc3')||memAlbum('冒險留下的痕跡','那些曾經去過的地方與相遇。',ks.map(k=>{const K=KEEPSAKE[k];return {img:K.img(),n:K.n,cat:K.at,t:K.t,day:K.day&&K.day()}}),'還是空的。一起出去走走吧。',me);
+  $('mc4').onclick=()=>{seen('mc4');memBooks(me)};
   $('mcx').onclick=()=>back?back():closeSheet()}
 function memBooks(back){openSheet(`<div class="mchd"><h2>藏在書頁裡的秘密</h2><p>讀過的書裡，夾著一些小東西。</p></div>${keepListHTML(1)}<button class="btn ghost mcclose" id="mbx">返回寶箱</button>`);keepBind(()=>memBooks(back));$('mbx').onclick=back}
 /* 私人紀念冊：一件一張故事卡 */
