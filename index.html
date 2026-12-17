@@ -771,6 +771,7 @@ g.cshk image{transform-box:fill-box;transform-origin:50% 0;animation:cshk .7s ea
 #dnbub .catmenu button{min-height:30px;padding:2px 8px;font-size:12.5px;white-space:nowrap}#dnbub small{display:block;color:var(--soft);font-size:11.5px}
 @keyframes dnbubin{from{opacity:0;transform:translateY(5px) scale(.95)}to{opacity:1;transform:none}}
 .story.amb{min-height:0;padding:7px 14px;font-size:13.5px;line-height:1.5;color:#8a7560;background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-align:center}
+#fzoom{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#fff8e8cc 0,#fff8e855 35%,#0000 62%)}#fzoom img{width:min(46vw,190px);filter:drop-shadow(0 6px 12px #7a5a3a44);animation:fzin .45s cubic-bezier(.2,1.4,.4,1) both}#fzoom.out{transition:opacity .4s;opacity:0}@keyframes fzin{from{opacity:0;transform:scale(.4)}}
 .story.amb .ambsub{display:inline-block;margin-left:6px;font-size:12px;color:#b07a4a;background:#fbeedd;border-radius:9px;padding:0 7px}
 #dnx.tail .dnb{animation:dntail .8s ease-in-out 2}@keyframes dntail{0%,100%{transform:none}30%{transform:skewX(-2.5deg)}65%{transform:skewX(2deg)}}
 #dnx.ear .dnb{animation:dnear .25s ease-in-out 2}@keyframes dnear{0%,100%{transform:none}50%{transform:rotate(1.2deg) translateY(-.6%)}}
@@ -11247,6 +11248,7 @@ function openAlbum(){setTimeout(()=>{try{dnAlbum()}catch(e){}},0);
 const fullTxt=f=>f>=80?'吃得飽飽的':f>=50?'剛剛好':'肚子有點空';
 const statWord=v=>v>=40?'非常高':v>=20?'很不錯':v>=8?'慢慢長大中':'剛開始';
 /* 料理大圖彈出（v0.65.14）：做好、餵食、放進行囊時，讓水彩料理大大地出現一下 */
+function foodZoom(f){const o=$('fzoom');if(o)o.remove();const d=document.createElement('div');d.id='fzoom';d.innerHTML=`<img src="assets/food_${f}.webp" alt="">`;document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},800)}
 function foodPop(f,t,sub){const F=CATFOOD[f];if(!USE_ART||!F||!F.ie){toast(t);return}
   const o=document.getElementById('fpop');if(o)o.remove();
   const d=document.createElement('div');d.id='fpop';d.innerHTML=`<div class="fpc"><img src="assets/food_${f}.webp" alt=""><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>`;
@@ -11670,7 +11672,7 @@ function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
   save();const line=[tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2'];
-  if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnFeed(f,line))return}
+  if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnOk()){foodZoom(f);setTimeout(()=>{if(!dnFeed(f,line))foodPop(f,line[0],line[1])},1150);return}}   /* v0.82.2 使用者：先把食物放大給你看一下，再進入 Donut 跑過來吃 */
   const st=catLv()>=DNSTAND_LV;if(st)catFace('stand_beg',1600);dnHmm();setTimeout(dnStandPurr,650);setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1600:1100);
   openCat();foodPop(f,line[0],line[1]);
 }
