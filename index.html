@@ -840,6 +840,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hrow{display:flex;gap:6px;justify-content:center;align-items:center;margin:0 12px 6px;min-width:0}#hrow>*{margin:0!important;min-width:0}#hrow #ptrib{flex:none;font-size:12px;padding:4px 10px}
 .gopen{animation:gfade 1.4s ease-in forwards}
 /* v0.82.0 回憶寶箱：有禮物＝縫隙柔和金光＋慢慢閃的小星星；開箱＝暖光、禮物浮出 */
+.pkprism{animation:pkpr 9s ease-in-out infinite;opacity:0}@keyframes pkpr{0%,62%,100%{opacity:0}72%,84%{opacity:.75}}
+.pkglint{animation:pkgl 9s ease-in-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}@keyframes pkgl{0%,66%,90%,100%{opacity:0;transform:scale(.4)}76%{opacity:.95;transform:scale(1)}}
+.pkmoon{animation:pkmn 6s ease-in-out infinite}@keyframes pkmn{0%,100%{opacity:.12}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.pkprism,.pkglint,.pkmoon{animation:none}}
 .chglow{animation:chpulse 3.2s ease-in-out infinite}@keyframes chpulse{0%,100%{opacity:.35}50%{opacity:.9}}
 .chstar{animation:chtw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes chtw{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}
 .chup{animation:chup 1.2s cubic-bezier(.2,.9,.3,1.1) both}@keyframes chup{0%{transform:translateY(24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
@@ -3177,7 +3181,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.13'};
+const BUILD={devAllowed:true,ver:'v0.82.14'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3650,6 +3654,7 @@ function sceneSVG(){
   ${furnBackSVG()}
   ${S.rain&&!night?winRain():''}
   <g class="hot" data-h="shelf">${books}<rect class="hl" x="${SHB.cx-SHB.w/2}" y="${shelfTop()}" width="${SHB.w}" height="${SHB.b-shelfTop()}" rx="6" fill="#fff"/></g>
+  ${keepShelfSVG()}
   ${earthN()?`<g class="hot" data-h="earthbox" transform="translate(${SHB.cx+22} ${shelfRow(0)})"><ellipse cx="0" cy="0" rx="12" ry="1.6" fill="#0003"/><image href="${EBASE}earthbox_shelf_v1.webp" x="-14" y="-20.5" width="28" height="21.4"/><rect class="hl" x="-15" y="-19" width="30" height="21" rx="4" fill="#fff"/></g>`:''}  <!-- v0.74.0 Truffle的祕密寶盒 -->
   ${(S.collect||{}).elderCards?`<g class="hot" data-h="ecards" transform="translate(${SHB.cx+22-319} ${shelfRow(2)-165})"><circle cx="319" cy="158" r="10" fill="#ffe9a8" opacity=".12"/><rect x="312" y="152" width="9" height="13" rx="1.2" fill="#f7f1e8" stroke="#a07a55" stroke-width=".6" transform="rotate(-12 316 158)"/><rect x="315" y="151" width="9" height="13" rx="1.2" fill="#5d4a7e" stroke="#D9B778" stroke-width=".7" transform="rotate(9 319 158)"/><text x="317" y="160.5" font-size="5" fill="#D9B778" transform="rotate(9 319 158)">✦</text><rect class="hl" x="308" y="146" width="21" height="21" rx="3" fill="#fff"/></g>`:''}
   <g class="hot" data-h="bottle" transform="translate(${bottleAt()[0]-288} ${bottleAt()[1]-135})">${''}<g transform="translate(288 135) scale(.8) translate(-288 -135)"><ellipse cx="288" cy="135" rx="11" ry="1.6" fill="#0002"/>${f[3]?`<circle cx="288" cy="123" r="13" fill="#ffe9a8" opacity=".12"/><image href="${ART.obj.bottle[1]}" x="275.5" y="108.5" width="25" height="27.4"/>`:`<image href="${ART.obj.bottle[0]}" x="276" y="111" width="24" height="24.4"/>`}${spark(302,112,canFix[3])}<rect class="hl" x="272" y="107" width="32" height="30" rx="5" fill="#fff"/></g></g>
@@ -3847,6 +3852,7 @@ function fix(i){
   gainExp(15);save();
 }
 function hot(h){
+  if(h&&h.startsWith('keep_')){keepShow(h.slice(5),closeSheet);return}
   const f=S.fixed;
   if(h==='book'){
     if(!f[0]){fix(0)}
@@ -5320,7 +5326,9 @@ function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE)
   <h3 class="albh">一起的回憶</h3>
   <p class="sub" style="margin:6px 0 4px"><b>${catNm()}送你的小東西</b></p>${gifts.length?`<div class="trg">${gifts.map(k=>cell(DGIFT[k].img,DGIFT[k].n,dg[k]>1?`×${dg[k]}`:'',`data-dg="${k}"`)).join('')}</div>`:empty}
   <p class="sub" style="margin:10px 0 4px"><b>冒險的紀念</b></p>${ks.length?`<div class="trg">${ks.map(k=>cell(KEEPSAKE[k].img(),KEEPSAKE[k].n,KEEPSAKE[k].sh,`data-ks="${k}"`)).join('')}</div>`:empty}
+  ${keepListHTML(1)}
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="mcx">${back?'返回':'闔上寶箱'}</button></div>`);
+  keepBind(()=>openMemChest(back));
   $('mctr').onclick=()=>openTreasure(()=>openMemChest(back));
   $('mcx').onclick=()=>back?back():closeSheet();
   const big=(img,nm,sub,line)=>`<div class="bigcard"><div class="bcimg"><img src="${img}" alt=""></div><b>${nm}</b>${sub?`<small>${sub}</small>`:''}</div><p class="sub" style="text-align:center">${line}</p>`;
@@ -5349,10 +5357,25 @@ function readBook(k,back,pg){if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>M
   $('bkback').onclick=back||closeSheet;
   $('bkp').onclick=()=>readBook(k,back,pg-1);
   $('bkn').onclick=()=>{if(!last)return readBook(k,back,pg+1);(back||closeSheet)();if(k==='b3'&&catState()==='home')setTimeout(()=>say('白貓',pick(['「你看完了？……第四頁的事，不准跟別人說。」','「……我肚子餓了。不是因為別的。」','「那本書，放回最高那一格。我是說，放好一點。」'])),300)};
-  {const kk=$('bkk');if(kk)kk.onclick=()=>{if(bookKeep(P.keep)){CS.sfx&&CS.sfx('page');toast(`收下了「${kp.n}」`)}readBook(k,back,pg)}}}
-function keepListHTML(){const own=S.bookKeep||{},ks=Object.keys(BOOKKEEP);return `<h3 style="margin:14px 0 4px">📎 夾在書裡的東西（${ks.filter(x=>own[x]).length}/${ks.length}）</h3><div class="kgrid">${ks.map(x=>own[x]?`<button class="kit" data-kp="${x}">${keepArt(x,44)}<small>${BOOKKEEP[x].n}</small></button>`:`<div class="kit off"><span class="kart">？</span><small>還沒發現</small></div>`).join('')}</div>`}
-function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const x=b.dataset.kp,K=BOOKKEEP[x],L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'';
-  openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>`);$('kx').onclick=re})}
+  {const kk=$('bkk');if(kk)kk.onclick=()=>{if(bookKeep(P.keep)){CS.sfx&&CS.sfx('page');S.bookKeep[P.keep].show=1;save();render();sys(`收下了「${kp.n}」`,`<div class="kshow">${keepArt(P.keep,96)}</div><p>它已經擺在小屋的<b>${keepWhere(P.keep)}上</b>了，也收進了「${catNm()}的回憶寶箱」裡的<b>一起的回憶・書中紀念</b>。</p><p class="sub">點${keepWhere(P.keep)}上的它，可以再看一次它的故事，也可以把它收起來。</p>`)}readBook(k,back,pg)}}}
+function keepListHTML(inChest){const own=S.bookKeep||{},ks=Object.keys(BOOKKEEP),hd=`書中紀念（${ks.filter(x=>own[x]).length}/${ks.length}）`;return `${inChest?`<p class="sub" style="margin:10px 0 4px"><b>${hd}</b></p>`:`<h3 style="margin:14px 0 4px">📖 ${hd}</h3>`}<div class="kgrid">${ks.map(x=>own[x]?`<button class="kit" data-kp="${x}">${keepArt(x,44)}<small>${BOOKKEEP[x].n}</small></button>`:`<div class="kit off"><span class="kart">？</span><small>還沒發現</small></div>`).join('')}</div>`}
+function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>keepShow(b.dataset.kp,re))}
+/* v0.82.14 書中紀念（使用者 2026-12-17）：同一份資料 S.bookKeep，三個地方看得到——小屋擺設的書架清單、回憶寶箱、小屋書架上的實體小擺飾。
+   S.bookKeep[x].show：0＝收起，其他＝擺在書架上（舊存檔預設擺上）。只擺在原本的舊書架上（換別的書架時先不顯示）。 */
+const keepOn=x=>{const k=(S.bookKeep||{})[x];return !!k&&k.show!==0};
+const KEEPPOS={letter:[1,35,12],leaf:[1,-7,9],stamp:[2,38,9]};   /* [第幾層, 離書架中心的位移, 寬]；玻璃小貓不在這裡，牠在窗台（使用者推薦） */
+const keepWhere=x=>x==='pcat'?'窗台':'書架';
+function keepSillSVG(){if(!USE_ART||S.intro||!keepOn('pcat'))return '';const night=S.phase>=2,cx=48,by=157,w=15;   /* 白天：偶爾一閃淡淡的彩虹折射；晚上：映著月光 */
+  const fx=night?`<circle cx="${cx}" cy="${by-w*.55}" r="10" fill="#cfe4ff" opacity=".22" class="pkmoon"/>`
+    :`<ellipse class="pkprism" cx="${cx+11}" cy="${by-.6}" rx="7" ry="1.3" fill="url(#pkrb)"/><path class="pkglint" d="M${cx+3} ${by-w+2} l1 2.4 l2.4 1 l-2.4 1 l-1 2.4 l-1 -2.4 l-2.4 -1 l2.4 -1z" fill="#fff"/>`;
+  return `<g class="hot" data-h="keep_pcat"><linearGradient id="pkrb"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".65" stop-color="#b6f0d2"/><stop offset="1" stop-color="#b9c8ff"/></linearGradient>${fx}<ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1" fill="#0002"/><image href="assets/keep_pcat2.webp" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" opacity="${night?.9:1}" style="${night?'filter:brightness(.85) saturate(.8) hue-rotate(10deg)':''}"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}
+function keepShelfSVG(){if(!USE_ART||S.intro)return '';if(slotItem('shelf'))return keepSillSVG();return keepSillSVG()+
+  Object.keys(KEEPPOS).filter(keepOn).map(x=>{const [r,dx,w]=KEEPPOS[x],cx=SHB.cx+dx,by=shelfRow(r),src=`assets/keep_${x==='pcat'?'pcat2':x}.webp`;
+    return `<g class="hot" data-h="keep_${x}"><ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1.2" fill="#0003"/><image href="${src}" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}).join('')}
+function keepShow(x,re){const K=BOOKKEEP[x];if(!K||!(S.bookKeep||{})[x])return;const L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'',on=keepOn(x),other=x!=='pcat'&&!!slotItem('shelf'),W=keepWhere(x);
+  openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>
+  <p class="sub">${on?(other?'會擺在原本的舊書架上（現在換了別的書架，所以先收著）。':`正擺在小屋的${W}上。`):`現在收在${catNm()}的回憶寶箱裡。`}</p><div class="row"><button class="btn" id="kshelf">${on?`從${W}收起來`:`擺到${W}上`}</button></div>`);
+  $('kx').onclick=re;$('kshelf').onclick=()=>{S.bookKeep[x].show=on?0:1;save();render();keepShow(x,re)}}
 
 /* ---------- 夜晚：夢境 ---------- */
 const DREAMS=[
@@ -6359,7 +6382,7 @@ const BOOKS={
     {h:'路上遇見的人',t:'旅途上遇見最多的，是正在等待的人。等船的、等信的、等一個說好要回來的人。<br><br>我問一位等了很久的老婦人，不會累嗎？<br>她說：「等待也是一種生活。只要記得，替自己泡一杯茶。」'},
     {h:'沒有寫完的一頁',t:'明天就要離開小鎮了。<br><br>還有一件事情想告訴她，希望我有足夠的勇氣……'},
     {blank:1,t:''},
-    {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻陶瓷貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的白瓷貓，尾巴缺了一角。',keep:'pcat'}]},
+    {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻玻璃貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的玻璃貓，透著淡淡的彩虹光。',keep:'pcat'}]},
   b5:{n:'古老魔藥師的筆記',img:'book5',cov:'assets/bookcov_b5.webp',g:1200,tag:'魔藥學・隱藏配方',pg:[
     {t:'一位魔藥師的研究筆記。字很潦草，有好幾頁沾著來路不明的紫色污漬。'},
     {h:'研究心得',t:'好的魔藥沒有唯一的答案。同樣是療癒，可以溫柔，也可以明亮。<br><br>主屬性決定它是什麼，副屬性決定它像誰。<br><br>另外，把月蘿蔔泡在牛奶裡一晚，第二天會變成藍色。',mn:'這段根本不是真的。我試過了。—— 某位不願具名的魔藥師'},
@@ -6388,7 +6411,7 @@ const BOOKS={
 const BOOKKEEP={
   leaf:{n:'森林拾葉書籤',b:'b1',d:'夾在《低語森林植物誌》的最後一頁。葉子壓得很平，葉脈像一張小小的地圖。背面用很小的字寫著日期，數字已經看不清楚了。'},
   stamp:{n:'昔日月夜祭郵票',b:'b2',d:'印著河上漂滿燈籠的滿月，面額寫著「滿月祭紀念」。這種郵票已經沒有人在印了。不知道最後一封貼著它的信，寄到了哪裡。'},
-  pcat:{n:'遠方的白瓷小貓',b:'b4',d:'從《異世界旅行手札》的舊紙袋裡掉出來。尾巴缺了一角，表情卻很得意，放在手心剛剛好。不知道為什麼，牠讓你想起某隻貓。'},
+  pcat:{n:'玻璃小貓',b:'b4',d:'從《異世界旅行手札》的舊紙袋裡掉出來。透明的身體裡藏著淡淡的彩虹光，表情很得意，放在手心剛剛好。不知道為什麼，牠讓你想起某隻貓。'},
   letter:{n:'未曾寄出的信',b:'b6',d:'夾在《寫給異世界的詩》最後一頁。沒有署名，沒有郵票，也沒有地址。'}};
 const bookN=()=>Object.keys(S.books||{}).length;
 const bookShelfLv=()=>{const n=bookN();return n<=1?0:n<=4?1:2};
