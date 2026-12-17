@@ -1800,6 +1800,20 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes snrip{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(2);opacity:0}}
 .snmint{position:absolute;left:50%;top:0;width:86px;max-width:100%;translate:-50% 0;pointer-events:none;filter:drop-shadow(0 0 10px #bfeef0);animation:snup 1.4s ease-out forwards;z-index:3}
 @keyframes snup{0%{transform:translateY(12px) scale(.85);opacity:0}40%{opacity:1}100%{transform:translateY(-6px) scale(1.08);opacity:1}}
+
+/* v0.74.16 貓咪第 3 關：使用者的背景、門縫、腳印、Truffle 走路／鑽縫、結尾插圖 */
+.skyst.cat3[style*=cat3_bg]{background-size:cover;background-position:50% 0}
+.skyst.cat3[style*=cat3_bg] .c3wall{background:none;border:0;height:16.7%}
+.skyst.cat3[style*=cat3_bg] .c3wall i{bottom:0;width:27%;height:auto;aspect-ratio:300/101;background-position:center;background-size:contain;background-repeat:no-repeat;background-color:transparent;border-radius:0;filter:drop-shadow(0 0 8px #ffe7a0aa)}
+.skyst.cat3[style*=cat3_bg] .c3t:nth-child(odd){background:none}
+.c3p{display:block;width:100%;aspect-ratio:1;background-size:400% 100%;background-repeat:no-repeat}
+.c3t span:has(.c3p){width:74%}
+.c3t.trail .c3p{filter:drop-shadow(0 0 4px #ffd98a) drop-shadow(0 0 2px #ffe9b0)}
+.c3t.fp span:has(.c3p){opacity:.85;animation:c3fade2 2.4s ease-in-out infinite}
+@keyframes c3fade2{50%{opacity:.6}}
+.c3t.fp .c3p{filter:drop-shadow(0 0 3px #fff8e0)}
+.skyst.cat3.glow .c3t.trail .c3p{filter:drop-shadow(0 0 7px #ffd070) brightness(1.1)}
+.c3endpic{display:block;width:min(100%,300px);margin:0 auto 8px;border-radius:14px;box-shadow:0 3px 10px #0002}
 /* v0.74.15 找到後：草叢淡出只留薄荷，標籤淡出不擋Truffle */
 .sniff.fnd .bush.got .bushart{opacity:0!important;transition:opacity .5s}
 .sniff.fnd .bush em,.sniff.fnd .bscent{opacity:0;transition:opacity .4s}
@@ -2579,7 +2593,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.15'};
+const BUILD={devAllowed:true,ver:'v0.74.16'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7135,33 +7149,34 @@ const FP3SAY={bird:'是小鳥的腳印。跳了兩下，就飛走了。',mouse:'
 function roomCat3(){
   const C=5,R=6,W=72,H=72;
   const gen=()=>{for(let t=0;t<300;t++){const st=R*C-1-2,p=[st],seen=new Set(p);let ok=true;
-    while(((p[p.length-1]/C)|0)>0){const c=p[p.length-1],x=c%C,y=(c/C)|0,nb=[];if(y>0)nb.push(c-C,c-C);if(x>0&&!seen.has(c-1))nb.push(c-1);if(x<C-1&&!seen.has(c+1))nb.push(c+1);
+    while(((p[p.length-1]/C)|0)>1){const c=p[p.length-1],x=c%C,y=(c/C)|0,nb=[];if(y>0)nb.push(c-C,c-C);if(x>0&&!seen.has(c-1))nb.push(c-1);if(x<C-1&&!seen.has(c+1))nb.push(c+1);
       const opts=nb.filter(q=>!seen.has(q));if(!opts.length){ok=false;break}const q=pick(opts);p.push(q);seen.add(q);if(p.length>13){ok=false;break}}
-    if(ok&&p.length>=7)return p}return [27,22,17,12,7,2]};
+    if(ok&&p.length>=6)return p}return [27,22,17,12,7]};
   const path=gen(),gapX=path[path.length-1]%C;
   const cells=Array.from({length:C*R},(_,i)=>`<div class="c3t" id="c3t${i}" data-i="${i}" style="left:${(i%C)*W/SKY_W*100}%;top:${((i/C)|0)*H/SKY_H*100}%;width:${W/SKY_W*100}%;height:${H/SKY_H*100}%"></div>`).join('');
-  const inner=`<div class="c3wall"><i style="left:${(gapX*W+W/2)/SKY_W*100}%"></i></div>`+cells;
-  const K=catStage({title:'封印下的腳印',intro:'石門打不開。可是地上的灰塵裡，有一串很小、很小的腳印，一直走到石門那邊。',cls:'cat3',inner,me:46,
+  const inner=`<div class="c3wall"><i style="left:${(gapX*W+W/2)/SKY_W*100}%${USE_ART?`;background-image:url(${EBASE}cat3_gate_gap_v1.webp)`:''}"></i></div>`+cells;  /* v0.74.16 使用者的背景：最上面一排就是石門，缺口每次開在不同欄 */
+  const K=catStage({bg:EBASE+'cat3_bg_v1.webp',title:'封印下的腳印',intro:'石門打不開。可是地上的灰塵裡，有一串很小、很小的腳印，一直走到石門那邊。',cls:'cat3',inner,me:46,
     tip:'你身邊會浮出淡淡的腳印。<b>點小貓的腳印</b>，跟著它走。'});
   const g={k:0,miss:0,done:0,wrong:new Set()};
   const xy=i=>({x:(i%C)*W+W/2,y:((i/C)|0)*H+H/2});
-  const adj=i=>{const x=i%C,y=(i/C)|0,a=[];if(y>0)a.push(i-C);if(y<R-1)a.push(i+C);if(x>0)a.push(i-1);if(x<C-1)a.push(i+1);return a};
+  const adj=i=>{const x=i%C,y=(i/C)|0,a=[];if(y>1)a.push(i-C);if(y<R-1)a.push(i+C);if(x>0)a.push(i-1);if(x<C-1)a.push(i+1);return a};
   const hud=()=>{K.hud.innerHTML=`🐾 <b>${g.k}</b> / ${path.length-1}`};
   const show=()=>{document.querySelectorAll('.c3t').forEach(e=>{if(!e.classList.contains('trail')){e.innerHTML='';e.className='c3t'}});
     const cur=path[g.k],nxt=path[g.k+1],vis=path.slice(0,g.k+1);
     const others=shuf(adj(cur).filter(i=>i!==nxt&&!vis.includes(i)&&!g.wrong.has(i))).slice(0,g.k<2?1:2);
     const kinds=shuf(['bird','mouse','frog']);
-    [[nxt,'cat'],...others.map((i,j)=>[i,kinds[j]])].forEach(([i,k])=>{const e=$('c3t'+i);e.dataset.k=k;e.classList.add('fp','k-'+k);const a=Math.atan2(xy(i).y-xy(cur).y,xy(i).x-xy(cur).x)*180/Math.PI+90;e.innerHTML=`<span style="transform:rotate(${a.toFixed(0)}deg)">${FP3[k]}</span>`})};
-  const step=()=>{const p=xy(path[g.k]);K.pos(K.me,p.x,p.y-6);hud()};
+    [[nxt,'cat'],...others.map((i,j)=>[i,kinds[j]])].forEach(([i,k])=>{const e=$('c3t'+i);e.dataset.k=k;e.classList.add('fp','k-'+k);const a=Math.atan2(xy(i).y-xy(cur).y,xy(i).x-xy(cur).x)*180/Math.PI+90;e.innerHTML=`<span style="transform:rotate(${a.toFixed(0)}deg)">${USE_ART?`<b class="c3p" style="background-image:url(${EBASE}cat3_prints_v1.webp);background-position:${['cat','bird','mouse','frog'].indexOf(k)*100/3}% 0"></b>`:FP3[k]}</span>`})};
+  const step=()=>{const p=xy(path[g.k]),q=g.k?xy(path[g.k-1]):p;K.pos(K.me,p.x,p.y-6);hud();  /* v0.74.16 走路時換成使用者畫的走路圖 */
+    if(USE_ART&&g.k){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.wT);mi.src=EBASE+'cat3_truffle_walk_v1.webp';mi.classList.toggle('fl',p.x<q.x);g.wT=setTimeout(()=>{if(!g.done){mi.src='assets/form_cat.webp';mi.classList.remove('fl')}},700)}}};
   step();show();
   document.querySelectorAll('.c3t').forEach(e=>e.onclick=()=>{if(g.done)return;const i=+e.dataset.i,k=e.dataset.k;if(!k)return;
     if(k==='cat'){g.k++;e.classList.remove('fp');e.classList.add('trail');try{CS.sfx('soft')}catch(_){}
       if(g.k>=path.length-1){g.done=1;step();K.st.classList.add('glow');K.tip('腳印停在石門底下。石頭和地面之間，有一道剛好夠一隻小貓鑽過去的縫。');
-        K.later(()=>K.me.classList.add('slip'),900);K.later(()=>{K.stop=1;finish()},3000);return}
+        K.later(()=>{const mi=K.me.querySelector('img');if(USE_ART&&mi){clearTimeout(g.wT);mi.classList.remove('fl');mi.src=EBASE+'cat3_truffle_squeeze_v1.webp';K.pos(K.me,gapX*W+W/2,58)}K.me.classList.add('slip')},900);K.later(()=>{K.stop=1;finish()},3000);return}
       step();show();K.tip(pick(['小小的、圓圓的腳印。四顆腳趾，一個肉墊。','腳印很淺，好像是很輕很輕的小貓。','腳印繞了一下，好像在這裡停下來聞過什麼。','嗯，還是同一隻小貓。']))}
     else{g.miss++;g.wrong.add(i);e.classList.add('no');K.tip(FP3SAY[k]);setTimeout(()=>{if(K.alive()){e.className='c3t';e.innerHTML=''}},900)}});
   const finish=()=>{const st=g.miss===0?3:g.miss<=2?2:1;
-    catDone(st,`<p>你鑽過石門底下的縫。門的另一邊很安靜，地上的小腳印，在一塊曬得到陽光的石頭前停住了。好像有一隻很小的貓，曾經在這裡等過誰。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……那不是我的。我的腳才沒有那麼小。」</p></div><p class="sub">${g.miss?`認錯了 ${g.miss} 次腳印（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{gold:20,inv:{scale:1}})};
+    catDone(st,`${USE_ART?`<img class="c3endpic" src="${EBASE}cat3_end_v1.webp" alt="">`:''}<p>你鑽過石門底下的縫。門的另一邊很安靜，地上的小腳印，在一塊曬得到陽光的石頭前停住了。好像有一隻很小的貓，曾經在這裡等過誰。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……那不是我的。我的腳才沒有那麼小。」</p></div><p class="sub">${g.miss?`認錯了 ${g.miss} 次腳印（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{gold:20,inv:{scale:1}})};
 }
 
 /* ---------- 第 5 關：沙沙聲（貓耳朵） ----------
