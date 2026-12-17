@@ -2697,7 +2697,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.4'};
+const BUILD={devAllowed:true,ver:'v0.75.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6309,6 +6309,9 @@ const CS={live:false,
     if(k==='glass'){/* v0.67.38 使用者：拿到金幣的「叮」太大聲 → 音量減半（約 -33 LUFS，跟其他音效一樣） */[1568,2093,2637,3136].forEach((f,i)=>tone(f,i*.09,1.8,.03))}
     if(k==='soft'){/* v0.67.39 屋頂：變彩虹、坐上雲朵的輕輕一聲（比 glass 小很多） */[1568,2093,2637].forEach((f,i)=>tone(f,i*.08,1.2,.012))}
     if(k==='page'){tone(380,0,.12,.03,'triangle')}
+    if(k==='c4hit'){/* v0.75.5 使用者：貓咪第 4 關抓到魚＝清楚的「叮」 */[1319,1760,2637].forEach((f,i)=>tone(f,i*.07,1.1,.06))}
+    if(k==='c4miss'){/* 沒抓到：兩聲低低的「咚、咚」，告訴你這一下結束了 */tone(523,0,.22,.06,'triangle');tone(392,.16,.3,.06,'triangle')}
+    if(k==='c4go'){/* 小魚躲好、換你選：明亮的一聲 */tone(1175,0,.5,.05);tone(1760,.06,.6,.035)}
     /* v0.74.28 5F 沙沙聲：rustle1/2/3＝一、二、三聲短短的草葉沙沙；breeze＝只有一點微風 */
     if(/^rustle\d$/.test(k)||k==='breeze'){let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}
       if(k==='breeze'){const n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=420;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.35);g.gain.linearRampToValueAtTime(0,t+1.1);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t,Math.random());n.stop(t+1.2)}
@@ -7223,9 +7226,9 @@ function roomCat4(){
     const tp=C4SLOT[pos[tgt]];fish.className='c4fish';K.pos(fish,-40,tp[1]+30);fish.style.opacity=1;
     K.tip(['銀色的小魚游過來了……','荷葉隨著水波漂動，小魚又躲起來了。','水面閃閃發亮。這一次，可別看丟了。'][g.round]);K.me.classList.remove('c4sway');
     K.later(()=>{fish.classList.add('swim');K.pos(fish,tp[0],tp[1]+4);look(tp[0])},300);
-    K.later(()=>{pads[tgt].classList.add('lift');try{CS.sfx('plip')}catch(_){}},1500);
+    K.later(()=>{pads[tgt].classList.add('lift');try{CS.sfx('plip');CS.sfx('plip')}catch(_){}},1500);
     K.later(()=>{pads[tgt].classList.remove('lift');fish.style.opacity=0;
-      let k=0;const step=()=>{if(!K.alive())return;if(k>=R.sw){g.busy=0;K.tip('小魚躲在哪一片荷葉下呢？');look(180);K.me.classList.add('c4sway');return}
+      let k=0;const step=()=>{if(!K.alive())return;if(k>=R.sw){g.busy=0;try{CS.sfx('c4go')}catch(_){}K.tip('小魚躲在哪一片荷葉下呢？');look(180);K.me.classList.add('c4sway');return}
         let a=rnd(N),b=rnd(N-1);if(b>=a)b++;[pos[a],pos[b]]=[pos[b],pos[a]];place();look(C4SLOT[pos[a]][0]);
         if(R.dec&&k===1)decoy();if(R.dec&&k===3)decoy();
         if(R.rip&&k===2){C4SLOT.forEach(([x,y])=>ripple(x,y,1));K.st.classList.add('c4wave');K.later(()=>K.st.classList.remove('c4wave'),900)}
@@ -7238,11 +7241,11 @@ function roomCat4(){
     if(USE_ART&&C4ART.paw){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.paw}
     K.me.classList.remove('c4sway');K.later(()=>{ripple(x,y+10,0);try{CS.sfx('splash')}catch(_){}},350);
     if(ok){g.hit++;K.later(()=>{if(USE_ART&&C4ART.look){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.look}},700);K.later(()=>{const j=K.add('c4jump',C4ART.jump?`<img src="${EBASE}${C4ART.jump}" alt="">`:C4FISH('#eef4f8'),x,y);setTimeout(()=>j.remove(),1500);K.later(()=>ripple(x+30,y+20,0),1100)},450);
-      K.tip(pick(['小魚躍出水面，你的耳朵一下子豎了起來。','銀色的魚尾閃了一下。找到了！','你興奮地往前探了探身子。']));K.later(()=>{try{CS.sfx('page')}catch(_){}},700)}
+      K.tip(pick(['小魚躍出水面，你的耳朵一下子豎了起來。','銀色的魚尾閃了一下。找到了！','你興奮地往前探了探身子。']));K.later(()=>{try{CS.sfx('c4hit')}catch(_){}},450);K.later(()=>{try{CS.sfx('page')}catch(_){}},900)}
     else{K.later(()=>{e.classList.add('no');pads[tgt].classList.add('lift');fish.style.opacity=1;fish.className='c4fish';K.pos(fish,fx,fy+4);
         K.later(()=>{fish.classList.add('swim');K.pos(fish,fx<180?-50:410,fy+40)},500)},500);
       K.later(()=>{K.me.classList.add('c4shake');if(USE_ART&&C4ART.shake){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.shake}},1100);
-      K.tip(pick(['撲通——爪子撈到的只有水。','小魚溜走了，你低頭看看自己濕漉漉的肉球。','你甩了甩爪子，假裝什麼事也沒發生。']));K.later(()=>{try{CS.sfx('bag')}catch(_){}},1150)}
+      K.tip(pick(['撲通——爪子撈到的只有水。','小魚溜走了，你低頭看看自己濕漉漉的肉球。','你甩了甩爪子，假裝什麼事也沒發生。']));K.later(()=>{try{CS.sfx('c4miss')}catch(_){}},600);K.later(()=>{try{CS.sfx('bag')}catch(_){}},1150)}
     K.later(()=>{K.me.classList.remove('c4paw','c4shake');K.pos(K.me,180,392);const mi=K.me.querySelector('img');if(mi)mi.src=USE_ART&&C4ART.watch?EBASE+C4ART.watch:'assets/form_cat.webp';next()},2300)});
   const finish=()=>{const hit=g.hit;catDone(Math.max(1,hit),`<p>小魚甩了甩尾巴，游回了池塘深處。</p><p>水面上，留下幾片閃閃發亮的銀色魚鱗。</p><p>岸邊的青蛙睜開一隻眼睛，又閉上了。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${pick(C4LINES)}</p></div>`,{inv:{scale:hit>=2?2:1},gold:10})};
   place();
