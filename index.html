@@ -2876,7 +2876,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.12'};
+const BUILD={devAllowed:true,ver:'v0.77.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8058,15 +8058,15 @@ function roomCat8(){
 
 /* ---------- 第 10 關：長老的林地・兩隻貓一起找（跟 Donut 合作） ----------
    長老不打牌，直接進林地。四個發光的地方：兩個在高處（樹枝、石頭頂），兩個在低處（樹根底下、蕨葉裡）。
-   先選誰去（Donut 跳得高／Truffle鑽得進小洞），再點發光的地方。選錯只會被對方笑一下。找到的東西和獎勵跟人類版一樣，外加緞帶。 */
+   先選誰去（v0.77.13 使用者對調：你跳得高／Donut 腿短、鑽得進低處），再點發光的地方。選錯只會被對方笑一下。找到的東西和獎勵跟人類版一樣，外加緞帶。 */
 const GROVE_CAT=[{x:78,y:96,hi:1,k:1,n:'樹枝上的木盒'},{x:286,y:118,hi:1,k:'cat',n:'掛在高枝上的緞帶'},{x:70,y:352,hi:0,k:2,n:'樹根底下的紙條'},{x:300,y:356,hi:0,k:3,n:'蕨葉裡的小罐子'}];
 const GROVE_CAT_J=[{x:190,y:250,t:'只是一片普通的落葉。'},{x:168,y:120,t:'一朵很小的蘑菇對你們點點頭。'}];
 function groveCatGame(d,firstCards){
   const r=S.run;r.c10=r.c10||[];RULESNOW='cat10';
   const inner=GROVE_CAT.map((q,i)=>`<div class="gkspot ${q.hi?'hi':'lo'} ${d.got.includes(i)?'got':''}" id="gks${i}" data-i="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><i></i><span>${q.hi?'⬆':'⬇'}</span></div>`).join('')+GROVE_CAT_J.map((q,i)=>`<div class="gkjunk" data-j="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"></div>`).join('')+
     `<div class="gkdonut" id="gkd">${USE_ART?'<img src="assets/cat_sit.webp" alt="">':'🐈'}</div>`;
-  const K=catStage({title:'兩隻貓的林地',intro:`林地裡有 <b>4 個發光的地方</b>。高的交給${catNm()}，低的交給你。`,cls:'cat10',bg:'assets/bg_grove.webp',inner,me:48,
-    tip:'先選<b>誰去</b>，再點<b>發光的地方</b>。',below:`<div class="gkbar"><button class="gkw on" data-w="me">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<span>你<small>鑽得進小地方</small></span></button><button class="gkw" data-w="donut">${USE_ART?'<img src="assets/cat_sit.webp" alt="">':'🐈'}<span>${catNm()}<small>跳得上高處</small></span></button></div>`});
+  const K=catStage({title:'兩隻貓的林地',intro:`林地裡有 4 個發光的地方。高處交給你，低處就交給${catNm()}吧。`,cls:'cat10',bg:'assets/bg_grove.webp',inner,me:48,
+    tip:'先選<b>誰去</b>，再點<b>發光的地方</b>。',below:`<div class="gkbar"><button class="gkw on" data-w="me">${USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱'}<span>你<small>跳得上高處</small></span></button><button class="gkw" data-w="donut">${USE_ART?'<img src="assets/cat_sit.webp" alt="">':'🐈'}<span>${catNm()}<small>鑽得進低處</small></span></button></div>`});
   const g={w:'me',done:0,res:[],miss:0};
   const dn=$('gkd');K.pos(K.me,150,400);K.pos(dn,214,398);
   const hud=()=>{K.hud.innerHTML=`✦ 已找到 <b>${d.got.length}</b> / 4`};hud();
@@ -8074,10 +8074,10 @@ function groveCatGame(d,firstCards){
   document.querySelectorAll('.gkjunk').forEach(e=>e.onclick=()=>K.tip(GROVE_CAT_J[+e.dataset.j].t));
   document.querySelectorAll('.gkspot').forEach(e=>e.onclick=()=>{if(g.done)return;const i=+e.dataset.i,q=GROVE_CAT[i];if(d.got.includes(i))return;
     const who=g.w==='donut'?dn:K.me;K.pos(who,q.x,q.y+(q.hi?26:18));who.classList.remove('hop');void who.offsetWidth;who.classList.add('hop');
-    if(q.hi&&g.w==='me'){g.miss++;K.later(()=>{K.pos(K.me,150,400);K.tip(`你跳了一下……差好遠。${catNm()}在旁邊打了個呵欠：「高的地方，是我的。」`)},500);return}
-    if(!q.hi&&g.w==='donut'){g.miss++;K.later(()=>{K.pos(dn,214,398);K.tip(`${catNm()}把頭塞進去，卡住了。「……這個洞太小了。你來。」`)},500);return}
+    if(q.hi&&g.w==='donut'){g.miss++;K.later(()=>{K.pos(dn,214,398);K.tip(`${catNm()}努力踮起短短的腳，還是差了一點點。`)},500);return}
+    if(!q.hi&&g.w==='me'){g.miss++;K.later(()=>{K.pos(K.me,150,400);K.tip(`你低下頭看了看，這個地方似乎更適合${catNm()}。`)},500);return}
     d.got.push(i);e.classList.add('got');try{groveNote([523.25,587.33,783.99,659.25][d.got.length-1]||523.25)}catch(_){}
-    if(q.k==='cat'){const dup=secHad('grovecat');secMark('grovecat');if(!dup)giveReward({gems:2});g.res.push({t:'高高的樹枝上，綁著一條褪色的緞帶。緞帶上，纏著一小撮白色的貓毛。剛好是一隻白貓跳得到的高度。<br>'+catNm()+'聞了聞，安靜了很久：「……這是我的味道。」',rw:dup?'':'魔晶石 ×2'});K.tip(`${catNm()}叼下了一條緞帶，然後很久都沒有說話。`)}
+    if(q.k==='cat'){const dup=secHad('grovecat');secMark('grovecat');if(!dup)giveReward({gems:2});g.res.push({t:'高高的樹枝上，綁著一條褪色的緞帶。緞帶上，纏著一小撮白色的貓毛。<br>你把緞帶叼下來，放在'+catNm()+'面前。'+catNm()+'聞了聞，安靜了很久：「……這是我的味道。」',rw:dup?'':'魔晶石 ×2'});K.tip(`你叼下一條緞帶，放在${catNm()}面前。${catNm()}聞了聞，很久都沒有說話。`)}
     else{const x=groveFind(q.k,firstCards,true,true);g.res.push({t:x.t,rw:x.rw});K.tip(`找到了：${q.n}。`)}
     hud();save();
     if(d.got.length>=4){g.done=1;K.st.classList.add('glow');K.later(()=>{K.stop=1;RULESNOW=null;
@@ -9751,7 +9751,7 @@ const RULES_MORE={
   cat7:{t:'牆角的樹洞',goal:'溜過打瞌睡的菇菇守衛，鑽進樹洞。',how:['守衛<b>睡著</b>（閉眼、低頭、呼吸）時，按住「悄悄前進」往前走。','守衛<b>快醒了</b>（揉眼睛、打哈欠、菇帽晃）就先放手。','守衛<b>睜開眼睛</b>左右看時，一動也不要動。'],win:'走到樹洞就過關。沒被發現是三星。',lose:'被看到只會走回起點，可以一直再試。'},
   cat8:{t:'地底的通道',goal:'轉動地底的樹根，把入口接到小蘑菇的家。',how:['點一格樹根，它會轉 90 度。','從左邊入口接上的樹根會發光。','發光的路接到右邊的家，小蘑菇就會走回家。','轉了很多次還沒接上時，該轉的樹根會輕輕閃一下。'],win:'2 個小蘑菇都回家就過關。轉的次數越少星星越多。',lose:'不會失敗。'},
   cat9:{t:'第四個寶箱',goal:'把每塊肉球石板都踩過一次。',how:['從亮的石板出發，只能走上下左右旁邊那一塊。','每塊石板剛好踩一次。走不下去可以退一步。'],win:'全部踩完就打開寶箱。退的步數越少星星越多。',lose:'不會失敗。'},
-  cat10:{t:'兩隻貓的林地',goal:'跟家裡的白貓一起，找出林地裡 4 個發光的地方。',how:['在下面選誰去：你鑽得進小地方，白色的貓跳得上高處。','再點發光的地方。⬆ 是高處，⬇ 是低處。','選錯不會怎樣，只會被另一隻貓笑一下。'],win:'4 個都找到，就回到長老身邊。',lose:'不會失敗。'},
+  cat10:{t:'兩隻貓的林地',goal:'跟家裡的白貓一起，找出林地裡 4 個發光的地方。',how:['在下面選誰去：你跳得上高處，Donut 腿短，鑽得進低處。','再點發光的地方。⬆ 是高處，⬇ 是低處。','選錯不會怎樣，只會被另一隻貓笑一下。'],win:'4 個都找到，就回到長老身邊。',lose:'不會失敗。'},
   sky1:{t:'森林的另一面',goal:'從天上找出石頭排成的符號。',how:['拖著雲在森林上空飄，地上的石頭會跟著你的位置移動。','飄到對的位置，石頭就會排成一個符號。'],win:'找到 3 個符號就過關。',lose:'不會失敗，也沒有時間限制。'},
   sky2:{t:'影子不會說謊',goal:'找出真正的貓。',how:['左右拖曳，把雲移到貓咪上面，陽光會從那裡照下來。','真的貓有影子，影子會跟著光走；幻象沒有影子，或影子不會動。','點你覺得是真的那一隻。'],win:'兩輪都找到真的貓就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   sky5:{t:'蘑菇們在等雨',goal:'讓蘑菇長成一個圖案。',how:['拖著雲移動，雲的影子底下看得到泥土裡淡淡的白色菌絲。','按住「下雨」，雨會落在影子中間那一格。','有菌絲的格子會長出蘑菇；沒有的會變成小水窪。'],win:'蘑菇排出圖案就過關。水窪越少星星越多。',lose:'不會失敗。雨用完可以再聚一朵雨雲。'},
@@ -9803,7 +9803,7 @@ const RULES={
   cat7:{g:"偷偷鑽進樹洞",k:[["✋","睡著時按住前進"],["🥱","快醒了先停"],["👀","睜眼不要動"]],w:"走到樹洞",l:""},
   cat8:{g:"幫小蘑菇接通回家的路",k:[["👆","點樹根＝轉一下"],["✨","接上的會發光"],["🍄","接到家就回家"]],w:"2 個小蘑菇都回家",l:""},
   cat9:{g:"每塊石板踩一次",k:[["🐾","只能走旁邊"],["🚫","不能重複踩"]],w:"全部踩完",l:""},
-  cat10:{g:"兩隻貓一起找出 4 個發光的地方",k:[["⬆","高處＝會跳的那隻"],["⬇","低處＝你"],["👆","先選誰，再點"]],w:"4 個都找到",l:""},
+  cat10:{g:"兩隻貓一起找出 4 個發光的地方",k:[["⬆","高處＝你"],["⬇","低處＝Donut"],["👆","先選誰，再點"]],w:"4 個都找到",l:""},
   sky6:{g:"把種子吹到發光的土上",k:[["👆","滑一下＝一陣風"],["🌱","發光的土會發芽"],["🌊","掉進水窪會飄回來"]],tip:"風往你滑的方向吹，滑越長風越大。",w:"3 顆種子都發芽",l:""}
 };
 let RULESNOW=null,rulesShowing=false;
