@@ -2383,7 +2383,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .gkw.on{border-color:#c9a24f;background:#fff1c9;box-shadow:0 0 0 2px #e8cc7a}
 .gkw:disabled{opacity:.55}
 /* v0.78.0 兩隻貓的探索動畫（CATMV）：腳底定位，不用 transition 平移 */
-.skyst.cat10 .skyme,.skyst.cat10 .gkdonut{transform:translate(-50%,-100%);transition:none;width:auto}
+.skyst.cat10 .skyme,.skyst.cat10 .gkdonut{transform:translate(-50%,-100%);transform-origin:0 0;transition:none;width:auto}
 .skyst.cat10 .gkdonut{z-index:595}
 .skyst.cat10 .skyme img,.skyst.cat10 .gkdonut img{transform-origin:50% 100%;max-width:none}
 .skyst.cat10.mvbusy .gkspot{cursor:default}
@@ -8477,10 +8477,12 @@ const CATMV={
   rot(el,d){const im=CATMV.img(el);if(im)im.style.rotate=(d||0)+'deg'},
   cls(el,c,ms){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)},
   wait:(K,ms)=>new Promise(r=>setTimeout(()=>{if(K.alive())r()},ms)),
-  at(K,el,x,y){el._p={x,y};K.pos(el,x,y)},
+  /* v0.81.23 使用者：跳上去像在飛 → 遠近感：越往畫面後方（y 越小）貓越小，跟 Donut 在家裡跳的做法一樣 */
+  dep(el,y){el.style.scale=Math.max(.56,Math.min(1,.56+.44*(y-140)/280)).toFixed(3)},
+  at(K,el,x,y){el._p={x,y};K.pos(el,x,y);CATMV.dep(el,y)},
   /* 位移（arc＝拋物線最高點比起點、終點高多少） */
   tween(K,el,x,y,ms,arc,step,ez){const a=el._p||{x,y},t0=performance.now();return new Promise(res=>{const f=now=>{if(!K.alive())return;const k=Math.min(1,(now-t0)/ms),e=ez==='out'?1-(1-k)*(1-k):ez==='in'?k*k:arc?k:(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);
-      const px=a.x+(x-a.x)*e,py=a.y+(y-a.y)*e-(arc?arc*4*k*(1-k):0);K.pos(el,px,py);step&&step(k);if(k<1)requestAnimationFrame(f);else{el._p={x,y};res()}};requestAnimationFrame(f)})},
+      const px=a.x+(x-a.x)*e,gy=a.y+(y-a.y)*e,py=gy-(arc?arc*4*k*(1-k):0);K.pos(el,px,py);CATMV.dep(el,el._gnd!=null?el._gnd:gy);step&&step(k);if(k<1)requestAnimationFrame(f);else{el._p={x,y};res()}};requestAnimationFrame(f)})},
   /* 你：跑 */
   async run(K,el,x,y){const a=el._p,d=Math.hypot(x-a.x,y-a.y);if(d<2)return;CATMV.face(el,x<a.x?-1:1);CATMV.pose(el,CATPZ.t.run);el.classList.add('mvrun');
     await CATMV.tween(K,el,x,y,Math.max(260,d/280*1000));el.classList.remove('mvrun')},
@@ -8491,16 +8493,16 @@ const CATMV={
   async charge(K,el,ms){CATMV.pose(el,CATPZ.t.crouch);CATMV.cls(el,'mvcharge');await CATMV.wait(K,ms||380);el.classList.remove('mvcharge')},
   async jump(K,el,x,y,arc){const a=el._p,up=y<a.y,dx=x-a.x,dy=y-a.y;CATMV.face(el,x<a.x?-1:1);await CATMV.charge(K,el,up?400:300);
     const J=CATPZ.t.jump;CATMV.pose(el,J||CATPZ.t.run);el.classList.add('mvair');try{CS.sfx('c7step')}catch(e){}
-    const A=arc||(up?58:24);
-    await CATMV.tween(K,el,x,y,up?640:520,A,k=>CATMV.tilt(el,dx,dy-A*4*(1-2*k)));
+    const A=arc||(up?64:30);
+    await CATMV.tween(K,el,x,y,up?440:400,A,k=>CATMV.tilt(el,dx,dy-A*4*(1-2*k)));
     el.classList.remove('mvair');CATMV.rot(el,0);CATMV.pose(el,CATPZ.t.land||CATPZ.t.crouch);CATMV.cls(el,'mvland',300);try{CS.sfx('c7step')}catch(e){}await CATMV.wait(K,320)},
   /* 你：原地往上撲（樹枝上沒有落腳的地方）：蓄力 → 往上撲、前腳伸出 → 最高點停一下抓住 → 掉回地面 */
-  async leap(K,el,hx,hy,onTop){const a=el._p,x0=a.x,y0=a.y;CATMV.face(el,hx<x0?-1:1);await CATMV.charge(K,el,420);
+  async leap(K,el,hx,hy,onTop){const a=el._p,x0=a.x,y0=a.y;el._gnd=y0;  /* 原地往上撲：遠近不變 */CATMV.face(el,hx<x0?-1:1);await CATMV.charge(K,el,420);
     const J=CATPZ.t.jump;CATMV.pose(el,J||CATPZ.t.run);el.classList.add('mvair');try{CS.sfx('c7step')}catch(e){}
-    const dx=hx-x0,dy=hy-y0;await CATMV.tween(K,el,hx,hy,520,0,k=>CATMV.tilt(el,dx*.5,dy*(1-k)*1.2-12),'out');
+    const dx=hx-x0,dy=hy-y0;await CATMV.tween(K,el,hx,hy,360,0,k=>CATMV.tilt(el,dx*.5,dy*(1-k)*1.2-12),'out');
     CATMV.rot(el,(el._f<0?1:-1)*14);CATMV.cls(el,'mvswat',260);onTop&&onTop();await CATMV.wait(K,240);
-    const fx=x0+(hx<x0?10:-10);await CATMV.tween(K,el,fx,y0,460,0,k=>CATMV.tilt(el,(fx-hx)*.6,60*k+4),'in');
-    el.classList.remove('mvair');CATMV.rot(el,0);CATMV.pose(el,CATPZ.t.land||CATPZ.t.crouch);CATMV.cls(el,'mvland',300);try{CS.sfx('c7step')}catch(e){}await CATMV.wait(K,360)},
+    const fx=x0+(hx<x0?10:-10);await CATMV.tween(K,el,fx,y0,340,0,k=>CATMV.tilt(el,(fx-hx)*.6,60*k+4),'in');
+    el._gnd=null;el.classList.remove('mvair');CATMV.rot(el,0);CATMV.pose(el,CATPZ.t.land||CATPZ.t.crouch);CATMV.cls(el,'mvland',300);try{CS.sfx('c7step')}catch(e){}await CATMV.wait(K,360)},
   /* Donut：短腿小跑（四張走路圖輪流）*/
   async trot(K,el,x,y,o){o=o||{};const a=el._p,d=Math.hypot(x-a.x,y-a.y);if(d<2)return;if(!o.back)CATMV.face(el,x<a.x?-1:1);el.classList.add('mvtrot');let i=0;const T=CATPZ.d.trot,iv=setInterval(()=>{CATMV.pose(el,T[i++%T.length])},o.back?150:95);CATMV.pose(el,T[0]);
     await CATMV.tween(K,el,x,y,Math.max(300,d/(o.back?90:170)*1000));clearInterval(iv);el.classList.remove('mvtrot')},
