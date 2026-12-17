@@ -3145,7 +3145,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.6'};
+const BUILD={devAllowed:true,ver:'v0.82.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5228,8 +5228,7 @@ function letterGift(html,id){const play=USE_ART&&!LGIFT_SEEN[id];LGIFT_SEEN[id]=
    有禮物 → 縫隙柔和金光＋慢慢閃的小星星（不用驚嘆號）。第一下：開箱、禮物浮出來；第二下（點禮物或寶箱）：拆開（沿用 parcelPop 和原本的獎勵）。
    多份就一份一份浮出來，拆完寶箱關上。沒有禮物時點寶箱＝打開回憶寶箱（旅行寶物集＋一起的回憶）。
    Donut 自己送的葉子／羽毛／小花維持 v0.81.18 的「叼到你面前」，收下後記在回憶寶箱的「一起的回憶」。 */
-const CHART={1:null,2:null,3:'assets/furn_chest.webp',open:null};   /* 使用者之後的美術：furn_chest_wood / furn_chest_flower / furn_chest_open（沒有就先用月亮鎖那張） */
-[['wood',1],['flower',2],['open','open']].forEach(([f,k])=>{const im=new Image();im.onload=()=>{CHART[k]=im.src};im.src='assets/furn_chest_'+f+'.webp'});
+const CHART={1:'assets/furn_chest_wood.webp',2:'assets/furn_chest_flower.webp',3:'assets/furn_chest.webp',open:'assets/furn_chest_open.webp'};   /* v0.82.1 使用者美術（art/chest/src）：木箱、花紋寶箱、打開的月亮鎖寶箱（三個階段共用）；月亮鎖關閉＝舊的 furn_chest */
 const CHSFX={open:'soft',magic:'glass'};   /* 預留：木箱開啟聲、輕柔魔法音效。之後有專用音檔就改這裡 */
 function chSfx(k){try{CS.sfx(CHSFX[k])}catch(_){}}
 const CHN={1:'木箱',2:'花紋寶箱',3:'月亮鎖的回憶寶箱'};
@@ -5240,13 +5239,13 @@ const CHO={open:0,t:0};
 function chestSVG(){if(S.intro)return '';
   const [x,y,w]=FPOS.chest,lv=chestLv(),q=gq(),op=!!(CHO.open&&q.length),fresh=Date.now()-CHO.t<1300,cx=x+w/2,src=(op&&CHART.open)||CHART[lv]||CHART[3],ed=window.HEDIT;
   let c=`<ellipse cx="${cx}" cy="${y+w*.97}" rx="${w*.4}" ry="${w*.05}" fill="#3a281b" opacity=".22"/>`;
-  if(op)c+=`<radialGradient id="chbm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe3a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><ellipse class="${fresh?'chbeam':''}" cx="${cx}" cy="${y+w*.2}" rx="${w*.5}" ry="${w*.42}" fill="url(#chbm)"/>`;
+  if(op&&!CHART.open)c+=`<radialGradient id="chbm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe3a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><ellipse class="${fresh?'chbeam':''}" cx="${cx}" cy="${y+w*.2}" rx="${w*.5}" ry="${w*.42}" fill="url(#chbm)"/>`;
   c+=`<image class="${op&&fresh?'chlid':''}" href="${src}" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
   if(op&&!CHART.open)c+=`<ellipse cx="${cx}" cy="${y+w*.43}" rx="${w*.36}" ry="${w*.05}" fill="#fff1bf" opacity=".75"/>`;
   if(!op&&q.length)c+=`<radialGradient id="chgw"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd166" stop-opacity=".45"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient><g class="chglow"><ellipse cx="${cx}" cy="${y+w*.55}" rx="${w*.48}" ry="${w*.14}" fill="url(#chgw)"/><path d="M${x+w*.14} ${y+w*.55} H${x+w*.86}" stroke="#ffe38a" stroke-width="1.8" stroke-linecap="round"/></g>`
     +`<circle class="chstar" cx="${cx+w*.3}" cy="${y+w*.1}" r="5" fill="#ffe9a8" opacity=".3"/><path class="chstar" d="M${cx+w*.3} ${y+w*.1-5} l1.4 3.6 l3.6 1.4 l-3.6 1.4 l-1.4 3.6 l-1.4 -3.6 l-3.6 -1.4 l3.6 -1.4z" fill="#ffe9a8" stroke="#fffbe8" stroke-width=".6"/>`;
-  let o=ed?c:`<g class="hot" data-h="chest">${c}<rect class="hl" x="${x+2}" y="${y+w*.12}" width="${w-4}" height="${w*.84}" rx="6" fill="#fff"/></g>`;
-  if(op&&!ed){const gw=26,gx=cx-gw/2,gy=y-gw*.55;
+  let o=ed?c:`<g class="hot" data-h="chest">${c}${op?'':`<rect class="hl" x="${x+2}" y="${y+w*.12}" width="${w-4}" height="${w*.84}" rx="6" fill="#fff"/>`}</g>`;
+  if(op&&!ed){const gw=26,gx=cx-gw/2,gy=y-gw*.9;
     o+=`<g class="hot" data-h="chestgift"><g class="${fresh?'chup':''}"><g class="chbob"><ellipse cx="${cx}" cy="${gy+gw+5}" rx="10" ry="1.6" fill="#ffe9a8" opacity=".5"/><image href="assets/gift_closed.webp" x="${gx}" y="${gy}" width="${gw}" height="${gw*1.07}"/>${q.length>1?`<text x="${gx+gw+2}" y="${gy+8}" font-size="7" fill="#fff8dc" stroke="#8a6a3a" stroke-width=".3">×${q.length}</text>`:''}</g></g><rect class="hl" x="${gx-4}" y="${gy-4}" width="${gw+8}" height="${gw+10}" rx="5" fill="#fff"/></g>`}
   return o}
 function chestClaim(){const q=gq(),g=q.shift();if(!g){CHO.open=0;render();return}
