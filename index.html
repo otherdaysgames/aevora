@@ -11813,18 +11813,21 @@ function dnPerch(k,tap){if(!dnPerchOk(k)||DN.at||DN.busy||!dnOk())return false;c
     await dnJump(t,f[0],f[1],f[2],{quick:1});DN.lv=0;await dnBack(t)});return true}
 /* v0.81.1 使用者：有時候跑去角角菇獸前面坐著，看著牠 */
 function dnKaku(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const c=dnSvg(160,268);if(!c)throw 0;
-  await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit_look');await dnW(2600,t);dnPose('loaf');await dnW(4000+Math.random()*4000,t);dnPose('sit');await dnW(900,t);await dnBack(t)});return true}
+  await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit_look');await dnW(2600,t);if(Math.random()<.65){dnCls('flipx',false);dnPose('sniff');await dnW(2400,t);dnCls('flipx',true);dnPose('sit_look');await dnW(1200,t)}dnPose('loaf');   /* v0.82.24 使用者：看角角菇獸時湊過去聞一聞（花園的聞花圖，面向左） */await dnW(4000+Math.random()*4000,t);dnPose('sit');await dnW(900,t);await dnBack(t)});return true}
 /* v0.82.17 使用者：地毯上舔毛（花園的舔毛圖）；書櫃前站起來往上看（側面站立圖，親密度夠才站） */
-ART.cat.groom='assets/cat_groom_v1.webp';CATAR.groom=291/367;CATMUL.groom=.85;
+ART.cat.sniff='assets/cat_sniff_flower_v1.webp';CATAR.sniff=412/291;CATMUL.sniff=1.15;ART.cat.groom='assets/cat_groom_v1.webp';CATAR.groom=291/367;CATMUL.groom=.85;
 function dnRugPt(){const o=hOff('rug');return [228+o[0],266+o[1]]}
 function dnGroom(){if(DN.at||DN.busy||!dnOk()||!slotItem('rug'))return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const p=dnRugPt(),c=dnSvg(p[0],p[1]);if(!c)throw 0;
   await dnGoTo(t,c[0],c[1],49.6*c[2],0);DN.lv=0;dnPose('sit');await dnW(700,t);dnPose('groom');await dnW(5000+Math.random()*3000,t);dnPose('sit');await dnW(900,t);
   if(Math.random()<.4){dnPose('loaf');await dnW(4000+Math.random()*3000,t)}await dnBack(t)});return true}
 var SHUPF=true;   /* 書櫃在右邊：站起來要面向右上（在書桌右端） */
-function dnShelfUp(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const P=DNSPOT.deskR.p,c=dnSvg(P[0],P[1]);if(!c)throw 0;
-  await dnGoTo(t,c[0],c[1],49.6*c[2],1);DN.lv=1;dnCls('flipx',SHUPF);dnPose('sit_look');await dnW(1100,t);
+function dnShelfUp(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const P=DNSPOT.deskR.p,c=dnSvg(P[0],P[1]),m=dnSvg(212,208),fl=dnSvg(212,250);if(!c||!m||!fl)throw 0;const Q={quick:1};
+  /* v0.82.24 使用者：一次跳到書櫃前太誇張 → 分兩段：先跳上書桌中間，再小跳到書桌右端（書櫃前）；回去也照原路 */
+  const lv=dnLevelNow();if(lv===2){const d=dnPt('desk');if(d)await dnJump(t,d[0],d[1],d[2],Q);DN.lv=1;await dnHop(t,m[0],m[1],49.6*m[2])}
+  else if(lv===0){await dnWalkTo(t,fl[0],fl[1],49.6*fl[2],catLv()>=6?'trot':'walk');await dnJump(t,m[0],m[1],49.6*m[2],Q);DN.lv=1}
+  await dnHop(t,c[0],c[1],49.6*c[2]);DN.lv=1;dnCls('flipx',SHUPF);dnPose('sit_look');await dnW(1100,t);
   if(catLv()>=DNSTAND_LV){dnPose('stand_side');dnStandPurr();await dnW(2800,t);dnPose('sit_look');await dnW(1400,t)}else await dnW(1800,t);
-  dnPose('sit');await dnW(700,t);await dnBack(t)});return true}
+  dnPose('sit');await dnW(700,t);await dnHop(t,m[0],m[1],49.6*m[2]);if(!S.catSill){await dnJump(t,fl[0],fl[1],49.6*fl[2],Q);DN.lv=0}else{const d=dnPt('desk');if(d)await dnHop(t,d[0],d[1],d[2])}await dnBack(t)});return true}
 function dnPerchGo(k){const lv=catLv();if(catState()!=='home'||!dnPerchOk(k))return;if(DN.at==='C'){dnCurOut(true);return}
   if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnPerch(k,true)}
 function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='C'){dnCurOut(true);return}
