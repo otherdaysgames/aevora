@@ -776,7 +776,7 @@ g.cshk image{transform-box:fill-box;transform-origin:50% 0;animation:cshk .7s ea
 #dnbub .catmenu{justify-content:center;flex-wrap:nowrap;gap:4px;margin-top:5px}#dnbub.mo{padding:5px 6px}#dnbub.mo .catmenu{margin-top:0}
 #dnbub .catmenu button{min-height:30px;padding:2px 8px;font-size:12.5px;white-space:nowrap}#dnbub small{display:block;color:var(--soft);font-size:11.5px}
 @keyframes dnbubin{from{opacity:0;transform:translateY(5px) scale(.95)}to{opacity:1;transform:none}}
-.story.amb{min-height:0;padding:7px 14px;font-size:13.5px;line-height:1.5;color:#8a7560;background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-align:center}
+.story{transition:opacity .25s ease,max-height .25s ease,padding .25s ease,margin .25s ease,min-height .25s ease;max-height:420px;overflow:hidden}.story.gone{opacity:0;max-height:0;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-top:0;margin-bottom:0;border-width:0!important;pointer-events:none}.story.amb{min-height:0;padding:7px 14px;font-size:13.5px;line-height:1.5;color:#8a7560;background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-align:center}
 #fzoom{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#fff8e8cc 0,#fff8e855 35%,#0000 62%)}#fzoom img{width:min(46vw,190px);filter:drop-shadow(0 6px 12px #7a5a3a44);animation:fzin .45s cubic-bezier(.2,1.4,.4,1) both}#fzoom.out{transition:opacity .4s;opacity:0}@keyframes fzin{from{opacity:0;transform:scale(.4)}}
 .story.amb .ambsub{display:inline-block;margin-left:6px;font-size:12px;color:#b07a4a;background:#fbeedd;border-radius:9px;padding:0 7px}
 #dnx.tail .dnb{animation:dntail .8s ease-in-out 2}@keyframes dntail{0%,100%{transform:none}30%{transform:skewX(-2.5deg)}65%{transform:skewX(2deg)}}
@@ -3581,6 +3581,17 @@ function openLetterBook(back){const L=(S.catLetters||[]).slice().reverse(),SL={m
   $('lbx').onclick=back||(()=>openCat('travel'))}
 /* Donut 的狀態只在這裡判斷：home 在家 / away 旅行中 / back 回來了但還沒分享旅行故事。立繪、字幕、信封都看這個 */
 function catState(){if(!S||!S.travel||!tvAct())return 'home';return tvAway()?'away':'back'}
+/* v0.82.22 使用者：小屋下方是「情境訊息欄」——事情做完就收起來，沒事時小屋安靜一點。
+   獲得金幣／材料：4 秒自動收起；Donut 日常旁白：6.5 秒淡出（有摸摸選單時 12 秒）；客人、劇情、環境描述：點一下收起；有按鈕的（例如旅行的信）留著等玩家按。收起有 250ms 淡出＋高度收合。 */
+function stShow(ms,keep){const s=$('story');if(!s)return;clearTimeout(stShow.t);s.classList.remove('gone');s.dataset.keep=keep?1:'';if(ms)stShow.t=setTimeout(stHide,ms)}
+function stHide(){const s=$('story');if(!s)return;clearTimeout(stShow.t);s.classList.add('gone')}
+function stAuto(text,who){const t=String(text||''),core=t.replace(/<span class="catmenu">[\s\S]*$/,''),plain=core.replace(/<[^>]+>/g,'').trim();
+  if(!plain&&!/<button/.test(t)){stHide();return}
+  if(/<button/.test(core)){stShow(0,1);return}
+  if(/catmenu/.test(t)){stShow(12000);return}
+  if(!window.__sayFull&&plain.length<70&&/金幣|獲得|得到|收到|拿到|\+\s?\d|賣出|收下/.test(plain)){stShow(4000);return}
+  stShow(0)}
+document.addEventListener('click',e=>{const s=$('story');if(!s||!s.contains(e.target)||s.dataset.keep)return;if(e.target.closest('button,a,[data-cm],input'))return;stHide()});
 function say(who,text,hint){
   const isCat=who==='白貓'||(S&&S.catUnl&&who&&who===catNm());
   if(isCat&&S&&!S.intro){const st=catState(),cn=catNm();
@@ -3594,7 +3605,7 @@ function say(who,text,hint){
   /* v0.72.2 使用者的全域規則：彈窗、小遊戲、劇情、結算、換場時，Donut 的日常話直接取消（不排隊）；故事台詞用 sayFull 不受影響 */
   if(isCat&&!window.__sayFull&&!S.intro&&catState()==='home'&&!/<small|<br/.test(text.replace(/<span class="catmenu">[\s\S]*$/,''))){if(dnBlocked()&&!window.__tapSay)return;if(dnBubOk()&&dnSpeak(text))return}   /* v0.81.9 點 Donut 是玩家主動的動作：選單一定要出現 */
   $('story').classList.remove('amb');if(window.__sayFull)try{dnBubHide()}catch(e){}
-  $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text
+  $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text;stAuto(text,who)
   /* v0.64.5：選單開著時，首頁的對話框被蓋住，按了像沒反應 → 同時在畫面上方顯示 */
   if($('sheet').classList.contains('on')&&!window.__sayQuiet&&window.__inTap&&!$('cnin')&&!window.__sayCat&&!$('sheet').querySelector('.fatemorn')&&!$('cs')?.classList.contains('on')){const d=document.createElement('div');d.innerHTML=text;const plain=d.textContent.trim();if(plain)sayPop((who?who+'：':'')+plain)}}
 /* 只在「玩家按了按鈕」當下的回應才浮出來；自動觸發的台詞（解鎖、計時）只留在首頁對話框 */
@@ -10158,11 +10169,11 @@ function roomView(vx,vy){if($('skyview'))return;const src=document.querySelector
   const cl=src.cloneNode(true);cl.removeAttribute('id');cl.style.width='100%';cl.style.height='auto';cl.style.display='block';
   v.querySelector('.svin').appendChild(cl);document.body.appendChild(v);
   const port=v.querySelector('.svport'),inn=v.querySelector('.svin');const P=new Map();let sc=1,tx=0,ty=0,s0=1,d0=0,m0=null,t0=null,dn=null;
-  const fit=()=>{const W=port.clientWidth,H=port.clientHeight;inn.style.width=W+'px';return {W,H,h:W*280/360}};let G=fit();
+  const fit=()=>{const W=port.clientWidth,H=port.clientHeight;return {W,H,h:W*280/360}};let G=fit();
   const clamp=()=>{const w=G.W*sc,h=G.h*sc;tx=w<=G.W?(G.W-w)/2:Math.min(0,Math.max(G.W-w,tx));ty=h<=G.H?(G.H-h)/2:Math.min(0,Math.max(G.H-h,ty))};
-  const ap=()=>{clamp();inn.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
-  const zoomAt=(ns,cx,cy)=>{ns=Math.min(5,Math.max(1,ns));tx=cx-(cx-tx)*ns/sc;ty=cy-(cy-ty)*ns/sc;sc=ns};
-  sc=2.6;tx=G.W/2-vx/360*G.W*sc;ty=G.H/2-vy/280*G.h*sc;ap();
+  const ap=()=>{clamp();inn.style.width=(G.W*sc).toFixed(1)+'px';inn.style.transform=`translate(${tx}px,${ty}px)`};   /* v0.82.22 用真的寬度放大：圖片用原始解析度重畫，不是把畫好的小圖拉大；不加銳化 */
+  const zoomAt=(ns,cx,cy)=>{ns=Math.min(2.5,Math.max(1,ns));   /* v0.82.22 使用者：最大 2.5 倍 */tx=cx-(cx-tx)*ns/sc;ty=cy-(cy-ty)*ns/sc;sc=ns};
+  sc=2;tx=G.W/2-vx/360*G.W*sc;ty=G.H/2-vy/280*G.h*sc;ap();
   const xy=e=>{const b=port.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
   port.addEventListener('pointerdown',e=>{e.preventDefault();try{port.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,xy(e));
     if(P.size===2){dn=null;const [a,b]=[...P.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);s0=sc;m0={x:(a.x+b.x)/2,y:(a.y+b.y)/2};t0={tx,ty}}else{m0=xy(e);t0={tx,ty};dn={x:e.clientX,y:e.clientY,t:Date.now()}}});
@@ -11691,7 +11702,7 @@ function dnAmbTxt(){const t=S.t||0;if(S.rain)return pick(['雨滴輕輕敲著窗
   if(t<90)return pick(['清晨的光從圓窗照進來。','天剛亮，窗外有鳥在叫。']);if(t<360)return pick(['早上的小屋很安靜。','風從窗縫吹進來，帶著青草的味道。']);
   if(t<660)return pick(['午後的陽光曬在地板上，暖暖的。','桌上的書頁被風吹動了一下。']);if(t<840)return pick(['傍晚了，窗外的天空變成橘色。','太陽慢慢落到樹林後面了。']);
   return pick(['夜深了，吊燈的光暖暖的。','外面好安靜，只剩下蟲叫聲。'])}
-function dnAmb(t,menu){const s=$('story');if(!s||!dnBubOk())return;t=(t||'').trim();if(t&&!/[。！？…」]$/.test(t))t+='。';s.classList.add('amb');s.innerHTML=catTx(t||dnAmbTxt())+(menu||'')}
+function dnAmb(t,menu){const s=$('story');if(!s||!dnBubOk())return;t=(t||'').trim();if(t&&!/[。！？…」]$/.test(t))t+='。';s.classList.add('amb');s.innerHTML=catTx(t||dnAmbTxt())+(menu||'');stShow(menu?12000:6500)}
 document.addEventListener('pointerdown',e=>{const b=$('dnbub');if(b&&b.classList.contains('on')&&!b.contains(e.target)&&!(e.target.closest&&e.target.closest('.catimg,#dnx')))dnBubHide()},true);
 /* 小屋的日常：依時間、天氣挑一件小事。親密度改變的是「牠多常自己做事、來找你」，不是說多少話 */
 function dnSlot(){if(S.rain)return 'rain';const t=S.t||0;if(dnLate()||t>=840)return 'late';if(t<90)return 'dawn';if(t<360)return 'morn';if(t<660)return 'noon';return 'eve'}
@@ -11852,7 +11863,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){DN.hid=Dat
 /* v0.70.5 使用者：Donut 在畫面前方時點窩／叫牠，文字說動了但牠沒動 → 先真的走回去，再說話 */
 function dnRecall(cb){if(!window.DN||!DN.at||!dnOk()){cb();return}if(DN.at==='U'){dnUmbEnd();cb();return}if(DN.at==='C'){dnHome();cb();return}DN.tok++;dnCls('breath',false);DN.sleep=0;const t=++DN.tok;DN.busy=1;
   dnBack(t).catch(()=>{}).finally(()=>{DN.busy=0;if(DN.at)dnHome();cb()})}
-function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if(st&&!st.textContent.trim()&&dnBubOk())dnAmb('')}catch(e){}if(!dnOk()){if(DN.at)dnHome();}else if(DN.at){dnHideHome(true);if(DN.at==='U')dnUmbDraw(DN.peekT?'peek':DN.umbSt);if(DN.at==='E'&&!DN.busy){const b=dnEBox(),e=$('dnx');if(e){e._x=b[0];e._y=b[1];e._base=b[2];dnPose(e._k)}}}dnGiftSync();
+function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if(st&&!st.textContent.trim())stHide()}catch(e){}   /* v0.82.22 沒事時不自動補旁白，讓小屋安靜 */if(!dnOk()){if(DN.at)dnHome();}else if(DN.at){dnHideHome(true);if(DN.at==='U')dnUmbDraw(DN.peekT?'peek':DN.umbSt);if(DN.at==='E'&&!DN.busy){const b=dnEBox(),e=$('dnx');if(e){e._x=b[0];e._y=b[1];e._base=b[2];dnPose(e._k)}}}dnGiftSync();
   const c=$('catpic'),g=c&&c.closest('.catimg');if(g&&!g._dn){g._dn=1;dnBindPet(g,false)}}
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
