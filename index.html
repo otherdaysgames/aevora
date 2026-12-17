@@ -844,6 +844,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pkglint{animation:pkgl 9s ease-in-out infinite;opacity:0;transform-box:fill-box;transform-origin:center}@keyframes pkgl{0%,66%,90%,100%{opacity:0;transform:scale(.4)}76%{opacity:.95;transform:scale(1)}}
 .pkmoon{animation:pkmn 6s ease-in-out infinite}@keyframes pkmn{0%,100%{opacity:.12}50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.pkprism,.pkglint,.pkmoon{animation:none}}
+.mchd{text-align:center;padding:6px 4px 10px;border-bottom:1px solid #e3d3b4;margin-bottom:4px}.mchd h2{margin:4px 0 6px;font-size:22px}.mchd p{margin:0;color:#7a6650;font-size:14px}.mchd small{display:block;margin-top:6px;color:#9a8466;font-size:12px}
+.mclist{display:flex;flex-direction:column}
+.mcrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid #eadcc0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.mcic{flex:0 0 64px;width:64px;height:64px;border-radius:14px;background:#fffaf0;box-shadow:0 1px 4px #0001;display:flex;align-items:center;justify-content:center;overflow:hidden}.mcic img{width:54px;height:54px;object-fit:contain}
+.mct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.mct b{font-size:16px}.mct small{color:#7a6650;font-size:13px;line-height:1.45}
+.mcbar{display:block;height:5px;border-radius:3px;background:#e6dcc8;margin-top:4px;overflow:hidden}.mcbar i{display:block;height:100%;background:#9cae86;border-radius:3px}
+.mcgo{flex:0 0 auto;font-size:26px;color:#a89070;padding-right:4px}
+.mcclose{width:100%;margin-top:14px}
+.mcalb{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.mccard{background:#fffaf0;border:1px solid #e6d5b3;border-radius:16px;padding:14px 16px 12px;text-align:center;box-shadow:0 2px 6px #0000000d}
+.mcpic{height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}.mcpic img{max-height:120px;max-width:70%;object-fit:contain}
+.mccard b{display:block;font-size:18px}.mccat{display:block;color:#9a8466;font-size:12px;margin:2px 0 8px;padding-bottom:8px;border-bottom:1px solid #eadcc0}
+.mccard p{margin:6px 0;line-height:1.8;color:#5a4a3a}.mcday{display:block;color:#a8937a;font-size:12px}
+.mcempty{text-align:center;color:#9a8466;padding:24px 8px}
 .chglow{animation:chpulse 3.2s ease-in-out infinite}@keyframes chpulse{0%,100%{opacity:.35}50%{opacity:.9}}
 .chstar{animation:chtw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes chtw{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}
 .chup{animation:chup 1.2s cubic-bezier(.2,.9,.3,1.1) both}@keyframes chup{0%{transform:translateY(24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
@@ -2970,6 +2984,7 @@ img.rkpic{height:auto}
 #skyview .svport{flex:1;position:relative;overflow:hidden;touch-action:none}
 #skyview .svin{position:absolute;left:0;top:0;transform-origin:0 0}
 #skyview .skypano{margin:0;border-radius:6px}
+#skyview.roomv svg *{animation-play-state:running}#skyview.roomv .hl{opacity:0!important}
 #skyview .svtip{color:#e9dcc2;font-size:13px;text-align:center;padding:8px 14px calc(env(safe-area-inset-bottom) + 12px);margin:0}
 .fsline{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}
 .fsline span{display:inline-flex;align-items:center;gap:4px}.fsic{width:20px;height:20px;object-fit:contain}
@@ -3181,7 +3196,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.14'};
+const BUILD={devAllowed:true,ver:'v0.82.15'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3752,7 +3767,7 @@ function hLongBind(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(
   let t=null,st=null;const clear=()=>{clearTimeout(t);t=null};
   svg.addEventListener('pointerdown',e=>{if(window.HEDIT||S.intro)return;const g=e.target.closest('[data-sl]');let sl=g?g.dataset.sl:null;
     if(!sl&&e.target.tagName==='image'&&/cottage_bg|room_/.test(e.target.getAttribute('href')||'')){const p=svgPt(svg,e);sl=p.y>=218?'floor':'wallpaper'}
-    if(!sl)return;st=[e.clientX,e.clientY];clear();t=setTimeout(()=>{t=null;svg._lpDone=Date.now();if(navigator.vibrate)navigator.vibrate(15);openSlotPick(sl)},520)});
+    if(!sl)return;st=[e.clientX,e.clientY];clear();t=setTimeout(()=>{t=null;if($('skyview'))return;svg._lpDone=Date.now();if(navigator.vibrate)navigator.vibrate(15);openSlotPick(sl)},520)});
   svg.addEventListener('pointermove',e=>{if(t&&st&&Math.hypot(e.clientX-st[0],e.clientY-st[1])>8)clear()});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,clear));
   svg.addEventListener('click',e=>{if(svg._lpDone&&Date.now()-svg._lpDone<700){e.stopPropagation();e.preventDefault()}},true);
@@ -5314,26 +5329,31 @@ function chestClaim(){const q=gq(),g=q.shift();if(!g){CHO.open=0;render();return
   setTimeout(()=>parcelPop(rw,g.note),USE_ART?350:0);
   if(!q.length)CHO.open=0;setTimeout(()=>{CHO.t=Date.now();render()},q.length?1500:700)}
 /* 一起的回憶：資料分兩類（使用者）——Donut 送的小東西（S.dgifts）、冒險的紀念（劇情紀念物）。長老的鈴鐺留在 Truffle 的祕密寶盒，不放這裡 */
-const DGLINE={leaf:'放在你面前的一片葉子。牠假裝什麼事都沒發生。',feather:'一根軟軟的羽毛。牠說不是牠撿的。',flower:'一朵小花。花瓣上還沾著一點泥土。'};
-const KEEPSAKE={ribbon:{n:'纏著白色貓毛的舊緞帶',img:()=>gkImg('ribbon'),has:()=>!!(((S.catf||{}).clr||{})[10]),t:'在長老林地高高的樹枝上找到的。Donut 聞了很久：「……這是我的味道。」',at:'低語森林・貓咪篇第 10 關',sh:'長老的林地'}};
-function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE).length,dg=S.dgifts||{};
-  const gifts=Object.keys(DGIFT).filter(k=>dg[k]),ks=Object.keys(KEEPSAKE).filter(k=>KEEPSAKE[k].has());
-  const next=lv===1?`再收集 ${Math.max(1,15-n)} 件旅行寶物，寶箱會換上花紋。`:lv===2?'在這裡生活滿 30 天，寶箱會掛上月亮鎖。':'一起走過的日子，會慢慢把它裝滿。';
-  const cell=(img,nm,sub,at)=>`<button class="trc" ${at}><span><img src="${img}" width="48" height="48" alt="" style="object-fit:contain"></span><b>${nm}</b><small>${sub}</small></button>`;
-  const empty='<p class="sub" style="opacity:.65;margin:2px 0 8px">還空空的。</p>';
-  openSheet(`<div class="tvhead"><div class="dh">AEVORA · MEMORY CHEST</div><h2>${catNm()}的回憶寶箱</h2><p class="sub">${CHN[lv]}・${next}</p></div>
-  <div class="list"><button class="item" id="mctr" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>旅行寶物</b><small>${n} / ${N}・旅行帶回來的禮物和紀念品</small></div></button></div>
-  <h3 class="albh">一起的回憶</h3>
-  <p class="sub" style="margin:6px 0 4px"><b>${catNm()}送你的小東西</b></p>${gifts.length?`<div class="trg">${gifts.map(k=>cell(DGIFT[k].img,DGIFT[k].n,dg[k]>1?`×${dg[k]}`:'',`data-dg="${k}"`)).join('')}</div>`:empty}
-  <p class="sub" style="margin:10px 0 4px"><b>冒險的紀念</b></p>${ks.length?`<div class="trg">${ks.map(k=>cell(KEEPSAKE[k].img(),KEEPSAKE[k].n,KEEPSAKE[k].sh,`data-ks="${k}"`)).join('')}</div>`:empty}
-  ${keepListHTML(1)}
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="mcx">${back?'返回':'闔上寶箱'}</button></div>`);
-  keepBind(()=>openMemChest(back));
-  $('mctr').onclick=()=>openTreasure(()=>openMemChest(back));
-  $('mcx').onclick=()=>back?back():closeSheet();
-  const big=(img,nm,sub,line)=>`<div class="bigcard"><div class="bcimg"><img src="${img}" alt=""></div><b>${nm}</b>${sub?`<small>${sub}</small>`:''}</div><p class="sub" style="text-align:center">${line}</p>`;
-  $('panel').querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{const k=b.dataset.dg;sys(DGIFT[k].n,big(DGIFT[k].img,DGIFT[k].n,`${catNm()}送的・收到 ${dg[k]} 次`,DGLINE[k]||''))});
-  $('panel').querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>{const K=KEEPSAKE[b.dataset.ks];sys(K.n,big(K.img(),K.n,K.at,K.t))})}
+const DGLINE={leaf:'一片完整又漂亮的葉子。<br>牠挑了很久，才決定是這一片。',feather:'不知道是哪隻鳥掉下來的。<br>牠說不是牠撿的，卻一直看著你收下。',flower:'牠不知道這束花叫什麼名字。<br>只是覺得很好看，便想帶回來給你。'};
+const KEEPSAKE={ribbon:{n:'纏著白色貓毛的舊緞帶',img:()=>gkImg('ribbon'),has:()=>!!(((S.catf||{}).clr||{})[10]),t:'在長老林地高高的樹枝上找到的。<br>Donut 聞了很久：「……這是我的味道。」',day:()=>(S.ksDay||{}).ribbon,at:'低語森林・貓咪篇第 10 關',sh:'長老的林地'}};
+/* v0.82.15 使用者 UI 改版：首頁＝4 個分類列；旅行寶物＝收集型圖鑑；Donut 的小心意、冒險留下的痕跡＝私人紀念冊（每件一張故事卡，不顯示還沒得到的數量）；書中紀念 x/4 */
+function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE).length,dg=S.dgifts||{},cn=catNm();
+  const gifts=Object.keys(DGIFT).filter(k=>dg[k]),ks=Object.keys(KEEPSAKE).filter(k=>KEEPSAKE[k].has()),bk=Object.keys(BOOKKEEP),bn=bk.filter(x=>(S.bookKeep||{})[x]).length;
+  const next=lv===1?`再收集 ${Math.max(1,15-n)} 件旅行寶物，寶箱會換上花紋。`:lv===2?'在這裡生活滿 30 天，寶箱會掛上月亮鎖。':'';
+  const row=(id,img,t,sub,extra)=>`<button class="mcrow" id="${id}"><span class="mcic"><img src="${img}" alt=""></span><span class="mct"><b>${t}</b><small>${sub}</small>${extra||''}</span><span class="mcgo">›</span></button>`;
+  openSheet(`<div class="mchd"><h2>${cn} 的回憶寶箱</h2><p>一起走過的日子，會慢慢把它裝滿。</p>${next?`<small>${CHN[lv]}・${next}</small>`:''}</div>
+  <div class="mclist">
+  ${row('mc1','assets/ui_treasure.webp','旅途中的收藏',`旅行寶物・${n} / ${N}`,`<i class="mcbar"><i style="width:${Math.round(n/N*100)}%"></i></i>`)}
+  ${row('mc2',DGIFT.flower.img,`${cn} 的小心意`,`牠特地帶回來送給你的東西。<br>${gifts.length?`已收藏 ${gifts.length} 件`:'還沒有收到'}`)}
+  ${row('mc3',KEEPSAKE.ribbon.img(),'冒險留下的痕跡',`那些曾經去過的地方與相遇。<br>${ks.length?`已收藏 ${ks.length} 件`:'還沒有收到'}`)}
+  ${row('mc4','assets/keep_letter.webp','藏在書頁裡的秘密',`書中紀念・${bn} / ${bk.length}`)}
+  </div><button class="btn ghost mcclose" id="mcx">${back?'返回':'闔上寶箱'}</button>`);
+  const me=()=>openMemChest(back);
+  $('mc1').onclick=()=>openTreasure(me);
+  $('mc2').onclick=()=>memAlbum(`${cn} 的小心意`,'牠特地帶回來送給你的東西。',gifts.map(k=>({img:DGIFT[k].img,n:DGIFT[k].n,cat:`${cn} 的小心意`,t:DGLINE[k]||'',day:(S.dgDay||{})[k],c:dg[k]})),`${cn}還沒有送你東西。也許哪天早上，桌邊會多出一個小驚喜。`,me);
+  $('mc3').onclick=()=>memAlbum('冒險留下的痕跡','那些曾經去過的地方與相遇。',ks.map(k=>{const K=KEEPSAKE[k];return {img:K.img(),n:K.n,cat:K.at,t:K.t,day:K.day&&K.day()}}),'還是空的。一起出去走走吧。',me);
+  $('mc4').onclick=()=>memBooks(me);
+  $('mcx').onclick=()=>back?back():closeSheet()}
+function memBooks(back){openSheet(`<div class="mchd"><h2>藏在書頁裡的秘密</h2><p>讀過的書裡，夾著一些小東西。</p></div>${keepListHTML(1)}<button class="btn ghost mcclose" id="mbx">返回寶箱</button>`);keepBind(()=>memBooks(back));$('mbx').onclick=back}
+/* 私人紀念冊：一件一張故事卡 */
+function memAlbum(title,sub,items,empty,back){
+  openSheet(`<div class="mchd"><h2>${title}</h2><p>${sub}</p></div>${items.length?`<div class="mcalb">${items.map(it=>`<div class="mccard"><div class="mcpic"><img src="${it.img}" alt=""></div><b>${it.n}</b><small class="mccat">${it.cat}${it.c>1?`・收到 ${it.c} 次`:''}</small><p>${it.t}</p><small class="mcday">${it.day?`第一次收到・在這裡生活的第 ${it.day} 天`:'很久以前就收進寶箱了'}</small></div>`).join('')}</div>`:`<p class="mcempty">${empty}</p>`}<button class="btn ghost mcclose" id="mbx">返回寶箱</button>`);
+  $('mbx').onclick=back}
 function parcelPop(rw,note){CS.sfx&&setTimeout(()=>CS.sfx('glass'),900);
   sys('神祕包裹',`${USE_ART?'<div class="pgift"><i class="pgray"></i><img class="pgc" src="assets/gift_closed.webp" alt=""><img class="pgo" src="assets/gift_open.webp" alt=""></div>':''}<div class="pgloot">${lootHtml(rw)}</div><p class="sub" style="text-align:center">${note||'包裹上沒有署名，只畫了一個小小的貓爪印。'}</p>`);setTimeout(()=>popItems(rwItems(rw),'神祕包裹'),1500)}
 function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S.bookKeep[id]={day:S.day};track('bookkeep');save();return true}
@@ -5363,9 +5383,9 @@ function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.oncl
 /* v0.82.14 書中紀念（使用者 2026-12-17）：同一份資料 S.bookKeep，三個地方看得到——小屋擺設的書架清單、回憶寶箱、小屋書架上的實體小擺飾。
    S.bookKeep[x].show：0＝收起，其他＝擺在書架上（舊存檔預設擺上）。只擺在原本的舊書架上（換別的書架時先不顯示）。 */
 const keepOn=x=>{const k=(S.bookKeep||{})[x];return !!k&&k.show!==0};
-const KEEPPOS={letter:[1,35,12],leaf:[1,-7,9],stamp:[2,38,9]};   /* [第幾層, 離書架中心的位移, 寬]；玻璃小貓不在這裡，牠在窗台（使用者推薦） */
+const KEEPPOS={letter:[1,34,15],leaf:[1,-7,12],stamp:[2,36,12]};   /* [第幾層, 離書架中心的位移, 寬]；玻璃小貓不在這裡，牠在窗台（使用者推薦） */
 const keepWhere=x=>x==='pcat'?'窗台':'書架';
-function keepSillSVG(){if(!USE_ART||S.intro||!keepOn('pcat'))return '';const night=S.phase>=2,cx=48,by=157,w=15;   /* 白天：偶爾一閃淡淡的彩虹折射；晚上：映著月光 */
+function keepSillSVG(){if(!USE_ART||S.intro||!keepOn('pcat'))return '';const night=S.phase>=2,cx=48,by=157,w=18;   /* 白天：偶爾一閃淡淡的彩虹折射；晚上：映著月光 */
   const fx=night?`<circle cx="${cx}" cy="${by-w*.55}" r="10" fill="#cfe4ff" opacity=".22" class="pkmoon"/>`
     :`<ellipse class="pkprism" cx="${cx+11}" cy="${by-.6}" rx="7" ry="1.3" fill="url(#pkrb)"/><path class="pkglint" d="M${cx+3} ${by-w+2} l1 2.4 l2.4 1 l-2.4 1 l-1 2.4 l-1 -2.4 l-2.4 -1 l2.4 -1z" fill="#fff"/>`;
   return `<g class="hot" data-h="keep_pcat"><linearGradient id="pkrb"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".65" stop-color="#b6f0d2"/><stop offset="1" stop-color="#b9c8ff"/></linearGradient>${fx}<ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1" fill="#0002"/><image href="assets/keep_pcat2.webp" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" opacity="${night?.9:1}" style="${night?'filter:brightness(.85) saturate(.8) hue-rotate(10deg)':''}"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}
@@ -7376,7 +7396,7 @@ function bossClear(){
   if(c10){const N=r.c10||[];if(c10first)html=`<div class="c10m">${GROVEC_IT.map(q=>`<div><b>${q.n}｜${q.m}</b><small>${q.q}</small></div>`).join('')}</div>`+html;
     html+=N.map(n=>`<p class="sub">${n.t}${n.rw?`<br>✦ 得到 ${n.rw}`:''}</p>`).join('');r.c10=[];
     S.sky=S.sky||{clr:{},st:{}};S.sky.clr[f]=1;r.c10end={first:c10first}}
-  if(r.form==='catform'&&f===OPEN_FLOORS){S.catf=S.catf||{clr:{},st:{}};S.catf.clr[f]=1;S.catf.st[f]=3;if(earthAdd(f))html+=earthLine(f)}
+  if(r.form==='catform'&&f===OPEN_FLOORS){S.catf=S.catf||{clr:{},st:{}};S.ksDay=S.ksDay||{};if(!S.ksDay.ribbon)S.ksDay.ribbon=S.day;S.catf.clr[f]=1;S.catf.st[f]=3;if(earthAdd(f))html+=earthLine(f)}
   if(r.form==='cloudform'&&skyMapAdd(f))html+=skyMapLine(f);  /* v0.69.10 浮雲第 10 關也給一片天空記憶 */
   gainExp(20);
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
@@ -10087,6 +10107,37 @@ function skyView(){if($('skyview'))return;const v=document.createElement('div');
   const close=()=>{window.removeEventListener('resize',onR);v.classList.add('out');setTimeout(()=>v.remove(),200);window.__skyGal=Math.max(0,(window.__skyGal||1)-1);try{MUSIC.pick()}catch(e){}};
   v.querySelector('.svx').onclick=close;requestAnimationFrame(()=>v.classList.add('on'))}
 
+/* v0.82.15 使用者：小屋兩指放大（iPhone）。不直接縮放小屋畫面（Donut、禮物這些疊在上面的東西會跑掉），
+   而是在小屋上兩指一捏，就打開同一個畫面的放大鏡視窗（跟天空記憶的看圖一樣），從捏的地方放大。點裡面的小東西會打開它的卡片。 */
+function roomView(vx,vy){if($('skyview'))return;const src=document.querySelector('#scene svg.art');if(!src)return;
+  const v=document.createElement('div');v.id='skyview';v.className='roomv';
+  v.innerHTML=`<div class="svtop"><b>近看小屋</b><button class="svx" aria-label="關閉">✕</button></div><div class="svport"><div class="svin"></div></div><p class="svtip">雙指可以放大縮小，拖曳可以移動。點小東西可以看它的故事。</p>`;
+  const cl=src.cloneNode(true);cl.removeAttribute('id');cl.style.width='100%';cl.style.height='auto';cl.style.display='block';
+  v.querySelector('.svin').appendChild(cl);document.body.appendChild(v);
+  const port=v.querySelector('.svport'),inn=v.querySelector('.svin');const P=new Map();let sc=1,tx=0,ty=0,s0=1,d0=0,m0=null,t0=null,dn=null;
+  const fit=()=>{const W=port.clientWidth,H=port.clientHeight;inn.style.width=W+'px';return {W,H,h:W*280/360}};let G=fit();
+  const clamp=()=>{const w=G.W*sc,h=G.h*sc;tx=w<=G.W?(G.W-w)/2:Math.min(0,Math.max(G.W-w,tx));ty=h<=G.H?(G.H-h)/2:Math.min(0,Math.max(G.H-h,ty))};
+  const ap=()=>{clamp();inn.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
+  const zoomAt=(ns,cx,cy)=>{ns=Math.min(5,Math.max(1,ns));tx=cx-(cx-tx)*ns/sc;ty=cy-(cy-ty)*ns/sc;sc=ns};
+  sc=2.6;tx=G.W/2-vx/360*G.W*sc;ty=G.H/2-vy/280*G.h*sc;ap();
+  const xy=e=>{const b=port.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
+  port.addEventListener('pointerdown',e=>{e.preventDefault();try{port.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,xy(e));
+    if(P.size===2){dn=null;const [a,b]=[...P.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);s0=sc;m0={x:(a.x+b.x)/2,y:(a.y+b.y)/2};t0={tx,ty}}else{m0=xy(e);t0={tx,ty};dn={x:e.clientX,y:e.clientY,t:Date.now()}}});
+  port.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,xy(e));
+    if(P.size>=2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};tx=t0.tx;ty=t0.ty;sc=s0;zoomAt(s0*d/Math.max(1,d0),m0.x,m0.y);tx+=m.x-m0.x;ty+=m.y-m0.y;ap()}
+    else if(m0){const c=xy(e);tx=t0.tx+c.x-m0.x;ty=t0.ty+c.y-m0.y;ap()}});
+  const close=()=>{window.removeEventListener('resize',onR);v.classList.add('out');setTimeout(()=>v.remove(),200)};
+  ['pointerup','pointercancel'].forEach(t=>port.addEventListener(t,e=>{const tap=t==='pointerup'&&dn&&P.size===1&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<8&&Date.now()-dn.t<400;P.delete(e.pointerId);
+    if(P.size===1){m0=[...P.values()][0];t0={tx,ty}}else if(!P.size)m0=null;
+    if(tap){dn=null;try{port.releasePointerCapture(e.pointerId)}catch(_){}const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('[data-h]');
+      if(g&&cl.contains(g)){const h=g.dataset.h;close();setTimeout(()=>hot(h),220)}}}));
+  port.addEventListener('wheel',e=>{e.preventDefault();const c=xy(e);zoomAt(sc*(e.deltaY<0?1.15:1/1.15),c.x,c.y);ap()},{passive:false});
+  const onR=()=>{G=fit();ap()};window.addEventListener('resize',onR);
+  v.querySelector('.svx').onclick=close;requestAnimationFrame(()=>v.classList.add('on'))}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==2||$('skyview')||S.intro)return;const sc=e.target.closest&&e.target.closest('#scene');if(!sc)return;
+  const svg=sc.querySelector('svg.art');if(!svg)return;e.preventDefault();const [a,b]=e.touches,p=svgPt(svg,{clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});roomView(p.x,p.y)},{passive:false});
+document.addEventListener('wheel',e=>{if(!e.ctrlKey||$('skyview')||S.intro)return;const sc=e.target.closest&&e.target.closest('#scene');if(!sc)return;const svg=sc.querySelector('svg.art');if(!svg)return;e.preventDefault();const p=svgPt(svg,e);roomView(p.x,p.y)},{passive:false});   /* 電腦：Ctrl＋滾輪、觸控板兩指捏 */
+
 /* 找不同：主題可以是蘑菇、貓咪，之後可以加植物、魔法物品 */
 function catSVG(o){
   return `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40 q0 -22 14 -22 q14 0 14 22z" fill="#f7f1e8"/>${o.noEar?'<path d="M12 22 l4 -10 l6 7z" fill="#f7f1e8"/><path d="M30 19 q6 -2 8 3z" fill="#f7f1e8"/>':'<path d="M12 22 l4 -10 l6 7z M26 19 l6 -7 l4 10z" fill="#f7f1e8"/>'}<circle cx="19" cy="28" r="2.4" fill="${o.green?'#8fc49a':'#6aa8e0'}"/><circle cx="29" cy="28" r="2.4" fill="${o.green?'#8fc49a':'#6aa8e0'}"/>${o.noNose?'':'<path d="M23 32 h2 l-1 1.4z" fill="#e9a0a8"/>'}${o.bow?'<path d="M18 38 l6 2 l6 -2 l-1 4 l-5 -1 l-5 1z" fill="#c98a8a"/>':''}</svg>`;
@@ -11502,7 +11553,7 @@ function dnBook(){if(!dnOk())return;const lv=catLv();if(lv<3)return;clearTimeout
       d.onclick=e=>{e.stopPropagation();dnPurr();d.classList.add('out');setTimeout(()=>d.remove(),500)};return}
     dnPeek(sh,{cls:'inbook',ms:8000})},4500+Math.random()*4500)}
 /* 小禮物：葉子、羽毛、小花。放在魔法書桌旁邊，然後假裝什麼事都沒發生。只是紀念，不加任何數值 */
-var DGIFT={leaf:{n:'一片葉子',img:'assets/fi_leaf.webp'},feather:{n:'一根羽毛',img:'assets/tr_windfeather.webp'},flower:{n:'一朵小花',img:'assets/furn2_fl_daisy.webp'}};
+var DGIFT={leaf:{n:'一片葉子',img:'assets/fi_leaf.webp'},feather:{n:'一根羽毛',img:'assets/tr_windfeather.webp'},flower:{n:'一小束花',img:'assets/furn2_fl_daisy.webp'}};
 /* v0.81.18 使用者：禮物以前放在桌上太隱密 → Donut 叼著禮物小跑到你面前（前方中間），放下、坐在旁邊看著你；禮物發光。
    一陣子沒收 → 用前掌把它往前推一下；再久一點 → 回原位，禮物移到桌邊（還是發光）。收下時 Donut 慢慢眨眼。 */
 function dnGiftPt(){if(DN.giftE){const c=dnSvg(160,308),b=dnEBox();return c&&[c[0]+(DN.giftN||0)*c[2],b[1]-2,c[2]]}const c=dnSvg(DSPOT.C[0]+8,DSPOT.C[1]);return c&&[c[0],c[1],c[2]]}
@@ -11515,7 +11566,7 @@ function dnGiftRun(){const k=S.dgPend;if(!k||!DGIFT[k])return;dnRun(async t=>{dn
   if(S.dgShow){dnPose('paw_up');await dnW(450,t);DN.giftN=-10;dnGiftSync();await dnW(500,t);dnPose('sit_look');await dnW(20000,t)}
   DN.giftE=0;dnGiftSync();await dnBack(t)}).finally(()=>{DN.giftE=0;const c=$('dncarry');if(c)c.remove();dnGiftSync()})}
 function dnGiftSync(){let g=$('dngift');const k=S.dgShow;if(!k||!DGIFT[k]||!dnOk()){if(g)g.remove();return}const c=dnGiftPt();if(!c)return;
-  if(!g){g=document.createElement('img');g.id='dngift';$('app').appendChild(g);g.onclick=()=>{const k=S.dgShow;if(!k)return;S.dgShow=null;S.dgifts=S.dgifts||{};S.dgifts[k]=(S.dgifts[k]||0)+1;save();g.classList.add('out');setTimeout(()=>g.remove(),400);toast(`收下了${catNm()}送的${DGIFT[k].n}，放進回憶寶箱了`);
+  if(!g){g=document.createElement('img');g.id='dngift';$('app').appendChild(g);g.onclick=()=>{const k=S.dgShow;if(!k)return;S.dgShow=null;S.dgifts=S.dgifts||{};S.dgifts[k]=(S.dgifts[k]||0)+1;S.dgDay=S.dgDay||{};if(!S.dgDay[k])S.dgDay[k]=S.day;save();g.classList.add('out');setTimeout(()=>g.remove(),400);toast(`收下了${catNm()}送的${DGIFT[k].n}，放進回憶寶箱了`);
     if(DN.giftE&&$('dnx')&&$('dnx').style.display==='block'){DN.giftE=0;DN.tok++;DN.busy=0;dnRun(async t=>{dnPose('sit');await dnBlink(t);dnSay('……給你的。');await dnW(2200,t);await dnBack(t)})}}}
   const w=(DN.giftE?34:28)*c[2];g.src=DGIFT[k].img;Object.assign(g.style,{left:(c[0]-w/2)+'px',top:(c[1]-w*.8)+'px',width:w+'px'})}
 /* 撫摸：在 Donut 身上輕輕滑動。按住不動＝「把臉交給你」近距離摸臉頰 */
@@ -11526,7 +11577,7 @@ function dnBindPet(el,isE){let st=null,lp=null,dist=0,last=null,n=0;
   const end=e=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
     clearTimeout(lp);const tap=st&&dist<12&&lp!==null;lp=null;st=null;if(tap&&isE&&e.type==='pointerup')dnTapE()};
   el.addEventListener('pointerdown',e=>{if(window.HEDIT||!dnOk())return;st=[e.clientX,e.clientY];last=st;dist=0;n=0;clearTimeout(lp);
-    lp=setTimeout(()=>{lp=null;st=null;DN.noClick=Date.now()+700;if(navigator.vibrate)navigator.vibrate(12);dnFace()},480);
+    lp=setTimeout(()=>{lp=null;st=null;if($('skyview'))return;DN.noClick=Date.now()+700;if(navigator.vibrate)navigator.vibrate(12);dnFace()},480);
     window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)})}
 function dnTapE(){if(DN.busy){DN.idle=Date.now();catTap();return}   /* v0.81.9 在菇凳、邊桌上或走路中點牠，也要出現選單 */const lv=catLv();DN.idle=Date.now();
   if(DN.sleep){dnCls('twitch',false);void $('dnx').offsetWidth;dnCls('twitch',true);catTap();return}   /* 睡著了：耳朵動一下，繼續睡 */
