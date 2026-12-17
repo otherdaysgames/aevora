@@ -1225,6 +1225,8 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh2 .mound .gspr.gseed{width:34px;height:22px}.gscene.kh2 .mound .gspr.gseedling{width:46px;height:44px}.gscene.kh2 .mound .gspr.gbud{width:50px;height:50px}
 .gscene.kh .mound.sprout small,.gscene.kh .mound.seed small,.gnur .mound.sprout small,.gnur .mound.seed small{font-size:8.5px;padding:0 4px;line-height:1.35;bottom:-7px;opacity:.92}
 .gscene.kh .mound.khL.sprout small,.gscene.kh .mound.khR.sprout small,.gscene.kh .mound.khL.seed small,.gscene.kh .mound.khR.seed small{bottom:6px}
+/* v0.81.20 Lv2 鑰匙孔：標籤一律放在植物正下方置中，不再往旁邊偏到石牆上 */
+.gscene.kh.kh2 .mound small,.gscene.kh.kh2 .mound:is(.sprout,.seed,.ripe,.khL,.khR) small{left:50%;right:auto;transform:translateX(-50%);bottom:10px;font-size:9.5px;line-height:13px;padding:0 4px}
 .mound .esp{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;opacity:.42;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V12' stroke='%23fff8e4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 16q-7-1-8-7q7 0 8 7zM12 13q6-2 8-8q-7 1-8 8z' fill='%23fff8e4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px #3b261866)}
 .gscene.kh2 .khcomp{position:absolute;left:66%;top:13.5%;width:8.5%;transform:translate(-50%,-50%);border:0;background:none;padding:0;z-index:40}.gscene.kh2 .khcomp img{width:100%;display:block;filter:drop-shadow(0 2px 2px #3b261833)}.khcomp.nudge{animation:shk .35s}
 .gnur.art{padding:0;aspect-ratio:2172/724;background:var(--gnbg) center/cover;border:1px solid #c9b48d;overflow:visible}
@@ -3119,7 +3121,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.20'};
+const BUILD={devAllowed:true,ver:'v0.81.21'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3765,7 +3767,7 @@ function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().i
   const g=document.createElementNS(NS,'g');g.setAttribute('class','gglowE');g.style.pointerEvents='none';const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,r=Math.max(bb.width,bb.height)*1.15;
   g.innerHTML=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.9}" fill="url(#gglowG)"/><ellipse class="gglowR" cx="${cx}" cy="${cy}" rx="${r*.62}" ry="${r*.56}" fill="none" stroke="#f2b93b" stroke-width="3"/>`;e.insertBefore(g,e.firstChild);e.classList.add('gbob')}
 function gardenGuide(){if(!guideOn()&&S.day>5)return;const ms=[...$('panel').querySelectorAll('.mound')];if(!ms.length)return;const P=m=>S.plots[+m.dataset.i];
-  if(goal().id==='g3b'){if(!gSeed){const t=$('panel').querySelector('#tools .tool');if(t){t.classList.add('gglow');setTimeout(()=>{const g=$('ghint');(g||t).scrollIntoView({block:'center',behavior:'smooth'})},250)}}else{const e=ms.find(m=>!P(m));if(e){e.classList.add('gglow');setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),150)}}return}
+  if(goal().id==='g3b'){/* v0.81.20 教學改成直接點空的泥土，會跳出種子選單 */{const e=ms.find(m=>!P(m));if(e){e.classList.add('gglow');setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),150)}}return}
   let t=ms.filter(m=>{const p=P(m);return p&&p.age>=1});if(!t.length)t=ms.filter(m=>{const p=P(m);return p&&p.age<1&&!p.w});
   if(!t.length&&Object.values(S.seeds).some(n=>n>0)){const e=ms.find(m=>!P(m));if(e)t=[e];}
   t.forEach(m=>m.classList.add('gglow'))}
@@ -6041,7 +6043,7 @@ function goal(){
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
-  if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」選一包種子，種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
+  if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」點一塊空的泥土，選種子種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
   if(!f[2]&&S.sold<TUTN){
     if(todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
     return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
