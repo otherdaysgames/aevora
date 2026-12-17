@@ -3100,7 +3100,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.16'};
+const BUILD={devAllowed:true,ver:'v0.81.17'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11321,8 +11321,8 @@ function dnBindPet(el,isE){let st=null,lp=null,dist=0,last=null,n=0;
     lp=setTimeout(()=>{lp=null;st=null;DN.noClick=Date.now()+700;if(navigator.vibrate)navigator.vibrate(12);dnFace()},480);
     window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)})}
 function dnTapE(){if(DN.busy){DN.idle=Date.now();catTap();return}   /* v0.81.9 在菇凳、邊桌上或走路中點牠，也要出現選單 */const lv=catLv();DN.idle=Date.now();
-  if(DN.sleep){dnPurr();dnCls('twitch',false);void $('dnx').offsetWidth;dnCls('twitch',true);catTap();return}   /* 睡著了：耳朵動一下，繼續睡 */
-  dnRun(async t=>{if(lv>=3)await dnBlink(t);else{dnPose('sit_look');await dnW(900,t)}if(Math.random()<.4)dnPurr();DN.rest=Math.max(DN.rest,Date.now()+60000)});catTap()}   /* v0.70.5 點牠一樣會出現 摸摸／照顧 選單 */
+  if(DN.sleep){dnCls('twitch',false);void $('dnx').offsetWidth;dnCls('twitch',true);catTap();return}   /* 睡著了：耳朵動一下，繼續睡 */
+  dnRun(async t=>{if(lv>=3)await dnBlink(t);else{dnPose('sit_look');await dnW(900,t)}DN.rest=Math.max(DN.rest,Date.now()+60000)});catTap()}   /* v0.70.5 點牠一樣會出現 摸摸／照顧 選單 */
 function dnStroke(n,isE){const lv=catLv();DN.idle=Date.now();if(n===1)dhAdd('pet');
   if(DN.sleep){if(n===1)dnPurr();return}
   if(n===3&&!dnStroke.b&&(lv>=7||Math.random()<.05)){dnStroke.b=1;DN.tok++;DN.busy=0;dnCls('shut',false);   /* 繼續摸：側躺、翻肚子撒嬌 */
@@ -11898,7 +11898,7 @@ function catTap0(){
     if(CATTAP.n===2&&DN.bk&&now-DN.bk<3500&&lv>=4){DN.bk=0;CATTAP.n=1;dnRun(async t=>{dnFromHome('sit');await dnBlink(t);dnHome()});return}
     if(CATTAP.n===1&&lv>=3&&Math.random()<(lv>=4?.5:.25)){DN.bk=now;dnRun(async t=>{dnFromHome('sit');await dnBlink(t);dnHome()})}}
   if(CATTAP.n===5)dhAdd('yarn');
-  if(CATTAP.n===1&&Math.random()<.2)AUD.cat('CAT_PURR');/* v0.67.29 改用真實 Donut 呼嚕聲 */else if(CATTAP.n===6&&Math.random()<.35)AUD.story('CH01_03B',{pre:300});
+  /* v0.81.17 使用者：單純點 Donut 不呼嚕；呼嚕只在摸摸、餵食、站起來 */if(CATTAP.n===6&&Math.random()<.35)AUD.story('CH01_03B',{pre:300});
   if(CATTAP.n>=2&&USE_ART){const st=TAPSTEP[Math.min(CATTAP.n,TAPSTEP.length-1)];const [fc,ln]=pick1(st);catFace(fc,CATTAP.n>=7?6000:CATTAP.n>=5?5000:2600);
     if(CATTAP.n>=7)CATTAP.n=0;
     say('白貓',`${ln.replace(/Donut/g,catNm())}<span class="catmenu"><button data-cm="pet">${uiSm('hand','🤚')} 摸摸</button><button data-cm="care">${uiSm('food','🍽️')} 照顧</button></span>`);
@@ -11913,7 +11913,7 @@ function catTap0(){
   const r=Math.random(),ctx=catTapCtx();let line='';
   if(tut.length&&r<.5)line=tut[0];
   else if(r<.45){const b=pick([['sit_look',`（${n}抬頭看了你一眼）`],['happy',`（${n}看起來心情不錯）`],['laugh',`（${n}打了一個哈欠）`],['bow',`（${n}伸了個懶腰）`],['lie_smile',`（${n}瞇起眼睛）`]]);catFace(b[0],2600);line=b[1]}
-  else if(r<.70){const p=lv>=3;try{AUD.cat(p?'CAT_PURR':'CAT_HMM')}catch(e){}catFace(p?'lie_smile':'sit_look',2600);line=p?`（${n}發出呼嚕呼嚕的聲音）`:`（${n}小小聲地「嗯」了一下）`}
+  else if(r<.70){try{AUD.cat('CAT_HMM')}catch(e){}catFace('sit_look',2600);line=`（${n}小小聲地「嗯」了一下）`}
   else if(r<.80){catFace('sit_look',3000);line=''}
   else if(lv>=7&&r>=.86&&r<.95){line=`（${n}慢慢眨了眨眼）`;if(window.DN&&!DN.busy&&!DN.at&&dnOk())dnRun(async t=>{dnFromHome('sit');await dnBlink(t);dnHome()});else catFace('lie_smile',2600)}   /* 越親密越用行動代替說話 */
   else if(r<.95){if(ctx&&Math.random()<.6){line=ctx[1];catFace(ctx[0],2600)}else{line=pick(daily);if(USE_ART)catFace(pick(['sit_look','peek','lie_smile','happy']),2200)}}
