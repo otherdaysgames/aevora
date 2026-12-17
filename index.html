@@ -2843,6 +2843,8 @@ const FUNPOT={mushhat:{n:'蘑菇幻裝露',p:15,d:'不能療傷，也不能變�
    《森林植物與魔法》= 第 10 關首次通關後蘑菇長老送的書（BOOKS.b7，gift）。書頁跟著素材長出來，只給線索、不給完整配方。
    三瓶生活魔藥（不能賣、沒有數值）：貓咪的好夢（Donut 夢泡泡）／森林的悄悄話（下一趟森林聽得懂生物）／小小幻形藥（永久解鎖小魚頭套）。
    拿到書以後，配方用試的就會成功（不用先「學會」）。 */
+/* 新圖：線上版（artifact）檔案已滿，不在 Pages／itch／本機時直接讀 Pages */
+const NA=/github\.io$|itch\.zone$|hwcdn\.net$|^localhost$|^127\./.test(location.hostname)?'assets/':'https://otherdaysgames.github.io/aevora/assets/';
 FUNPOT.mushhat.hat=1;
 Object.assign(FUNPOT,{
   catdream:{n:'貓咪的好夢',p:0,d:'讓白貓聞一聞，牠會打個大哈欠，睡著後做一個特別的夢。',hint:'夜光貓薄荷＋月蘿蔔・月光冷萃',fun:1,use:1,book:'b7',test:(m,u)=>u.catnip>=1&&u.moon>=1&&m==='moon'},
@@ -2854,8 +2856,8 @@ const funOk=(k,h,m,u)=>((S.funRec||{})[k]||(h.book&&(S.books||{})[h.book]&&!Obje
 /* 白貓的裝扮：魔藥研究出來的，做一次就永久擁有，可以隨時穿脫。ph = 暫代圖 */
 const HATS={
   mushhat:{n:'蘑菇帽',img:'assets/cat_mushhat.webp',ar:667/600,src:'喝了蘑菇幻裝露得到的',on:'下一秒，牠頭上多了一頂小小的蘑菇帽。牠好像很滿意。'},
-  donuthood:{n:'粉紅甜甜圈頭套',img:'assets/cat_donuthood.webp',ar:1,src:'甜甜圈幻形藥研究出來的',on:'一股剛出爐的甜香飄出來，牠頭上多了一頂粉紅色的甜甜圈頭套，上面還有星星糖。牠低頭聞了聞自己，好像有點想咬一口。'},
-  fishhood:{n:'銀藍小魚頭套',img:'assets/cat_fishhood.webp',ar:1,src:'小小幻形藥研究出來的',on:'銀色的光在牠身上繞了一圈，變成一頂軟軟的小魚頭套。牠甩了甩尾巴假裝不在意，耳朵卻一直動。'}
+  donuthood:{n:'粉紅甜甜圈頭套',img:NA+'cat_donuthood.webp',ar:1,src:'甜甜圈幻形藥研究出來的',on:'一股剛出爐的甜香飄出來，牠頭上多了一頂粉紅色的甜甜圈頭套，上面還有星星糖。牠低頭聞了聞自己，好像有點想咬一口。'},
+  fishhood:{n:'銀藍小魚頭套',img:NA+'cat_fishhood.webp',ar:1,src:'小小幻形藥研究出來的',on:'銀色的光在牠身上繞了一圈，變成一頂軟軟的小魚頭套。牠甩了甩尾巴假裝不在意，耳朵卻一直動。'}
 };
 const hatOn=()=>!!(S&&S.catHat&&HATS[S.catHat]);
 function hatImg(spot,by){const k=S.catHat,H=HATS[k];
@@ -2863,9 +2865,9 @@ function hatImg(spot,by){const k=S.catHat,H=HATS[k];
   return spot==='sill'?`<image id="catpic" class="hatcat" href="${H.img}" x="58" y="98" width="60" height="60"/>`:`<image id="catpic" class="hatcat" href="${H.img}" x="261" y="${by-60}" width="60" height="60"/>`}
 /* 白貓的夢（貓咪的好夢）：art = 使用者的夢圖到了再填 */
 const CDREAMS={
-  catnip:{n:'薄荷蝴蝶',art:'assets/cdream_catnip.webp',ph:'assets/plant6_catnip.webp',t:'夜晚的草地上，發光的薄荷葉變成小蝴蝶，一隻一隻飛起來。牠跳起來去撲，一隻都沒撲到，卻好像很開心。',say:'「……別跑……那隻是我的……」'},
-  fish:{n:'銀色小魚',art:'assets/cdream_fish.webp',ph:'assets/mat_scale2.webp',t:'一個好大好大的木碗，裡面游著會映出彩虹的銀色小魚。牠的尾巴翹得高高的，眼睛閃閃發亮。',say:'「……再一條……就一條……」'},
-  cloud:{n:'雲上午睡',art:'assets/cdream_cloud.webp',ph:'assets/mat_clouddew.webp',t:'牠縮成一顆白色毛球，睡在一朵軟軟的雲上，旁邊飄著一彎淡淡的月亮。夢裡的牠，也在睡覺。',say:'「……呼……嚕……」'}
+  catnip:{n:'薄荷蝴蝶',art:NA+'cdream_catnip.webp',ph:'assets/plant6_catnip.webp',t:'夜晚的草地上，發光的薄荷葉變成小蝴蝶，一隻一隻飛起來。牠跳起來去撲，一隻都沒撲到，卻好像很開心。',say:'「……別跑……那隻是我的……」'},
+  fish:{n:'銀色小魚',art:NA+'cdream_fish.webp',ph:'assets/mat_scale2.webp',t:'一個好大好大的木碗，裡面游著會映出彩虹的銀色小魚。牠的尾巴翹得高高的，眼睛閃閃發亮。',say:'「……再一條……就一條……」'},
+  cloud:{n:'雲上午睡',art:NA+'cdream_cloud.webp',ph:'assets/mat_clouddew.webp',t:'牠縮成一顆白色毛球，睡在一朵軟軟的雲上，旁邊飄著一彎淡淡的月亮。夢裡的牠，也在睡覺。',say:'「……呼……嚕……」'}
 };
 const dreamPic=k=>{const D=CDREAMS[k];return D.art?`<img class="dreampic" src="${D.art}" alt="">`:`<div class="dreampic ph"><img src="${D.ph}" alt=""></div>`};
 function dreamBub(by){return `<g class="hot" data-h="dream"><g class="dbub"><circle cx="306" cy="${by-44}" r="2.6" fill="#fff" opacity=".85"/><circle cx="312" cy="${by-54}" r="4" fill="#fff" opacity=".9"/><circle cx="326" cy="${by-74}" r="15" fill="#f4f0ff" stroke="#c9bde8" stroke-width="1.2"/><path d="M321 ${by-81} a7 7 0 1 0 9 9 a5.5 5.5 0 1 1 -9 -9z" fill="#e8c86a"/><circle cx="333" cy="${by-80}" r="1.2" fill="#e8c86a"/><circle cx="318" cy="${by-68}" r="1" fill="#e8c86a"/></g><rect class="hl" x="308" y="${by-92}" width="36" height="36" rx="18" fill="#fff"/></g>`}
@@ -5455,7 +5457,7 @@ function plantIcon(k,s){
   }[k];
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
 }
-const POT_IMG={donuthood:'assets/pot_fishhood.webp',catdream:'assets/pot_catdream.webp',whisper:'assets/pot_whisper.webp',fishhood:'assets/pot_fishhood.webp',catform:'assets/pot_catform.webp',cloudform:'assets/pot_cloudform.webp',dreamcloud:'assets/pot_dreamcloud.webp',mushhat:'assets/pot_mushhat.webp?v2',dew:'assets/pot_dew.webp',stardew:'assets/pot_stardew.webp',jam:'assets/pot_jam.webp',tear:'assets/pot_tear.webp',pearl:'assets/pot_pearl.webp',rainbow:'assets/pot_rainbow.webp',memory:'assets/pot_memory.webp',fail:'assets/pot_fail.webp'};
+const POT_IMG={donuthood:NA+'pot_fishhood.webp',catdream:NA+'pot_catdream.webp',whisper:NA+'pot_whisper.webp',fishhood:NA+'pot_fishhood.webp',catform:'assets/pot_catform.webp',cloudform:'assets/pot_cloudform.webp',dreamcloud:'assets/pot_dreamcloud.webp',mushhat:'assets/pot_mushhat.webp?v2',dew:'assets/pot_dew.webp',stardew:'assets/pot_stardew.webp',jam:'assets/pot_jam.webp',tear:'assets/pot_tear.webp',pearl:'assets/pot_pearl.webp',rainbow:'assets/pot_rainbow.webp',memory:'assets/pot_memory.webp',fail:'assets/pot_fail.webp'};
 const BOTTLE_IMG={calm:'assets/bottle_calm.webp',heal:'assets/bottle_heal.webp',vigor:'assets/bottle_vigor.webp',lure:'assets/bottle_lure.webp',myst:'assets/bottle_myst.webp',dream:'assets/bottle_dream.webp'};
 function potIcon(id,s){
   {const b0=String(id).split(':')[0];if(USE_ART&&!POT_IMG[id]&&POT_IMG[b0]&&/form$/.test(b0))id=b0}
@@ -5656,7 +5658,7 @@ const BOOKS={
     {h:'沒有用的小魔法',t:'・讓茶永遠保持剛好入口的溫度。<br>・讓襪子自己找到另一隻。<br>・讓雨滴落地時發出鈴聲。<br><br>以上，沒有人願意付錢。'},
     {h:'第 88 號',t:'「這瓶魔藥不能療傷，也不能讓人長生不老。唯一的成果，是我家的貓突然戴上了一頂蘑菇帽。<br><br>牠似乎很滿意。」'},
     {h:'蘑菇幻裝露',t:'角角菇三份，用星辰結晶。<br>攪拌的時候，心裡想著一頂帽子。<br><br>最後一頁寫著：「記得讓&#30333;貓聞一聞。」',rec:'mushhat'}]},
-  b7:{n:'森林植物與魔法',img:'book1',cov:'assets/bookcov_b7.webp',g:0,gift:1,tag:'蘑菇長老的贈禮・森林魔藥學',pg:[
+  b7:{n:'森林植物與魔法',img:'book1',cov:NA+'bookcov_b7.webp',g:0,gift:1,tag:'蘑菇長老的贈禮・森林魔藥學',pg:[
     {t:'一本很舊的筆記，封面的布被摸得發亮。<br><br>沒有作者的名字。字跡很細，句子常常只寫到一半，像是寫的人一邊寫，一邊又蹲下去看什麼東西。'},
     {h:'森林裡的素材',t:'花園裡的植物，是等你去照顧的。<br>森林裡的素材，是等你「變成對的樣子」才肯出來的。<br><br>有些東西只有貓的鼻子聞得到，有些只有貓的爪子碰得到。<br>我試了好多年，最後只好學著蹲低一點。'},
     {hide:()=>matSeen('catnip'),h:'夜光貓薄荷',t:'晚上會微微發光的薄荷。只有貓鼻子聞得到它藏在哪裡。<br><br>貓薄荷讓貓安心，月蘿蔔讓夢變長。兩樣放在一起，用月光慢慢冷萃……<br>只是火會把夢燒醒。',sk:'一隻蜷成一團的貓，頭上冒著一個圓圓的泡泡。'},
