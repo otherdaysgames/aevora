@@ -1813,7 +1813,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes c3fade2{50%{opacity:.6}}
 .c3t.fp .c3p{filter:drop-shadow(0 0 3px #fff8e0)}
 .skyst.cat3.glow .c3t.trail .c3p{filter:drop-shadow(0 0 7px #ffd070) brightness(1.1)}
-.c3endpic{display:block;width:min(100%,300px);margin:0 auto 8px;border-radius:14px;box-shadow:0 3px 10px #0002}
+.c3endpic{display:block;width:auto;max-width:100%;max-height:30vh;margin:0 auto 8px;border-radius:14px;box-shadow:0 3px 10px #0002}
 /* v0.74.15 找到後：草叢淡出只留薄荷，標籤淡出不擋Truffle */
 .sniff.fnd .bush.got .bushart{opacity:0!important;transition:opacity .5s}
 .sniff.fnd .bush em,.sniff.fnd .bscent{opacity:0;transition:opacity .4s}
@@ -1845,7 +1845,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 /* v0.74.0 大地記憶／Truffle的祕密寶盒 */
 .emnew.emone{display:flex;gap:10px;align-items:center;margin:8px auto 4px;max-width:320px;padding:8px 10px;border:1px solid #c9a87a;border-radius:var(--r-card);background:linear-gradient(#fbf3e2,#f1e2c4);text-align:left;width:100%}
 .emnew.emone .empic{width:52px;height:52px}.emnew.emone em{display:block;font-style:normal;font-size:12px;color:#8a6a48;font-weight:700}
-.stickbtns{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(#0000,var(--ui-paper2,#f6eedd) 10px);z-index:2}
+.stickbtns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));padding:10px 0 calc(18px + env(safe-area-inset-bottom));margin-bottom:0;background:var(--ui-paper2,#f6eedd);box-shadow:0 -10px 12px -4px var(--ui-paper2,#f6eedd);border-top:1px solid #c9a24f44;z-index:5}  /* v0.74.17 使用者：按鈕固定在最下面的實心底欄，不和文字疊在一起 */
 
 .empic.art{background-repeat:no-repeat!important}
 .emart{position:relative;margin:4px auto 8px;max-width:340px}.emart>img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 8px #0003)}
@@ -2593,7 +2593,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.16'};
+const BUILD={devAllowed:true,ver:'v0.74.17'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
