@@ -2085,7 +2085,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c7trk{height:8px;border-radius:5px;background:#e8dcc4;margin:4px 6px 8px;overflow:hidden}.c7trk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b7c99a,#7d9a5c);border-radius:5px}
 .skyst.cat7.caught{animation:c7shake .4s}
 @keyframes c7shake{25%{translate:-3px 0}75%{translate:3px 0}}
-@keyframes c6roll{0%{translate:0 -4%}25%{translate:0 0}55%{translate:0 -2%}70%{translate:0 0}}
+@keyframes c6roll{0%{scale:1 1;rotate:0deg}8%{scale:1.05 .9}18%{scale:1 1}34%{rotate:-5deg}44%{rotate:4deg}54%{rotate:-4deg}64%{rotate:3deg}74%{rotate:0deg}88%{scale:1.03 .94}100%{scale:1 1;rotate:0deg}}  /* v0.76.3 使用者：翻肚子更自然 → 先趴低、躺下、仰躺左右滾一滾、再起來；不再往上浮 */
+.c6beast.go.g-roll img,.skyme.go.g-roll img{transform-origin:50% 100%}
+.c6gnd{transition:left 1s ease,width .4s ease}.c6gnd.wide{width:42%}.c6gnd.me.wide{width:40%}
 .c6beast.tilt img{rotate:-12deg;transition:rotate .4s}
 .c6beast.happy img{animation:c6hap .6s ease 2}
 .c6beast.wait img{animation:c6wait 2.4s ease-in-out infinite}
@@ -2792,7 +2794,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.76.2'};
+const BUILD={devAllowed:true,ver:'v0.76.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7721,9 +7723,10 @@ function roomCat6(){
   const cue=(k,x,y)=>{if(k!=='blink')return;const c=K.add('c6cue',c6ico('blink'),x,y);K.later(()=>c.classList.add('out'),1300);K.later(()=>c.remove(),1800)};  /* v0.75.9 使用者：眨眼看不清楚 → 閉眼停久一點＋頭上冒出閉眼小圖示 */
   const HOLD=k=>({blink:1300,tail:1500,nose:1500,roll:2000})[k]||1000;
   /* v0.75.12 使用者：四個動作做成連續動作。有圖的影格才播，沒有的跳過（之後補圖就自動接上） */
-  const SEQ={blink:[['half',0],['blink',160],['half',900],[null,1060]],roll:[['side',0],['roll',300],['wiggle',700],['roll',950],['wiggle',1200],['roll',1450],['side',1700],[null,1900]]};
+  const SEQ={blink:[['half',0],['blink',160],['half',900],[null,1060]],roll:[['side',150],['roll',420],['wiggle',640],['roll',1480],['side',1660],[null,1880]]};
   const runSeq=(k,set,lib)=>{const sq=SEQ[k];if(!sq){set(k);K.later(()=>set(null),HOLD(k));return}sq.forEach(([f,at])=>K.later(()=>{if(f&&!lib[f])return;set(f)},at))};
-  const kdo=k=>{ke.className='c6beast g-'+k;void ke.offsetWidth;ke.classList.add('go');cue(k,Math.min(330,KX[g.r]+54),GY-104);runSeq(k,kpose,C6ART.k)};
+  const gw=(id,k)=>{if(k!=='roll')return;const e=$(id);e.classList.add('wide');K.later(()=>e.classList.remove('wide'),1800)};
+  const kdo=k=>{gw('c6gk',k);ke.className='c6beast g-'+k;void ke.offsetWidth;ke.classList.add('go');cue(k,Math.min(330,KX[g.r]+54),GY-104);runSeq(k,kpose,C6ART.k)};
   const demo=slow=>{g.busy=1;g.in=[];hud();let j=0;const step=slow?1700:1250;
     document.querySelectorAll('.c6g').forEach(b=>b.classList.remove('hit'));
     const nx=()=>{if(!K.alive())return;if(j>=g.seq.length){K.later(()=>{kb.classList.remove('on');ke.className='c6beast wait';g.busy=0;K.tip('換你了。<b>照著順序</b>做一次。')},600);return}
@@ -7732,7 +7735,7 @@ function roomCat6(){
   const RIN=['角角菇獸有點好奇地看著你。','角角菇獸主動往你這邊靠近了一點。','角角菇獸開心地跳了一下，好像想跟你一起玩。'];
   const newRound=()=>{g.seq=Array.from({length:LEN[g.r]},()=>pick(ks));place();K.tip(RIN[g.r]);ke.className='c6beast'+(g.r===2?' happy':'');K.later(()=>demo(false),900)};
   document.querySelectorAll('.c6g').forEach(b=>b.onclick=()=>{if(g.busy||g.done)return;const k=b.dataset.g;g.in.push(k);
-    K.me.className='skyme catme g-'+k;void K.me.offsetWidth;K.me.classList.add('go');cue(k,TX[g.r]+34,GY-118);runSeq(k,tpose,C6ART.t);
+    gw('c6gt',k);K.me.className='skyme catme g-'+k;void K.me.offsetWidth;K.me.classList.add('go');cue(k,TX[g.r]+34,GY-118);runSeq(k,tpose,C6ART.t);
     b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
     const i=g.in.length-1;
     if(g.seq[i]!==k){g.miss++;g.busy=1;K.later(()=>{ke.className='c6beast tilt';K.tip('角角菇獸歪了歪頭：「……？」<br>牠再慢慢做一次給你看。')},500);K.later(()=>demo(true),2100);return}
@@ -7742,7 +7745,7 @@ function roomCat6(){
       else{g.done=1;friends()}},700)}});
   /* 最後：兩個一起走到中間，碰碰鼻子 */
   const friends=()=>{K.tip('角角菇獸慢慢走過來……');const cx=180;
-    K.later(()=>{const hx=(C6NOSE.t+4)/2;K.pos(ke,cx+hx,GY+8);K.pos($('c6gk'),cx+hx,GY);K.pos(K.me,cx-hx,GY+8);K.pos($('c6gt'),cx-hx,GY);kb.classList.remove('on')},500);
+    K.later(()=>{const hx=(C6NOSE.t-12)/2;  /* v0.76.3 使用者：碰鼻子還差一點 → 再靠近 16px */K.pos(ke,cx+hx,GY+8);K.pos($('c6gk'),cx+hx,GY);K.pos(K.me,cx-hx,GY+8);K.pos($('c6gt'),cx-hx,GY);kb.classList.remove('on')},500);
     K.later(()=>{K.me.className='skyme catme nose';ke.className='c6beast nose';tpose('nose');kpose('blink');K.pos($('c6h'),cx,GY-120);$('c6h').classList.add('on');try{CS.sfx('soft')}catch(_){}
       K.tip('你們輕輕碰了碰鼻子。<br>不用說話，也知道對方的意思了。')},1500);
     K.later(()=>{if(C6ART.friend&&USE_ART){const ov=K.add('c6fr','',180,216);ov.innerHTML=`<img src="${EBASE+C6ART.friend}" alt=""><span>點一下繼續</span>`;ov.onclick=()=>{K.stop=1;finish()}}else{K.stop=1;finish()}},4200)};
