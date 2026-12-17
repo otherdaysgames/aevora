@@ -2836,7 +2836,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.77.1'};
+const BUILD={devAllowed:true,ver:'v0.77.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7844,7 +7844,7 @@ function roomCat6(){
       else{g.done=1;friends()}},700)}});
   /* 最後：兩個一起走到中間，碰碰鼻子 */
   const friends=()=>{K.tip('角角菇獸慢慢走過來……');const cx=180;
-    K.later(()=>{const hx=(C6NOSE.t-12)/2;  /* v0.76.3 使用者：碰鼻子還差一點 → 再靠近 16px */K.pos(ke,cx+hx,GY+8);K.pos($('c6gk'),cx+hx,GY);K.pos(K.me,cx-hx,GY+8);K.pos($('c6gt'),cx-hx,GY);kb.classList.remove('on')},500);
+    K.later(()=>{const hx=(C6NOSE.t-4)/2;  /* v0.77.2 使用者：-12 太近、+4 太遠 → 取中間 */K.pos(ke,cx+hx,GY+8);K.pos($('c6gk'),cx+hx,GY);K.pos(K.me,cx-hx,GY+8);K.pos($('c6gt'),cx-hx,GY);kb.classList.remove('on')},500);
     K.later(()=>{K.me.className='skyme catme nose';ke.className='c6beast nose';tpose('nose');kpose('blink');K.pos($('c6h'),cx,GY-120);$('c6h').classList.add('on');try{CS.sfx('soft')}catch(_){}
       K.tip('你們輕輕碰了碰鼻子。<br>不用說話，也知道對方的意思了。')},1500);
     K.later(()=>{if(C6ART.friend&&USE_ART){const ov=K.add('c6fr','',180,216);ov.innerHTML=`<img src="${EBASE+C6ART.friend}" alt=""><span>點一下繼續</span>`;ov.onclick=()=>{K.stop=1;finish()}}else{K.stop=1;finish()}},4200)};
