@@ -2725,7 +2725,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.14'};
+const BUILD={devAllowed:true,ver:'v0.75.15'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7342,7 +7342,7 @@ function roomCat2(){
     const pickCat=i=>{const c=cats[i];if(g.done||c.gone)return;
         if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src='assets/cat_story_happy.webp';el.style.width='19%';  /* v0.74.12 使用者：新的正面圖太大隻像緬因貓 → 換回 Donut 原本的閉眼微笑（同一套 cat_sit 畫風），和其他貓一樣大 */im.classList.remove('fl')}
           K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88;let dl=X[i]<180;if(dl&&mx-19<10)dl=false;else if(!dl&&mx+19>90)dl=true;g.dl=dl;  /* v0.74.15 使用者：Donut 走過來會壓到 Truffle → 拉開距離，靠牆那側就換邊 */el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(10,Math.min(90,mx+(dl?-19:19))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向Truffle */
-          K.later(()=>{c2nose(el,g.dl)},2300);  /* v0.74.8 使用者：兩隻貓靠近、碰碰鼻子 */  /* 閉眼微笑，再走向Truffle */try{AUD.play('CAT_PURR')}catch(_){try{CS.sfx('soft')}catch(__){}}
+          K.later(()=>{c2nose(el,g.dl)},2300);  /* v0.74.8 使用者：兩隻貓靠近、碰碰鼻子 */  /* 閉眼微笑，再走向Truffle */try{AUD.last['CAT_PURR']=0;AUD.play('CAT_PURR')}  /* v0.75.15 使用者：第二輪贏沒有呼嚕聲 → 呼嚕聲有 15 秒冷卻，這裡每輪都要響 */catch(_){try{CS.sfx('soft')}catch(__){}}
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
           K.tip(g.round?'就是牠。窗邊的陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
           K.later(()=>{if(g.round){try{AUD.play('CAT_MEOW_SOFT')}catch(_){}K.later(()=>{K.stop=1;finish()},1100)}else{g.round=1;g.done=0;round()}},4200)}
