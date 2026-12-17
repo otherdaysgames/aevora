@@ -2990,7 +2990,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.78.2'};
+const BUILD={devAllowed:true,ver:'v0.78.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8191,10 +8191,11 @@ function roomCat8(){
    使用者畫好 catmv_*.webp 之後會自動換上（找不到就讀 Pages）。以後森林、花園、小屋都可以共用。 */
 const CATPZ={
   t:{idle:['form_cat',48],run:['cat7_truffle_sneak_v1',82],crouch:['cat5_truffle_crouch_v1',80],jump:null,land:null,paw:['cat5_truffle_paw_v1',70],look:['cat5_truffle_crouch_v1',80]},
-  d:{idle:['cat_sit',54],trot:[['cat_walk_01',72],['cat_walk_02',72],['cat_walk_03',72],['cat_walk_04',72]],sniff:['cat_stretch',74],low:['cat_crouch',76],dive:null,reach:['cat_reach_up',50]}};
+  d:{idle:['cat_sit',54],_trot:[['cat_walk_01',72],['cat_walk_02',72],['cat_walk_03',72],['cat_walk_04',72]],trot1:null,sniff:['cat_stretch',74],low:['cat_crouch',76],dive:null,reach:['cat_reach_up',50]}};
 /* 之後補的圖：catmv_truffle_jump_v1、catmv_truffle_land_v1、catmv_donut_trot1–4_v1、catmv_donut_sniff_v1、catmv_donut_dive_v1 */
-[['t','jump','catmv_truffle_jump_v1',84],['t','land','catmv_truffle_land_v1',78],['d','sniff','catmv_donut_sniff_v1',74],['d','dive','catmv_donut_dive_v1',62]].forEach(([w,k,f,px])=>{const im=new Image();im.onload=()=>{CATPZ[w][k]=[im.src,px]};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f+'.webp'}};im.src='assets/'+f+'.webp'});
-{const fr=[1,2,3,4].map(i=>'catmv_donut_trot'+i+'_v1');const got=[];fr.forEach((f,i)=>{const im=new Image();im.onload=()=>{got[i]=[im.src,72];if(got.filter(Boolean).length===4)CATPZ.d.trot=got};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f+'.webp'}};im.src='assets/'+f+'.webp'})}
+[['t','jump','catmv_truffle_jump_v1',84],['t','land','catmv_truffle_land_v1',64],['d','sniff','catmv_donut_sniff_v1',72],['d','dive','catmv_donut_dive_v1',56],['d','trot1','catmv_donut_trot_v1',66]].forEach(([w,k,f,px])=>{const im=new Image();im.onload=()=>{CATPZ[w][k]=[im.src,px]};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f+'.webp'}};im.src='assets/'+f+'.webp'});
+/* v0.78.2 使用者的圖：Donut 小跑只有一張（catmv_donut_trot_v1）→ 用這一張＋上下彈跳；之後有四格再換 */
+Object.defineProperty(CATPZ.d,'trot',{get(){return this.trot1?[this.trot1]:this._trot},set(v){this._trot=v},configurable:true});
 const CATMV={
   img:el=>el.querySelector('img'),
   src:s=>/^(https?:|assets\/|data:)/.test(s)?s:'assets/'+s+'.webp',
@@ -8221,10 +8222,10 @@ const CATMV={
   /* Donut：聞一聞 → 壓低 → 鑽進洞（遮罩從頭開始，尾巴最後）→ 洞裡窸窣 → 倒退出來 */
   async dive(K,el,hx,hy){const a=el._p,f=hx<a.x?-1:1;CATMV.face(el,f);const im=CATMV.img(el);
     CATMV.pose(el,CATPZ.d.sniff);el.classList.add('mvsniff');try{CS.sfx('c7sniff')}catch(e){}await CATMV.wait(K,620);el.classList.remove('mvsniff');
-    CATMV.pose(el,CATPZ.d.low);await CATMV.wait(K,260);if(CATPZ.d.dive)CATMV.pose(el,CATPZ.d.dive);
-    const x0=a.x,x1=hx-f*10;await CATMV.tween(K,el,x1,hy,700,0,k=>{im.style.clipPath=`inset(0 ${k*84}% 0 0)`});
+    CATMV.pose(el,CATPZ.d.low);await CATMV.wait(K,260);const DV=CATPZ.d.dive;if(DV)CATMV.pose(el,DV);  /* 有鑽洞背影的圖：只看得到屁股和尾巴，不用遮罩 */
+    const x0=a.x,x1=hx-f*(DV?18:10);await CATMV.tween(K,el,x1,hy,700,0,k=>{if(!DV)im.style.clipPath=`inset(0 ${k*84}% 0 0)`});
     el.classList.add('mvwig');try{CS.sfx('rustle2')}catch(e){}await CATMV.wait(K,380);try{CS.sfx('rustle1')}catch(e){}await CATMV.wait(K,320);el.classList.remove('mvwig');
-    await CATMV.tween(K,el,x0,a.y,720,0,k=>{im.style.clipPath=`inset(0 ${(1-k)*84}% 0 0)`});im.style.clipPath='';CATMV.pose(el,CATPZ.d.low);await CATMV.wait(K,180)},
+    await CATMV.tween(K,el,x0,a.y,720,0,k=>{if(!DV)im.style.clipPath=`inset(0 ${(1-k)*84}% 0 0)`});im.style.clipPath='';CATMV.pose(el,CATPZ.d.low);await CATMV.wait(K,180)},
   carry(el,src){CATMV.drop(el);if(!src)return;const c=document.createElement('img');c.className='mvcarry';c.src=src;if(el._f<0){c.style.right='auto';c.style.left='-8px'}el.appendChild(c)},
   drop(el){el.querySelectorAll('.mvcarry').forEach(e=>e.remove())}};
 /* ---------- 第 10 關：長老的林地・兩隻貓一起找（跟 Donut 合作） ----------
