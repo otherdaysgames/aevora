@@ -1888,6 +1888,12 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes c5tlt{30%{transform:translateY(-2px) scaleY(1.03)}100%{transform:rotate(-10deg)}}
 .skyst.cat5 .skyme.c5pawm img{animation:c5pw .5s ease}
 @keyframes c5pw{40%{transform:translateY(-10px) rotate(6deg) scale(1.05)}}
+.c5kid{display:block;width:46px;height:46px;background-size:300% 100%;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #0003)}
+.c5b.kid .c5kid{animation:c5pop .5s ease}
+.c5ring .c5kid{position:absolute;width:48px;height:48px;left:-24px;top:-24px;transform:rotate(var(--a)) translateY(-56px) rotate(calc(-1 * var(--a)));animation:c5pop .5s ease both}
+.c5b .c5rs.art{inset:auto;left:38%;top:-58%;width:100%;aspect-ratio:1;background-size:300% 100%;background-repeat:no-repeat;z-index:3;filter:drop-shadow(0 0 2px #fffbe8) drop-shadow(0 0 5px #fffbe8cc)}
+.c5b.rust .c5rs.art{background-color:transparent;animation:c5rsa .4s ease-in-out var(--rn,1)}
+@keyframes c5rsa{0%{opacity:0;transform:translateY(4px) scale(.9)}30%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 .c5ring{width:0;height:0;z-index:700;animation:c5spin 2.4s linear infinite}
 .c5ring .mspr{position:absolute;width:40px;height:40px;left:-20px;top:-20px;transform:rotate(var(--a)) translateY(-52px) rotate(calc(-1 * var(--a)));animation:c5pop .5s ease both}
 @keyframes c5spin{to{transform:rotate(360deg)}}
@@ -2670,7 +2676,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.29'};
+const BUILD={devAllowed:true,ver:'v0.74.30'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7331,27 +7337,29 @@ function roomCat3(){
    4×4 草叢，躲著 3 個菇菇小孩。點一叢：有小孩就找到了；沒有的話，貓耳朵會聽到旁邊（8 格）有幾個小孩在沙沙動。 */
 /* v0.74.28 使用者 5F：沙沙聲是核心回饋（聲音＋數字一起，關掉聲音也能玩）、純數字＋一行說明、
    你走到草叢前→耳朵動→歪頭聽→才出現數字；找到時伸爪撥草。星星看聆聽次數（暫定 ≤6 / ≤10）。素材到了填進 C5ART。 */
-const C5ART={bg:'cat5_forest_bg_v1.webp',listen:null,crouch:null,paw:null,kids:null,rustle:null};
+const C5ART={bg:'cat5_forest_bg_v1.webp',listen:'cat5_truffle_listen_v1.webp',crouch:'cat5_truffle_crouch_v1.webp',paw:'cat5_truffle_paw_v1.webp',kids:'cat5_kids_v1.webp',rustle:'cat5_rustle_v1.webp'};  /* v0.74.30 使用者美術（art/cat5/src） */
+const C5W={listen:58,crouch:78,paw:70};
 const C5STAR=[6,10];
 function roomCat5(){
   const N=4,KIDS=3,imgs=['hs2_bush1','hs2_bush2','hs2_bush3','hs2_mush1','hs2_mush2','hs2_mush3'];
   const kids=new Set(shuf(Array.from({length:N*N},(_,i)=>i)).slice(0,KIDS));  /* 每次重玩都隨機 */
   const W=76,X0=28,Y0=86;
   const inner=Array.from({length:N*N},(_,i)=>`<div class="c5b" id="c5b${i}" data-i="${i}" style="left:${(X0+(i%N)*W+W/2)/SKY_W*100}%;top:${(Y0+((i/N)|0)*W+W/2)/SKY_H*100}%"><img src="assets/${imgs[(i*7+3)%6]}.webp" alt=""><em></em><i class="c5rs"></i></div>`).join('');
-  const K=catStage({bg:C5ART.bg?EBASE+C5ART.bg:null,title:'沙沙聲',intro:'菇菇守門員的小孩們躲起來了。「找到我們，就讓你過去！」你的耳朵轉了一下。',cls:'cat5',inner,me:44,
+  const K=catStage({bg:C5ART.bg?EBASE+C5ART.bg:null,title:'沙沙聲',intro:'菇菇守門員的小孩們躲起來了。「找到我們，就讓你過去！」你的耳朵轉了一下。',cls:'cat5',inner,me:50,
     tip:'<b>點一叢草</b>，豎起耳朵聽。<br><small>數字＝這叢草周圍躲著幾個菇菇小孩。</small>'});
   const g={tap:0,found:0,done:0,busy:0,open:new Set()};
   const hud=()=>{K.hud.innerHTML=`🍄 找到 <b>${g.found}</b> / ${KIDS}　<small>聽了 ${g.tap} 次</small>`};hud();
   K.pos(K.me,180,408);
-  const mi=()=>K.me.querySelector('img');const pose=k=>{const m=mi();if(m&&USE_ART)m.src=k&&C5ART[k]?EBASE+C5ART[k]:'assets/form_cat.webp'};
+  const mi=()=>K.me.querySelector('img');const pose=k=>{const m=mi();if(m&&USE_ART){m.src=k&&C5ART[k]?EBASE+C5ART[k]:'assets/form_cat.webp';m.style.width=(k&&C5ART[k]&&C5W[k]||50)+'px'}};
+  const kidH=(j,st)=>C5ART.kids?`<b class="c5kid" style="background-image:url(${EBASE+C5ART.kids});background-position:${j*50}% 0;${st}"></b>`:`<b class="mspr" style="background-position:0 ${[0,50,75][j]}%;${st}"></b>`;
   const near=i=>{const x=i%N,y=(i/N)|0;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&a<N&&b>=0&&b<N&&kids.has(b*N+a))n++}return n};
   const rustle=(e,n)=>{if(!n)return;  /* v0.74.29 使用者：0＝保持安靜；1–3＝使用者的沙沙聲音檔 */try{AUD.play('C5_RUSTLE'+Math.min(3,n))}catch(_){try{CS.sfx('rustle'+Math.min(3,n))}catch(__){}}
-    e.style.setProperty('--rn',n);e.classList.remove('rust');void e.offsetWidth;e.classList.add('rust');setTimeout(()=>e.classList.remove('rust'),400*n+300)};
+    e.style.setProperty('--rn',n);const rs=e.querySelector('.c5rs');if(rs&&C5ART.rustle&&USE_ART){rs.classList.add('art');rs.style.backgroundImage=`url(${EBASE+C5ART.rustle})`;rs.style.backgroundPosition=`${(Math.min(3,n)-1)*50}% 0`}e.classList.remove('rust');void e.offsetWidth;e.classList.add('rust');setTimeout(()=>e.classList.remove('rust'),400*n+300)};
   document.querySelectorAll('.c5b').forEach(e=>e.onclick=()=>{if(g.done||g.busy)return;const i=+e.dataset.i;if(g.open.has(i))return;g.busy=1;g.open.add(i);g.tap++;hud();
     K.pos(K.me,X0+(i%N)*W+W/2,Y0+((i/N)|0)*W+W/2+44);K.me.className='skyme catme c5walk';pose('crouch');
     K.later(()=>{K.me.className='skyme catme c5tilt';pose('listen')},450);  /* 耳朵動一下、歪頭聽 */
     K.later(()=>{
-      if(kids.has(i)){g.found++;K.me.className='skyme catme c5pawm';pose('paw');e.classList.add('kid');e.querySelector('em').innerHTML=USE_ART?`<b class="mspr" style="background-position:0 ${[0,50,75][g.found-1]}%"></b>`:'🍄';
+      if(kids.has(i)){g.found++;K.me.className='skyme catme c5pawm';pose('paw');e.classList.add('kid');e.querySelector('em').innerHTML=USE_ART?kidH(g.found-1,''):'🍄';
         try{CS.sfx('plip')}catch(_){}K.later(()=>{try{CS.sfx('soft')}catch(_){}},180);
         K.tip(['「哇！被找到了！」第一個小孩笑著跳出來。','「你怎麼知道我在這裡？」第二個小孩縮了縮菇傘。','「……我躲得最好耶。」最後一個小孩不甘心地跳出來。'][g.found-1]);
         if(g.found>=KIDS){g.done=1;K.later(party,1200);return}}
@@ -7360,8 +7368,8 @@ function roomCat5(){
       K.later(()=>{K.me.className='skyme catme';pose(null);g.busy=0},700)},1150)});
   /* 三個小孩一起跳出來，圍著你轉圈圈 */
   const party=()=>{try{CS.sfx('glass')}catch(_){}K.me.className='skyme catme';pose(null);
-    const cx=parseFloat(K.me.style.left)/100*SKY_W,cy=parseFloat(K.me.style.top)/100*SKY_H-20;
-    const ring=K.add('c5ring','',cx,cy);ring.innerHTML=[0,50,75].map((p,j)=>`<b class="mspr" style="background-position:0 ${p}%;--a:${j*120}deg"></b>`).join('');
+    const cx=Math.max(70,Math.min(SKY_W-70,parseFloat(K.me.style.left)/100*SKY_W)),cy=Math.max(80,Math.min(SKY_H-80,parseFloat(K.me.style.top)/100*SKY_H-20));  /* 圈圈不要超出畫面 */
+    const ring=K.add('c5ring','',cx,cy);ring.innerHTML=[0,1,2].map(j=>kidH(j,`--a:${j*120}deg`)).join('');
     K.tip('三個菇菇小孩一起跳出來，圍著你轉圈圈。<br>「你的耳朵怎麼這麼厲害！」');
     K.later(()=>{K.stop=1;finish()},3200)};
   const finish=()=>{const st=g.tap<=C5STAR[0]?3:g.tap<=C5STAR[1]?2:1;
