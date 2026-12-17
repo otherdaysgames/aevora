@@ -1831,6 +1831,44 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c3tap{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#fff;text-shadow:0 1px 3px #0009;font-size:13px;opacity:0;animation:c3in .8s ease 2s forwards}
 .c3endw{position:relative;width:min(100%,300px);margin:0 auto 8px}
 .c3endw .c3endpic{width:100%}
+
+/* v0.74.20 貓咪第 4 關：河邊的魚影（正方形舞台、圓荷葉、魚影、撈水／跳魚） */
+.skyst.cat4{background-size:cover;background-position:50% 60%}
+.c4water{inset:0;background:linear-gradient(#bfe0e488,#8fc3c955 60%,#0000)}
+.c4intro{inset:0;z-index:950;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#e7f1ea,#cfe3dc);cursor:pointer;transition:opacity .7s;border-radius:inherit}
+.c4intro img{width:100%;display:block;box-shadow:0 2px 10px #0002}
+.c4intro p{margin:0 8%;color:#4a3b2c;font-size:15px;text-align:center;line-height:1.6}
+.c4intro small{color:#6b5a48;font-size:12px}
+.c4intro.out{opacity:0;pointer-events:none}
+.c4bank{left:0;right:0;bottom:0;height:17%;background:linear-gradient(#0000,#9fb37acc 35%,#8aa36a);border-radius:50% 50% 0 0/30% 30% 0 0;z-index:500;pointer-events:none}
+.c4pad{width:29%;translate:-50% -50%;z-index:30;cursor:pointer;transition:left .42s ease-in-out,top .42s ease-in-out}
+.c4pad svg,.c4pad img{width:100%;display:block;transition:transform .45s ease}
+.c4pad.lift svg,.c4pad.lift img{transform:translateY(-26%) rotate(-14deg) scale(.95)}
+.c4pad.pick svg,.c4pad.pick img{filter:drop-shadow(0 0 8px #fff6c8)}
+.c4pad.no svg,.c4pad.no img{opacity:.7}
+.c4fish{width:19%;translate:-50% -50%;z-index:20;pointer-events:none;transition:opacity .5s;filter:blur(.4px) drop-shadow(0 0 4px #ffffff88)}
+.c4fish.swim{transition:left 1.1s ease-in-out,top 1.1s ease-in-out,opacity .5s}
+.c4fish svg,.c4fish img{width:100%;display:block}.c4fish img{opacity:.85}
+.c4jump img{width:130%!important;margin-left:-15%}
+.c4dec{width:15%;translate:-50% -50%;z-index:18;pointer-events:none;opacity:.55;filter:blur(1px);transform:scaleX(var(--fl,1))}
+.c4dec svg{width:100%;display:block}
+.c4rip{width:22%;aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;border:2px solid #f2fbffcc;z-index:40;pointer-events:none;animation:c4rip 1.4s ease-out forwards}
+.c4rip.big{width:36%;border-width:3px}
+@keyframes c4rip{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+.skyst.c4wave .c4pad{animation:c4bob .9s ease-in-out}
+@keyframes c4bob{30%{transform:translateY(-4px) rotate(-3deg)}70%{transform:translateY(3px) rotate(2deg)}}
+.c4jump{width:20%;translate:-50% -50%;z-index:60;pointer-events:none;animation:c4jp 1.4s ease-out forwards}
+.c4jump svg,.c4jump img{width:100%;display:block}
+@keyframes c4jp{0%{transform:translate(0,10px) rotate(-30deg) scale(.6);opacity:0}15%{opacity:1}50%{transform:translate(14px,-70px) rotate(10deg) scale(1)}85%{opacity:1}100%{transform:translate(30px,10px) rotate(60deg) scale(.7);opacity:0}}
+.skyst.cat4 .skyme img{width:86px!important}
+.skyst.cat4 .skyme{z-index:550;transition:left .35s ease,top .35s ease}
+.skyst.cat4 .skyme img{transform:rotate(var(--lk,0deg));transition:transform .4s ease}
+.skyst.cat4 .skyme.c4ear img{animation:c4ear .5s ease}
+@keyframes c4ear{40%{transform:rotate(var(--lk,0deg)) translateY(-2px) scaleY(1.03)}}
+.skyst.cat4 .skyme.c4paw img{animation:c4pw .6s ease}
+@keyframes c4pw{40%{transform:translateY(-14px) scale(1.06)}}
+.skyst.cat4 .skyme.c4shake img{animation:c4sh .5s ease-in-out 2}
+@keyframes c4sh{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 /* v0.74.15 找到後：草叢淡出只留薄荷，標籤淡出不擋Truffle */
 .sniff.fnd .bush.got .bushart{opacity:0!important;transition:opacity .5s}
 .sniff.fnd .bush em,.sniff.fnd .bscent{opacity:0;transition:opacity .4s}
@@ -2610,7 +2648,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.74.19'};
+const BUILD={devAllowed:true,ver:'v0.74.21'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7093,7 +7131,62 @@ const catSay=(K,t,ms)=>{const e=K.add('skysay',`${SPK('cat')}<span>${catNm()}：
 function roomCat1(){catQuit();CATG0.sniff({inFloor:1,title:'門縫下的風',intro:'石門關著，可是門縫下吹出一陣風，帶著淡淡的薄荷味。是哪一叢草呢？',
   win:n=>catDone(n<=2?3:n<=3?2:1,`<p>你把鼻子湊近那叢草，葉子底下藏著一小把會發光的薄荷。風就是從這裡，穿過石門底下吹進來的。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……好香。分我一點。」</p></div>`,{inv:{catnip:1},gold:15})})}
 /* ---------- 第 4 關：河邊的魚影 ---------- */
-function roomCat4(){catQuit();CATG0.pad({inFloor:1,title:'河邊的魚影',win:hit=>catDone(Math.max(1,hit),`<p>${hit>=2?'魚影甩了甩尾巴，留下好幾片銀色的鱗。':'魚影一下就游走了，不過荷葉底下留下了一片銀色的鱗。'}岸邊的青蛙睜開一隻眼睛，又閉上了。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「河裡的魚……都長這麼漂亮嗎？」</p></div>`,{inv:{scale:hit>=2?2:1},gold:10})})}
+/* v0.74.20 使用者 4F 改版：趴在河邊看魚影。核心玩法不變（魚影躲進三片一樣的荷葉，荷葉交換，跟住牠，3 輪，不會失敗）。
+   場景改成接近正方形的舞台；三輪：1 慢、2 有別的魚影干擾＋變快、3 水波＋魚影潛下去一下。猜錯 Truffle 撈一下水、甩爪子；猜對小魚跳出水面。
+   美術還沒到：C4ART 先用程式畫的圓荷葉／魚影，背景先借 bg_cg_fish。素材到了把檔名填進 C4ART。 */
+const C4ART={bg:null,pad:'cat4_pad_v1.webp',fish:'cat4_fish_v1.webp',jump:'cat4_jump_v1.webp',watch:'cat4_watch_v1.webp',paw:'cat4_paw_v1.webp',shake:'cat4_shake_v1.webp',look:'cat4_look_v1.webp'};  /* v0.74.21 使用者素材表（art/cat4/src）：三片荷葉都用第一片，避免靠荷葉長相認答案 */
+const C4R=[{sw:3,ms:760,dec:0,rip:0},{sw:5,ms:580,dec:2,rip:0},{sw:6,ms:500,dec:2,rip:1}];
+const C4SLOT=[[76,190],[180,232],[284,190]];
+const C4PAD='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="c4pg" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#b6d79a"/><stop offset=".7" stop-color="#8dbb78"/><stop offset="1" stop-color="#6f9e63"/></radialGradient></defs><ellipse cx="52" cy="56" rx="46" ry="40" fill="#2a5a5a" opacity=".22"/><path d="M50 50 L50 6 A44 42 0 1 0 84 22 Z" fill="url(#c4pg)" stroke="#5f8a55" stroke-width="2"/><g stroke="#e9f3d0" stroke-width="1.4" opacity=".55" fill="none"><path d="M50 50 L20 28 M50 50 L12 56 M50 50 L26 82 M50 50 L56 90 M50 50 L84 74 M50 50 L90 46"/></g><path d="M16 40 Q14 52 20 62" stroke="#d9ecc0" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/></svg>';
+const C4FISH=(c='#dfe9f0')=>`<svg viewBox="0 0 80 34" aria-hidden="true"><path d="M8 17 Q30 0 56 10 Q66 14 72 17 Q66 20 56 24 Q30 34 8 17 Z" fill="${c}" opacity=".85"/><path d="M8 17 L0 6 L2 17 L0 28 Z" fill="${c}" opacity=".7"/><circle cx="60" cy="15" r="2" fill="#4a6070" opacity=".6"/></svg>`;
+const C4LINES=['「河裡的魚……都長這麼漂亮嗎？」','「你剛剛差一點就抓到了耶。」','「魚沒有抓到……但這個亮亮的也不錯。」','「……下次換我。」'];
+function roomCat4(){
+  const N=3,g={round:0,hit:0,busy:1};
+  const padImg=()=>C4ART.pad?`<img src="${EBASE}${C4ART.pad}" alt="">`:C4PAD;
+  const fishImg=()=>C4ART.fish?`<img src="${EBASE}${C4ART.fish}" alt="">`:C4FISH();
+  const inner=`<div class="c4water"></div><div class="c4fish" id="c4f">${fishImg()}</div>`+Array.from({length:N},(_,i)=>`<div class="c4pad" id="c4p${i}" data-i="${i}">${padImg()}</div>`).join('')+'<div class="c4bank"></div>';
+  const K=catStage({bg:C4ART.bg?EBASE+C4ART.bg:'assets/bg_cg_fish.webp',title:'河邊的魚影',intro:'Truffle 趴在河邊。銀色的小魚游過去，躲進了荷葉底下……仔細看。',cls:'cat4',inner,me:58,
+    tip:'魚影會躲進一片荷葉。荷葉換位置時，<b>眼睛跟好牠</b>，再點那一片。'});
+  const pads=[...Array(N)].map((_,i)=>$('c4p'+i)),fish=$('c4f');let pos=[0,1,2],tgt=0;
+  K.pos(K.me,180,392);if(USE_ART&&C4ART.watch){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.watch}
+  const place=()=>pads.forEach((e,i)=>{const [x,y]=C4SLOT[pos[i]];K.pos(e,x,y)});
+  const hud=()=>{K.hud.innerHTML=`🐟 第 <b>${g.round+1}</b> / ${C4R.length} 輪`};
+  const look=x=>{K.me.style.setProperty('--lk',((x-180)/180*9).toFixed(1)+'deg')};  /* 頭跟著動的荷葉轉 */
+  const ear=()=>{if(!K.alive())return;K.me.classList.remove('c4ear');void K.me.offsetWidth;K.me.classList.add('c4ear');K.later(ear,2600+Math.random()*2400)};K.later(ear,1800);
+  const decoy=()=>{const d=K.add('c4dec',C4FISH('#8fa6ae'));const y=150+Math.random()*120,l2r=Math.random()<.5;K.pos(d,l2r?-30:390,y);d.style.setProperty('--fl',l2r?1:-1);requestAnimationFrame(()=>{d.style.transition='left 2.6s linear,top 2.6s ease-in-out';K.pos(d,l2r?390:-30,y+(Math.random()*60-30))});setTimeout(()=>d.remove(),2800)};
+  const ripple=(x,y,big)=>{const r=K.add('c4rip'+(big?' big':''),'',x,y);setTimeout(()=>r.remove(),1500)};
+  const round=()=>{const R=C4R[g.round];hud();tgt=rnd(N);g.busy=1;pads.forEach(e=>e.classList.remove('lift','pick','no'));
+    /* 魚游進來，躲到荷葉下 */
+    const tp=C4SLOT[pos[tgt]];fish.className='c4fish';K.pos(fish,-40,tp[1]+30);fish.style.opacity=1;
+    K.tip(g.round?(g.round===1?'又一條。這次水裡還有別的影子……':'水面起了波紋。牠會潛下去一下，別眨眼。'):'銀色的小魚游過來了……');
+    K.later(()=>{fish.classList.add('swim');K.pos(fish,tp[0],tp[1]+4);look(tp[0])},300);
+    K.later(()=>{pads[tgt].classList.add('lift')},1500);
+    K.later(()=>{pads[tgt].classList.remove('lift');fish.style.opacity=0;
+      let k=0;const step=()=>{if(!K.alive())return;if(k>=R.sw){g.busy=0;K.tip('魚影在哪一片荷葉下面？<b>點那一片。</b>');look(180);return}
+        let a=rnd(N),b=rnd(N-1);if(b>=a)b++;[pos[a],pos[b]]=[pos[b],pos[a]];place();look(C4SLOT[pos[a]][0]);
+        if(R.dec&&k===1)decoy();if(R.dec&&k===3)decoy();
+        if(R.rip&&k===2){C4SLOT.forEach(([x,y])=>ripple(x,y,1));K.st.classList.add('c4wave');K.later(()=>K.st.classList.remove('c4wave'),900)}
+        k++;K.later(step,R.ms)};
+      K.later(step,R.rip?900:500);
+      if(R.rip){/* 魚影先潛下去，水面冒一個小泡泡 */ripple(C4SLOT[pos[tgt]][0],C4SLOT[pos[tgt]][1],0)}},2600)};
+  const next=()=>{g.round++;if(g.round<C4R.length)round();else{K.stop=1;finish()}};
+  pads.forEach((e,i)=>e.onclick=()=>{if(g.busy)return;g.busy=1;const ok=i===tgt,[x,y]=C4SLOT[pos[i]],[fx,fy]=C4SLOT[pos[tgt]];
+    e.classList.add('pick');K.pos(K.me,Math.max(60,Math.min(300,x)),368);K.me.classList.add('c4paw');look(x);
+    if(USE_ART&&C4ART.paw){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.paw}
+    K.later(()=>{ripple(x,y+10,0);try{AUD.play('FL_DEW')}catch(_){}},350);
+    if(ok){g.hit++;K.later(()=>{if(USE_ART&&C4ART.look){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.look}},700);K.later(()=>{const j=K.add('c4jump',C4ART.jump?`<img src="${EBASE}${C4ART.jump}" alt="">`:C4FISH('#eef4f8'),x,y);setTimeout(()=>j.remove(),1500);K.later(()=>ripple(x+30,y+20,0),1100)},450);
+      K.tip('<b>是這片！</b>銀色的小魚跳出水面，閃了一下，又鑽回河裡。')}
+    else{K.later(()=>{e.classList.add('no');pads[tgt].classList.add('lift');fish.style.opacity=1;fish.className='c4fish';K.pos(fish,fx,fy+4);
+        K.later(()=>{fish.classList.add('swim');K.pos(fish,fx<180?-50:410,fy+40)},500)},500);
+      K.later(()=>{K.me.classList.add('c4shake');if(USE_ART&&C4ART.shake){const mi=K.me.querySelector('img');if(mi)mi.src=EBASE+C4ART.shake}},1100);
+      K.tip('撲通——爪子撈到的只有水。魚影從另一片荷葉底下溜走了。')}
+    K.later(()=>{K.me.classList.remove('c4paw','c4shake');K.pos(K.me,180,392);const mi=K.me.querySelector('img');if(mi)mi.src=USE_ART&&C4ART.watch?EBASE+C4ART.watch:'assets/form_cat.webp';next()},2300)});
+  const finish=()=>{const hit=g.hit;catDone(Math.max(1,hit),`<p>${hit>=2?'魚影甩了甩尾巴，留下好幾片銀色的鱗。':'魚影一下就游走了，不過荷葉底下留下了一片銀色的鱗。'}岸邊的青蛙睜開一隻眼睛，又閉上了。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：${pick(C4LINES)}</p></div>`,{inv:{scale:hit>=2?2:1},gold:10})};
+  place();
+  /* v0.74.20 使用者畫的開場插圖：Truffle 背對玩家趴在河邊。點一下才開始 */
+  if(USE_ART&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c4intro';iv.innerHTML=`<p>Truffle 趴在河邊，尾巴輕輕甩著。<br>銀色的小魚游過去了……仔細看。</p><img src="${EBASE}cat4_intro_v1.webp" alt=""><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700);K.later(round,500)}}
+  else round();
+}
 /* ---------- 第 7 關：牆角的樹洞 ---------- */
 function roomCat7(){catQuit();CATG0.sneak({inFloor:1,quit:leaveTower,win:caught=>catDone(caught===0?3:caught<=2?2:1,`<p>你鑽過小洞，來到一間很小的房間。牆上掛著一幅畫：一間小屋、一隻白色的貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">${caught?`被守衛發現了 ${caught} 次（一次都沒被發現是三星）。`:'守衛一直睡得很熟。'}</p>`,S.secret?{gold:20,gems:1}:(S.secret=true,{gold:40,gems:3,seeds:{kaku:2}}))})}
 /* ---------- 第 9 關：第四個寶箱 ---------- */
