@@ -3061,6 +3061,12 @@ body{font-family:var(--ui-font)}
 .dbub{transform-box:fill-box;transform-origin:20% 100%;animation:dbub 3.2s ease-in-out infinite}@keyframes dbub{50%{transform:translateY(-3px) scale(1.04)}}
 .b7g{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}.b7g .b7e{width:72px;height:auto;flex:none}.b7g p{margin:0;font-size:14px;line-height:1.65;text-align:left}
 .whis{background:#eef4e3;border-radius:10px;padding:6px 10px;color:#4c6236}
+
+/* v0.81.10 頂部資訊列永遠一行（使用者 12-17：冒險力一直跳到第二行，整個畫面跟著跳）：不換行、時間數字等寬、名字太長就縮成…、窄螢幕縮小間距與字 */
+.bar{flex-wrap:nowrap!important;overflow:hidden}.bar>*{flex-shrink:0}.bar .sp{flex:1 1 0;min-width:0}
+.bar #me{flex-shrink:1;min-width:34px;overflow:hidden}.bar #me{text-overflow:ellipsis}
+.bar,#clk{font-variant-numeric:tabular-nums}
+.bar{gap:2px;padding-left:4px;padding-right:4px;font-size:min(13px,3vw)}.bar .pill{padding-left:5px;padding-right:5px;font-size:inherit}.bar .pill .uism{width:1.25em;height:1.25em}
 </style>
 </head>
 <body>
@@ -3093,7 +3099,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.9'};
+const BUILD={devAllowed:true,ver:'v0.81.10'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
