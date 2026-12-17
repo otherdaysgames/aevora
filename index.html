@@ -629,6 +629,12 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .kart{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kit{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fbf4e4;border:1px solid #dcc89f;border-radius:12px;padding:8px 4px;font:inherit;color:inherit}.kit small{font-size:11px;text-align:center}.kit.off{opacity:.5}.kit.off .kart{font-size:20px;color:#b8a685}
 .kshow{text-align:center;margin:8px 0}
+.kq{gap:6px}.kq .kit{background:transparent;border:1px solid #eadfc8;border-radius:14px;padding:8px 2px 6px;gap:4px;cursor:pointer}.kq .kpic{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;max-height:76px}.kq .kpic img,.kq .kpic .keepic{width:100%!important;height:100%!important;max-width:64px;max-height:64px;object-fit:contain}
+.kq .kit small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.7em;line-height:1.35;font-size:11.5px;letter-spacing:0;text-align:center;word-break:break-all}
+.kq .kit.off{cursor:default;border-style:dashed;border-color:#e2d5bb;opacity:1;filter:none}.kq .kit.off small{color:#a8977c;font-size:11px}.kpg{width:54px;height:54px}
+.kdone{text-align:center;color:#9a8466;font-size:13px;margin:12px 0 2px;letter-spacing:.05em}
+.kqd{text-align:center;position:relative;padding-top:4px}.kqx{position:absolute;right:0;top:0}.kqcat{display:block;color:#a8937a;font-size:12px;letter-spacing:.12em;margin-top:6px}.kqd h2{margin:6px 0 2px}.kqsrc{display:block;color:#8a7458;font-size:13px}
+.kqpic{margin:14px 0 6px}.kqtxt{line-height:1.9;color:#5a4a3a;margin:8px 6px;text-align:left}.kqtag{display:inline-block;margin:6px 0 2px;color:#9a8466;font-size:12px;border-top:1px solid #eadcc0;padding-top:8px}.kqwhere{margin:8px 0 4px}.kqbtn{justify-content:center}
 
 .btn.lockbtn{background:#e9e1d1!important;color:#8a7b66!important;border-color:#d6c9b0!important;box-shadow:none!important}
 #saypop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(92vw,420px);box-sizing:border-box;z-index:260;background:#fbf4e4;border:1px solid #d9c49b;border-radius:16px;box-shadow:0 6px 22px #3a281b40;padding:10px 14px;font-size:14px;line-height:1.6;color:#3f2e22;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#saypop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#saypop b{display:block;color:#a07a2c;font-size:12.5px}
@@ -847,9 +853,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mchd{text-align:center;padding:6px 4px 10px;border-bottom:1px solid #e3d3b4;margin-bottom:4px}.mchd h2{margin:4px 0 6px;font-size:22px}.mchd p{margin:0;color:#7a6650;font-size:14px}.mchd small{display:block;margin-top:6px;color:#9a8466;font-size:12px}
 .mclist{display:flex;flex-direction:column}
 .mcrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;background:none;border:0;border-bottom:1px solid #eadcc0;text-align:left;color:inherit;font:inherit;cursor:pointer}
-.mcic{flex:0 0 64px;width:64px;height:64px;border-radius:14px;background:#fffaf0;box-shadow:0 1px 4px #0001;display:flex;align-items:center;justify-content:center;overflow:hidden}.mcic img{width:54px;height:54px;object-fit:contain}
+.mcic{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:14px;background:#fffaf0;box-shadow:0 1px 4px #0001;display:flex;align-items:center;justify-content:center;overflow:hidden}.mcic img{width:54px;height:54px;object-fit:contain}
 .mct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.mct b{font-size:16px}.mct small{color:#7a6650;font-size:13px;line-height:1.45}
 .mcbar{display:block;height:5px;border-radius:3px;background:#e6dcc8;margin-top:4px;overflow:hidden}.mcbar i{display:block;height:100%;background:#9cae86;border-radius:3px}
+.mcnew{position:absolute;right:3px;top:1px;font-style:normal;font-size:15px;color:#d9a830;text-shadow:0 0 4px #fff6d0,0 0 2px #fff}
 .mcgo{flex:0 0 auto;font-size:26px;color:#a89070;padding-right:4px}
 .mcclose{width:100%;margin-top:14px}
 .mcalb{display:flex;flex-direction:column;gap:14px;padding-top:6px}
@@ -3197,7 +3204,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.16'};
+const BUILD={devAllowed:true,ver:'v0.82.18'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5348,7 +5355,10 @@ const KEEPSAKE={ribbon:{n:'纏著白色貓毛的舊緞帶',img:()=>gkImg('ribbon
 function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE).length,dg=S.dgifts||{},cn=catNm();
   const gifts=Object.keys(DGIFT).filter(k=>dg[k]),ks=Object.keys(KEEPSAKE).filter(k=>KEEPSAKE[k].has()),bk=Object.keys(BOOKKEEP),bn=bk.filter(x=>(S.bookKeep||{})[x]).length;
   const next=lv===1?`再收集 ${Math.max(1,15-n)} 件旅行寶物，寶箱會換上花紋。`:lv===2?'在這裡生活滿 30 天，寶箱會掛上月亮鎖。':'';
-  const row=(id,img,t,sub,extra)=>`<button class="mcrow" id="${id}"><span class="mcic"><img src="${img}" alt=""></span><span class="mct"><b>${t}</b><small>${sub}</small>${extra||''}</span><span class="mcgo">›</span></button>`;
+  /* 有還沒看過的新東西 → 分類插畫右上角一顆小金星（不用紅點） */
+  const cnt={mc1:n,mc2:Object.values(dg).reduce((a,b)=>a+b,0),mc3:ks.length,mc4:bn};S.mcSeen=S.mcSeen||{};if(!S.mcSeen.init){S.mcSeen=Object.assign({init:1},cnt);save()}
+  const seen=id=>{if(S.mcSeen[id]!==cnt[id]){S.mcSeen[id]=cnt[id];save()}};
+  const row=(id,img,t,sub,extra)=>`<button class="mcrow" id="${id}"><span class="mcic">${cnt[id]>(S.mcSeen[id]||0)?'<i class="mcnew">✦</i>':''}<img src="${img}" alt=""></span><span class="mct"><b>${t}</b><small>${sub}</small>${extra||''}</span><span class="mcgo">›</span></button>`;
   openSheet(`<div class="mchd"><h2>${cn} 的回憶寶箱</h2><p>一起走過的日子，會慢慢把它裝滿。</p>${next?`<small>${CHN[lv]}・${next}</small>`:''}</div>
   <div class="mclist">
   ${row('mc1','assets/ui_treasure.webp','旅途中的收藏',`旅行寶物・${n} / ${N}`,`<i class="mcbar"><i style="width:${Math.round(n/N*100)}%"></i></i>`)}
@@ -5357,10 +5367,10 @@ function openMemChest(back){const lv=chestLv(),n=souvN(),N=Object.keys(TREASURE)
   ${row('mc4','assets/keep_letter.webp','藏在書頁裡的秘密',`書中紀念・${bn} / ${bk.length}`)}
   </div><button class="btn ghost mcclose" id="mcx">${back?'返回':'闔上寶箱'}</button>`);
   const me=()=>openMemChest(back);
-  $('mc1').onclick=()=>openTreasure(me);
-  $('mc2').onclick=()=>memAlbum(`${cn} 的小心意`,'牠特地帶回來送給你的東西。',gifts.map(k=>({img:DGIFT[k].img,n:DGIFT[k].n,cat:`${cn} 的小心意`,t:DGLINE[k]||'',day:(S.dgDay||{})[k],c:dg[k]})),`${cn}還沒有送你東西。也許哪天早上，桌邊會多出一個小驚喜。`,me);
-  $('mc3').onclick=()=>memAlbum('冒險留下的痕跡','那些曾經去過的地方與相遇。',ks.map(k=>{const K=KEEPSAKE[k];return {img:K.img(),n:K.n,cat:K.at,t:K.t,day:K.day&&K.day()}}),'還是空的。一起出去走走吧。',me);
-  $('mc4').onclick=()=>memBooks(me);
+  $('mc1').onclick=()=>{seen('mc1');openTreasure(me)};
+  $('mc2').onclick=()=>seen('mc2')||memAlbum(`${cn} 的小心意`,'牠特地帶回來送給你的東西。',gifts.map(k=>({img:DGIFT[k].img,n:DGIFT[k].n,cat:`${cn} 的小心意`,t:DGLINE[k]||'',day:(S.dgDay||{})[k],c:dg[k]})),`${cn}還沒有送你東西。也許哪天早上，桌邊會多出一個小驚喜。`,me);
+  $('mc3').onclick=()=>seen('mc3')||memAlbum('冒險留下的痕跡','那些曾經去過的地方與相遇。',ks.map(k=>{const K=KEEPSAKE[k];return {img:K.img(),n:K.n,cat:K.at,t:K.t,day:K.day&&K.day()}}),'還是空的。一起出去走走吧。',me);
+  $('mc4').onclick=()=>{seen('mc4');memBooks(me)};
   $('mcx').onclick=()=>back?back():closeSheet()}
 function memBooks(back){openSheet(`<div class="mchd"><h2>藏在書頁裡的秘密</h2><p>讀過的書裡，夾著一些小東西。</p></div>${keepListHTML(1)}<button class="btn ghost mcclose" id="mbx">返回寶箱</button>`);keepBind(()=>memBooks(back));$('mbx').onclick=back}
 /* 私人紀念冊：一件一張故事卡 */
@@ -5391,7 +5401,10 @@ function readBook(k,back,pg){if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>M
   $('bkp').onclick=()=>readBook(k,back,pg-1);
   $('bkn').onclick=()=>{if(!last)return readBook(k,back,pg+1);(back||closeSheet)();if(k==='b3'&&catState()==='home')setTimeout(()=>say('白貓',pick(['「你看完了？……第四頁的事，不准跟別人說。」','「……我肚子餓了。不是因為別的。」','「那本書，放回最高那一格。我是說，放好一點。」'])),300)};
   {const kk=$('bkk');if(kk)kk.onclick=()=>{if(bookKeep(P.keep)){CS.sfx&&CS.sfx('page');S.bookKeep[P.keep].show=1;save();render();sys(`收下了「${kp.n}」`,`<div class="kshow">${keepArt(P.keep,96)}</div><p>它已經擺在小屋的<b>${keepWhere(P.keep)}上</b>了，也收進了「${catNm()}的回憶寶箱」裡的<b>一起的回憶・書中紀念</b>。</p><p class="sub">點${keepWhere(P.keep)}上的它，可以再看一次它的故事，也可以把它收起來。</p>`)}readBook(k,back,pg)}}}
-function keepListHTML(inChest){const own=S.bookKeep||{},ks=Object.keys(BOOKKEEP),hd=`書中紀念（${ks.filter(x=>own[x]).length}/${ks.length}）`;return `${inChest?`<p class="sub" style="margin:10px 0 4px"><b>${hd}</b></p>`:`<h3 style="margin:14px 0 4px">📖 ${hd}</h3>`}<div class="kgrid">${ks.map(x=>own[x]?`<button class="kit" data-kp="${x}">${keepArt(x,44)}<small>${BOOKKEEP[x].n}</small></button>`:`<div class="kit off"><span class="kart">？</span><small>還沒發現</small></div>`).join('')}</div>`}
+/* v0.82.17 使用者：書中紀念＝最安靜的一類收藏。卡片淡邊框、圖是主角、名稱固定兩行高；未發現＝淡淡的書頁剪影＋小金色問號；集滿 4/4 只有一句話，沒有獎勵 */
+const KEEPTYPE={leaf:'壓葉書籤',stamp:'舊郵票',pcat:'小擺飾',letter:'私人書信'};
+const KPAGE='<svg class="kpg" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 14 q11 -5 22 1 v34 q-11 -6 -22 -1z M52 14 q-11 -5 -22 1 v34 q11 -6 22 -1z" fill="#e9dcc3" stroke="#d6c4a2" stroke-width="1"/><path d="M13 22 q7 -2 13 1 M13 28 q7 -2 13 1 M13 34 q7 -2 13 1 M34 23 q7 -3 13 -1 M34 29 q7 -3 13 -1" stroke="#d9c9ab" stroke-width="1"/><text x="40" y="45" font-size="13" text-anchor="middle" fill="#c9a24f" font-weight="700">？</text></svg>';
+function keepListHTML(inChest){const own=S.bookKeep||{},ks=Object.keys(BOOKKEEP),got=ks.filter(x=>own[x]).length,hd=`書中紀念（${got}/${ks.length}）`;return `${inChest?`<p class="sub" style="margin:10px 0 4px"><b>${hd}</b></p>`:`<h3 style="margin:14px 0 4px">📖 ${hd}</h3>`}<div class="kgrid kq">${ks.map(x=>own[x]?`<button class="kit" data-kp="${x}"><span class="kpic">${keepArt(x,64)}</span><small>${BOOKKEEP[x].n}</small></button>`:`<div class="kit off"><span class="kpic">${KPAGE}</span><small>還藏在某本書裡……</small></div>`).join('')}</div>${got===ks.length?'<p class="kdone">有些書讀完了，故事卻還留在身邊。</p>':''}`}
 function keepBind(re){$('panel').querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>keepShow(b.dataset.kp,re))}
 /* v0.82.14 書中紀念（使用者 2026-12-17）：同一份資料 S.bookKeep，三個地方看得到——小屋擺設的書架清單、回憶寶箱、小屋書架上的實體小擺飾。
    S.bookKeep[x].show：0＝收起，其他＝擺在書架上（舊存檔預設擺上）。只擺在原本的舊書架上（換別的書架時先不顯示）。 */
@@ -5406,9 +5419,12 @@ function keepShelfSVG(){if(!USE_ART||S.intro)return '';if(slotItem('shelf'))retu
   Object.keys(KEEPPOS).filter(keepOn).map(x=>{const [r,dx,w,dy]=KEEPPOS[x],cx=SHB.cx+dx,by=shelfRow(r)+(dy||0),src=`assets/keep_${x==='pcat'?'pcat2':x}.webp`;
     return `<g class="hot" data-h="keep_${x}"><ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1.2" fill="#0003"/><image href="${src}" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}).join('')}
 function keepShow(x,re){const K=BOOKKEEP[x];if(!K||!(S.bookKeep||{})[x])return;const L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'',on=keepOn(x),other=x!=='pcat'&&!!slotItem('shelf'),W=keepWhere(x);
-  openSheet(`<div class="labhd"><h2>${K.n}</h2><button class="btn ghost sm" id="kx">返回</button></div><div class="kshow">${keepArt(x,120)}</div><p>${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}<p class="sub">在《${BOOKS[K.b].n}》裡發現・第 ${S.bookKeep[x].day} 天</p>
-  <p class="sub">${on?(other?'會擺在原本的舊書架上（現在換了別的書架，所以先收著）。':`正擺在小屋的${W}上。`):`現在收在${catNm()}的回憶寶箱裡。`}</p><div class="row"><button class="btn" id="kshelf">${on?`從${W}收起來`:`擺到${W}上`}</button></div>`);
-  $('kx').onclick=re;$('kshelf').onclick=()=>{S.bookKeep[x].show=on?0:1;save();render();keepShow(x,re)}}
+  openSheet(`<div class="kqd"><button class="btn ghost sm kqx" id="kx">返回</button><small class="kqcat">藏在書頁裡的秘密</small><h2>${K.n}</h2><small class="kqsrc">出自《${BOOKS[K.b].n}》</small>
+  <div class="kshow kqpic">${keepArt(x,140)}</div><p class="kqtxt">${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}
+  <small class="kqtag">書中紀念・${KEEPTYPE[x]||'收藏'}　第 ${S.bookKeep[x].day} 天收下</small>
+  <p class="sub kqwhere">${on?(other?'會擺在原本的舊書架上（現在換了別的書架，所以先收著）。':`正擺在小屋的${W}上。`):`現在收在${catNm()}的回憶寶箱裡。`}</p>
+  <div class="row kqbtn"><button class="btn" id="kshelf">${on?`從${W}收起來`:`擺到${W}上`}</button>${(S.books||{})[K.b]?'<button class="btn ghost" id="kread">重讀這本書</button>':''}</div></div>`);
+  $('kx').onclick=re;$('kshelf').onclick=()=>{S.bookKeep[x].show=on?0:1;save();render();keepShow(x,re)};if($('kread'))$('kread').onclick=()=>readBook(K.b,()=>keepShow(x,re))}
 
 /* ---------- 夜晚：夢境 ---------- */
 const DREAMS=[
