@@ -2030,7 +2030,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes c6hap{50%{transform:translateY(-8%)}}
 @keyframes c6wait{50%{transform:translateY(-1.5%)}}
 .c6beast.nose img{translate:10% 0;transition:translate .6s}
-.skyme.nose img{transform:scaleX(-1);transition:.4s}
+.skyme.nose img{translate:8% 0;transition:translate .6s}
 .c6say{transform:translate(-50%,-50%);z-index:20;display:flex;align-items:center;gap:5px;white-space:nowrap;background:#fffaf0;border:1.5px solid #e2cf9a;border-radius:16px;padding:5px 11px;font-size:14px;color:#5a3f2c;box-shadow:0 2px 6px #0001;opacity:0;transition:opacity .3s}
 .c6say.on{opacity:1}
 .c6say small{color:#a08a68;font-size:11px}
@@ -2038,8 +2038,9 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c6heart{width:34px;height:34px;transform:translate(-50%,-50%) scale(0);z-index:21;background:radial-gradient(circle at 30% 30%,#f2a7a7,#d97c86);clip-path:path('M17 31C9 25 2 19 2 11.5A7.5 7.5 0 0 1 17 7a7.5 7.5 0 0 1 15 4.5C32 19 25 25 17 31z');transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .c6heart.on{transform:translate(-50%,-50%) scale(1);animation:c6hf 2s ease-in-out .5s infinite}
 @keyframes c6hf{50%{translate:0 -6px}}
-.c6fr{inset:0!important;left:0!important;top:0!important;width:100%;height:100%;transform:none!important;z-index:800;background:#fff8;cursor:pointer;animation:c5pop .5s ease}
-.c6fr img{width:100%;height:100%;object-fit:cover;display:block}
+.c6fr{left:0!important;top:0!important;width:100%;height:100%;transform:none!important;z-index:800;background:#f6eedde8;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:c6frin .8s ease both}
+@keyframes c6frin{from{opacity:0}to{opacity:1}}
+.c6fr img{width:94%;border-radius:14px;display:block;box-shadow:0 4px 14px #0003;border:2px solid #e2cf9a}
 .c6fr span{position:absolute;right:10px;bottom:10px;background:#fffaf0e6;border-radius:12px;padding:3px 10px;font-size:13px;color:#5a3f2c}
 .c6bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
 .c6g{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:14px;border:1.5px solid #e2cf9a;background:#fffaf0;color:#6b5238;font-size:13px}
@@ -2695,7 +2696,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.75.0'};
+const BUILD={devAllowed:true,ver:'v0.75.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7400,7 +7401,10 @@ function roomCat5(){
 /* v0.75.0 使用者改版：看角色的肢體動作，不是背 Emoji。兩個角色站在草地上面對面；三輪 2/3/4 個動作，角角菇獸越來越靠近；
    做錯 → 歪頭、慢慢再示範一次（沒有錯誤音效）；最後碰碰鼻子＝交到朋友。C6ART 是使用者之後的美術（null＝先用現有圖＋動畫）。 */
 const C6G={blink:{n:'慢慢眨眼',s:'眨眼',k:'角角菇獸慢慢閉上眼睛，又慢慢睜開。'},tail:{n:'搖搖尾巴',s:'搖尾巴',k:'角角菇獸輕輕晃了晃菇帽。'},nose:{n:'碰碰鼻子',s:'碰鼻子',k:'角角菇獸往前探了探頭。'},roll:{n:'翻個肚子',s:'翻肚子',k:'角角菇獸往後一躺，露出圓圓的肚子。'}};
-const C6ART={icons:null,friend:null,t:{blink:null,tail:null,nose:null,roll:null},k:{blink:null,tail:null,nose:null,roll:null}};
+const C6ART={icons:'cat6_icons_v1.webp',friend:'cat6_friend_v1.webp',  /* v0.75.1 使用者素材表（art/cat6/src/cat6_sheet_src.png） */
+  t:{idle:'cat6_truffle_idle_v1.webp',blink:'cat6_truffle_blink_v1.webp',tail:null,nose:'cat6_truffle_reach_v1.webp',roll:'cat6_truffle_belly_v1.webp'},
+  k:{idle:'cat6_kaku_idle_v1.webp',blink:'cat6_kaku_blink_v1.webp',tail:null,nose:'cat6_kaku_nose_v1.webp',roll:'cat6_kaku_belly_v1.webp',happy:'cat6_kaku_happy_v1.webp',calm:'cat6_kaku_calm_v1.webp'}};
+const C6TW={idle:100,blink:112,nose:136,roll:138},C6KW={idle:100,blink:102,nose:110,roll:118,happy:98,calm:108};  /* 每張圖的寬度（站姿＝100） */
 const C6ICO={blink:'<path d="M5 13c3 4 11 4 14 0"/><path d="M7 15.5l-1.5 2M12 16.5v2.3M17 15.5l1.5 2"/>',
   tail:'<path d="M6 20c-2-4 0-8 4-8s5-3 3-6"/><path d="M15 4c1.5.5 2.5 1.8 2.5 3.2" opacity=".6"/><path d="M18.5 3c2 1 3 2.8 3 4.6" opacity=".35"/>',
   nose:'<path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 9a3.8 3.8 0 0 1 7 1.8C19 15.6 12 20 12 20z"/>',
@@ -7409,18 +7413,18 @@ const c6ico=k=>C6ART.icons&&USE_ART?`<i class="c6ia" style="background-image:url
 function roomCat6(){
   const LEN=[2,3,4],ks=Object.keys(C6G);
   const KX=[268,250,232],TX=[96,112,126],GY=316;  /* 每一輪角角菇獸靠近一點 */
-  const TIMG=EBASE+'cat5_truffle_listen_v1.webp',KIMG='assets/kaku_beast.webp';
+  const TIMG=EBASE+(C6ART.t.idle||'cat5_truffle_listen_v1.webp'),KIMG=C6ART.k.idle?EBASE+C6ART.k.idle:'assets/kaku_beast.webp';
   const inner=`<div class="c6gnd" id="c6gk"></div><div class="c6gnd me" id="c6gt"></div><div class="c6beast" id="c6k"><img src="${KIMG}" alt=""></div><div class="c6say" id="c6kb"></div><div class="c6heart" id="c6h"></div>`;
   const K=catStage({title:'貓咪的招呼',intro:'角角菇獸歪著頭看你。動物之間打招呼，不用說話。',cls:'cat6',bg:EBASE+'cat5_forest_bg_v1.webp',inner,me:96,
     tip:'先看角角菇獸<b>怎麼動</b>，再照著順序做一次。',below:`<div class="c6bar">${ks.map(k=>`<button class="c6g" data-g="${k}">${c6ico(k)}<span>${C6G[k].s}</span></button>`).join('')}</div>`});
   const g={r:0,seq:[],in:[],miss:0,busy:1,done:0};
   const kb=$('c6kb'),ke=$('c6k'),ki=ke.querySelector('img'),ti=()=>K.me.querySelector('img');
-  if(ti()&&USE_ART){ti().src=TIMG}
+  if(ti()&&USE_ART){ti().src=TIMG;ti().style.width=C6TW.idle+'px'}
   const place=()=>{K.pos(ke,KX[g.r],GY-58);K.pos($('c6gk'),KX[g.r],GY);K.pos(K.me,TX[g.r],GY-44);K.pos($('c6gt'),TX[g.r],GY);K.pos(kb,KX[g.r],GY-150);K.pos($('c6h'),(KX[g.r]+TX[g.r])/2,GY-120)};
   place();
   const hud=()=>{K.hud.innerHTML=`💬 第 <b>${g.r+1}</b> / 3 輪`};
-  const kpose=k=>{ki.src=k&&C6ART.k[k]&&USE_ART?EBASE+C6ART.k[k]:KIMG};
-  const tpose=k=>{const m=ti();if(m&&USE_ART)m.src=k&&C6ART.t[k]?EBASE+C6ART.t[k]:TIMG};
+  const kpose=k=>{const ok=k&&C6ART.k[k]&&USE_ART;ki.src=ok?EBASE+C6ART.k[k]:KIMG;const w=C6KW[ok?k:'idle']||100;ki.style.width=w+'%';ki.style.marginLeft=((100-w)/2)+'%'};
+  const tpose=k=>{const m=ti();if(!m||!USE_ART)return;const ok=k&&C6ART.t[k];m.src=ok?EBASE+C6ART.t[k]:TIMG;m.style.width=(C6TW[ok?k:'idle']||92)+'px'};
   const kdo=k=>{ke.className='c6beast g-'+k;void ke.offsetWidth;ke.classList.add('go');kpose(k);K.later(()=>{kpose(null)},1000)};
   const demo=slow=>{g.busy=1;g.in=[];hud();let j=0;const step=slow?1700:1250;
     document.querySelectorAll('.c6g').forEach(b=>b.classList.remove('hit'));
@@ -7435,13 +7439,13 @@ function roomCat6(){
     const i=g.in.length-1;
     if(g.seq[i]!==k){g.miss++;g.busy=1;K.later(()=>{ke.className='c6beast tilt';K.tip('角角菇獸歪了歪頭：「……？」<br>牠再慢慢做一次給你看。')},500);K.later(()=>demo(true),2100);return}
     K.tip(`你${C6G[k].n}。<small>（${g.in.length} / ${g.seq.length}）</small>`);
-    if(g.in.length===g.seq.length){g.busy=1;K.later(()=>{ke.className='c6beast happy';try{CS.sfx('glass')}catch(_){}
+    if(g.in.length===g.seq.length){g.busy=1;K.later(()=>{ke.className='c6beast happy';kpose('happy');K.later(()=>kpose(null),1400);try{CS.sfx('glass')}catch(_){}
       if(g.r<2){K.tip(['角角菇獸的眼睛亮了一下。牠好像有點喜歡你。','角角菇獸咕嚕了一聲，開心地晃了晃角。'][g.r]);K.later(()=>{g.r++;newRound()},1800)}
       else{g.done=1;friends()}},700)}});
   /* 最後：兩個一起走到中間，碰碰鼻子 */
   const friends=()=>{K.tip('角角菇獸慢慢走過來……');const cx=180;
     K.later(()=>{K.pos(ke,cx+38,GY-58);K.pos($('c6gk'),cx+38,GY);K.pos(K.me,cx-40,GY-44);K.pos($('c6gt'),cx-40,GY);kb.classList.remove('on')},500);
-    K.later(()=>{K.me.className='skyme catme nose';ke.className='c6beast nose';const m=ti();if(m&&USE_ART)m.src=EBASE+'cat2_truffle_sniff_v3.webp';K.pos($('c6h'),cx,GY-120);$('c6h').classList.add('on');try{CS.sfx('soft')}catch(_){}
+    K.later(()=>{K.me.className='skyme catme nose';ke.className='c6beast nose';tpose('blink');kpose('calm');K.pos($('c6h'),cx,GY-120);$('c6h').classList.add('on');try{CS.sfx('soft')}catch(_){}
       K.tip('你們輕輕碰了碰鼻子。<br>不用說話，也知道對方的意思了。')},1500);
     K.later(()=>{if(C6ART.friend&&USE_ART){const ov=K.add('c6fr','',180,216);ov.innerHTML=`<img src="${EBASE+C6ART.friend}" alt=""><span>點一下繼續</span>`;ov.onclick=()=>{K.stop=1;finish()}}else{K.stop=1;finish()}},4200)};
   const finish=()=>{const st=g.miss===0?3:g.miss<=2?2:1;S.kakuLog=Object.assign({n:0},S.kakuLog);S.kakuLog.cat=(S.kakuLog.cat||0)+1;
