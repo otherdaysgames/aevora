@@ -2344,9 +2344,15 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .mvrun img{animation:mvbob .2s ease-in-out infinite}
 .mvtrot img{animation:mvbob .13s ease-in-out infinite}
 @keyframes mvbob{50%{translate:0 -3px}}
-.mvcharge img{animation:mvchg .27s ease-out forwards}
-@keyframes mvchg{to{scale:1.1 .82}}
-.mvair img{scale:.96 1.06}
+.mvcharge img{animation:mvchg .4s ease-out forwards}
+@keyframes mvchg{0%{scale:1 1}45%{scale:1.1 .82;rotate:0deg}62%{scale:1.1 .82;rotate:-2deg}80%{scale:1.1 .82;rotate:2deg}100%{scale:1.12 .8;rotate:0deg}}
+.mvair img{scale:.96 1.06;transform-origin:50% 60%!important}
+.mvears img{animation:mvears .56s ease-out}
+@keyframes mvears{0%{translate:0 2px}35%{translate:0 -3px}60%{translate:0 0}80%{translate:0 -1px}}
+.mvswat img{animation:mvswat .26s ease-out}
+@keyframes mvswat{50%{translate:3px -5px}}
+.mvpeek img{animation:mvpeek .7s cubic-bezier(.3,1.4,.6,1)}
+@keyframes mvpeek{0%{clip-path:inset(60% 0 0 0);translate:0 10px}100%{clip-path:inset(0 0 0 0);translate:0 0}}
 .mvland img{animation:mvland .3s ease-out}
 @keyframes mvland{0%{scale:1.16 .78}55%{scale:.95 1.06}100%{scale:1 1}}
 .mvreach img{animation:mvrch .5s ease-in-out}
@@ -3064,7 +3070,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.8'};
+const BUILD={devAllowed:true,ver:'v0.80.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5649,7 +5655,7 @@ const MUSIC={
   /* v0.67.14 開場：進屋後到教學結束都維持「醒來的地方」，第一次離開小屋（花園、出門…）後回來才換小屋音樂 */
   sceneNow(){const s=this.sceneRaw();if(this.hold){if(s==='story')return s;if(['title','day','night','rain','read','lab','shop'].includes(s))return 'title';this.hold=0}return s},
   sceneRaw(){try{if(typeof CS!=='undefined'&&CS.live)return 'story';if(window.__skyGal)return 'forest_cloud';/* v0.78.1 天空記憶放大欣賞、全景揭露＝浮雲篇的音樂 */if(!S||S.intro&&!this.inHome)return 'title';if(S.intro)return 'day';const sh=document.getElementById('sheet');const open=sh&&sh.classList.contains('on');if(this.entry&&(open||S.run||(typeof townIsOpen==='function'&&townIsOpen())))this.entry=false;
-    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk')){const m=this.fmod,sc0=FMUS[m]||'forest',sc=S.run.form==='catform'&&sc0==='forest_boss'?(this.c10mus||'forest'):sc0;/* v0.78.0 使用者：貓咪第 10 關不打牌 → 林地沿用貓咪森林主題曲；回到長老身邊換成慢鋼琴 *//* v0.68.4 使用者：變成小雲之後換雲的歌（走廊、關卡開場、變身畫面、飄的小遊戲；各關卡自己的音樂不變） */return S.run.form==='cloudform'&&sc==='forest'?'forest_cloud':S.run.form==='catform'&&sc==='forest'?'forest_catf':sc}/* v0.76.2 使用者：貓咪形主音樂＝こんとどぅふぇ 0148（走廊、開場、沒有自己音樂的關卡；3F 封印、4F 青蛙、5F 蘑菇、6F 角角菇獸、10F 長老照舊） */if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
+    if(S.run&&!S.run.enc&&!(open&&this.hint==='walk')){const m=this.fmod,sc0=FMUS[m]||'forest',sc=S.run.form==='catform'&&sc0==='forest_boss'?(this.c10mus||'forest'):sc0;/* v0.78.0 使用者：貓咪第 10 關不打牌 → 林地沿用貓咪森林主題曲；回到長老身邊換成慢鋼琴 *//* v0.68.4 使用者：變成小雲之後換雲的歌（走廊、關卡開場、變身畫面、飄的小遊戲；各關卡自己的音樂不變） */return S.run.form==='cloudform'&&sc==='forest'?'forest_cloud':S.run.form==='catform'&&sc==='forest'&&S.run.floor!==OPEN_FLOORS?'forest_catf':sc}/* v0.80.13 使用者：貓咪第 10 關探索期間延續森林 B3 *//* v0.76.2 使用者：貓咪形主音樂＝こんとどぅふぇ 0148（走廊、開場、沒有自己音樂的關卡；3F 封印、4F 青蛙、5F 蘑菇、6F 角角菇獸、10F 長老照舊） */if(open&&this.hint&&this.hint!=='town'&&this.hint!=='out')return this.hint;if(typeof townIsOpen==='function'&&townIsOpen())return 'town';if(open&&this.hint==='out')return 'out';if(S.run)return 'forest';
     if(S.phase>=2)return 'night';if(S.rain)return 'rain';return 'day'}catch(e){return 'day'}},
   themeNow(){return this.preview||this.styleOf(this.sceneNow())},
   stopSynth(){if(!this.ac)return;const t=this.ac.currentTime;if(this.bus){const old=this.bus;old.g.gain.setTargetAtTime(0,t,.8);if(old.rainSrc)setTimeout(()=>{try{old.rainSrc.stop()}catch(e){}},4000);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},5000)}this.bus=null;this.cur=null},
@@ -5761,9 +5767,11 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
     CH01_04:{g:1.02,src:'audio/ch01_04_glass_magic.mp3',cat:'story',t:'玻璃瓶裡的魔法'},
     CH01_06:{g:1.23,src:'audio/ch01_06_forest_echo.mp3',cat:'story',t:'森林深處的回音'},
     DEMO_A:{g:0.22,src:'audio/demo_a_unsent_letter.mp3',cat:'story',t:'未曾寄出的信'},
+    MOTIF4_RIBBON:{g:0.55,src:'audio/motif_flute4_ribbon_v1.mp3',cat:'story',t:'主旋律前四音・緞帶版（森林回憶慢速版 v2 加快 1.5 倍，音不變；v0.80.13 使用者：遊戲中慢版太慢）'},
     MOTIF4:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'story',t:'Aevora 主旋律前四音 Do Re Sol Mi（長笛，Other Days 原創）'},
     /* v0.72.3 使用者：低語森林專用的慢速回憶版（約 50 BPM、音與音之間多一點呼吸、最後的 Mi 拉長約 3 秒、遠處殘響）；正式主旋律不變 */
     MOTIF4_SKY:{g:0.5,src:'audio/motif_flute4_v1.mp3',cat:'sfx',t:'主旋律前四音・天空記憶拼滿（長笛，Other Days 原創）',cd:4000,duck:1},
+    EARTH_ACC:{g:0.26,src:'audio/earth_remembers_acc_v1.mp3',cat:'story',t:'大地記得・只有伴奏（沒有旋律；v0.80.13 長老劇情鋪底，Other Days 原創）'},EARTH_MOTIF:{g:0.3,src:'audio/earth_remembers_motif_v1.mp3',cat:'story',t:'大地記得・第一句 Do Re Sol Mi（鋼琴，「原來，你還在等她啊。」，Other Days 原創）'},
     EARTH_REM:{g:0.3,src:'audio/earth_remembers_v1.mp3',cat:'story',t:'大地記得 The Earth Remembers（鋼琴，只用主旋律前四音；Other Days 原創，v0.78.4 使用者選 C 版）'},
     MOTIF4_FOREST:{g:0.55,src:'audio/motif_flute4_forest_slow_v2.mp3',cat:'story',t:'Aevora 主旋律前四音・森林回憶慢速版 v2（長笛，Other Days 原創；v0.72.33 使用者：再慢一點 → v1 的 0.82 倍速，音高不變；半速太慢）'},
     /* v0.72.3 使用者原創環境聲《森林的低語》：風、樹葉、偶爾的鳥和遠處小溪，沒有旋律；26.5 秒無縫循環（原檔 29 秒，頭尾 2.5 秒交叉淡化） */
@@ -7010,20 +7018,20 @@ function elderScene(onEnd){AUD.story('CH01_06',{pre:1500});const cn=catNm(),CT='
 /* v0.66.72 三形態第 10 關短劇情（使用者 12-14 草稿）：變身來到長老面前，各看見同一段過去的不同面向。
    不說出 Elara 的名字；長老只記得氣味和片段（main-story）。每種只播一次，之後在記憶裡重看。 */
 function formScene10(form,onEnd){const cn=catNm(),CT='assets/';
-  if(form==='catform'){AUD.story('DEMO_C',{pre:1500});CS.play([
+  if(form==='catform'){C10M.start();CS.play([
     {bg:CT+'story_elder_glade.webp',origin:[50,45],cam:{s:1.1},to:{s:1.02,t:14000},parts:'motes',sfx:'wind'},
     {fade:'clear',t:1200},
     {ch:{id:'elder',img:CT+'elder_smile.webp',side:'l'}},{ch:{id:'cat',img:CT+'cat_sit.webp',side:'r',anim:'breathe'}},{wait:600},
     {speak:'',narr:'你用小小的貓鼻子嗅了嗅——忽然聞到一股很熟悉的味道。'},
     {narr:'是小屋的味道。乾燥的花草、舊木頭，還有某個已經離開很久的人。'},
     {pose:{id:'elder',img:CT+'elder_knowing.webp'},float:'長老低頭看著白貓。',ms:2400},
-    {speak:'elder',say:'蘑菇長老',t:'……原來，你還在等她啊。'},
+    {speak:'elder',say:'蘑菇長老',t:'……原來，你還在等她啊。',fx:()=>C10M.motif()},
     {pose:{id:'cat',img:CT+'cat_story2_wistful.webp'},speak:'',float:'白貓沒有回答，只是輕輕甩了甩尾巴。',ms:3000},
     {wait:1200},
     {speak:'cat',say:cn,t:'……我只是喜歡那扇窗戶。'},
     {pose:{id:'elder',img:CT+'elder_smile.webp'},speak:'',wait:1400},
     {sfx:'glass',badge:{h:'貓咪看見的記憶',t:'白貓的過去',s:'已收錄至記憶碎片'}},
-    {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd});return}
+    {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd,onStop:()=>{if(!S.run)C10M.stop(1.6)}});return}
   skyMemScene(onEnd)}
 /* v0.72.1 使用者：《天空記得》回憶演出更有層次（同一張背景，加鏡頭慢推、燈火、茶的蒸氣、花瓣、飄過的老雲）。
    「以前有很多歌聲」→ 主旋律前四音 Do Re Sol Mi（長笛）；「唱歌的人少了一個」→ 旋律停下，只剩森林的風。
@@ -7102,10 +7110,10 @@ function bossClear(){
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
   const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px"><img src="assets/loot_eldercards.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px"><img src="assets/loot_shard.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">'+(USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🍄')+'</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
   const giveB7=first&&f===OPEN_FLOORS&&!r.form&&!(S.books||{}).b7;
-  const show=()=>{roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);if(giveB7)setTimeout(()=>whenFree(b7Gift),1400);if(r.form==='catform')earthEndLater()};
+  const show=()=>{try{C10M.stop(1.6,r.form==='catform'&&earthN()>=10&&!(S.sceneSeen||{}).earthmem)}catch(e){}roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);if(giveB7)setTimeout(()=>whenFree(b7Gift),1400);if(r.form==='catform')earthEndLater()};
   const F10=f===OPEN_FLOORS&&r&&FORM10[r.form];let fs=null;
   if(F10&&(!(S.sceneSeen||{})[F10.k]||c10first)){fs=()=>{S.sceneSeen=Object.assign({},S.sceneSeen,{[F10.k]:1});if(!S.mems.includes(F10.mem))S.mems.push(F10.mem);save();formScene10(r.form,show)}}
-  if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();elderScene(fs||show);return}
+  if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();try{C10M.stop(1.2)}catch(e){}elderScene(fs||show);return}
   if(fs){fs();return}
   show();
   if(first&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});save();setTimeout(()=>sysN('記憶琉璃珠',`<span class="mem">${CAT_MEMS[f]}</span>`,'得到第 1 顆記憶琉璃珠。可以在森林地圖或個人資料裡重看。'),600)}
@@ -8349,8 +8357,8 @@ function roomCat8(){
    角色用「腳底」定位（translate(-50%,-100%)），每個動作回傳 Promise。姿勢圖 null＝還沒畫，先用現有的圖＋CSS 代替；
    使用者畫好 catmv_*.webp 之後會自動換上（找不到就讀 Pages）。以後森林、花園、小屋都可以共用。 */
 const CATPZ={
-  t:{idle:['form_cat',48],run:['cat7_truffle_sneak_v1',82],crouch:['cat5_truffle_crouch_v1',80],jump:null,land:null,paw:['cat5_truffle_paw_v1',70],look:['cat5_truffle_crouch_v1',80]},
-  d:{idle:['cat_sit',54],_trot:[['cat_walk_01',72],['cat_walk_02',72],['cat_walk_03',72],['cat_walk_04',72]],trot1:null,sniff:['cat_stretch',74],low:['cat_crouch',76],dive:null,reach:['cat_reach_up',50]}};
+  t:{idle:['form_cat',48],run:['cat7_truffle_sneak_v1',82],crouch:['cat5_truffle_crouch_v1',80],jump:null,land:null,paw:['cat5_truffle_paw_v1',70],look:['cat5_truffle_crouch_v1',80],up:['cat6_truffle_tail_v2',60],sniff:['cat2_truffle_sniff_v3',74,'L'],turn:['cat6_truffle_tail_v2',54]},
+  d:{idle:['cat_sit',54],_trot:[['cat_walk_01',72],['cat_walk_02',72],['cat_walk_03',72],['cat_walk_04',72]],trot1:null,sniff:['cat_stretch',74],low:['cat_crouch',76],dive:null,reach:['cat_reach_up',50],peek:['cat_peek',70],lookup:['cat_sit_look',56,'L']}};
 /* 之後補的圖：catmv_truffle_jump_v1、catmv_truffle_land_v1、catmv_donut_trot1–4_v1、catmv_donut_sniff_v1、catmv_donut_dive_v1 */
 [['t','jump','catmv_truffle_jump_v1',84],['t','land','catmv_truffle_land_v1',64],['d','sniff','catmv_donut_sniff_v1',72],['d','dive','catmv_donut_dive_v1',56],['d','trot1','catmv_donut_trot_v1',66]].forEach(([w,k,f,px])=>{const im=new Image();im.onload=()=>{CATPZ[w][k]=[im.src,px]};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f+'.webp'}};im.src='assets/'+f+'.webp'});
 /* v0.78.2 使用者的圖：Donut 小跑只有一張（catmv_donut_trot_v1）→ 用這一張＋上下彈跳；之後有四格再換 */
@@ -8360,23 +8368,36 @@ Object.defineProperty(CATPZ.d,'trot',{get(){return this.trot4||(this.trot1?[this
 const CATMV={
   img:el=>el.querySelector('img'),
   src:s=>/^(https?:|assets\/|data:)/.test(s)?s:'assets/'+s+'.webp',
-  pose(el,p){const im=CATMV.img(el);if(!im||!p)return;im.src=CATMV.src(p[0]);im.style.width=p[1]+'px'},
-  face(el,f){el._f=f;const im=CATMV.img(el);if(im)im.style.transform=f<0?'scaleX(-1)':''},
+  pose(el,p){const im=CATMV.img(el);if(!im||!p)return;im.src=CATMV.src(p[0]);im.style.width=p[1]+'px';const L=p[2]==='L'?'1':'';if(im.dataset.l!==L){im.dataset.l=L;CATMV.face(el,el._f||1)}},
+  /* p[2]==='L'：這張圖本來就朝左 */
+  face(el,f){el._f=f;const im=CATMV.img(el);if(im)im.style.transform=(f<0)!==!!im.dataset.l?'scaleX(-1)':'';el.querySelectorAll('.mvcarry').forEach(c=>{c.style.right=f<0?'auto':'';c.style.left=f<0?'-8px':''})},
   rot(el,d){const im=CATMV.img(el);if(im)im.style.rotate=(d||0)+'deg'},
   cls(el,c,ms){el.classList.remove(c);void el.offsetWidth;el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)},
   wait:(K,ms)=>new Promise(r=>setTimeout(()=>{if(K.alive())r()},ms)),
   at(K,el,x,y){el._p={x,y};K.pos(el,x,y)},
   /* 位移（arc＝拋物線最高點比起點、終點高多少） */
-  tween(K,el,x,y,ms,arc,step){const a=el._p||{x,y},t0=performance.now();return new Promise(res=>{const f=now=>{if(!K.alive())return;const k=Math.min(1,(now-t0)/ms),e=arc?k:(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);
+  tween(K,el,x,y,ms,arc,step,ez){const a=el._p||{x,y},t0=performance.now();return new Promise(res=>{const f=now=>{if(!K.alive())return;const k=Math.min(1,(now-t0)/ms),e=ez==='out'?1-(1-k)*(1-k):ez==='in'?k*k:arc?k:(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);
       const px=a.x+(x-a.x)*e,py=a.y+(y-a.y)*e-(arc?arc*4*k*(1-k):0);K.pos(el,px,py);step&&step(k);if(k<1)requestAnimationFrame(f);else{el._p={x,y};res()}};requestAnimationFrame(f)})},
   /* 你：跑 */
   async run(K,el,x,y){const a=el._p,d=Math.hypot(x-a.x,y-a.y);if(d<2)return;CATMV.face(el,x<a.x?-1:1);CATMV.pose(el,CATPZ.t.run);el.classList.add('mvrun');
     await CATMV.tween(K,el,x,y,Math.max(260,d/280*1000));el.classList.remove('mvrun')},
-  /* 你：蹲低蓄力 → 拋物線跳 → 落地壓縮回彈 */
-  async jump(K,el,x,y,arc){const a=el._p,up=y<a.y;CATMV.face(el,x<a.x?-1:1);CATMV.pose(el,CATPZ.t.crouch);CATMV.cls(el,'mvcharge');await CATMV.wait(K,270);el.classList.remove('mvcharge');
+  /* 你：抬頭看（耳朵豎起）→ 蹲低蓄力 → 拋物線跳（身體跟著飛行方向轉：往上鼻子朝上、往下鼻子朝下）→ 落地壓縮回彈
+     v0.80.13 使用者：往上跳不能像平平地飛，也不要一落地就換成正面坐姿 */
+  tilt(el,dx,dy){const f=el._f<0?-1:1,ang=Math.max(-58,Math.min(42,Math.atan2(dy,Math.abs(dx)||.01)*180/Math.PI));CATMV.rot(el,f*ang)},
+  async look(K,el,x,ms){const a=el._p;if(x!=null)CATMV.face(el,x<a.x?-1:1);CATMV.pose(el,CATPZ.t.up);CATMV.cls(el,'mvears',ms||560);await CATMV.wait(K,ms||560)},
+  async charge(K,el,ms){CATMV.pose(el,CATPZ.t.crouch);CATMV.cls(el,'mvcharge');await CATMV.wait(K,ms||380);el.classList.remove('mvcharge')},
+  async jump(K,el,x,y,arc){const a=el._p,up=y<a.y,dx=x-a.x,dy=y-a.y;CATMV.face(el,x<a.x?-1:1);await CATMV.charge(K,el,up?400:300);
     const J=CATPZ.t.jump;CATMV.pose(el,J||CATPZ.t.run);el.classList.add('mvair');try{CS.sfx('c7step')}catch(e){}
-    await CATMV.tween(K,el,x,y,up?620:520,arc||(up?46:26),k=>{if(!J)CATMV.rot(el,(up?-24:-10)+(up?40:44)*k)});
-    el.classList.remove('mvair');CATMV.rot(el,0);CATMV.pose(el,CATPZ.t.land||CATPZ.t.crouch);CATMV.cls(el,'mvland',300);try{CS.sfx('c7step')}catch(e){}await CATMV.wait(K,300)},
+    const A=arc||(up?58:24);
+    await CATMV.tween(K,el,x,y,up?640:520,A,k=>CATMV.tilt(el,dx,dy-A*4*(1-2*k)));
+    el.classList.remove('mvair');CATMV.rot(el,0);CATMV.pose(el,CATPZ.t.land||CATPZ.t.crouch);CATMV.cls(el,'mvland',300);try{CS.sfx('c7step')}catch(e){}await CATMV.wait(K,320)},
+  /* 你：原地往上撲（樹枝上沒有落腳的地方）：蓄力 → 往上撲、前腳伸出 → 最高點停一下抓住 → 掉回地面 */
+  async leap(K,el,hx,hy,onTop){const a=el._p,x0=a.x,y0=a.y;CATMV.face(el,hx<x0?-1:1);await CATMV.charge(K,el,420);
+    const J=CATPZ.t.jump;CATMV.pose(el,J||CATPZ.t.run);el.classList.add('mvair');try{CS.sfx('c7step')}catch(e){}
+    const dx=hx-x0,dy=hy-y0;await CATMV.tween(K,el,hx,hy,520,0,k=>CATMV.tilt(el,dx*.5,dy*(1-k)*1.2-12),'out');
+    CATMV.rot(el,(el._f<0?1:-1)*14);CATMV.cls(el,'mvswat',260);onTop&&onTop();await CATMV.wait(K,240);
+    const fx=x0+(hx<x0?10:-10);await CATMV.tween(K,el,fx,y0,460,0,k=>CATMV.tilt(el,(fx-hx)*.6,60*k+4),'in');
+    el.classList.remove('mvair');CATMV.rot(el,0);CATMV.pose(el,CATPZ.t.land||CATPZ.t.crouch);CATMV.cls(el,'mvland',300);try{CS.sfx('c7step')}catch(e){}await CATMV.wait(K,360)},
   /* Donut：短腿小跑（四張走路圖輪流）*/
   async trot(K,el,x,y,o){o=o||{};const a=el._p,d=Math.hypot(x-a.x,y-a.y);if(d<2)return;if(!o.back)CATMV.face(el,x<a.x?-1:1);el.classList.add('mvtrot');let i=0;const T=CATPZ.d.trot,iv=setInterval(()=>{CATMV.pose(el,T[i++%T.length])},o.back?150:95);CATMV.pose(el,T[0]);
     await CATMV.tween(K,el,x,y,Math.max(300,d/(o.back?90:170)*1000));clearInterval(iv);el.classList.remove('mvtrot')},
@@ -8386,7 +8407,9 @@ const CATMV={
     CATMV.pose(el,CATPZ.d.low);await CATMV.wait(K,260);const DV=CATPZ.d.dive;if(DV)CATMV.pose(el,DV);  /* 有鑽洞背影的圖：只看得到屁股和尾巴，不用遮罩 */
     const x0=a.x,x1=hx-f*(DV?18:10);await CATMV.tween(K,el,x1,hy,700,0,k=>{if(!DV)im.style.clipPath=`inset(0 ${k*84}% 0 0)`});
     el.classList.add('mvwig');try{CS.sfx('rustle2')}catch(e){}await CATMV.wait(K,380);try{CS.sfx('rustle1')}catch(e){}await CATMV.wait(K,320);el.classList.remove('mvwig');
-    await CATMV.tween(K,el,x0,a.y,720,0,k=>{if(!DV)im.style.clipPath=`inset(0 ${(1-k)*84}% 0 0)`});im.style.clipPath='';CATMV.pose(el,CATPZ.d.low);await CATMV.wait(K,180)},
+    /* v0.80.13 使用者：從洞口探頭出來 → 再小跑回去 */
+    im.style.clipPath='';CATMV.face(el,1);CATMV.at(K,el,hx,hy+8);CATMV.pose(el,CATPZ.d.peek);CATMV.cls(el,'mvpeek',700);try{CS.sfx('soft')}catch(e){}await CATMV.wait(K,820);
+    CATMV.pose(el,CATPZ.d.low);CATMV.at(K,el,hx-f*16,hy+10);await CATMV.wait(K,140)},
   carry(el,src){CATMV.drop(el);if(!src)return;const c=document.createElement('img');c.className='mvcarry';c.src=src;if(el._f<0){c.style.right='auto';c.style.left='-8px'}el.appendChild(c)},
   drop(el){el.querySelectorAll('.mvcarry').forEach(e=>e.remove())}};
 /* ---------- 第 10 關：長老的林地・兩隻貓一起找（跟 Donut 合作） ----------
@@ -8409,8 +8432,25 @@ function gkLines(id,cn,extra){const C=t=>({s:'cat',t}),N=t=>({t});
   return [N('你從樹枝上取下一條褪色的緞帶。'),N(`${cn}原本還在草叢裡東聞西聞，忽然停了下來。`),{t:'牠走過來，低頭聞了很久。',fx:'sniff'},{s:'cat',t:'……這是我的味道。',fx:'dip'}]}
 /* 音樂稍微變小（緞帶那一段），之後慢慢回來 */
 /* v0.78.0 使用者音樂：找到緞帶 → 森林音樂慢慢淡出；「這是我的味道」之後留白約 2 秒，只剩森林環境聲，再從遠處傳來四個很輕的笛聲 Do Re Sol Mi */
-function gkFade(){try{const a=AUD.ac(),t=a.currentTime,g=AUD.duckG.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(0,t,.8)}catch(e){}}
-function gkFlute(){try{AUD.last.MOTIF4_FOREST=0;AUD.story('MOTIF4_FOREST',{pre:2000,after:2500});setTimeout(()=>{try{const a=AUD.ac(),t=a.currentTime,g=AUD.duckG.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+.4)}catch(e){}},900)}catch(e){}}
+/* v0.80.13 使用者：林地裡背景音樂（B3）不停、不重播；緞帶時只是稍微變小，笛聲 Do Re Sol Mi 疊在上面，吹完再慢慢回來 */
+const C10A={
+  bgm(v,tc){try{const c=AUD.cur;if(!c||!c.n)return;const L=AUD.lib[c.id]||{},a=AUD.ac(),t=a.currentTime,g=c.n.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime((L.g||1)*(AUD.pvol[c.pk]||1)*v,t,tc||.8)}catch(e){}},
+  one(id,at){try{AUD.init();const L=AUD.lib[id];return AUD.get(id).then(B=>{if(!B)return null;const a=AUD.ac(),n=AUD.src(B,AUD.cg.story,L.g||1);n.s.start(a.currentTime+(at||0));n.dur=B.duration;return n})}catch(e){return Promise.resolve(null)}}};
+function gkFade(){C10A.bgm(.18,1)}
+function gkFlute(){C10A.bgm(.12,.6);C10A.one('MOTIF4_RIBBON',.4).then(n=>{const back=((n&&n.dur)||9)+1;setTimeout(()=>C10A.bgm(1,2.5),back*1000)})}
+/* v0.80.13 使用者：回到長老身邊＝《大地記得》的伴奏（沒有旋律），一路鋪到「……原來，你還在等她啊。」才帶入第一句；
+   點對話不會重播；白貓甩尾巴時讓餘韻自己散掉。整段用同一個 lock，背景音樂不會插進來。 */
+const C10M={on:0,tok:0,n:null,m:null,iv:0,
+  start(){if(this.on)return;try{if(!AUD.init())return}catch(e){return}this.on=1;const tok=this.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.5);MUSIC.stopSynth&&MUSIC.stopSynth();
+    AUD.get('EARTH_ACC').then(B=>{if(!this.on||this.tok!==tok||!B||this.m)return;const a=AUD.ac(),t=a.currentTime+1.4,n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_ACC.g,t+3);this.n=n});
+    clearInterval(this.iv);this.iv=setInterval(()=>{if(!S.run&&!(typeof CS!=='undefined'&&CS.live))this.stop(1)},1500)},
+  fade(n,tc){if(!n)return;try{const a=AUD.ac(),t=a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.setTargetAtTime(0,t,tc);setTimeout(()=>AUD.kill(n),tc*6000)}catch(e){}},
+  motif(){if(!this.on)this.start();if(this.m)return;const tok=this.tok;this.m=1;
+    AUD.get('EARTH_MOTIF').then(B=>{if(!this.on||this.tok!==tok||!B){this.m=null;return}const a=AUD.ac(),n=AUD.src(B,AUD.cg.story,0),t=a.currentTime+.2;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_MOTIF.g,t+1.2);this.m=n;
+      this.fade(this.n,.9);this.n=null})},
+  /* hold：後面馬上接《大地記得》結尾劇情，先不把背景音樂放回來（最多等 10 秒） */
+  stop(fade,hold){if(!this.on)return;this.on=0;clearInterval(this.iv);fade=fade==null?1:fade;this.fade(this.n,fade);if(this.m&&this.m!==1)this.fade(this.m,fade);this.n=this.m=null;const tok=this.tok;
+    if(AUD.lock===tok)setTimeout(()=>{if(AUD.lock===tok){AUD.lock=0;MUSIC.pick()}},hold?10000:fade*1000+600)}};
 function groveCatGame(d,firstCards){
   const r=S.run,cn=catNm();r.c10=r.c10||[];RULESNOW='cat10';if(window.MUSIC&&MUSIC.c10mus){MUSIC.c10mus=null;setTimeout(()=>MUSIC.pick(),60)}
   const inner=GROVE_CAT.map((q,i)=>`<div class="gkspot ${q.hi?'hi':'lo'} ${d.got.includes(i)?'got':''}" id="gks${i}" data-i="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><i></i></div>`).join('')+GROVE_CAT_J.map((q,i)=>`<div class="gkjunk" data-j="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"></div>`).join('')+
@@ -8438,24 +8478,29 @@ function groveCatGame(d,firstCards){
   document.querySelectorAll('.gkspot').forEach(e=>e.onclick=async()=>{if(g.done||g.busy)return;const i=+e.dataset.i,q=GROVE_CAT[i];if(d.got.includes(i))return;
     busy(1);
     try{
+    K.tip('');  /* v0.80.13 動作開始就收掉上一句提示（找齊 4/4 時不會還留著「還有發光的地方」） */
     if(q.hi&&g.w==='donut'){g.miss++;await M.trot(K,dn,q.ux+14,q.uy+6);M.face(dn,1);M.pose(dn,CATPZ.d.reach);M.cls(dn,'mvtiptoe',900);await M.wait(K,950);
       K.tip(`${cn}努力踮起短短的腳，還是差了一點點。`);await dnHome();busy(0);return}
     if(!q.hi&&g.w==='me'){g.miss++;await M.run(K,me,q.ax,q.ay);M.pose(me,CATPZ.t.look);await M.wait(K,700);
       K.tip(`你低下頭看了看，這個地方似乎更適合${cn}。`);await meHome();busy(0);return}
     let rwTxt='',extra=false;
-    const claim=()=>{d.got.push(i);e.classList.add('got');try{groveNote([523.25,587.33,783.99,659.25][d.got.length-1]||523.25)}catch(_){}
+    const claim=()=>{d.got.push(i);e.classList.add('got');if(q.id==='ribbon')C10A.bgm(.45,1.2);else try{AUD.sfx('FL_DEW')}catch(_){}  /* v0.80.13 一般物品＝一般發現音效；四音只留給緞帶 */
       if(q.k==='cat'){const dup=secHad('grovecat');secMark('grovecat');if(!dup){giveReward({gems:2});rwTxt='魔晶石 ×2'}}
       else{const had=!!(S.collect||{}).elderCards;const x=groveFind(q.k,firstCards,true,true);rwTxt=x.rw||'';if(q.k===1&&!had&&(S.collect||{}).elderCards){extra=true;rwTxt=['長老的舊撲克牌',rwTxt].filter(Boolean).join('、')}}
       hud();save()};
-    if(q.hi){/* 你：跑到下面 → 蹲 → 跳上去 → 伸前腳 → 跳下來 → 跑回來 */
-      await M.run(K,me,q.ux,q.uy);await M.jump(K,me,q.x,q.y+20);M.pose(me,CATPZ.t.paw);M.cls(me,'mvreach',500);await M.wait(K,480);
-      claim();M.carry(me,gkImg(q.id));await M.wait(K,260);await M.jump(K,me,q.ux,q.uy);await meHome()}
-    else{/* Donut：小跑 → 聞 → 鑽進去 → 倒退出來 → 叼回來 */
-      await M.trot(K,dn,q.ax,q.ay);await M.dive(K,dn,q.x,q.y+18);claim();M.carry(dn,gkImg(q.id));await M.trot(K,dn,q.ax+(q.ax<q.x?-14:14),q.ay+4,{back:1});await dnHome()}
-    M.drop(me);M.drop(dn);
+    /* 回到地面之後，兩隻貓互相看一眼（回眸只在這裡） */
+    const meet=async()=>{M.face(me,1);M.pose(me,CATPZ.t.turn);M.face(dn,-1);M.pose(dn,CATPZ.d.lookup);M.cls(me,'mvears',600);await M.wait(K,1000);M.pose(me,CATPZ.t.idle);M.pose(dn,CATPZ.d.idle)};
+    if(q.hi){/* 你：跑到下面 → 抬頭、耳朵豎起 → 蹲低蓄力 → 跳 → 叼起來 → 跳回地面 → 跑回來 → 回頭看 Donut */
+      await M.run(K,me,q.ux,q.uy);await M.look(K,me,q.x);
+      if(q.id==='ribbon'){await M.leap(K,me,q.x-10,q.y+46,()=>{claim();M.carry(me,gkImg(q.id))})}
+      else{await M.jump(K,me,q.x,q.y+20);M.pose(me,CATPZ.t.sniff);await M.wait(K,520);claim();M.carry(me,gkImg(q.id));await M.wait(K,300);await M.jump(K,me,q.ux,q.uy)}
+      await meHome()}
+    else{/* Donut：小跑 → 聞 → 鑽進去 → 從洞口探頭 → 叼著東西小跑回來 → 抬頭看你 */
+      await M.trot(K,dn,q.ax,q.ay);await M.dive(K,dn,q.x,q.y+18);claim();M.carry(dn,gkImg(q.id));await dnHome()}
+    await meet();M.drop(me);M.drop(dn);
     await story(q,rwTxt,extra);
     if(q.id==='ribbon'){M.pose(dn,CATPZ.d.idle);M.face(dn,-1);dn.classList.add('gksit');K.tip(`${cn}在你旁邊坐了下來，安靜地看著那條緞帶。`);await M.wait(K,3400);dn.classList.remove('gksit');await dnHome()}
-    if(d.got.length<4){K.tip('還有發光的地方。');busy(0);return}
+    if(d.got.length<4){K.tip('還有發光的地方。');busy(0);return}K.tip('');
     g.done=1;K.st.classList.add('glow');K.tip(`${cn}：「……走吧。老頭子在等。」`);
     K.later(()=>{K.stop=1;RULESNOW=null;d.stage=2;save();roomSecret()},2200)
     }catch(err){busy(0);throw err}});
@@ -8468,8 +8513,7 @@ function catElderTalk(d){const cn=catNm(),W='\u2060';
   openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div id="cetk">${L.map((x,i)=>x.n?`<p class="cenarr stp" data-i="${i}">${x.n}${x.bell?`<span class="cebell">${earthPic(10)}</span>`:''}</p>`:`<div class="bosstalk stp" data-i="${i}"><span>${SPK('elder')}</span><p>「${x.e}」</p></div>`).join('')}</div>
   <button class="btn storybtn" id="cego">繼續</button>`);
   /* 音樂：回到長老身邊＝慢鋼琴 Memories6；拿出鈴鐺時換成《大地記得》（只用四音的鋼琴曲，v0.78.4 使用者選 C），不放鈴鐺聲（《不再響起的鈴鐺》） */
-  const mu={tok:0};try{MUSIC.c10mus='forest_cpiano';MUSIC.pick()}catch(e){}
-  const hush=()=>{try{AUD.last.EARTH_REM=0;AUD.story('EARTH_REM',{pre:1800})}catch(e){}};
+  C10M.start();const hush=()=>{};  /* v0.80.13 改成《大地記得》伴奏一路鋪著（拿出鈴鐺也不換歌、不放鈴聲） */
   const rel=()=>{try{MUSIC.c10mus=null}catch(e){}};
   const it=[...document.querySelectorAll('#cetk .stp')];let k=0;const nx=()=>{if(L[k].fx==='hush')hush();it[k].classList.add('on');try{it[k].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}k++;if(k>=it.length)$('cego').textContent='嗯'};nx();
   $('cego').onclick=()=>{if(k<it.length){nx();return}const fin=()=>{rel();d.ctalk=1;save();roomDone('',null)};
