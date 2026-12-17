@@ -3093,7 +3093,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.81.8'};
+const BUILD={devAllowed:true,ver:'v0.81.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3481,7 +3481,7 @@ function say(who,text,hint){
   if(who==='白貓')who=catNm();text=catTx(text);if(isCat)text=text.replace(/Donut/g,catNm());
   /* v0.72.0 Donut 2.0：在小屋看得到 Donut 時，牠的話變成身邊的小泡泡；動作描述變成旁白 */
   /* v0.72.2 使用者的全域規則：彈窗、小遊戲、劇情、結算、換場時，Donut 的日常話直接取消（不排隊）；故事台詞用 sayFull 不受影響 */
-  if(isCat&&!window.__sayFull&&!S.intro&&catState()==='home'&&!/<small|<br/.test(text.replace(/<span class="catmenu">[\s\S]*$/,''))){if(dnBlocked())return;if(dnBubOk()&&dnSpeak(text))return}
+  if(isCat&&!window.__sayFull&&!S.intro&&catState()==='home'&&!/<small|<br/.test(text.replace(/<span class="catmenu">[\s\S]*$/,''))){if(dnBlocked()&&!window.__tapSay)return;if(dnBubOk()&&dnSpeak(text))return}   /* v0.81.9 點 Donut 是玩家主動的動作：選單一定要出現 */
   $('story').classList.remove('amb');if(window.__sayFull)try{dnBubHide()}catch(e){}
   $('story').innerHTML=(who?`<span class="who">${who}</span>`:'')+text
   /* v0.64.5：選單開著時，首頁的對話框被蓋住，按了像沒反應 → 同時在畫面上方顯示 */
@@ -11307,7 +11307,7 @@ function dnBindPet(el,isE){let st=null,lp=null,dist=0,last=null,n=0;
   el.addEventListener('pointerdown',e=>{if(window.HEDIT||!dnOk())return;st=[e.clientX,e.clientY];last=st;dist=0;n=0;clearTimeout(lp);
     lp=setTimeout(()=>{lp=null;st=null;DN.noClick=Date.now()+700;if(navigator.vibrate)navigator.vibrate(12);dnFace()},480);
     window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)})}
-function dnTapE(){if(DN.busy)return;const lv=catLv();DN.idle=Date.now();
+function dnTapE(){if(DN.busy){DN.idle=Date.now();catTap();return}   /* v0.81.9 在菇凳、邊桌上或走路中點牠，也要出現選單 */const lv=catLv();DN.idle=Date.now();
   if(DN.sleep){dnPurr();dnCls('twitch',false);void $('dnx').offsetWidth;dnCls('twitch',true);catTap();return}   /* 睡著了：耳朵動一下，繼續睡 */
   dnRun(async t=>{if(lv>=3)await dnBlink(t);else{dnPose('sit_look');await dnW(900,t)}if(Math.random()<.4)dnPurr();DN.rest=Math.max(DN.rest,Date.now()+60000)});catTap()}   /* v0.70.5 點牠一樣會出現 摸摸／照顧 選單 */
 function dnStroke(n,isE){const lv=catLv();DN.idle=Date.now();if(n===1)dhAdd('pet');
@@ -11870,7 +11870,8 @@ function catTapCtx(){const ph=S.phase;
   if(ph===0)return pick([['stretch','（伸了一個好長的懶腰）「……早。」'],['sit','「早。」']]);
   return null}
 const pick1=a=>Math.random()<.55?a[0]:pick(a);   /* 第一個（通常是不說話的動作）比較常出現 */
-function catTap(){
+function catTap(){window.__tapSay=true;try{catTap0()}finally{window.__tapSay=false}}
+function catTap0(){
   track('cat');
   const now=Date.now();CATTAP.n=now-CATTAP.t<5000?CATTAP.n+1:1;CATTAP.t=now;
   /* v0.70.0 Lv3 起偶爾慢慢眨眼（Lv4 起更常）；眨完馬上再點一下，會再眨一次 */
