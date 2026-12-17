@@ -3052,7 +3052,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.80.1'};
+const BUILD={devAllowed:true,ver:'v0.80.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11108,6 +11108,8 @@ function dnLevelNow(){return typeof DN.lv==='number'?DN.lv:(S.catSill?2:0)}   /*
 async function dnGoTo(t,x,y,base,toLv,gait){const from=dnLevelNow();gait=gait||(catLv()>=6?'trot':'walk');
   if(from===toLv){await dnWalkTo(t,x,y,base,gait)}
   else if(from>0&&toLv>0){await dnJump(t,x,y,base)}                                    /* 高處 → 高處：直接大跳 */
+  else if(from===2&&toLv===0){const d=dnPt('desk'),f=dnPt('deskFloor');if(d){await dnJump(t,d[0],d[1],d[2]);DN.lv=1;await dnW(350,t)}if(f)await dnJump(t,f[0],f[1],f[2]);DN.lv=0;await dnWalkTo(t,x,y,base,gait)}   /* v0.80.2 使用者：窗台 → 先跳到桌上 → 再下地板 */
+  else if(from===0&&toLv===2){const f=dnPt('deskFloor'),d=dnPt('desk');if(f)await dnWalkTo(t,f[0],f[1],f[2],gait);if(d){await dnJump(t,d[0],d[1],d[2]);DN.lv=1;dnPose('sit');await dnW(450,t)}await dnJump(t,x,y,base)}   /* 地板 → 先跳上桌子 → 再跳上窗台 */
   else if(from>0){const f=dnPt(from===2?'sillFloor':'deskFloor');if(f)await dnJump(t,f[0],f[1],f[2]);DN.lv=0;await dnWalkTo(t,x,y,base,gait)}   /* 先跳下來再走 */
   else{const f=dnPt(toLv===2?'sillFloor':'deskFloor');if(f)await dnWalkTo(t,f[0],f[1],f[2],gait);await dnJump(t,x,y,base)}              /* 先走到下面再跳上去 */
   DN.lv=toLv}
