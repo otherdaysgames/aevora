@@ -830,7 +830,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .catimg image{transition:opacity .2s}
 .hot{cursor:pointer}
 @media (hover:hover){.hot:hover .hl{opacity:.35}}.hot:focus-visible .hl{opacity:.35}
-.hl{opacity:0;transition:opacity .2s}.winview{width:min(78%,300px);aspect-ratio:96/90;margin:8px auto 0;border-radius:46% 46% 14px 14px;overflow:hidden;border:5px solid #c9a27a;box-shadow:inset 0 0 0 2px #fff8,0 4px 12px #0003}.winview svg{width:100%;height:100%;display:block}
+.hl{opacity:0;transition:opacity .2s}.hdot{position:relative}.hdot::after{content:'';position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:#f2c14e;box-shadow:0 0 6px 2px #f6d27a99;animation:hdot 2.4s ease-in-out 3}@keyframes hdot{50%{opacity:.35}}.hwob{transform-box:fill-box;transform-origin:50% 100%;animation:hwob .5s ease-in-out 3}@keyframes hwob{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.2deg)}70%{transform:rotate(2.2deg)}}.hwin{animation:hwin 4.2s ease-in-out both}@keyframes hwin{0%,100%{opacity:0}45%,55%{opacity:1}}.hbub{transform-box:fill-box;animation:hbub 1.5s ease-out 2 both}@keyframes hbub{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-11px) scale(1.1)}}[data-sl=curtain].cursway{transform-box:fill-box;transform-origin:50% 0;animation:cursw 2.8s ease-in-out infinite}@keyframes cursw{0%,100%{transform:skewX(0)}50%{transform:skewX(1.4deg)}}#catpic.dnwag{transform-box:fill-box;transform-origin:50% 100%;animation:dnwag .45s ease-in-out 4}@keyframes dnwag{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}}.pinchh{position:absolute;left:50%;top:46%;width:0;height:0;z-index:6;pointer-events:none;animation:pinchh 3s ease-in-out both}.pinchh i{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fffaf0cc;box-shadow:0 0 0 2px #c9a27a88,0 2px 6px #0003;animation:pinchi 1.4s ease-in-out 2 both}.pinchh i+i{animation-name:pinchj}@keyframes pinchh{0%,100%{opacity:0}15%,85%{opacity:1}}@keyframes pinchi{0%{transform:translate(-8px,8px)}70%,100%{transform:translate(-34px,34px)}}@keyframes pinchj{0%{transform:translate(8px,-8px)}70%,100%{transform:translate(34px,-34px)}}.winview{width:min(78%,300px);aspect-ratio:96/90;margin:8px auto 0;border-radius:46% 46% 14px 14px;overflow:hidden;border:5px solid #c9a27a;box-shadow:inset 0 0 0 2px #fff8,0 4px 12px #0003}.winview svg{width:100%;height:100%;display:block}
 .spark{animation:tw 1.8s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
 .rain line{animation:fall .7s linear infinite}
@@ -3934,9 +3934,9 @@ function hot(h){
     say('','一個舊舊的貓咪項圈，掛在牆上。背面好像刻著字。');say('白貓','「那個先別碰。……我也不知道為什麼，就是有點在意。」');
   }else if(h==='bed'||h==='mat'){catToSpot(h==='mat');return;
   }else if(h==='dncur'){dnCurOut(true);return;
-  }else if(h==='stool'){dnStoolGo();return;
-  }else if(h==='window'){openWinView();return;
-  }else if(h==='cauldron'){openLab();return;
+  }else if(h==='stool'){S.stoolT=1;dnStoolGo();return;
+  }else if(h==='window'){S.hintW=1;openWinView();return;
+  }else if(h==='cauldron'){S.hintP=1;openLab();return;
   }else if(h==='sidetable'){dnPerchGo('side');return;
   }else if(h==='cat'){
     catTap();return;
@@ -5448,8 +5448,9 @@ function keepSillSVG(){if(!USE_ART||S.intro||!keepOn('pcat'))return '';const nig
 const KEEPPOS2={letter:[0,-9,10],stamp:[1,4,10],leaf:[1,33,8]};   /* v0.82.21 新書櫃：放在空位，不擠 */
 function keepShelfSVG(){if(!USE_ART||S.intro)return '';const P2=SH2();if(slotItem('shelf')&&!P2)return keepSillSVG();const KP=P2?{letter:[0,shP('lt'),10],stamp:[1,shP('st'),10],leaf:[1,shP('lf'),8]}:KEEPPOS;return keepSillSVG()+
   Object.keys(KP).filter(keepOn).map(x=>{const [r,dx,w,dy]=KP[x],cx=SHB.cx+dx,by=shelfRow(r)+(dy||0),src=`assets/keep_${x==='pcat'?'pcat2':x}.webp`;
-    return `<g class="hot" data-h="keep_${x}"><ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1.2" fill="#0003"/><image href="${src}" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}).join('')}
-function keepShow(x,re){const K=BOOKKEEP[x];if(!K||!(S.bookKeep||{})[x])return;const L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'',on=keepOn(x),other=x!=='pcat'&&!!slotItem('shelf')&&!SH2(),W=keepWhere(x);
+    const nw=!(S.bookKeep[x]||{}).seen?`<g class="spark" pointer-events="none"><path transform="translate(${cx+w/2} ${by-w}) scale(.55)" d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z" fill="#ffe08a"/></g>`:'';   /* 新收藏：小金星，看過就消失 */
+    return `<g class="hot" data-h="keep_${x}">${nw}<ellipse cx="${cx}" cy="${by}" rx="${w*.4}" ry="1.2" fill="#0003"/><image href="${src}" x="${cx-w/2}" y="${by-w}" width="${w}" height="${w}" preserveAspectRatio="xMidYMax meet"/><rect class="hl" x="${cx-w/2-2}" y="${by-w-2}" width="${w+4}" height="${w+4}" rx="3" fill="#fff"/></g>`}).join('')}
+function keepShow(x,re){const K=BOOKKEEP[x];if(!K||!(S.bookKeep||{})[x])return;if(!S.bookKeep[x].seen){S.bookKeep[x].seen=1;save();setTimeout(()=>{try{render()}catch(e){}},400)}const L=x==='letter'?BOOKS.b6.pg.find(p=>p.letter).letter:'',on=keepOn(x),other=x!=='pcat'&&!!slotItem('shelf')&&!SH2(),W=keepWhere(x);
   openSheet(`<div class="kqd"><button class="btn ghost sm kqx" id="kx">返回</button><small class="kqcat">藏在書頁裡的秘密</small><h2>${K.n}</h2><small class="kqsrc">出自《${BOOKS[K.b].n}》</small>
   <div class="kshow kqpic">${keepArt(x,140)}</div><p class="kqtxt">${K.d}</p>${L?`<div class="bkletter paper" onclick="zoomLetter(this)" style="cursor:zoom-in">${L}</div><small class="zmtip">點信紙可以放大</small>`:''}
   <small class="kqtag">書中紀念・${KEEPTYPE[x]||'收藏'}　第 ${S.bookKeep[x].day} 天收下</small>
@@ -6429,10 +6430,10 @@ const roomSet=r=>{S.rooms=S.rooms||{};S.rooms[r]=S.rooms[r]||{set:{}};return S.r
 const BOOKS={
   b1:{n:'低語森林植物誌',img:'book1',g:600,tag:'自然觀察・植物收藏',pg:[
     {t:'這本筆記屬於一位在森林裡「迷路」了四十年的植物學家。<br><br>不是因為找不到路，而是每次看到新的東西，就忘了要回家。'},
-    {h:'角角菇',t:'頭上長著三個小角，夜裡會發出淡淡的光。聽說牠們喜歡聽故事。<br><br>我試過念植物學講義給牠們聽。第二天，整片菇都躲進了落葉底下。'},
+    {h:'角角菇',t:'頭上長著三個小角，夜裡會發出淡淡的光。聽說牠們喜歡聽故事。<br><br>我試過念植物學講義給牠們聽。第二天，整片菇都躲進了落葉底下。',mn:'小小的蘑菇，似乎也能承載大大的快樂。'},
     {h:'月蘿蔔・雲高麗',t:'月蘿蔔：滿月前一晚最甜。拔起來的時候，土裡會留下一個小小的月牙。<br><br>雲高麗：葉子輕得像雲。風大的日子，記得壓一顆小石頭。我有一顆飛走了，到現在還沒找回來。'},
     {h:'星星番茄・鈴鈴草',t:'星星番茄：切開會看到五角形的籽。吃了會讓人想跑一跑。<br><br>鈴鈴草：風吹過會叮鈴叮鈴響。小動物常常循著聲音找來。'},
-    {h:'貓尾香草',t:'毛茸茸的，摸起來像貓尾巴。&#30333;貓很喜歡在旁邊睡午覺。<br><br>採集紀錄第三十一號：想採一株會唱歌的苔蘚。它一看到我就閉嘴了。我懷疑它認得我的帽子。'},
+    {h:'貓尾香草',t:'毛茸茸的，摸起來像貓尾巴。&#30333;貓很喜歡在旁邊睡午覺。<br><br>採集紀錄第三十一號：想採一株會唱歌的苔蘚。它一看到我就閉嘴了。我懷疑它認得我的帽子。',mn:'有些童年的記憶，藏在柔軟的小爪子裡。'},
     {h:'森林的傳聞',t:'森林裡的老樹會在夜裡交換消息，所以這裡才叫「低語森林」。<br><br>如果你在森林裡聽見有人叫你的名字，別急著回頭。先數到三。大部分時候，那只是鈴鈴草在學人說話。',mn:'數到三也沒用，它會數到四。—— 某位不願具名的魔藥師'},
     {h:'速寫',sk:'三隻角角菇排排站，最右邊那隻比較矮。',t:'旁邊寫著：「牠不是矮，是在蹲。」',note:'畫得不像。角角菇的角比較圓。'},
     {t:'最後一頁寫著：「植物不會說話，但它們會記得是誰照顧過自己。」<br><br>書頁之間，夾著一枚用乾燥森林花葉做的書籤。葉脈還看得很清楚，像一張小小的地圖。',keep:'leaf'}]},
@@ -6441,10 +6442,10 @@ const BOOKS={
     {h:'新月・眉月・上弦月',t:'新月：什麼都看不見的夜晚，最適合許願。<br><br>眉月：細細的一彎，像有人在天上偷偷笑了一下。<br><br>上弦月：一半亮，一半暗。老一輩的人說，這時候調的藥最穩。'},
     {h:'盈凸月・滿月',t:'盈凸月：還差一點點就圓了。森林裡的人說，這時候最適合把吵架的話收回來。<br><br>滿月：森林裡的東西都醒著。',note:'滿月的晚上我也醒著。不是因為月亮。是因為你在打呼。'},
     {h:'滿月祭',t:'從前，晨霧小鎮每年都辦滿月祭。<br><br>大家把紙燈籠放進河裡，燈籠會一直漂到看不見的地方，帶走一年裡說不出口的話。孩子們會偷偷在燈籠上畫貓。'},
-    {h:'床邊故事：月亮缺的那一角',t:'很久以前，月亮是圓的，每天都圓。<br><br>有一天，一隻小貓在屋頂上哭，因為牠找不到回家的路。月亮捨不得，就掰下自己的一角，變成一盞小燈送給牠。<br><br>從那以後，月亮每個月都要花好多天，才能把自己慢慢補回來。'},
-    {h:'下弦月・殘月・霧月',t:'下弦月：適合整理房間，也適合整理心事。<br><br>殘月：天快亮前的月亮，是留給還沒睡的人的。<br><br>霧月：月亮躲在霧後面，只有貓看得見。'},
+    {h:'床邊故事：月亮缺的那一角',t:'很久以前，月亮是圓的，每天都圓。<br><br>有一天，一隻小貓在屋頂上哭，因為牠找不到回家的路。月亮捨不得，就掰下自己的一角，變成一盞小燈送給牠。<br><br>從那以後，月亮每個月都要花好多天，才能把自己慢慢補回來。',mn:'當她願意把最柔軟的地方交給你，那便是信任的模樣。'},
+    {h:'下弦月・殘月・霧月',t:'下弦月：適合整理房間，也適合整理心事。<br><br>殘月：天快亮前的月亮，是留給還沒睡的人的。<br><br>霧月：月亮躲在霧後面，只有貓看得見。',mn:'有時候，沒有風的日子，窗簾也會輕輕晃動。'},
     {h:'雙影月・紅月・回聲月',t:'雙影月：湖裡的月亮比天上的亮。這種夜晚，別對著湖許願，湖會當真。<br><br>紅月：一百年才一次。看見的人會整晚睡不著。<br><br>回聲月：只在別人想起你的時候出現。'},
-    {h:'鐘錶匠',t:'小鎮東邊住過一位鐘錶匠。他每天晚上都爬上屋頂，把月亮的樣子畫在本子上，一畫就是三十年。<br><br>有人問他為什麼，他說：「時鐘告訴我現在幾點，月亮告訴我日子還在往前走。」<br><br>後來他的店不見了，沒有人記得是哪一年。只有這本書還記得他。'},
+    {h:'鐘錶匠',t:'小鎮東邊住過一位鐘錶匠。他每天晚上都爬上屋頂，把月亮的樣子畫在本子上，一畫就是三十年。<br><br>有人問他為什麼，他說：「時鐘告訴我現在幾點，月亮告訴我日子還在往前走。」<br><br>後來他的店不見了，沒有人記得是哪一年。只有這本書還記得他。',mn:'她記得你自己都不曾留意的小習慣。'},
     {t:'書頁裡夾著一枚郵票，印著河上漂滿燈籠的滿月。面額那一欄寫著「滿月祭紀念」，背面的膠早就乾了。<br><br>這種郵票，現在已經沒有人在印了。',keep:'stamp'}]},
   b3:{n:'白貓的祕密',img:'book3',g:480,tag:'傲嬌習性・幽默生活觀察',pg:[
     {t:'我和一隻&#30333;貓一起生活了好幾年。以下是我整理出來的觀察。<br><br>結論先說：我到現在還是不太懂牠。',note:'你當然不懂。'},
@@ -6458,9 +6459,9 @@ const BOOKS={
     {h:'晨霧小鎮',t:'晨霧小鎮的早上，霧會在麵包店門口停一下，好像也想聞聞剛出爐的味道。<br><br>我在那裡吃了三天的甜甜圈。店主每次都多給一個，說是「烤多了」。<br><br>我想付錢，她總說「下次再說」。我把硬幣偷偷塞在櫃台下，第二天，它們又出現在我的外套口袋裡。'},
     {h:'海邊小鎮',t:'海邊的燈塔每天晚上換一種顏色。守燈塔的老人說，這樣出海的人才分得出哪一天是哪一天。<br><br>港口的風很鹹，連信紙都帶著海的味道。'},
     {h:'琉璃之城・幻香水都',t:'琉璃之城：整座城像一顆被陽光照透的玻璃珠。走路要輕，不然街道會唱歌。<br><br>幻香水都：運河上漂著香氣，每一座橋的味道都不一樣。'},
-    {h:'星辰領域・無名之境',t:'星辰領域：那裡的夜晚比白天長，星星低得伸手就碰得到。<br><br>無名之境：這一頁只寫了一句——「還沒有人回來說過那裡的樣子。」'},
-    {h:'路上遇見的人',t:'旅途上遇見最多的，是正在等待的人。等船的、等信的、等一個說好要回來的人。<br><br>我問一位等了很久的老婦人，不會累嗎？<br>她說：「等待也是一種生活。只要記得，替自己泡一杯茶。」'},
-    {h:'沒有寫完的一頁',t:'明天就要離開小鎮了。<br><br>還有一件事情想告訴她，希望我有足夠的勇氣……'},
+    {h:'星辰領域・無名之境',t:'星辰領域：那裡的夜晚比白天長，星星低得伸手就碰得到。<br><br>無名之境：這一頁只寫了一句——「還沒有人回來說過那裡的樣子。」',mn:'好奇心有時會讓一隻貓，忘記自己只有短短的腿。'},
+    {h:'路上遇見的人',t:'旅途上遇見最多的，是正在等待的人。等船的、等信的、等一個說好要回來的人。<br><br>我問一位等了很久的老婦人，不會累嗎？<br>她說：「等待也是一種生活。只要記得，替自己泡一杯茶。」',mn:'對她而言，最漂亮的東西總是值得帶回家。'},
+    {h:'沒有寫完的一頁',t:'明天就要離開小鎮了。<br><br>還有一件事情想告訴她，希望我有足夠的勇氣……',mn:'有些邀請不需要言語，只需要多一點耐心。'},
     {blank:1,t:''},
     {t:'（空白頁之後，字跡變了，像是很久以後才補上的）<br><br>「離開海邊小鎮前，我買了一隻玻璃貓。店主說，即使走得再遠，也要記得世界上總有一個地方可以回去。」<br><br>書末黏著一個舊紙袋。裡面是一隻小小的玻璃貓，透著淡淡的彩虹光。',keep:'pcat'}]},
   b5:{n:'古老魔藥師的筆記',img:'book5',cov:'assets/bookcov_b5.webp',g:1200,tag:'魔藥學・隱藏配方',pg:[
@@ -10169,7 +10170,7 @@ function skyView(){if($('skyview'))return;const v=document.createElement('div');
 
 /* v0.82.15 使用者：小屋兩指放大（iPhone）。不直接縮放小屋畫面（Donut、禮物這些疊在上面的東西會跑掉），
    而是在小屋上兩指一捏，就打開同一個畫面的放大鏡視窗（跟天空記憶的看圖一樣），從捏的地方放大。點裡面的小東西會打開它的卡片。 */
-function roomView(vx,vy){if($('skyview'))return;const src=document.querySelector('#scene svg.art');if(!src)return;
+function roomView(vx,vy){if($('skyview'))return;S.rvUsed=1;const src=document.querySelector('#scene svg.art');if(!src)return;
   const v=document.createElement('div');v.id='skyview';v.className='roomv';
   v.innerHTML=`<div class="svtop"><b>近看小屋</b><button class="svx" aria-label="關閉">✕</button></div><div class="svport"><div class="svin"></div></div><p class="svtip">雙指可以放大縮小，拖曳可以移動。點小東西可以看它的故事。</p>`;
   const cl=src.cloneNode(true);cl.removeAttribute('id');cl.style.width='100%';cl.style.height='auto';cl.style.display='block';
@@ -11653,7 +11654,7 @@ function dnStroke(n,isE){const lv=catLv();DN.idle=Date.now();if(n===1)dhAdd('pet
 var DCLOSE={face:{n:'臉頰',row:0,k:9,min:4,intro:[6,5],pause:[7,6],deep:[[650,8,7],[900,10,8]]},
   chin:{n:'下巴',row:1,k:8,min:5,intro:[6,5],pause:null,deep:[[650,7,6],[900,9,7]]},
   belly:{n:'肚子',row:2,k:8,min:7,intro:null,pause:[7,5],deep:[[650,8,6],[900,10,7]]}};
-function dnFace(z){if(!dnOk()||$('dnface'))return;dnHome();const o=document.createElement('div');o.id='dnface';
+function dnFace(z){if(!dnOk()||$('dnface'))return;S.dfUsed=1;dnHome();const o=document.createElement('div');o.id='dnface';
   o.innerHTML=`<div class="dfc"><div class="dff a"></div><div class="dff b"></div><button class="dfx" aria-label="關閉">✕</button><small class="dfh"></small></div><div class="dfz">${Object.entries(DCLOSE).map(([k,c])=>`<button data-z="${k}">${catLv()>=c.min?'':'<i>🔒</i>'}${c.n}</button>`).join('')}</div>`;
   document.body.appendChild(o);const close=()=>{clearInterval(o._t);o.classList.add('out');setTimeout(()=>o.remove(),350);DN.idle=Date.now()};
   o.onclick=e=>{if(e.target===o||e.target.classList.contains('dfx'))close()};
@@ -11714,7 +11715,7 @@ document.addEventListener('pointerdown',e=>{const b=$('dnbub');if(b&&b.classList
 function dnSlot(){if(S.rain)return 'rain';const t=S.t||0;if(dnLate()||t>=840)return 'late';if(t<90)return 'dawn';if(t<360)return 'morn';if(t<660)return 'noon';return 'eve'}
 const dnN=()=>catNm();
 const dnZz=ms=>{DN.zz=Date.now()+ms};   /* 睡著的這段時間，不為了播隨機動作把牠叫醒 */
-const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1,groom:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1,sidet:1,groom:2,shelfup:1},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2,sidet:2,groom:2,shelfup:1},
+const DNLIFE={dawn:{window:3,stretch:3,yawn:2,stool:1,groom:1},morn:{desk:3,window:2,sun:2,stretch:1,purr:1,curtain:2,stool:3,kaku:1,sidet:1,groom:2,shelfup:1,stoollook:2},noon:{nap:3,yarn:2,sun:2,yawn:1,knead:2,purr:1,stool:3,curtain:1,kaku:2,sidet:2,groom:2,shelfup:1,stoollook:2},
   eve:{wait:3,window:2,yawn:1,curtain:2,stool:1,kaku:2,groom:1,shelfup:2},late:{doze:4,yawn:1},rain:{rain:4,near:2,purr:1,umb:3}};
 const DNACT={
   window:{n:()=>pick([`${dnN()}坐在窗邊，盯著外面的什麼東西看。`,`${dnN()}望著窗外，好像在想事情。`]),run:()=>catFace('sit_look',7000)},
@@ -11734,6 +11735,7 @@ const DNACT={
   curtain:{lv:3,ok:()=>!!dnCurKey()&&!S.rain,n:()=>'',run:()=>dnCurtain()},
   stool:{lv:2,ok:()=>dnStoolOk(),n:()=>'',run:()=>dnStool()},
   sidet:{lv:2,ok:()=>dnPerchOk('side'),n:()=>'',run:()=>dnPerch('side')},
+  stoollook:{lv:2,ok:()=>USE_ART&&dnStoolOk(),n:()=>'',run:()=>dnStoolLook()},
   groom:{lv:2,ok:()=>USE_ART&&!!slotItem('rug'),n:()=>'',run:()=>dnGroom()},
   shelfup:{lv:3,ok:()=>USE_ART,n:()=>'',run:()=>dnShelfUp()},
   kaku:{lv:2,ok:()=>USE_ART&&!!(S.pets&&S.pets.tribeast),n:()=>'',run:()=>dnKaku()},
@@ -11834,6 +11836,26 @@ function dnShelfUp(){if(DN.at||DN.busy||!dnOk())return false;dnRun(async t=>{dnF
   await dnHop(t,c[0],c[1],49.6*c[2]);DN.lv=1;dnCls('flipx',SHUPF);dnPose('sit_look');await dnW(1100,t);
   if(catLv()>=DNSTAND_LV){dnPose('stand_side');dnStandPurr();await dnW(2800,t);dnPose('sit_look');await dnW(1400,t)}else await dnW(1800,t);
   dnPose('sit');await dnW(700,t);await dnHop(t,m[0],m[1],49.6*m[2]);if(!S.catSill){await dnJump(t,fl[0],fl[1],49.6*fl[2],Q);DN.lv=0}else{const d=dnPt('desk');if(d)await dnHop(t,d[0],d[1],d[2])}await dnBack(t)});return true}
+/* ===== v0.82.26 使用者「有線索，但不公布答案」=====
+   只替已經存在的隱藏互動加視覺／行為線索：不教學、不列完成度、Donut 不說話。習慣記憶、親密度行為、罕見撒嬌、禮物、天氣時間限定保持完全隱藏。 */
+function hintFx(kind){const svg=document.querySelector('#scene svg.art');if(!svg||document.getElementById('hfx_'+kind))return;const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.id='hfx_'+kind;g.setAttribute('pointer-events','none');
+  if(kind==='win')g.innerHTML='<radialGradient id="hwg"><stop offset="0" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient><ellipse class="hwin" cx="94" cy="100" rx="46" ry="44" fill="url(#hwg)"/>';   /* 窗戶偶爾微微亮一下 */
+  else g.innerHTML=[0,1,2,3].map(i=>`<circle class="hbub" style="animation-delay:${(i*.45).toFixed(2)}s" cx="${(131+i*3.2).toFixed(1)}" cy="172" r="${(1.3+i%2*.6).toFixed(1)}" fill="#fff" fill-opacity=".8" stroke="#c9b2e8" stroke-width=".4"/>`).join('');   /* 魔藥鍋偶爾冒泡泡 */
+  svg.appendChild(g);setTimeout(()=>g.remove(),4300)}
+function pinchHint(){const sc=$('scene');if(!sc||sc.querySelector('.pinchh'))return;const d=document.createElement('div');d.className='pinchh';d.innerHTML='<i></i><i></i>';sc.appendChild(d);setTimeout(()=>d.remove(),3000)}   /* 前幾次在小屋：雙指張開的小手勢 */
+/* 提示語言（使用者「沉浸式解鎖與探索提示系統 v1.0」）：微弱金光＝有新東西可以試、小金星＝還沒看過、輕輕晃動＝可以互動、Donut 主動靠近＝新的親密行為。
+   回到小屋時柔和地亮幾秒；還沒試過的，下次回來再提醒一次（每個最多兩次）；試過一次就永遠消失。不一直閃。 */
+function sceneHint(){const sc=$('scene');if(!sc||$('sheet').classList.contains('on')||$('skyview'))return false;const f=S.fixed||[],H=S.hintN=S.hintN||{},o=[];
+  if(!S.rvUsed&&(H.pinch||0)<2)o.push('pinch');if(!S.hintW&&(H.win||0)<2)o.push('win');if(f[0]&&!S.hintP&&(H.pot||0)<2)o.push('pot');if(!S.stoolT&&dnStoolOk()&&(H.stool||0)<2)o.push('stool');
+  if(!o.length)return false;o.forEach((k,i)=>{H[k]=(H[k]||0)+1;setTimeout(()=>{if(k==='pinch')pinchHint();else if(k==='stool')stoolWob();else hintFx(k)},i*1400)});save();return true}
+function stoolWob(){const g=document.querySelector('#scene [data-h="stool"]');if(!g)return;g.classList.remove('hwob');void g.getBoundingClientRect();g.classList.add('hwob');setTimeout(()=>g.classList.remove('hwob'),2200)}
+/* 蘑菇凳：Donut 偶爾走到旁邊抬頭看著它（Lv6 起站起來看＋呼嚕） */
+function dnStoolLook(){if(DN.at||DN.busy||!dnOk()||!dnStoolOk())return false;dnRun(async t=>{dnFromHome(S.catSill?'sit':'curl');dnPose('sit');await dnW(250,t);const p=dnPerchPt('stool','down');if(!p)throw 0;
+  await dnGoTo(t,p[0],p[1],p[2],0);DN.lv=0;dnCls('flipx',true);dnPose('sit_look');await dnW(1500,t);
+  if(catLv()>=DNSTAND_LV){dnCls('flipx',false);dnPose('stand_side');dnStandPurr();await dnW(2400,t);dnCls('flipx',true);dnPose('sit_look');await dnW(900,t)}else await dnW(1500,t);
+  dnPose('sit');await dnW(800,t);await dnBack(t)});return true}
+/* 近距離摸摸解鎖了、但還沒用過：Donut 自己走過來，坐在你面前呼嚕（不說話） */
+function dnFaceHint(){if(DN.at||DN.busy||!dnOk())return false;S.dfHintN=(S.dfHintN||0)+1;save();dnRun(async t=>{dnFromHome();await dnToE(t,'trot');dnPose('sit_look');dnPurr();await dnW(900,t);try{await dnBlink(t)}catch(e){if(e!=='x')throw e}dnPose('sit_look');DN.rest=Date.now()+25000});return true}
 function dnPerchGo(k){const lv=catLv();if(catState()!=='home'||!dnPerchOk(k))return;if(DN.at==='C'){dnCurOut(true);return}
   if(lv<2){catFace('sit_look',1800);return}if(DN.busy||DN.at){return}dnPerch(k,true)}
 function dnStoolGo(){const lv=catLv();if(catState()!=='home')return;if(DN.at==='C'){dnCurOut(true);return}
@@ -11863,6 +11885,9 @@ function dnTick(){if(!dnOk()){if(DN.at||DN.busy)dnHome();const g=$('dngift');if(
   if(lv>=9&&idle>=25&&cd('peek')&&Math.random()<(lv>=10?.25:.15)){set('peek',300);return dnPeekBottom()}
   if(dhLv('yarn')>=1&&idle>=30&&cd('yarn')&&!(DN.zz>now)&&Math.random()<.3){set('yarn',240);catFace('belly_ball2',6000);return}
   if(window.__dnFail&&now-window.__dnFail<6e5){window.__dnFail=0;if(Math.random()<.6){catFace('sit_look',3000);dnSay('不是我弄的。');return}}
+  if(idle>=6&&cd('hint')){set('hint',600);sceneHint()}   /* 回到小屋（或待了十分鐘）才提醒一輪 */
+  {const g=document.querySelector('#scene [data-sl="curtain"]');if(g)g.classList.toggle('cursway',DN.at==='C')}
+  if(lv>=4&&!S.dfUsed&&(S.dfHintN||0)<4&&idle>=25&&cd('dfh')&&Math.random()<.5){set('dfh',900);return dnFaceHint()}
   if(idle>=12&&cd('life')){set('life',20+Math.random()*25);return dnLife()}}
 setInterval(()=>{try{dnTick();localStorage.setItem('aev_dnlast',Date.now())}catch(e){}},4000);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#dnx'))DN.idle=Date.now()},true);
@@ -12021,7 +12046,7 @@ let catTab='care';
 function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond'),hearts=Math.min(5,Math.ceil(bl/2)),pose=catPoseNow();
   const T={care:'陪伴',grow:'成長',kitchen:'廚房',travel:'旅行',friend:'朋友',wear:'衣櫥',album:'紀念冊'};
   let body='';
-  if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div><div class="row" style="margin-top:6px;gap:6px;flex-wrap:nowrap"><button class="btn ghost" id="callcat" style="flex:1">${USE_ART?'<img class="ie" src="assets/ui_paw.webp" alt="">':'🐾'} 叫叫${catNm()}</button>${USE_ART?`<button class="btn ghost" id="facecat" style="flex:1">${uiSm('hand','🤲')} 近距離摸摸</button>`:''}</div>
+  if(catTab==='care')body=`<div class="cpst" id="cpst"><img id="cpimg" src="${catImg(pose)}" alt=""><div class="cpbub" id="cpbub">${care.petDay===S.day?'今天已經摸過了。再摸摸也可以。':'點牠的頭、背或肚子，摸摸牠。'}</div></div><div class="row" style="margin-top:6px;gap:6px;flex-wrap:nowrap"><button class="btn ghost" id="callcat" style="flex:1">${USE_ART?'<img class="ie" src="assets/ui_paw.webp" alt="">':'🐾'} 叫叫${catNm()}</button>${USE_ART?`<button class="btn ghost${catLv()>=4&&!S.dfUsed?' hdot':''}" id="facecat" style="flex:1">${uiSm('hand','🤲')} 近距離摸摸</button>`:''}</div>
     <h3 style="margin:8px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_food.webp" alt="">':'🍽️'} 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
     ${['fish','treat'].map(f=>`<div class="item" data-food="${f}"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
@@ -12211,7 +12236,7 @@ const CATTAP={n:0,t:0};
 const TAPSTEP=[null,null,
   [['surprised','「嗯？」'],['sit_look','（Donut 轉頭看了你一眼）'],['peek','「……幹嘛。」']],
   [['annoyed','「你今天很閒嗎？」'],['annoyed','「我的耳朵不是按鈕。」'],['annoyed','（Donut 瞪了你一眼）']],
-  [['pout','（Donut 不太想理你）'],['pout','「哼。」']],
+  [['playful','（Donut 的眼睛亮了起來，尾巴甩來甩去）']],   /* v0.82.26 第 4 下：興奮地搖尾巴、一臉期待（再點就玩毛線球） */
   [['belly_ball2','（Donut 跳到地板上，抱著毛線球滾來滾去）']],
   [['belly_ball2','（Donut 抱著毛線球，在地板上翻來翻去）']],
   [['sleep_ball2','（Donut 玩累了，抱著毛線球睡著了）']]];
@@ -12236,7 +12261,7 @@ function catTap0(){
     if(CATTAP.n===1&&lv>=3&&Math.random()<(lv>=4?.5:.25)){DN.bk=now;dnRun(async t=>{dnFromHome('sit');await dnBlink(t);dnHome()})}}
   if(CATTAP.n===5)dhAdd('yarn');
   /* v0.81.17 使用者：單純點 Donut 不呼嚕；呼嚕只在摸摸、餵食、站起來 */if(CATTAP.n===6&&Math.random()<.35)AUD.story('CH01_03B',{pre:300});
-  if(CATTAP.n>=2&&USE_ART){const st=TAPSTEP[Math.min(CATTAP.n,TAPSTEP.length-1)];const [fc,ln]=pick1(st);catFace(fc,CATTAP.n>=7?6000:CATTAP.n>=5?5000:2600);
+  if(CATTAP.n>=2&&USE_ART){const st=TAPSTEP[Math.min(CATTAP.n,TAPSTEP.length-1)];if(CATTAP.n===4){const c=$('catpic');if(c){c.classList.remove('dnwag');void c.getBoundingClientRect();c.classList.add('dnwag')}}const [fc,ln]=pick1(st);catFace(fc,CATTAP.n>=7?6000:CATTAP.n>=5?5000:2600);
     if(CATTAP.n>=7)CATTAP.n=0;
     say('白貓',`${ln.replace(/Donut/g,catNm())}<span class="catmenu"><button data-cm="pet">${uiSm('hand','🤚')} 摸摸</button><button data-cm="care">${uiSm('food','🍽️')} 照顧</button></span>`);
     document.querySelectorAll('#story [data-cm],#dnbub [data-cm]').forEach(b=>b.onclick=()=>{dnBubHide();b.dataset.cm==='pet'?catPet():openCat('care')});return}
