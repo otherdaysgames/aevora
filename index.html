@@ -3209,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.37'};
+const BUILD={devAllowed:true,ver:'v0.82.38'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5344,7 +5344,7 @@ function bookListBind(re){$('panel').querySelectorAll('[data-bbuy]').forEach(b=>
   $('panel').querySelectorAll('[data-bread]').forEach(b=>b.onclick=()=>readBook(b.dataset.bread,re))}
 
 /* v0.82.36 商店和詳細頁用的高解析度圖（從原檔重新輸出；小屋裡擺的圖不變） */
-var FURNHD=['stool','tlamp_vine','table_leaf','wp_star','wp_vine','curtain','napmat','rug_flower','frame_oval','openbook','inkquill','armillary','catbed2','candle','lamp','glasswin'];
+var FURNHD=['stool','tlamp_vine','table_leaf','wp_star','wp_vine','curtain','napmat','rug_flower','frame_oval','openbook','inkquill','armillary','catbed2','candle','lamp','glasswin','fl_daisy','fl_hydra','vase_glow','pot_hydra','fl_herring','fl_pale','fl_plank','vase_glass','wp_flower','vase_paint','vase_clay','curtain_old','shelf_arch','curtain_bow','painting','wreath','tlamp_glass','tlamp_lantern','table_plain','rug_rose','rug_star'];
 function furnThumb(k,sz){const f=FURN[k];const th=f.th||(FURNHD.includes(k)?'assets/furnhd_'+k+'.webp':'');if(th)return `<img src="${th}" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;if(f.slot==='umbrella'||f.slot==='gumbrella')return `<img src="assets/gear_umbrella.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain;opacity:.45;filter:grayscale(.6)">`;if(f.sw)return `<span style="display:inline-block;width:${sz}px;height:${sz}px;border-radius:8px;background:${f.sw} radial-gradient(circle at 30% 30%,#fff6,#0000 60%);box-shadow:inset 0 0 0 1px #0002"></span>`;if(USE_ART&&f.a2)return `<img src="assets/furn2_${a2Key(k)}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`;return USE_ART&&f.img?`<img src="assets/furn_${f.img}.webp" width="${sz}" height="${sz}" alt="" style="object-fit:contain">`:`<span style="font-size:${sz*.6}px">${f.ic||'🪑'}</span>`}
 function buyFurn(k){const f=FURN[k];if(f.soon||(S.furn||{})[k]||f.gift||!furnNeedOk(f)||S.gold<f.g||(S.gems||0)<(f.m||0))return false;
   S.gold-=f.g;S.gems-=(f.m||0);glOut('furn',f.g);if(f.m)glOut('furn',f.m,1);fst('furn',{k,n:f.n});track('furnbuy');S.furn=S.furn||{};S.furn[k]=true;roomSet('home')[f.slot]=k;save();render();refreshBar();return true}
