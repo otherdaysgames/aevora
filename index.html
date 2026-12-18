@@ -1610,7 +1610,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .tvdpage{background:#fffaf0;border:1px solid #e6d5b8;border-radius:16px;margin-top:10px;padding:4px 14px 10px;background-image:repeating-linear-gradient(180deg,transparent 0 31px,#efe2c955 31px 32px)}
 .tvdpage h4{margin:14px 0 4px;font-size:13px;color:#a07a55;letter-spacing:.1em}.tvdpage h4:before{content:'✦ ';color:#D9B778}
 .tvdtale{margin:4px 0;font-size:16px;line-height:1.8}
-.tvdfr{margin:10px 0 2px;padding-top:10px;border-top:1px dashed #dcc7a3}.tvdfrh{display:flex;align-items:center;gap:8px}.tvdfrh>:first-child{font-size:24px}.tvdfr p{margin:4px 0;line-height:1.7}.tvdunl{color:#8a6a4a}
+.tvdfr{margin:10px 0 2px;padding-top:10px;border-top:1px dashed #dcc7a3}.tvdfrh{display:flex;align-items:center;gap:8px}.tvdfrh>:first-child{font-size:24px}.tvdfr p{margin:4px 0;line-height:1.7}.tvdunl{color:#8a6a4a}.tvdtog{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:8px 0 2px;box-shadow:0 3px 10px #3f2e2222}
 .tvhearts{margin-left:auto;color:#d98c8c;letter-spacing:2px;font-size:15px}.tvhearts b{font-weight:400}.tvhearts .fill{display:inline-block;animation:hfill 1.2s .8s ease-out both}
 @keyframes hfill{0%{color:#ccc;transform:scale(.6)}60%{transform:scale(1.35)}100%{color:#d98c8c;transform:scale(1)}}
 /* v0.78.2 旅行歸來的小祕密：淡薰衣草色信紙＋小信封、小星星（不是任務通知） */
@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.4'};
+const BUILD={devAllowed:true,ver:'v0.83.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10387,10 +10387,10 @@ const TRAVEL={
 const PCTYPE={near:'近郊療癒',fantasy:'奇幻自然',weather:'天氣情境',town:'城鎮故事',secret:'秘境冒險',event:'節日特殊'};
 const PCRARE={common:'普通',rare:'稀有',special:'特殊'};
 const POSTCARDS={
-  lane_door:{r:'lane',place:'藤蔓後的小門',n:'藤蔓後面的門',type:'secret',mood:'神祕、安靜',rare:'rare',souv:'生鏽的小鑰匙',
+  lane_door:{r:'lane',place:'藤蔓後的小門',n:'藤蔓後面的門',type:'secret',mood:'神祕、安靜',rare:'rare',souv:'生鏽的小鑰匙',img:'assets/pc_lane_door.webp',ar:'4/3',
     t:'藤蔓後面有一扇很小的門，剛好是貓的大小。<br>我沒有進去。<br>不過我記住它在哪裡了。',hint:'藏在藤蔓後面的東西',
     ph:{bg:'linear-gradient(170deg,#e2ddc6,#a9b08f 50%,#5d6b55)',pose:'peek',at:'right',deco:'🚪 🌿 🗝️'}},
-  lane_lamp:{r:'lane',place:'會自己亮的路燈',n:'沒有人的路燈',type:'secret',mood:'寂寞、溫柔',rare:'rare',souv:'褪色的地圖碎片',cond:'night',
+  lane_lamp:{r:'lane',place:'會自己亮的路燈',n:'沒有人的路燈',type:'secret',mood:'寂寞、溫柔',rare:'rare',souv:'褪色的地圖碎片',cond:'night',img:'assets/pc_lane_lamp.webp',ar:'4/3',
     t:'小徑盡頭有一盞路燈，我走近，它就亮了。<br>好像一直在等誰回來。<br>我陪它站了一下。',hint:'晚上的小徑',
     ph:{bg:'radial-gradient(circle at 60% 25%,#fff2c0,#c9b98a 25%,#4b4a5e 60%,#2b2a3c)',pose:'sit',at:'left',dark:1,deco:'🏮 ✨'}},
   home_nap:{r:'home',place:'小屋花園',n:'花園午睡',type:'near',mood:'安心、柔軟',rare:'common',souv:'花瓣書籤',img:'assets/pc_home_nap.webp',ar:'4/3',
@@ -11451,7 +11451,7 @@ function openReturn(){
     <div class="tvdtt"><h2>我回來了！</h2><small>${[t.n,...(a.pm||'').split('・')].filter(Boolean).join(' ・ ')}</small></div></div>
   <div class="tvdpage">
     <h4>今天的小故事</h4><p class="tvdtale">${a.tale}</p>
-    ${fr.F?`<div class="tvdfr"><div class="tvdfrh">${frIc(fr.F,30)}<b>${fr.neu?'認識了新朋友：':'遇見'}${fr.F.n}</b><span class="tvhearts">${hearts}</span></div><p>${fr.neu?fr.F.sp+'。'+fr.line:fr.line}</p>${fr.unl?`<small class="tvdunl">更熟了！解鎖：${fr.unl}</small>`:''}</div>`:''}
+    ${fr.F?`<div class="tvdfr"><div class="tvdfrh">${frIc(fr.F,30)}<b>${fr.neu?'認識了新朋友：':'遇見'}${fr.F.n}</b><span class="tvhearts">${hearts}</span></div>${!fr.neu&&USE_ART&&fr.F.tog?`<img class="tvdtog" src="${fr.F.tog}" alt="">`:''}<p>${fr.neu?fr.F.sp+'。'+fr.line:fr.line}</p>${fr.unl?`<small class="tvdunl">更熟了！解鎖：${fr.unl}</small>`:''}</div>`:''}
     ${clue?`<div class="tvdclue"><i class="tvdenv" aria-hidden="true"></i><b>✧ ${clueWho}的小祕密</b><p>${clue}</p></div>`:''}
     <h4>帶回來的小禮物</h4><div class="tvgifts">${gifts.join('')}</div>
     ${groS?`<h4>${catNm()}又長大了一點</h4><div class="tvgrow">${groS}</div>${ups}`:''}
@@ -12107,17 +12107,17 @@ function packBind(re){$('panel').querySelectorAll('[data-sn]').forEach(b=>b.oncl
 const FRCFG={pts:[1,2,4,6,9],letter:[3,4],visit:4,card:5,visitChance:.35};
 const FRLAD=['','初次認識','成為玩伴','說了一個小祕密・寄來第一封信','去了牠的祕密地方・會來小屋拜訪','最好的朋友・友誼明信片'];
 const FRIENDS={
-  frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',img:'assets/fr_frog_face.webp',pic:'assets/fr_frog.webp',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
+  frog:{n:'呱呱',sp:'溪邊的小青蛙',i:'🐸',img:'assets/fr_frog_face.webp',pic:'assets/fr_frog.webp',tog:'assets/fr_frog_together_v1.webp',at:'home',p:'好勝、有點傲嬌',like:'跳遠、比賽',
     meet:'在小溪邊，一隻青蛙跳出來：「你就是那隻白貓？來比誰跳得遠！」白貓輸了一次，又贏了一次。',
     letters:['（一片荷葉，上面用泥巴寫著）<br>下次再來比。這次是我讓你的。<br>──呱呱','（荷葉信）<br>溪邊開了白色的小花。不是要給你看的，只是剛好開了。<br>──呱呱'],
     visit:'呱呱跳上窗台，敲了敲玻璃：「白貓在嗎？出來比賽！」',gift:'cloud',lg:'幸運四葉草',clue:'小屋附近，有水聲的地方。',
     tales:['「呱呱說我不會游泳。我決定下次再去找牠理論。」','「我們比了誰跳得遠。呱呱贏了一次，我贏了兩次。牠說第三次不算。」','「呱呱教我抓水黽。我沒抓到，可是弄濕了一隻腳。」','「呱呱今天很安靜，一直看著水面。我陪牠一起看。」']},
-  dog:{n:'奶油',sp:'麵包店的鬆獅犬',i:'🐶',img:'assets/fr_dog_face.webp?v2',pic:'assets/fr_dog.webp?v2',at:'town',p:'溫厚、慢熟',like:'散步、分享點心',
+  dog:{n:'奶油',sp:'麵包店的鬆獅犬',i:'🐶',img:'assets/fr_dog_face.webp?v2',pic:'assets/fr_dog.webp?v2',tog:'assets/fr_dog_together_v1.webp',at:'town',p:'溫厚、慢熟',like:'散步、分享點心',
     meet:'麵包店門口趴著一隻毛茸茸的大狗。牠沒有過來，只是遠遠地看著白貓。白貓也看著牠。過了好久，牠才慢慢把半塊餅乾推到中間。',
     letters:['（紙袋上蓋著一個大大的腳印）<br>今天的奶油麵包，烤得特別香。我留了一塊。<br>──奶油','（紙袋信）<br>下雨天，小鎮很安靜。我在門口等你們。<br>──奶油'],
     visit:'奶油搖著尾巴走到門口，嘴裡叼著一個小紙袋。',gift:'bell',lg:'遺失的小鈴鐺',clue:'小鎮裡，飄著麵包香氣的地方。',
     tales:['「奶油一直想跟我玩。其實我也有一點想。」','「奶油分了我半塊餅乾。牠吃得比我慢，所以我等牠。」','「我們在麵包店門口曬太陽。誰也沒說話，可是很好。」','「奶油說牠以前也去過很遠的地方。我不太相信，可是聽得很認真。」']},
-  squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',img:'assets/fr_squirrel_face.webp',pic:'assets/fr_squirrel.webp',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
+  squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',img:'assets/fr_squirrel_face.webp',pic:'assets/fr_squirrel.webp',tog:'assets/fr_squirrel_together_v1.webp',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
     meet:'一顆橡實從樹上掉下來，砸在白貓頭上。一隻松鼠探出頭，盯著白貓看了好久，一點一點爬下來，繞著牠轉了一圈：「你是什麼？……那顆橡實是我的。不過你可以看一下。」',
     letters:['（樹葉包著一顆亮晶晶的石頭）<br>這是我收藏裡第二漂亮的。第一漂亮的不能給。<br>──栗栗','（樹葉信）<br>樹洞裡多了一顆橡實的位置，是留給你的。<br>下次來，我從頭講故事給你聽。<br>──栗栗'],
     visit:'栗栗從窗縫鑽進來，在桌上放了一顆橡實就跑了。',gift:'kaku',lg:'松鼠的橡果',clue:'森林裡，最高的那棵樹上。',
@@ -12141,11 +12141,11 @@ const FREV={
     4:{t:'「栗栗帶我爬上森林最高的那棵樹。樹洞裡亮晶晶的，全是牠撿來的東西。牠說每一樣都有故事，可是今天只講了一個：第一次遇見我那天，砸到我頭上的那顆橡實，牠一直留著。」',clue:'「栗栗說，樹洞裡的故事，下次要從頭講給我聽。」'},
     daily:['「我們在樹根旁邊睡午覺。醒來的時候，我頭上多了三顆橡實。」','「栗栗今天什麼都沒找到。牠說沒關係，找的時候最好玩。」','「下雨了。我們擠在同一片大葉子底下聽雨。」']}};
 const FRCARD={
-  frog:{place:'晨光溪橋',n:'溪邊的跳遠比賽',type:'near',mood:'熱鬧、不服輸',souv:'荷葉徽章',t:'呱呱說牠跳得比較遠。<br>我量了一下，其實一樣遠。<br>我們決定明天再比一次。',
+  frog:{place:'晨光溪橋',n:'溪邊的跳遠比賽',type:'near',img:'assets/fr_frog_together_v1.webp',ar:'16/9',mood:'熱鬧、不服輸',souv:'荷葉徽章',t:'呱呱說牠跳得比較遠。<br>我量了一下，其實一樣遠。<br>我們決定明天再比一次。',
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'leap',at:'left',deco:'🐸 💧 🌿'}},
-  dog:{place:'小鎮麵包店',n:'和奶油分一塊麵包',type:'town',mood:'溫暖、慢慢的',souv:'奶油的小紙袋',t:'奶油把最大的一塊給了我。<br>我把最脆的邊邊給了牠。<br>我們都覺得自己賺到了。',
+  dog:{place:'小鎮麵包店',n:'和奶油分一塊麵包',type:'town',img:'assets/fr_dog_together_v1.webp',ar:'16/9',mood:'溫暖、慢慢的',souv:'奶油的小紙袋',t:'奶油把最大的一塊給了我。<br>我把最脆的邊邊給了牠。<br>我們都覺得自己賺到了。',
     ph:{bg:'linear-gradient(160deg,#f7e6d0,#e8b9a0 60%,#b97a62)',pose:'eat',at:'right',deco:'🐶 🥐 ☕'}},
-  squirrel:{place:'蘑菇森林',n:'栗栗的祕密樹洞',type:'fantasy',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
+  squirrel:{place:'蘑菇森林',n:'栗栗的祕密樹洞',type:'fantasy',img:'assets/fr_squirrel_together_v1.webp',ar:'16/9',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
     ph:{bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',pose:'peek',at:'left',deco:'🐿️ 🌰 ✨'}}};
 for(const [k,c] of Object.entries(FRCARD))POSTCARDS['fr_'+k]=Object.assign({r:FRIENDS[k].at,rare:'special',cond:'fr_'+k,hint:`和${FRIENDS[k].sp}變成最好的朋友之後……`},c);
 /* v0.83.0 舊存檔（v0.34 時第一封信在 ♥2 寄出）已經收過信的，下一級就不再寫「寄來第一封信」 */
