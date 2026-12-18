@@ -3209,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.5'};
+const BUILD={devAllowed:true,ver:'v0.83.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10378,10 +10378,10 @@ const TRAVEL={
 const PCTYPE={near:'近郊療癒',fantasy:'奇幻自然',weather:'天氣情境',town:'城鎮故事',secret:'秘境冒險',event:'節日特殊'};
 const PCRARE={common:'普通',rare:'稀有',special:'特殊'};
 const POSTCARDS={
-  lane_door:{r:'lane',place:'藤蔓後的小門',n:'藤蔓後面的門',type:'secret',mood:'神祕、安靜',rare:'rare',souv:'生鏽的小鑰匙',
+  lane_door:{r:'lane',place:'藤蔓後的小門',n:'藤蔓後面的門',type:'secret',mood:'神祕、安靜',rare:'rare',souv:'生鏽的小鑰匙',img:'assets/pc_lane_door.webp',ar:'4/3',
     t:'藤蔓後面有一扇很小的門，剛好是貓的大小。<br>我沒有進去。<br>不過我記住它在哪裡了。',hint:'藏在藤蔓後面的東西',
     ph:{bg:'linear-gradient(170deg,#e2ddc6,#a9b08f 50%,#5d6b55)',pose:'peek',at:'right',deco:'🚪 🌿 🗝️'}},
-  lane_lamp:{r:'lane',place:'會自己亮的路燈',n:'沒有人的路燈',type:'secret',mood:'寂寞、溫柔',rare:'rare',souv:'褪色的地圖碎片',cond:'night',
+  lane_lamp:{r:'lane',place:'會自己亮的路燈',n:'沒有人的路燈',type:'secret',mood:'寂寞、溫柔',rare:'rare',souv:'褪色的地圖碎片',cond:'night',img:'assets/pc_lane_lamp.webp',ar:'4/3',
     t:'小徑盡頭有一盞路燈，我走近，它就亮了。<br>好像一直在等誰回來。<br>我陪它站了一下。',hint:'晚上的小徑',
     ph:{bg:'radial-gradient(circle at 60% 25%,#fff2c0,#c9b98a 25%,#4b4a5e 60%,#2b2a3c)',pose:'sit',at:'left',dark:1,deco:'🏮 ✨'}},
   home_nap:{r:'home',place:'小屋花園',n:'花園午睡',type:'near',mood:'安心、柔軟',rare:'common',souv:'花瓣書籤',img:'assets/pc_home_nap.webp',ar:'4/3',
