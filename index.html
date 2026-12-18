@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.28'};
+const BUILD={devAllowed:true,ver:'v0.83.29'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -12754,7 +12754,7 @@ function startIntro(){/* v0.83.28 重新開始時，清掉上一局留在訊息�
     if(n===2){o.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{tmpName=$('nm').value;tmpG=+b.dataset.g;step(2)});
       nx.onclick=()=>{const v=$('nm').value.trim();if(!v){$('nm').focus();$('nm').placeholder='請先寫下名字';return}S.name=v;S.gender=tmpG;step(3)};return}
     if(n===3){o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.talent=TALENTS[+b.dataset.t].k;S.energy=maxEnergy();step(4)});return}
-    if(n===6){nx.onclick=()=>{S.intro=false;fst('letter',{name:S.name,talent:S.talent});o.classList.remove('on','artbg');o.style.backgroundImage='';const lf=checkLife();save();render();if(lf.length)sys('生活第 1 天',lf[0]);say('白貓','「桌上那本書在發光。去看看吧。」')};return}
+    if(n===6){nx.onclick=()=>{S.intro=false;fst('letter',{name:S.name,talent:S.talent});o.classList.remove('on','artbg');o.style.backgroundImage='';const lf=checkLife();save();render();if(lf.length)sys('生活第 1 天',lf[0]);setTimeout(()=>sayFull('白貓','「桌上那本書在發光。去看看吧。」'),400)/* v0.83.29 使用者：第一天這句要留在訊息框，不要一閃就不見 */};return}
     nx.onclick=()=>step(n+1);
   };
   step(0);
