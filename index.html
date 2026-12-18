@@ -1351,7 +1351,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gpkl button i{position:absolute;top:1px;right:4px;font:600 10px system-ui;font-style:normal;color:#8a6a3e}
 .gscene.kh .basket{z-index:120}
 .gscene.kh .khcat{position:absolute;width:58px;margin:-44px 0 0 -29px;z-index:60;transition:left 2.5s linear,top 2.5s linear;pointer-events:none;transform:scaleX(var(--fl,1))}
-.gscene.kh .khcat img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}
+.gscene.kh .khcat img{width:100%;display:block;filter:drop-shadow(0 3px 2px #0004)}.gscene.kh .khcat.canpet{pointer-events:auto;cursor:pointer}.khpet{position:absolute;z-index:70;transform:translateX(-50%);border:1.5px solid #e6d3a8;background:#fbf6ec;color:#5a4636;border-radius:18px;padding:5px 14px;font-size:14px;box-shadow:0 2px 6px #0003;white-space:nowrap;animation:khpin .3s ease-out}.khpet .uism{width:18px;height:18px;vertical-align:-4px}@keyframes khpin{from{opacity:0;transform:translate(-50%,6px)}}
 /* v0.82.2 使用者：Donut 腳下不要灰白底影，直接站在草地上；小跑步圖底下畫的影子也裁掉 */
 .gscene.kh2 .khcat img{filter:none}.gscene.kh .khcat img[src*="catmv_donut_trot"]{clip-path:inset(0 0 8% 0)}
 /* v0.81.19 使用者的花園姿勢圖比例不同：坐姿高度對齊原本的 sit_look（約 60px 高），不會突然變大隻 */
@@ -4681,7 +4681,19 @@ let khPT=[];function khPounce(el){const img=el.querySelector('img'),T=(f,ms)=>kh
   T(()=>{el.classList.remove('crouch');img.src=gPose('chase');el.classList.add('pounce');const f=document.querySelector('.khfx.bfly');if(f)f.classList.add('flee')},2400);
   T(()=>{el.classList.remove('pounce');const w=el.parentNode.offsetWidth||300;el.style.transition='none';el.style.left=(parseFloat(el.style.left)+34/w*100)+'%';img.src=catImg('look');void el.offsetWidth;el.style.transition=''},3050);
   T(()=>{const f=document.querySelector('.khfx.bfly');if(f)f.remove()},4300)}
-function khLife(el,first){const night=S.phase>=2,cn=catNm(),ripe=S.plots.map((p,i)=>p&&p.age>=1&&i<KH2.p.length?i:-1).filter(i=>i>=0);
+/* v0.82.28 使用者：花園裡 Donut 翻肚撒嬌時，點牠 → 出現「摸摸」 */
+function khPetOff(){document.querySelectorAll('.khpet').forEach(e=>e.remove())}
+function khPetTap(e){const el=$('khcat');if(!el||!el.classList.contains('canpet'))return;e&&e.stopPropagation();if(document.querySelector('.khpet')){khPetOff();return}
+  window.__khPet=Date.now();const b=document.createElement('button');b.className='khpet';b.innerHTML=`${uiSm('hand','🤲')} 摸摸`;
+  b.style.left=el.style.left;b.style.top=`calc(${el.style.top} - 52px)`;el.parentNode.appendChild(b);
+  b.onclick=ev=>{ev.stopPropagation();khPetOff();khPetDo()};setTimeout(()=>{if(b.isConnected)b.remove()},6000)}
+function khPetDo(){const el=$('khcat'),cn=catNm(),c=S.cat.care,p=document.querySelector('.gcat p');window.__khPet=Date.now();
+  if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond)}try{dhAdd('pet')}catch(e){}track('cat');save();
+  if(catLv()>=DCLOSE.belly.min&&dnOk()){dnFace('belly');return}   /* 夠熟了：直接摸肚子（近距離摸摸的肚子畫面） */
+  try{AUD.cat('CAT_PURR')}catch(e){}if(!el)return;const img=el.querySelector('img'),old=img.src;el.classList.remove('canpet');img.src=gPose('lie');
+  if(p)p.innerHTML=`${cn}瞇起眼睛，喉嚨裡呼嚕呼嚕的。`;
+  setTimeout(()=>{const e2=$('khcat');if(!e2)return;e2.querySelector('img').src=old;e2.classList.add('canpet')},2800)}
+function khLife(el,first){if(!first&&window.__khPet&&Date.now()-window.__khPet<10000)return;khPetOff();const night=S.phase>=2,cn=catNm(),ripe=S.plots.map((p,i)=>p&&p.age>=1&&i<KH2.p.length?i:-1).filter(i=>i>=0);
   const ox0=parseFloat(el.style.left)||KH2C[0],oy0=parseFloat(el.style.top)||KH2C[1];let b,x,y,n='',fl=Math.random()<.5?1:-1;
   /* v0.81.25 在中央草地裡換個位置（離現在的位置至少 6%，才看得出在走） */
   for(let k=0;k<8;k++){x=KH2C[0]+(Math.random()*12-6);y=KH2C[1]+(Math.random()*6-2);if(Math.hypot(x-ox0,(y-oy0)*1.2)>=5)break}
@@ -4691,7 +4703,7 @@ function khLife(el,first){const night=S.phase>=2,cn=catNm(),ripe=S.plots.map((p,
     if(b.at==='ripe'){const i=pick(ripe),[px,py]=KH2.p[i];x=px+(KH2C[0]-px)*.55;y=py+(KH2C[1]-py)*.55+2;fl=px>x?-1:1;n=PL(S.plots[i].k).n}}
   const txt=b.t.replace('{c}',cn).replace('{n}',n),img=el.querySelector('img'),p=document.querySelector('.gcat p');
   document.querySelectorAll('.khfx').forEach(e=>e.remove());khPT.forEach(clearTimeout);khPT=[];el.classList.remove('pounce','crouch');
-  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.style.setProperty('--fl',b.fx?1:fl);e2.querySelector('img').src=b.p==='chase'?catImg('look'):gPose(b.p);
+  const done=()=>{const e2=$('khcat');if(!e2)return;e2.classList.remove('walking');e2.classList.toggle('canpet',b.p==='belly');e2.onclick=khPetTap;e2.style.setProperty('--fl',b.fx?1:fl);e2.querySelector('img').src=b.p==='chase'?catImg('look'):gPose(b.p);
     if(b.p==='chase')khPounce(e2);
     if(b.fx&&!($('nurcat')&&$('nurcat').dataset.on)){const w=e2.parentNode,f=document.createElement('img');f.className='khfx '+b.fx;f.alt='';f.src=NA+(b.fx==='bfly'?'garden_butterfly_v1':'garden_bird_v1')+'.webp';
       if(b.fx==='bfly'){f.style.left=(parseFloat(e2.style.left)+9)+'%';f.style.top=(parseFloat(e2.style.top)-14)+'%'}else{f.style.left='76%';f.style.top='7.5%'}w.appendChild(f)}if(p){p.dataset.g=txt;if(!($('nurcat')&&$('nurcat').dataset.on))p.innerHTML=txt}};
