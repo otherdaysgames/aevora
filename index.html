@@ -652,6 +652,8 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 .ptsl{display:flex;align-items:center;gap:10px}.ptsl input{flex:1;accent-color:#6f8c53}.ptsl input.un{opacity:.45}.ptsl b{min-width:70px;text-align:right;font-size:15px}
 .ptquote{text-align:center;font-style:italic;color:#6b5a42;margin:6px 0 2px}.ptquote small{display:block;font-style:normal;font-size:12px;color:var(--soft)}
 .fbflt{display:flex;gap:6px;margin:4px 0 10px}.fbflt select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:5px;border-radius:9px;border:1px solid #d4bf94;background:#fff8ea}
+.fbme{margin:2px 0 10px;font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fbme button,.fbpc button{font:inherit;font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid #d4bf94;background:#fff8ea;color:var(--soft)}
+.fbpc{background:#fffaf0;border:1px solid #e2d1ab;border-radius:12px;padding:8px 10px;margin-bottom:8px}.fbpc>summary{cursor:pointer;list-style:none;font-size:13.5px}.fbpc>summary::-webkit-details-marker{display:none}.fbpc>summary small{display:block;font-size:11px;color:var(--soft)}.fbpc .fbpcq{margin-top:6px;padding-top:6px;border-top:1px dashed #e0cfab;font-size:12.5px}.fbpc .fbpcq h4{margin:4px 0;font-size:12.5px}.fbpc .fbpcq .say{background:#fbf1dc;border-radius:8px;padding:5px 8px;margin:4px 0}.fbpc.mine{opacity:.6}
 .fbkpi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.fbkpi>div{background:#fbf4e4;border:1px solid #e2d1ab;border-radius:12px;padding:8px 10px}.fbkpi small{display:block;font-size:11px;color:var(--soft)}.fbkpi b{font-size:20px}.fbkpi b small{display:inline;font-size:11px}
 .fbbars>div{display:grid;grid-template-columns:7.5em 1fr 2em;gap:6px;align-items:center;font-size:12px;margin:3px 0}.fbbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbbars i{height:8px;background:#ece0c6;border-radius:9px;overflow:hidden}.fbbars i b{display:block;height:100%;background:#8ea86e}.fbbars em{font-style:normal;text-align:right;color:var(--soft)}
 .fbtxt>div{font-size:13px;padding:6px 0;border-bottom:1px dashed #e0cfab}.fbtxt small{display:block;font-size:10.5px;color:var(--soft)}
@@ -3207,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.82.32'};
+const BUILD={devAllowed:true,ver:'v0.82.33'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4444,11 +4446,20 @@ const fbQ=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
 function fbCSV(objs){const cols=[];objs.forEach(o=>Object.keys(o).forEach(k=>{if(!cols.includes(k))cols.push(k)}));return '﻿'+[cols.map(fbQ).join(',')].concat(objs.map(o=>cols.map(c=>fbQ(o[c])).join(','))).join('\r\n')}
 function fbDL(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const fbF={id:'',k:'',ver:''};
+/* v0.82.33 只看朋友的真實回饋：自動隱藏開發者自己的紀錄（同一個 Google 名字、這台裝置正式存檔的試玩編號），
+   也可以手動按「這是我」「不是我」（存在這台裝置 localStorage aevora-fbme）。有填問卷／回報的人排最上面。 */
+const FBME='aevora-fbme';
+function fbMeGet(){try{const o=JSON.parse(localStorage.getItem(FBME)||'{}');return {me:o.me||[],not:o.not||[]}}catch(e){return {me:[],not:[]}}}
+function fbMeMark(id,mine){const o=fbMeGet();o.me=o.me.filter(x=>x!==id);o.not=o.not.filter(x=>x!==id);(mine?o.me:o.not).push(id);localStorage.setItem(FBME,JSON.stringify(o))}
+function fbMine(R0){const o=fbMeGet(),m=new Set(o.me);let lid='';try{lid=((JSON.parse(localStorage.getItem('aevora-save-v1')||'{}')||{}).pt||{}).id||''}catch(e){}
+  if(lid)m.add(lid);if(S.pt&&S.pt.id)m.add(S.pt.id);const gn=cl&&cl.user&&cl.user.name;if(gn)R0.forEach(r=>{if(r.gn&&r.gn===gn)m.add(r.id)});o.not.forEach(x=>m.delete(x));return m}
+function fbReal(p){return Object.keys(p.forms).length+p.bug}
 function fbDevDraw(){const el=$('fbv');if(!el)return;const R0=fbv.rows;
   if(!R0){el.innerHTML=fbv.err?`<p>讀不到回饋（${esc(fbv.err)}）。</p><p class="sub">permission-denied＝Firebase 權限規則還沒更新，或這個帳號不是開發者帳號。</p><div class="row"><button class="btn ghost sm" id="fbre">再試一次</button></div>`:'<p class="sub">讀取中……</p>';
     const b=$('fbre');if(b)b.onclick=()=>{fbv.err='';fbDevDraw();fbDevLoad()};return}
-  const R=R0.filter(r=>(!fbF.id||r.id===fbF.id)&&(!fbF.ver||r.ver===fbF.ver)&&(!fbF.k||r.kind===fbF.k||(fbF.k!=='bug'&&r.kind==='login')));
-  fbNameScan(R0);const PL=fbPlayers(R),F=R.filter(r=>/^d\d$|^bug$/.test(r.kind)),D=k=>R.filter(r=>r.kind===k),stamp=today().replace(/-/g,''),T=today();
+  const ME=fbMine(R0),RA=fbv.showMe?R0:R0.filter(r=>!ME.has(r.id)),meN=[...new Set(R0.filter(r=>ME.has(r.id)).map(r=>r.id))].length;
+  const R=RA.filter(r=>(!fbF.id||r.id===fbF.id)&&(!fbF.ver||r.ver===fbF.ver)&&(!fbF.k||r.kind===fbF.k||(fbF.k!=='bug'&&r.kind==='login')));
+  fbNameScan(R0);const PL=fbPlayers(R).sort((a,b)=>(fbReal(b)>0)-(fbReal(a)>0)||fbReal(b)-fbReal(a)||b.last-a.last),F=R.filter(r=>/^d\d$|^bug$/.test(r.kind)),D=k=>R.filter(r=>r.kind===k),stamp=today().replace(/-/g,''),T=today();
   const gap=d=>d?Math.round((new Date(T)-new Date(d))/864e5):0;
   const tally=(rows,key)=>{const m={};rows.forEach(r=>{const v=(r.ans||{})[key];(Array.isArray(v)?v:v!=null?[v]:[]).forEach(x=>m[x]=(m[x]||0)+1)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const bars=(list,n)=>{const mx=Math.max(1,...list.map(x=>x[1]));return list.length?`<div class="fbbars">${list.slice(0,n||8).map(([k,v])=>`<div><span>${esc(k)}</span><i><b style="width:${v/mx*100}%"></b></i><em>${v}</em></div>`).join('')}</div>`:'<p class="sub">還沒有資料</p>'};
@@ -4460,9 +4471,16 @@ function fbDevDraw(){const el=$('fbv');if(!el)return;const R0=fbv.rows;
   const like=tally(D('d1'),'like').concat(tally(D('d3'),'top3')).reduce((m,[k,v])=>{const kk=k.replace('Donut 養成與互動','Donut 養成').replace('劇情與世界探索','劇情與世界觀');m[kk]=(m[kk]||0)+v;return m},{});
   const ret=[1,2,3].map(n=>[`登入 ${n}${n===3?'+':''} 天`,PL.filter(p=>n===3?p.n>=3:p.n===n).length]);
   const txt=F.flatMap(r=>r.kind==='bug'?[[r,'🐞',r.txt]]:Object.entries(r.ans||{}).filter(([k,v])=>{const q=(PTQ[+String(r.kind).slice(1)]||[]).find(x=>x.k===k);return q&&q.ty==='t'&&v}).map(([k,v])=>[r,'💬',v])).sort((a,b)=>b[0].ts-a[0].ts);
-  const ids=[...new Set(R0.map(r=>r.id))].sort(),vers=[...new Set(R0.map(r=>r.ver).filter(Boolean))].sort();
+  const ids=[...new Set(RA.map(r=>r.id))].sort(),vers=[...new Set(RA.map(r=>r.ver).filter(Boolean))].sort();
+  const pcard=p=>{const rs=F.filter(r=>r.id===p.id).sort((a,b)=>b.ts-a.ts),mine=ME.has(p.id);
+    const body=rs.map(r=>{const o=fbFlat(r),says=r.kind==='bug'?[r.txt]:Object.entries(r.ans||{}).filter(([k,v])=>{const q=(PTQ[+String(r.kind).slice(1)]||[]).find(x=>x.k===k);return q&&q.ty==='t'&&v}).map(([k,v])=>v);
+      return `<h4>${r.kind==='bug'?'🐞 問題回報':'📜 '+esc(o.類型)}・${fbTime(r.ts)}・${esc(r.ver||'')}</h4>${says.map(v=>`<div class="say">💬 ${esc(v)}</div>`).join('')}${r.kind==='bug'?'':`<div class="sub">${Object.entries(o).slice(10).filter(([k,v])=>k!=='遊戲進度'&&v!=='').map(([k,v])=>`${esc(k)}：<b>${esc(v)}</b>`).join('<br>')}</div>`}`}).join('');
+    return `<details class="fbpc${mine?' mine':''}"><summary><b>${esc(fbNameOf(p.id)||p.id)}</b>${mine?' <small style="display:inline">（我）</small>':''}<small>${fbNameOf(p.id)?esc(p.id)+'・':''}問卷 ${[1,2,3].map(i=>p.forms['d'+i]!=null?'✓':'·').join(' ')}${p.bug?`・回報 ${p.bug}`:''}・最後 ${fbTime(p.last)}</small></summary><div class="fbpcq">${body}<div class="row" style="margin-top:6px"><button data-fbme="${esc(p.id)}" data-m="${mine?0:1}">${mine?'不是我，顯示回來':'這是我玩的，隱藏'}</button></div></div></details>`};
+  const real=PL.filter(p=>fbReal(p)>0);
   const sel=(id,cur,opts)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
   el.innerHTML=`<div class="fbflt">${sel('fbfi',fbF.id,[['','全部玩家']].concat(ids.map(i=>[i,fbWho(i)])))}${sel('fbfk',fbF.k,[['','全部'],['d1','Day 1'],['d2','Day 2'],['d3','Day 3'],['bug','問題回報']])}${sel('fbfv',fbF.ver,[['','全部版本']].concat(vers.map(v=>[v,v])))}</div>
+   <div class="fbme">${meN?`已隱藏你自己的紀錄（${meN} 個編號）`:'沒有找到你自己的紀錄'}<button id="fbshowme">${fbv.showMe?'再隱藏':'顯示'}</button></div>
+   <h3>朋友的回饋（${real.length} 人）</h3><p class="sub">有填問卷或回報問題的人在最上面，點名字打開看全部內容</p>${real.map(pcard).join('')||'<p class="sub">還沒有人填問卷或回報問題。</p>'}
    <div class="fbkpi"><div><small>試玩人數</small><b>${PL.length}</b></div><div><small>平均遊玩時間</small><b>${mins.length?Math.round(avg(mins))+' 分':'—'}</b></div><div><small>問卷完成率</small><b>${due?Math.round(got/due*100)+'%':'—'}</b><small>${got}/${due} 份</small></div><div><small>整體評分</small><b>${f1(fun)}<small>/10</small></b><small>第一印象 ${f1(imp)}/5</small></div></div>
    <h3>最受歡迎的玩法</h3><p class="sub">Day 1「吸引你的玩法」＋ Day 3「最喜歡的三個」</p>${bars(Object.entries(like).sort((a,b)=>b[1]-a[1]),12)}
    <h3>最需要改善</h3>${bars(tally(D('d3'),'fix'),8)}
@@ -4471,10 +4489,10 @@ function fbDevDraw(){const el=$('fbv');if(!el)return;const R0=fbv.rows;
    <h3>Bug 與操作問題</h3>${bars(tally(D('d1'),'prob'),9)}<p class="sub">問題回報 ${D('bug').length} 則（在下面的文字建議裡，標 🐞）</p>
    <h3>玩家文字建議</h3><div class="fbtxt">${txt.slice(0,40).map(([r,ic,v])=>`<div>${ic} ${esc(v)}<small>${esc(fbWho(r.id))}・${r.kind==='bug'?'回報':'Day '+String(r.kind).slice(1)}・${fbTime(r.ts)}・${esc(r.ver||'')}</small></div>`).join('')||'<p class="sub">還沒有文字建議</p>'}</div>
    <h3>試玩者</h3><div class="fbtab"><div class="fbh"><span>編號</span><span>首次</span><span>最後</span><span>登入</span><span>問卷</span></div>${PL.map(p=>`<div class="${gap(p.lastDay)>=2?'gone':''}" data-fbp="${esc(p.id)}"><span>${fbNameOf(p.id)?`<b>${esc(fbNameOf(p.id))}</b><br>`:''}${esc(p.id)}<small>${esc(p.dev||'')}・${esc(p.ver||'')}</small></span><span>${p.first.slice(5)}</span><span>${p.lastDay.slice(5)}${gap(p.lastDay)>=2?`<small>${gap(p.lastDay)} 天沒來</small>`:''}</span><span>${p.n} 天</span><span>${[1,2,3].map(i=>p.forms['d'+i]!=null?'✓':'·').join(' ')}${p.bug?` 🐞${p.bug}`:''}</span></div>`).join('')||'<p class="sub">還沒有人登入。</p>'}</div>
-   <h3>每一份回饋</h3><div class="fblist">${F.slice().reverse().slice(0,30).map(r=>{const o=fbFlat(r);return `<details class="item" style="display:block"><summary><b>${esc(o.類型)}</b>・${esc(fbWho(r.id))}・${fbTime(r.ts)}</summary><div class="sub">${Object.entries(o).slice(10).filter(([k,v])=>k!=='遊戲進度'&&v!=='').map(([k,v])=>`${esc(k)}：<b>${esc(v)}</b>`).join('<br>')}</div></details>`}).join('')||'<p class="sub">還沒有回饋。</p>'}</div>
-   ${F.length>30?`<p class="sub">只顯示最新 30 筆，完整內容請匯出。</p>`:''}
    <h3>匯出（依目前篩選）</h3><div class="row"><button class="btn sm" id="fbcsv">問卷 CSV</button><button class="btn ghost sm" id="fbpcsv">試玩者 CSV</button><button class="btn ghost sm" id="fbjson">全部 JSON</button><button class="btn ghost sm" id="fbre">重新整理</button></div>`;
   [['fbfi','id'],['fbfk','k'],['fbfv','ver']].forEach(([i,k])=>$(i).onchange=e=>{fbF[k]=e.target.value;fbDevDraw()});
+  $('fbshowme').onclick=()=>{fbv.showMe=!fbv.showMe;fbDevDraw()};
+  el.querySelectorAll('[data-fbme]').forEach(b=>b.onclick=e=>{e.stopPropagation();fbMeMark(b.dataset.fbme,b.dataset.m==='1');fbDevDraw()});
   el.querySelectorAll('[data-fbp]').forEach(d=>d.onclick=()=>{fbF.id=fbF.id===d.dataset.fbp?'':d.dataset.fbp;fbDevDraw()});
   $('fbcsv').onclick=()=>fbDL(`aevora-問卷-${stamp}.csv`,fbCSV(F.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:(a.ts-b.ts)).map(fbFlat)),'text/csv;charset=utf-8');
   $('fbpcsv').onclick=()=>fbDL(`aevora-試玩者-${stamp}.csv`,fbCSV(PL.map(p=>({編號:p.id,名字:fbNameOf(p.id),裝置:p.dev,最新版本:p.ver,首次登入:p.first,最後登入:p.lastDay,登入天數:p.n,距今天數:gap(p.lastDay),Day1:p.forms.d1!=null?'✓':'',Day2:p.forms.d2!=null?'✓':'',Day3:p.forms.d3!=null?'✓':'',問題回報:p.bug,登入日期:[...p.days].sort().join(' ')}))),'text/csv;charset=utf-8');
