@@ -814,7 +814,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar b{color:var(--warm);font-weight:700}
 .bar .sp{flex:1}
 .pill{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.wgic{width:1.6em;height:1.6em;object-fit:contain;vertical-align:middle}
+@keyframes yhop{0%{translate:0 0}45%{translate:0 -22%}100%{translate:0 0}}.cgcat img.yhop{animation:yhop .5s ease-out}.wgcat{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 2px}.wgic{width:1.6em;height:1.6em;object-fit:contain;vertical-align:middle}
 #pcpop{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:#2a1d1488;animation:fpin .3s ease;padding:16px}#pcpop.out{opacity:0;transition:opacity .3s}#pcpop .pcpw{width:min(94vw,420px);padding:14px 14px 16px;border-radius:22px;background:#fbf6ec;box-shadow:0 12px 34px #1a100a66;animation:fpbounce .55s cubic-bezier(.3,1.6,.5,1)}#pcpop .dh{text-align:center;margin-bottom:8px}
 #fpop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#2a1d1433;animation:fpin .25s ease}#fpop.out{opacity:0;transition:opacity .3s}
 #fpop .fpc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 26px 16px;border-radius:22px;background:#fbf6ec;border:1px solid #d9c6a3;box-shadow:0 10px 30px #3a281b55;animation:fpbounce .5s cubic-bezier(.3,1.6,.5,1)}
@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.20'};
+const BUILD={devAllowed:true,ver:'v0.83.21'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3647,7 +3647,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={cardBack:'assets/card_back.webp',elder:'assets/elder_knowing.webp',bg:{day:'assets/cottage_bg2_day.webp',night:'assets/cottage_bg2_night.webp',rain:'assets/cottage_bg2_rain.webp'},
-  cat:{/* v0.83.20 使用者新畫的兩張（花間追蝶）：坐著單手伸爪 / 往上跳雙手撲 */fly_paw:'assets/cat_fly_pawreach.webp',fly_jump:'assets/cat_fly_jumpreach.webp',/* v0.83.12 屋頂遊戲高解析原圖切出的星星領巾姿勢（art/roof/src，同比例、貼底） */rf_crouch:'assets/cat_rf_crouch.webp',rf_run:'assets/cat_rf_run.webp',rf_leap:'assets/cat_rf_leap.webp',rf_reach:'assets/cat_rf_reach.webp',rf_pounce:'assets/cat_rf_pounce.webp',rf_lick:'assets/cat_rf_lick.webp',fishwatch:'assets/cat_fishwatch.webp',fishreach:'assets/cat_fishreach.webp',travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up3.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
+  cat:{/* v0.83.21 使用者新圖：花間追蝶等待抬頭看、室內毛線球（不戴領巾）觀察／追逐／撲球／抱球 */fly_look:'assets/cat_fly_lookup.webp',yarn_watch:'assets/cat_yarn_watch.webp',yarn_chase:'assets/cat_yarn_chase.webp',yarn_pounce:'assets/cat_yarn_pounce.webp',yarn_hug:'assets/cat_yarn_hug.webp',/* v0.83.20 使用者新畫的兩張（花間追蝶）：坐著單手伸爪 / 往上跳雙手撲 */fly_paw:'assets/cat_fly_pawreach.webp',fly_jump:'assets/cat_fly_jumpreach.webp',/* v0.83.12 屋頂遊戲高解析原圖切出的星星領巾姿勢（art/roof/src，同比例、貼底） */rf_crouch:'assets/cat_rf_crouch.webp',rf_run:'assets/cat_rf_run.webp',rf_leap:'assets/cat_rf_leap.webp',rf_reach:'assets/cat_rf_reach.webp',rf_pounce:'assets/cat_rf_pounce.webp',rf_lick:'assets/cat_rf_lick.webp',fishwatch:'assets/cat_fishwatch.webp',fishreach:'assets/cat_fishreach.webp',travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up3.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
   obj:{table:['assets/obj_table_plain.webp','assets/obj_table_full.webp'],collar:['assets/obj_collar_broken.webp','assets/obj_collar_fixed.webp'],bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
@@ -10927,8 +10927,8 @@ var BFW=18,FLYREST=[338,362];/* 蝴蝶半寬（9% × 360 ÷ 2，含翅膀）；�
 function cgFly(k){
   const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
   /* v0.83.11 使用者：撲蝴蝶統一用戴藍格子領巾的 Donut —— 等待＝伏低盯著（crouch），碰到＝站起來看（stand_up），撲空＝pout，全部是同一條領巾 */
-  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={fly_paw:24,fly_jump:29,rf_crouch:36,rf_run:25.5,rf_leap:30,leap:17,rf_lick:17,stand_up:28.5,pout:20.5,stretch:22,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
-  c.idle='rf_crouch';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);let face=1;const shd=cgEl('flshd','',cx,FLYCFG.ground);
+  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={fly_look:28,fly_paw:24,fly_jump:29,rf_crouch:36,rf_run:25.5,rf_leap:30,leap:17,rf_lick:17,stand_up:28.5,pout:20.5,stretch:22,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
+  c.idle='fly_look';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);let face=1;const shd=cgEl('flshd','',cx,FLYCFG.ground);
   let idleTO=0,idleNext=performance.now()+5000;const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
   const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
   const pickK=()=>{let r=Math.random()*wsum;for(const [id,v] of Object.entries(FLYCFG.kinds)){r-=v.w;if(r<=0)return id}return 'blue'};
@@ -11004,16 +11004,17 @@ function cgFly(k){
 const YARNCFG={time:28,speed:85,near:70,top:190,bot:405,cool:2200};
 const CATACT={pounce:'撲毛線球',belly_ball:'翻肚抱球',stretch:'伸懶腰',sleep_ball:'抱著球睡著'};
 CGEV.sleepball={i:USE_ART?'<img class="fic" src="assets/cat_sleep_ball.webp" alt="" style="height:1.6em">':'😴',n:'抱著毛線球睡著了',t:'玩到最後，白貓抱著毛線球，在地毯上睡著了。你輕輕幫牠蓋上一條小毯子。（親密度 +2）'};
-/* v0.83.17 毛線球：依頭的大小量過，各姿勢一樣大 */var YH={_:19,sit:19,walk:22.5,leap:19,belly_ball2:15,sleep_ball2:11.5,happy:19,stretch:24};function c0ph(){}
+/* v0.83.17 毛線球：依頭的大小量過，各姿勢一樣大 */var YH={_:19,sit:19,yarn_watch:17,yarn_chase:12.6,yarn_pounce:13.5,yarn_hug:13.6,walk:22.5,leap:19,belly_ball2:15,sleep_ball2:11.5,happy:19,stretch:24};function c0ph(){}
+/* v0.83.21 衣櫥：使用者畫的 Donut 穿戴圖 */var WGEARCAT={'🧣':'cat_gear_scarf','🏮':'cat_gear_lantern','🎒':'cat_gear_backpack','🌟':'cat_gear_cape'};
 function cgYarn(k){
   /* v0.83.17 使用者：室內不戴領巾 → 抱球／抱球睡著改用沒有領巾的 belly_ball2／sleep_ball2（粉紅毛線球），遊戲裡的球也換成同色的粉紅（yn_pink＝yn_red 調淺）；球小 2 成、加淡淡的接地陰影；各姿勢大小一致 */
-  const col='pink';const YP={belly_ball:'belly_ball2',sleep_ball:'sleep_ball2'};c0ph();
+  const col='pink';const YP={sit:'yarn_watch',crouch:'yarn_pounce',leap:'yarn_pounce',stretch:'yarn_pounce',belly_ball:'yarn_hug',sleep_ball:'sleep_ball2'};/* v0.83.21 使用者四張不戴領巾的新圖 */c0ph();
   const c=cgOpen(k,'<div class="rug"></div>',`<small class="yhaplb" title="Donut 的開心度">♥</small><span class="yhap"><i id="yhap"></i></span><span id="ytime">${YARNCFG.time} 秒</span>`);
   c.idle='sit';const catEl=$('cgcat'),img=catEl.querySelector('img');
   const ball=cgEl('yball',`<img src="assets/yn_${col}.webp" alt="毛線球">`);
   let cx=110,cy=330,bx=250,by=300,pbx=bx,pby=by,bsp=0,hap=0,drag=false,pose='',until=0,still=0,idle=0,last=0,t0=performance.now(),wf=0,face=1,ended=false;
   const acts={};S.catActs=S.catActs||{};
-  function setPose(p,ms){pose=p;until=performance.now()+(ms||0);const q=ART.cat[YP[p]]?YP[p]:p;img.src=ART.cat[q];catEl.style.height=(YH[q]||YH._)+'%';if(p!=='walk')img.style.transform=`scaleX(${face})`}
+  function setPose(p,ms){pose=p;until=performance.now()+(ms||0);const q=ART.cat[YP[p]]?YP[p]:p;img.src=ART.cat[q];catEl.style.height=(YH[q]||YH._)+'%';if(p!=='walk')img.style.transform=`scaleX(${face})`;img.classList.remove('yhop');if(p==='leap'){void img.offsetWidth;img.classList.add('yhop')}}
   function act(id,p,ms,h){acts[id]=(acts[id]||0)+1;S.catActs[id]=(S.catActs[id]||0)+1;hap=Math.min(100,hap+h*Math.max(.3,1-.25*(acts[id]-1)));last=performance.now();setPose(p,ms)}
   setPose('sit');cgPos(catEl,cx,cy);cgPos(ball,bx,by);
   cgSay('「……那個圓圓的，是什麼？」',1600);
@@ -11032,7 +11033,7 @@ function cgYarn(k){
       if(bsp>160&&d<95&&t-last>YARNCFG.cool){act('pounce','leap',650,9);cx+=(bx-cx)*.7;cy+=(by-cy)*.7;cgSay(pick(['「抓到了！」','「喵！」','「別跑！」']),900)}
       else if(bsp<8&&d<YARNCFG.near+10){still+=dt;if(still>1.2&&t-last>YARNCFG.cool*(acts.belly_ball?1.8:1)){still=0;act('belly_ball','belly_ball',2200,12);cgSay(pick(['「這顆是我的。」','「呼嚕呼嚕……」']),1400);ball.style.opacity=0;cgLater(()=>{ball.style.opacity='';const k=(bx<CG.W/2?1:-1);bx=Math.max(30,Math.min(CG.W-30,cx+k*(110+Math.random()*50)));by=Math.max(YARNCFG.top+20,Math.min(YARNCFG.bot-10,by+(Math.random()*80-40)));pbx=bx;pby=by;setPose('sit')},2250)}else if(pose!=='sit'&&pose!=='crouch')setPose('crouch')}
       else if(d>YARNCFG.near){still=0;const sp=YARNCFG.speed*(d>180?1.4:1);cx+=(bx-cx)/d*sp*dt;cy+=(by-cy)/d*sp*dt;
-        face=bx<cx?-1:1;wf+=dt*8;img.src=ART.cat['walk_0'+(1+((wf|0)%4))];catEl.style.height=YH.walk+'%';img.style.transform=`scaleX(${face})`;pose='walk';
+        face=bx<cx?-1:1;wf+=dt*8;img.src=ART.cat.yarn_chase;catEl.style.height=YH.yarn_chase+'%';img.style.transform=`translateY(${-Math.abs(Math.sin(wf*1.6))*5}%) scaleX(${face})`;pose='walk';
         if(bsp>40)hap=Math.min(100,hap+dt*6);}
       else{still=0;if(pose==='walk')setPose('sit')}
       if(bsp<8&&d>200){idle+=dt;if(idle>3&&t-last>YARNCFG.cool){idle=0;act('stretch','stretch',1600,3);cgSay('「呼啊——」',1100)}}else idle=0;
@@ -11053,7 +11054,7 @@ function cgYarn(k){
   function endYarn(){
     const evs=cg.ev.length,tier=evs?2:hap>=40||Object.keys(acts).length>=2?1:0;
     const rw={};const n=1+tier;rw.inv={cat:n};if(cg.ev.includes('sleepball'))catGrow('bond',2);
-    const got=Object.keys(acts).map(id=>({id,n:CATACT[id]+(acts[id]>1?` ×${acts[id]}`:''),ic:USE_ART?`<img class="fic" src="${ART.cat[id==='pounce'?'leap':(ART.cat[YP[id]]?YP[id]:id)]}" alt="">`:'🐾'}));
+    const got=Object.keys(acts).map(id=>({id,n:CATACT[id]+(acts[id]>1?` ×${acts[id]}`:''),ic:USE_ART?`<img class="fic" src="${ART.cat[id==='pounce'?YP.leap:(ART.cat[YP[id]]?YP[id]:id)]}" alt="">`:'🐾'}));
     cgFinish(tier,rw,got,Object.keys(acts).length?null:'「今天先這樣。毛線球借我放在窩裡就好。」');
   }
 }
@@ -12249,8 +12250,8 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     <details class="frlad"><summary>友好度會解鎖什麼</summary>${FRLAD.slice(1).map((t,i)=>`<p><span class="hearts">${heartTxt(i+1)}</span> ${t}</p>`).join('')}</details>
     <p class="sub" style="font-size:12px">之後開放：圖書館的貓頭鷹、月光兔、星星狐狸、朋友的專屬故事。</p>`}
   if(catTab==='wear')body=`${Object.keys(HATS).some(k=>(S.wardrobe||{})[k])?`<h3 style="margin:4px 0 4px">✨ 已擁有</h3>${Object.keys(HATS).filter(k=>(S.wardrobe||{})[k]).map(k=>`<div class="item"><img src="${HATS[k].img}" width="48" height="${Math.round(48*HATS[k].ar)}" alt="" style="object-fit:contain"><div class="t"><b>${HATS[k].n}</b><small>${HATS[k].src}・只是好看</small></div><button class="btn sm" data-hatw="${k}">${S.catHat===k?'拿下來':'戴上'}</button></div>`).join('')}<p class="sub">裝扮都是魔藥研究出來的。之後換不同的素材和配方，也許還能研究出別的造型。</p>`:''}<p class="sub">衣櫥會分成兩種：好看的服裝，和讓旅行多一點可能的裝備。基本旅行永遠不需要裝備。（之後開放）</p>
-    <h3 style="margin:8px 0 4px">旅行裝備</h3><div class="wgrid">${[['☂','月光雨傘','雨天奇遇'],['🏮','星辰提燈','夜間探索'],['🧣','冬日圍巾','寒冷地區'],['🎒','旅人背包','多帶紀念品'],['🌟','星辰斗篷','魔法探索']].map(w=>`<div class="wit"><span>${gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
-    <h3 style="margin:10px 0 4px">服裝</h3><div class="wgrid">${[['🎀','森林蝴蝶結','外觀'],['🔔','小鈴鐺項圈','外觀'],['🎩','小小禮帽','外觀']].map(w=>`<div class="wit"><span>${gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
+    <h3 style="margin:8px 0 4px">旅行裝備</h3><div class="wgrid">${[['☂','月光雨傘','雨天奇遇'],['🏮','星辰提燈','夜間探索'],['🧣','冬日圍巾','寒冷地區'],['🎒','旅人背包','多帶紀念品'],['🌟','星辰斗篷','魔法探索']].map(w=>`<div class="wit"><span>${WGEARCAT[w[0]]?`<img class="wgcat" src="assets/${WGEARCAT[w[0]]}.webp" alt="">`:gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
+    <h3 style="margin:10px 0 4px">服裝</h3><div class="wgrid">${[['🎀','森林蝴蝶結','外觀'],['🔔','小鈴鐺項圈','外觀'],['🎩','小小禮帽','外觀']].map(w=>`<div class="wit"><span>${WGEARCAT[w[0]]?`<img class="wgcat" src="assets/${WGEARCAT[w[0]]}.webp" alt="">`:gearIc(w[0],'wgic')}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div>
     <p class="sub" style="margin-top:10px">取得方式：成長解鎖、朋友送的禮物，或用 ${pawIc()} 貓咪幣在貓咪商店買。<br>貓咪幣之後也能買：玩具、貓咪家具、送朋友的禮物、紀念冊封面。（你現在有 ${pawIc()} ${S.paw}）</p>`;
   if(catTab==='album')body=`<p class="sub">牠旅行帶回來的明信片和寶物，都收在這裡。</p><div class="list"><button class="item" id="alb" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_album.webp" width="40" height="40" alt="">':'📮'}</span><div class="t"><b>旅行紀念冊</b><small>明信片 ${Object.keys(S.cards).length} 張</small></div></button>
     <button class="item" id="trs" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/ui_treasure.webp" width="40" height="40" alt="">':'🧺'}</span><div class="t"><b>回憶寶箱</b><small>旅行寶物 ${Object.keys(TREASURE).filter(n=>S.souv[n]).length} / ${Object.keys(TREASURE).length}・一起的回憶</small></div></button></div>`;
