@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.8'};
+const BUILD={devAllowed:true,ver:'v0.83.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7375,6 +7375,12 @@ const CS={live:false,
       else{const c=+k.slice(6);for(let r=0;r<c;r++){const st=r*.32;[0,.07].forEach((o,j)=>{const n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.value=3200+j*700+Math.random()*400;fl.Q.value=.7;const g=A.createGain();g.gain.setValueAtTime(0,t+st+o);g.gain.linearRampToValueAtTime(.06,t+st+o+.03);g.gain.exponentialRampToValueAtTime(.0001,t+st+o+.16);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t+st+o,Math.random());n.stop(t+st+o+.2)})}}}
     /* v0.72.26 第 4 關池塘：水波「啵」、跳進水邊的水花、開心的呱呱 */
     if(k==='plip'){const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(1700,t+.09);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+.2)}
+    /* v0.83.9 使用者：小魚池音效分層（輕、悠閒，不要熱鬧） fswish 伸爪撥水 / fcatch 撈到的清脆水花 / fdrip 撈空的小水滴 / frare 稀有的明亮魔法音 */
+    if(k==='fswish'||k==='fcatch'){let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}
+      const sw=k==='fswish',n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type=sw?'lowpass':'bandpass';fl.frequency.setValueAtTime(sw?500:2600,t);fl.frequency.exponentialRampToValueAtTime(sw?1300:900,t+(sw?.22:.28));fl.Q.value=sw?.7:1.1;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(sw?.085:.075,t+(sw?.08:.012));g.gain.exponentialRampToValueAtTime(.0001,t+(sw?.3:.32));n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t,Math.random());n.stop(t+.4);
+      if(!sw)[[0,820,1640],[.07,1100,2200],[.15,1500,2900]].forEach(([st,f0,f1])=>{const o=A.createOscillator(),q=A.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t+st);o.frequency.exponentialRampToValueAtTime(f1,t+st+.07);q.gain.setValueAtTime(0,t+st);q.gain.linearRampToValueAtTime(.018,t+st+.008);q.gain.exponentialRampToValueAtTime(.0001,t+st+.13);o.connect(q);q.connect(A.destination);o.start(t+st);o.stop(t+st+.15)})}
+    if(k==='fdrip'){const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1150,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.016,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+.18)}
+    if(k==='frare'){[1318.5,1661.2,1975.5,2637].forEach((f,i)=>tone(f,.12+i*.11,1.6,.022));tone(3951,.6,1.4,.008)}
     if(k==='splash'||k==='croak'){let b=this.windB;if(!b||b.sampleRate!==A.sampleRate){b=this.windB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.5}
       if(k==='splash'){const n=A.createBufferSource();n.buffer=b;const fl=A.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(1800,t);fl.frequency.exponentialRampToValueAtTime(600,t+.3);fl.Q.value=.9;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.35);n.connect(fl);fl.connect(g);g.connect(A.destination);n.start(t);n.stop(t+.4);[0,.06].forEach(st=>{const o=A.createOscillator(),q=A.createGain();o.frequency.setValueAtTime(700,t+st);o.frequency.exponentialRampToValueAtTime(1400,t+st+.08);q.gain.setValueAtTime(0,t+st);q.gain.linearRampToValueAtTime(.015,t+st+.01);q.gain.exponentialRampToValueAtTime(.0001,t+st+.14);o.connect(q);q.connect(A.destination);o.start(t+st);o.stop(t+st+.16)})}
       else [0,.26].forEach(st=>{const o=A.createOscillator(),g=A.createGain(),fl=A.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(150,t+st);o.frequency.linearRampToValueAtTime(115,t+st+.16);fl.type='lowpass';fl.frequency.value=900;const lfo=A.createOscillator(),lg=A.createGain();lfo.frequency.value=34;lg.gain.value=.02;lfo.connect(lg);lg.connect(g.gain);g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(.035,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+.2);o.connect(fl);fl.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+.22);lfo.start(t+st);lfo.stop(t+st+.22)})}
@@ -11243,6 +11249,11 @@ const FISHCFG={tries:5,max:4,spawn:[900,1700],reach:44,top:125,bot:245,ytop:78,y
 const SHADOW={fish:'<svg viewBox="0 0 60 30"><path d="M4 15 C14 2 36 2 46 15 C36 28 14 28 4 15Z M44 15 L58 5 L56 15 L58 25Z" /></svg>',
   blob:'<svg viewBox="0 0 60 40"><path d="M8 20 C6 8 22 4 32 6 C46 8 56 14 52 24 C48 34 30 36 18 33 C10 31 9 26 8 20Z"/></svg>'};
 const PAWSVG='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="24" rx="13" ry="11" fill="#fffaf2" stroke="#e8d8c4"/><ellipse cx="20" cy="27" rx="6" ry="4.5" fill="#f0a6a0"/><circle cx="12" cy="19" r="2.6" fill="#f0a6a0"/><circle cx="17" cy="16" r="2.6" fill="#f0a6a0"/><circle cx="23" cy="16" r="2.6" fill="#f0a6a0"/><circle cx="28" cy="19" r="2.6" fill="#f0a6a0"/></svg>';
+/* v0.83.9 使用者：平時是很輕的流水聲（程式產生，小魚池開著才有；關掉音效就沒有） */
+function fWater(c){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(window.MUSIC&&MUSIC.ctx&&MUSIC.ctx());if(!A)return;const t=A.currentTime,L=A.sampleRate*4,b=A.createBuffer(1,L,A.sampleRate),d=b.getChannelData(0);let br=0;for(let i=0;i<L;i++){br=(br+.02*(Math.random()*2-1))/1.02;d[i]=br*3.2+(Math.random()*2-1)*.04}
+  const n=A.createBufferSource();n.buffer=b;n.loop=true;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const bp=A.createBiquadFilter();bp.type='peaking';bp.frequency.value=1800;bp.gain.value=5;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+2);
+  const lfo=A.createOscillator(),lg=A.createGain();lfo.frequency.value=.23;lg.gain.value=.01;lfo.connect(lg);lg.connect(g.gain);n.connect(lp);lp.connect(bp);bp.connect(g);g.connect(A.destination);n.start(t);lfo.start(t);
+  const iv=setInterval(()=>{if(cg===c&&cgAlive()&&!document.hidden)return;clearInterval(iv);const t2=A.currentTime;g.gain.cancelScheduledValues(t2);g.gain.setValueAtTime(g.gain.value,t2);g.gain.linearRampToValueAtTime(0,t2+.8);setTimeout(()=>{try{n.stop();lfo.stop();g.disconnect()}catch(_){}},1000)},400)}catch(_){}}
 function fRipple(x,y,big){for(let i=0;i<(big?2:1);i++){const r=cgEl('fripple'+(big?' big':''),'',x,y);r.style.animationDelay=(i*.18)+'s';cgLater(()=>r.remove(),1300)}}
 function fSplash(x,y){for(let i=0;i<12;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,d=30+Math.random()*38;const e=cgEl('fdrop','',x,y);e.style.setProperty('--dx',(Math.cos(a)*d).toFixed(1)+'px');e.style.setProperty('--dy',(Math.sin(a)*d).toFixed(1)+'px');e.style.animationDelay=(Math.random()*.06).toFixed(2)+'s';const z=5+Math.random()*7;e.style.width=e.style.height=z+'px';cgLater(()=>e.remove(),800)}}
 function cgFish(k){
@@ -11273,6 +11284,7 @@ function cgFish(k){
     cg.raf=requestAnimationFrame(loop);
   }
   cg.raf=requestAnimationFrame(loop);
+  fWater(c);
   c.stage.addEventListener('pointerdown',ev=>{
     if(!cgAlive()||busy||tries<=0)return;
     const p=cgPt(ev);if(p.y<FISHCFG.ytop-28)return;
@@ -11280,19 +11292,20 @@ function cgFish(k){
     /* v0.83.4 Donut 在岸邊伸爪；點下去的地方是半透明水波紋（取代粉紅肉球），撈的那一下水花噴起來 */
     cx=Math.max(70,Math.min(CG.W-70,p.x-58));catEl.style.transition='left .18s ease-out';cgPos(catEl,cx,FISHCFG.catY);
     cgCat('fishreach');
-    fRipple(p.x,p.y,0);
+    fRipple(p.x,p.y,0);try{CS.sfx('fswish')}catch(_){}
     cgLater(()=>{
       fRipple(p.x,p.y,1);fSplash(p.x,p.y);
       let hit=null,bd=1e9;for(const s of sh){const dd=Math.hypot(s.x-p.x,(s.y-p.y)*1.3);if(dd<FISHCFG.reach+s.v.sz*.25&&dd<bd){bd=dd;hit=s}}
       if(hit){
         sh.splice(sh.indexOf(hit),1);hit.el.remove();
         const v=hit.v,fv=hit.fv,vic=fv?fishSp(fv[0],'fic'):v.ic;got.push({id:hit.id,n:fv?fv[1]:v.n,ic:vic,souv:v.souv});score+=v.v;if(v.ev)cgEvent(v.ev);
+        try{CS.sfx('fcatch');if(v.ev)CS.sfx('frare')}catch(_){}
         const pop=cgEl('fpop catch',vic,p.x,p.y);cgLater(()=>pop.classList.add('fly'),900);cgLater(()=>pop.remove(),1800);
         $('fcount').textContent=`🐟 ${score} 條`;
         if(v.ev){cgCat('fishwatch');cgSay(v.ev==='bottle'?'「瓶子？裡面好像有紙條！」':'「粉紅色的貝殼……好漂亮。」',1800)}
         else if(v.v){cgCat('fishwatch');cgSay(pick(v.v>1?['「好大一條！」','「看到沒有？是大魚喔。」']:['「抓到了！」','「嘿嘿。」','「小魚，你好。」']),1200)}
         else {cgCat('fishwatch');cgSay(pick(['「……這是什麼？」','「不是魚。不過，好像也不錯。」','「我本來就想撈這個。」']),1400)}
-      }else{cgCat('fishwatch');cgSay(pick(['「我只是在試水溫。」','「哼，牠跑得比較快而已。」','「……剛剛那下不算。」','「水好冰。」']),1300)}
+      }else{try{CS.sfx('fdrip')}catch(_){}cgCat('fishwatch');cgSay(pick(['「我只是在試水溫。」','「哼，牠跑得比較快而已。」','「……剛剛那下不算。」','「水好冰。」']),1300)}
       cgLater(()=>{busy=false;if(tries<=0)cgLater(fishDone,900)},420);
     },320);
   });
@@ -12145,7 +12158,7 @@ const FRCARD={
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'leap',at:'left',deco:'🐸 💧 🌿'}},
   dog:{place:'小鎮麵包店',n:'和奶油分一塊麵包',type:'town',img:'assets/fr_dog_together_v1.webp',ar:'16/9',mood:'溫暖、慢慢的',souv:'奶油的小紙袋',t:'奶油把最大的一塊給了我。<br>我把最脆的邊邊給了牠。<br>我們都覺得自己賺到了。',
     ph:{bg:'linear-gradient(160deg,#f7e6d0,#e8b9a0 60%,#b97a62)',pose:'eat',at:'right',deco:'🐶 🥐 ☕'}},
-  squirrel:{place:'蘑菇森林',n:'栗栗的祕密樹洞',type:'fantasy',img:'assets/fr_squirrel_together_v1.webp',ar:'16/9',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
+  squirrel:{place:'蘑菇森林',n:'栗栗的小寶藏',/* v0.83.9 使用者取名（LILI'S LITTLE TREASURE） */type:'fantasy',img:'assets/fr_squirrel_together_v1.webp',ar:'16/9',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
     ph:{bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',pose:'peek',at:'left',deco:'🐿️ 🌰 ✨'}}};
 for(const [k,c] of Object.entries(FRCARD))POSTCARDS['fr_'+k]=Object.assign({r:FRIENDS[k].at,rare:'special',cond:'fr_'+k,hint:`和${FRIENDS[k].sp}變成最好的朋友之後……`},c);
 /* v0.83.0 舊存檔（v0.34 時第一封信在 ♥2 寄出）已經收過信的，下一級就不再寫「寄來第一封信」 */
