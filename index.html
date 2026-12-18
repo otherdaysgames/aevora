@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.12'};
+const BUILD={devAllowed:true,ver:'v0.83.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3647,7 +3647,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={cardBack:'assets/card_back.webp',elder:'assets/elder_knowing.webp',bg:{day:'assets/cottage_bg2_day.webp',night:'assets/cottage_bg2_night.webp',rain:'assets/cottage_bg2_rain.webp'},
-  cat:{/* v0.83.12 屋頂遊戲高解析原圖切出的星星領巾姿勢（art/roof/src，同比例、貼底） */rf_crouch:'assets/cat_rf_crouch.webp',rf_run:'assets/cat_rf_run.webp',rf_leap:'assets/cat_rf_leap.webp',rf_reach:'assets/cat_rf_reach.webp',rf_pounce:'assets/cat_rf_pounce.webp',rf_lick:'assets/cat_rf_lick.webp',fishwatch:'assets/cat_fishwatch.webp',fishreach:'assets/cat_fishreach.webp',travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up2.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
+  cat:{/* v0.83.12 屋頂遊戲高解析原圖切出的星星領巾姿勢（art/roof/src，同比例、貼底） */rf_crouch:'assets/cat_rf_crouch.webp',rf_run:'assets/cat_rf_run.webp',rf_leap:'assets/cat_rf_leap.webp',rf_reach:'assets/cat_rf_reach.webp',rf_pounce:'assets/cat_rf_pounce.webp',rf_lick:'assets/cat_rf_lick.webp',fishwatch:'assets/cat_fishwatch.webp',fishreach:'assets/cat_fishreach.webp',travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up3.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
   obj:{table:['assets/obj_table_plain.webp','assets/obj_table_full.webp'],collar:['assets/obj_collar_broken.webp','assets/obj_collar_fixed.webp'],bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
@@ -10616,7 +10616,7 @@ function cgOpen(k,body,hud){
 }
 const cgPos=(el,x,y)=>{el.style.left=(x/CG.W*100)+'%';el.style.top=(y/CG.H*100)+'%'};
 function cgPt(ev){const r=cg.stage.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width*CG.W,y:(ev.clientY-r.top)/r.height*CG.H}}
-function cgCat(pose,ms,back){const im=cg.stage.querySelector('#cgcat img');if(!im)return;im.src=ART.cat[pose]||ART.cat.sit;if(ms)cgLater(()=>cgCat(back||cg.idle),ms)}
+function cgCat(pose,ms,back){const im=cg.stage.querySelector('#cgcat img');if(!im)return;im.src=ART.cat[pose]||ART.cat.sit;if(cg.ph){const h=cg.ph[pose];im.parentNode.style.height=h?h+'%':''}if(ms)cgLater(()=>cgCat(back||cg.idle),ms)}
 function cgSay(t,ms){const b=$('cgbub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(cgSay.t);cgSay.t=setTimeout(()=>{const x=$('cgbub');if(x)x.classList.remove('on')},ms||1500)}
 function cgEl(cls,html,x,y){const d=document.createElement('div');d.className=cls;d.innerHTML=html||'';cg.stage.appendChild(d);if(x!=null)cgPos(d,x,y);return d}
 /* 隱藏事件：記錄在 S.catEv，之後可以發展成收藏 */
@@ -10926,7 +10926,8 @@ CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'�
 function cgFly(k){
   const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
   /* v0.83.11 使用者：撲蝴蝶統一用戴藍格子領巾的 Donut —— 等待＝伏低盯著（crouch），碰到＝站起來看（stand_up），撲空＝pout，全部是同一條領巾 */
-  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 */c.idle='rf_crouch';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
+  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={rf_crouch:25,rf_run:22,rf_leap:26,rf_reach:22,rf_pounce:19.5,rf_lick:14.5,stand_up:25,pout:14.5,stretch:22,reach_up:19.5};
+  c.idle='rf_crouch';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
   let idleTO=0,idleNext=performance.now()+5000;const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
   const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
   const pickK=()=>{let r=Math.random()*wsum;for(const [id,v] of Object.entries(FLYCFG.kinds)){r-=v.w;if(r<=0)return id}return 'blue'};
@@ -10958,7 +10959,7 @@ function cgFly(k){
     /* v0.83.0 撲跳圖比較寬，靠邊時貓不要被畫面切掉（只影響畫面，碰不碰得到還是看點的位置） */const high=p.y<FLYCFG.low,mid=!high&&p.y<FLYCFG.mid;const em=high?84:64;cx=Math.max(em,Math.min(CG.W-em,p.x));
     catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('rf_run');cgPos(catEl,cx,FLYCFG.ground);if(high||mid)cgLater(()=>cgCat('rf_crouch'),130);
     cgLater(()=>{/* v0.67.29 使用者：撲蝴蝶時要有聲音（跟屋頂跳躍同一個） */try{CS.sfx('page')}catch(e){}
-      if(mid){cgCat('rf_reach');cgLater(()=>{const my=Math.min(FLYCFG.ground,p.y+118);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'rf_pounce':'rf_leap');
+      if(mid){cgCat('reach_up');cgLater(()=>{const my=Math.min(FLYCFG.ground,p.y+118);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'rf_pounce':'rf_leap');
       const jy=high?Math.max(p.y+70,150):FLYCFG.ground;if(high){catEl.style.transition='top .22s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,jy)}
       cgLater(()=>{
         let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
