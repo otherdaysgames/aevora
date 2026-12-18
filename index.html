@@ -3209,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.0'};
+const BUILD={devAllowed:true,ver:'v0.83.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10364,7 +10364,7 @@ const TRAVEL={
     say:'「聽說山的另一邊有一片很藍的海。我想去吹吹海風。」',unlock:()=>tvCount()>=5,ul:'完成 5 次旅行後開放',
     first:{enc:5,food:{fish:2},min:90},again:{enc:3,food:{fish:1},min:90},
     rw:()=>({paw:5+rnd(3),gold:30,gems:1}),souv:['小貝殼','海玻璃','海鷗羽毛'],stat:'agile'},
-  lane:{n:'無人知曉的小徑',en:'A Secret Little Path',stamp:'🗝️',hide:1,bg:'linear-gradient(160deg,#ece6d2,#b9bb9f 55%,#6f7a66)',deco:'🗝️ 🌿 🕯️',
+  lane:{n:'無人知曉的小徑',en:'A Secret Little Path',scene:'assets/tv_scene_lane.webp',stamp:'🗝️',hide:1,bg:'linear-gradient(160deg,#ece6d2,#b9bb9f 55%,#6f7a66)',deco:'🗝️ 🌿 🕯️',
     say:'「花園後面，有一條聞起來很舊的路。沒有人走過……我想去看看。」',unlock:()=>cstLv('curio')>=4,ul:'白貓的好奇心再高一點，也許會發現什麼',
     first:{enc:3,food:{fish:1},min:45},again:{enc:3,food:{fish:1},min:45},
     rw:()=>{const r={paw:5+rnd(4),inv:{[randPlant()]:2}};if(Math.random()<.3)r.gems=1;return r},souv:['生鏽的小鑰匙','不知道是誰的鈕扣','褪色的地圖碎片'],stat:'curio'},
@@ -11349,7 +11349,7 @@ function openTravel(){
   $('tvdep').onclick=()=>{if(tvReady(k))confirmDepart(k)};
 }
 /* v0.83.0 旅行地點卡片縮圖統一：海岸先用明信片裡的海景局部（沒有貓），小徑等正式美術 */
-const TVTHUMB={home:'assets/tv_scene_home.webp',town:'assets/tv_scene_town.webp',forest:'assets/tv_scene_forest.webp',coast:'assets/tvthumb_coast.webp'};
+const TVTHUMB={home:'assets/tv_scene_home.webp',town:'assets/tv_scene_town.webp',forest:'assets/tv_scene_forest.webp',coast:'assets/tvthumb_coast.webp',lane:'assets/tv_scene_lane.webp'};
 function openPlaces(){
   openSheet(`<h2>白貓想去的地方</h2><p class="sub">選一個當作下一趟旅行的目標。換地點不會清掉已經準備好的東西。</p>
   <div class="list">${Object.entries(TRAVEL).map(([k,t])=>{const open=!t.lock&&t.unlock();return `<button class="item" data-pl="${k}" style="text-align:left;color:inherit;${open?'':'opacity:.55'}${S.travel.plan===k?';border-color:var(--gold)':''}" ${open?'':'disabled'}><span style="font-size:28px">${open?(USE_ART&&TVTHUMB[k]?`<img src="${TVTHUMB[k]}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:10px;display:block">`:t.stamp):uiSm('lock','🔒')}</span><div class="t"><b>${t.hide&&!open?'？？？':t.n}${S.travel.plan===k?'（目前的計畫）':''}</b><small>${open?`去過 ${tvVisited(k)} 次・旅行時間 ${durTxt(tvReqFor(k).min)}`:t.ul}</small></div></button>`}).join('')}</div>
