@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.24'};
+const BUILD={devAllowed:true,ver:'v0.83.25'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10419,7 +10419,7 @@ const POSTCARDS={
   town_clock:{r:'town',place:'舊鐘塔街',n:'舊鐘塔的窗邊',type:'town',mood:'懷舊、時間感',rare:'common',souv:'小小銅鐘片',img:'assets/pc_town_clock.webp',ar:'4/3',
     t:'這裡的時間走得很慢。<br>慢到我差點以為，今天會比平常久一點。',hint:'時間走得很慢的地方',
     ph:{bg:'linear-gradient(180deg,#e9dcc0,#cdb48a 50%,#8f7556)',pose:'sit',at:'left',deco:'🕰️ 📚'}},
-  town_glass:{r:'town',place:'琉璃溫室',n:'琉璃色的陽光',type:'town',mood:'華麗、藝術感',rare:'rare',souv:'琉璃碎光片',
+  town_glass:{r:'town',place:'琉璃溫室',n:'琉璃色的陽光',type:'town',mood:'華麗、藝術感',rare:'rare',souv:'琉璃碎光片',cond:'day',img:'assets/pc_town_glass_v1.webp',ar:'4/3',
     t:'今天的光落在我身上，變成好多顏色。<br>我差點認不出自己。',hint:'彩色的光',
     ph:{bg:'conic-gradient(from 200deg at 60% 30%,#f6c9d8,#f3e3a6,#bfe3d0,#b8d3f0,#d9c3f0,#f6c9d8)',pose:'surprised',at:'close',deco:'💎 🌈'}},
   town_star:{r:'town',place:'小鎮屋頂',n:'離星星最近的地方',type:'secret',mood:'孤獨但浪漫',rare:'rare',souv:'微光星屑',cond:'night',img:'assets/pc_town_star.webp',
@@ -11460,7 +11460,7 @@ function confirmDepart(k){
 }
 function pickCard(k,rain,moon){
   const ids=Object.keys(POSTCARDS).filter(id=>POSTCARDS[id].r===k);
-  const okc=id=>{const c=POSTCARDS[id].cond;return !c||(c==='rain'&&(rain||moon))||(c==='night'&&(S.phase>=2||moon))||(c==='bond'&&S.cat.stats.bond>=15)||(c.startsWith('fr_')&&frH(c.slice(3))>=FRCFG.card)};
+  const okc=id=>{const c=POSTCARDS[id].cond;return !c||(c==='day'&&S.phase<2&&!moon&&!rain)||(c==='rain'&&(rain||moon))||(c==='night'&&(S.phase>=2||moon))||(c==='bond'&&S.cat.stats.bond>=15)||(c.startsWith('fr_')&&frH(c.slice(3))>=FRCFG.card)};
   const fresh_=ids.filter(id=>!S.cards[id]&&okc(id));
   const frc=fresh_.find(id=>POSTCARDS[id].cond&&POSTCARDS[id].cond.startsWith('fr_'));if(frc)return frc;
   if(fresh_.length)return !tvVisited(k)&&fresh_.includes(ids[0])?ids[0]:pick(fresh_);
@@ -12424,7 +12424,7 @@ function tvClue(a){const k=a.k;
   const miss=Object.keys(POSTCARDS).filter(id=>POSTCARDS[id].r===k&&!S.cards[id]&&POSTCARDS[id].cond&&id!==a.card);
   if(!miss.length||Math.random()<.45)return '';const c=POSTCARDS[pick(miss)].cond;
   return c==='rain'?'「聽說下雨天，這裡會變得不一樣。下次下雨再來。」':c==='night'?(k==='lane'?'「小徑盡頭有一盞路燈，白天不會亮。晚上再去看看好了。」':'「晚上的這裡，不知道是什麼樣子。月光便當應該很適合。」')
-    :c==='bond'?'「這裡有個地方，我想等我們更熟一點再告訴你。」':''} /* 朋友的小祕密改由 FREV[k][h].clue 給（v0.78.6） */
+    :c==='bond'?'「這裡有個地方，我想等我們更熟一點再告訴你。」':c==='day'?'「聽說有個玻璃屋，晴天的白天會變成彩色的。」':''} /* 朋友的小祕密改由 FREV[k][h].clue 給（v0.78.6） */
 const SEASON=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=5?'春':m>=6&&m<=8?'夏':m>=9&&m<=11?'秋':'冬'};
 const pmTxt=w=>`${SEASON()}・${w&&w.rain?'雨天':w&&w.night?'夜晚':'晴天'}`;
 
