@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.22'};
+const BUILD={devAllowed:true,ver:'v0.83.23'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10927,7 +10927,7 @@ var BFW=18,FLYREST=[338,362];/* 蝴蝶半寬（9% × 360 ÷ 2，含翅膀）；�
 function cgFly(k){
   const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
   /* v0.83.11 使用者：撲蝴蝶統一用戴藍格子領巾的 Donut —— 等待＝伏低盯著（crouch），碰到＝站起來看（stand_up），撲空＝pout，全部是同一條領巾 */
-  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={fly_look:28,fly_paw:24,fly_jump:29,rf_crouch:36,rf_run:25.5,rf_leap:30,leap:17,rf_lick:17,stand_up:28.5,pout:20.5,stretch:22,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
+  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={fly_look:28,fly_paw:24,fly_jump:29,rf_crouch:36,rf_run:25.5,rf_leap:30,leap:15,rf_lick:17,stand_up:28.5,pout:20.5,stretch:22,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
   c.idle='fly_look';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);let face=1;const shd=cgEl('flshd','',cx,FLYCFG.ground);
   let idleTO=0,idleNext=performance.now()+5000;const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
   const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
@@ -10980,6 +10980,17 @@ function cgFly(k){
     if(!high&&!mid){/* 低的：小跑過去，往前撲 */
       catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('rf_run');cgPos(catEl,tx,FLYCFG.ground);cx=tx;
       cgLater(()=>{try{CS.sfx('page')}catch(e){}cgCat('fly_paw');cgLater(()=>{const hit=check();settle(hit)},180)},230);
+      return}
+    /* v0.83.23 使用者：原本的飛撲圖（cat_leap）比較帥，改小加回來 → 高的蝴蝶在側邊時：橫向起跳（rf_leap）→ 半空換成飛撲 */
+    if(high&&(Math.abs(tx-cx)>90||Math.random()<.35)){const dx=Math.abs(tx-cx);const sx=dx>230?tx-f*230:cx;let run=0;
+      if(sx!==cx){run=200;catEl.style.transition='left .2s linear';cgCat('rf_run');cgPos(catEl,sx,FLYCFG.ground);cx=sx}
+      cgLater(()=>{cgCat('rf_crouch');
+        cgLater(()=>{try{CS.sfx('page')}catch(e){}const ay=Math.max(p.y+62,150),up=360;
+          cgCat('rf_leap');catEl.style.transition=`left ${up}ms linear,top ${up}ms cubic-bezier(.25,.75,.45,1)`;cgPos(catEl,tx,ay);cx=tx;
+          cgLater(()=>cgCat('leap'),up*.4);
+          cgLater(()=>{const hit=check();
+            cgLater(()=>{catEl.style.transition='top .3s cubic-bezier(.55,0,.85,.45)';cgPos(catEl,cx,FLYCFG.ground);
+              cgLater(()=>{cgCat('rf_crouch');settle(hit)},300)},110)},up)},120)},run);
       return}
     /* 中、高：太遠先跑近一點 */
     let run=0;if(Math.abs(tx-cx)>110){const sx=tx-f*110;run=200;catEl.style.transition='left .2s linear';cgCat('rf_run');cgPos(catEl,sx,FLYCFG.ground);cx=sx}
