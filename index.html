@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.10'};
+const BUILD={devAllowed:true,ver:'v0.83.11'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10925,7 +10925,8 @@ const FLYCFG={tries:6,max:4,spawn:[700,1500],ground:392,low:180,mid:335,reach:42
 CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'🦋',n:'金色蝴蝶',t:'牠停在白貓的鼻子上一下下，翅膀灑下一點點金粉。金粉落地，變成了一顆魔晶石。（魔晶石 +1）'};
 function cgFly(k){
   const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
-  c.idle='sit';cgCat('sit');const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
+  /* v0.83.11 使用者：撲蝴蝶統一用戴藍格子領巾的 Donut —— 等待＝伏低盯著（crouch），碰到＝站起來看（stand_up），撲空＝pout，全部是同一條領巾 */
+  c.idle='crouch';cgCat('crouch');const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
   const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
   const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
   const pickK=()=>{let r=Math.random()*wsum;for(const [id,v] of Object.entries(FLYCFG.kinds)){r-=v.w;if(r<=0)return id}return 'blue'};
@@ -10963,7 +10964,7 @@ function cgFly(k){
           else cgSay(pick(['「碰到了！」','「打招呼成功。」','「牠的翅膀好軟。」','「嘿嘿。」']),1100);
         }else{cgSay(pick(['「我只是在伸懶腰。」','「哼，我又不是真的想抓。」','「……剛剛那隻飛太快了。」','「風太大了。」']),1300)}
         catEl.style.transition='top .3s ease-in';cgPos(catEl,cx,FLYCFG.ground);
-        cgLater(()=>{catEl.classList.remove('tall');cgCat(hit?(hit.id==='gold'?'surprised':'happy'):'pout',hit?900:1200,'sit');busy=false;if(tries<=0)cgLater(endFly,1300)},300);
+        cgLater(()=>{catEl.classList.remove('tall');cgCat(hit?'stand_up':'pout',hit?900:1200,'crouch');busy=false;if(tries<=0)cgLater(endFly,1300)},300);
       },high?240:mid?300:180);
     },230);
   });
