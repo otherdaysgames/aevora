@@ -41,7 +41,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .hscrit{width:18%;transform:translate(-50%,-60%);animation:fpop .35s ease-out;transition:opacity .5s,transform .5s;pointer-events:none}.hscrit img{width:100%}.hscrit.bye{opacity:0;transform:translate(-50%,-110%)}
 .cgstage.fly{background:radial-gradient(90% 40% at 80% 8%,#fff8dc,transparent 60%),linear-gradient(180deg,#cfe8f0 0,#e8f1e0 45%,#cfe3a8 68%,#a9cf8c 82%,#93c27c)}
 .flyflowers{left:0;right:0;bottom:0;height:22%;background:radial-gradient(circle at 8% 40%,#f7c6d3 0 5px,transparent 6px),radial-gradient(circle at 22% 70%,#fff 0 4px,transparent 5px),radial-gradient(circle at 37% 35%,#f9e08a 0 5px,transparent 6px),radial-gradient(circle at 55% 65%,#f7c6d3 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#fff 0 5px,transparent 6px),radial-gradient(circle at 86% 60%,#c9b8ec 0 5px,transparent 6px),radial-gradient(circle at 95% 25%,#f9e08a 0 4px,transparent 5px)}
-.bfly{width:12%;transform:translate(-50%,-50%);pointer-events:none}.bfly img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0002)}
+.flyflowers{display:none}.flshd{width:22%;height:4%;border-radius:50%;background:radial-gradient(closest-side,#3c4a2a40,#3c4a2a00);transform:translate(-50%,-50%);z-index:4;pointer-events:none}.bfly.bfin{animation:bfin .6s ease-out}@keyframes bfin{from{opacity:0}}.bfly.bfout{opacity:0;transition:opacity .6s}.bfly{width:9%;transform:translate(-50%,-50%);pointer-events:none}.bfly img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0002)}
 .flysp{transform:translate(-50%,-50%);color:#ffd84a;font-size:26px;z-index:9;animation:fpop .35s ease-out;pointer-events:none;text-shadow:0 0 6px #fff}
 .cgstage.yarn{background:linear-gradient(180deg,#e9d9bd 0,#e3cfae 38%,#c79f74 40%,#b98f63)}
 .rug{left:6%;right:6%;top:44%;bottom:4%;border-radius:50%;background:radial-gradient(ellipse at center,#f4ead8 0 52%,#d9c9ee 53% 56%,#f4ead8 57% 62%,#b9aed9 63% 66%,#efe3cc 67%);box-shadow:0 6px 14px #0002}
@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.18'};
+const BUILD={devAllowed:true,ver:'v0.83.19'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10348,7 +10348,7 @@ const ENC={
   star:{n:'星光草原',i:'✨',mod:'match',p:{pairs:4,title:'星光草原'},st:'wisdom',say:'「星星掉在草地上，翻開來找成對的。」'},
   vault:{n:'毛線球大冒險',i:'🧶',game:'yarn',st:'bond',say:'「那顆毛線球……一直在看我。你拿著它，陪我玩一下。」',tip:'拖著毛線球跑，白貓就會追。動得快牠會撲，放在牠旁邊不動，牠可能會翻肚抱球。'},
   roof:{n:'屋頂散步',i:'🌙',game:'roof',st:'agile',say:'「今晚的屋頂好安靜。我想去看星星……你幫我數著跳的時機。」',tip:'Donut 會自己往前走，輕點跳一下，按久一點跳得更高。每收集 10 顆星星，就能乘著雲朵去看流星雨。踩空也沒關係，牠會自己爬上來。偶爾，還會假裝什麼都沒發生。'},
-  garden:{n:'蝴蝶追逐戰',i:'🦋',game:'fly',st:'agile',say:'「花園裡好多蝴蝶……我只是想跟牠們打個招呼。真的。」',tip:'點蝴蝶，白貓就會跑過去。低的伸爪碰，高的跳起來撲。輕輕碰到就算，蝴蝶不會受傷。'},
+  garden:{n:'花間追蝶',i:'🦋',game:'fly',st:'agile',say:'「花園裡好多蝴蝶……我只是想跟牠們打個招呼。真的。」',tip:'點蝴蝶，白貓就會跑過去。低的伸爪碰，高的跳起來撲。輕輕碰到就算，蝴蝶不會受傷。'},
   pond:{n:'午後的小魚池',i:'🐟',game:'fish',st:'agile',say:'「池塘裡的影子一直在動。陪我撈撈看，撈到什麼都算我的。」',tip:'點水面，白貓就會伸爪去撈。影子越大，可能越有料。'}
 };
 for(const k in ENC)ENC[k].img=`assets/enc_${k}.webp`;
@@ -10697,7 +10697,7 @@ const RULES_MORE={
   hide:{t:'蘑菇捉迷藏',goal:'找出躲起來的白貓。',how:['仔細看看，Donut 藏在哪裡？','找不到時，試著搖搖零食袋。'],win:'找得越快，收穫越好。',lose:'不會失敗，找不到白貓也會自己跑出來。'},
   yarn:{t:'毛線球大冒險',goal:'拿著毛線球陪白貓玩。',how:['拖著毛線球跑，白貓就會追。','動得快牠會撲；放在牠旁邊不動，牠可能會抱住。'],win:'時間到時，玩得越開心收穫越好。',lose:'不會失敗。'},
   roof:{t:'屋頂散步',goal:'陪 Donut 在屋頂上撿星星。',how:['Donut 會自己往前走。','點一下＝跳，按久一點＝跳更高。','每收集 10 顆星星，會出現一朵雲，Donut 會趴在雲上飛一下，附近的星星會自己飛過來。吃到彩虹星星，Donut 會變成彩虹貓：加速往前衝 4 秒，不會掉下去。'],win:'星星越多，收穫越好。',lose:'踩空也沒關係，牠會自己爬上來。'},
-  fly:{t:'蝴蝶追逐戰',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
+  fly:{t:'花間追蝶',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
   lostcard:{t:'消失的命運牌',goal:'找出叼著命運牌的白貓。',how:['白貓會鑽進三個坐墊其中一個底下。','坐墊會換來換去，越換越快，眼睛要跟好。','停下來後，點你覺得白貓在的那個。'],win:'猜中就拿回命運牌。',lose:'不會失敗，猜錯可以再來一次。'},
   cat1:{t:'門縫下的風',goal:'用貓鼻子找出藏著夜光貓薄荷的草叢。',how:['點一叢草，會聽到「好近／有點遠／沒有味道」。','聞過的線索會把不可能的草叢變暗。'],win:'找到就過關。越少次找到星星越多。',lose:'不會失敗。味道散掉可以再聞一次。'},
   cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','牠的味道寫在下面：窗邊的陽光、曬過的毯子、小魚乾。','味道完全一樣，就點牠下面的「就是牠」。'],win:'兩輪都找到就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
@@ -10923,18 +10923,20 @@ function cgHide(k){
 const FLYCFG={tries:6,max:4,spawn:[700,1500],ground:392,low:180,mid:335,reach:42,dodge:.25,
   kinds:{blue:{n:'藍色蝴蝶',w:34,sp:[26,40]},pink:{n:'粉紅蝴蝶',w:34,sp:[24,38]},yellow:{n:'黃色蝴蝶',w:30,sp:[30,46]},gold:{n:'金色蝴蝶',w:4,sp:[44,60],dodge:.5}}};
 CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'🦋',n:'金色蝴蝶',t:'牠停在白貓的鼻子上一下下，翅膀灑下一點點金粉。金粉落地，變成了一顆魔晶石。（魔晶石 +1）'};
+var BFW=18,FLYREST=[338,362];/* 蝴蝶半寬（9% × 360 ÷ 2，含翅膀）；停花的高度範圍 */
 function cgFly(k){
   const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
   /* v0.83.11 使用者：撲蝴蝶統一用戴藍格子領巾的 Donut —— 等待＝伏低盯著（crouch），碰到＝站起來看（stand_up），撲空＝pout，全部是同一條領巾 */
   /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={rf_crouch:36,rf_run:25.5,rf_leap:30,leap:17,rf_lick:17,stand_up:28.5,pout:20.5,stretch:22,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
-  c.idle='rf_crouch';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
+  c.idle='rf_crouch';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);let face=1;const shd=cgEl('flshd','',cx,FLYCFG.ground);
   let idleTO=0,idleNext=performance.now()+5000;const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
   const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
   const pickK=()=>{let r=Math.random()*wsum;for(const [id,v] of Object.entries(FLYCFG.kinds)){r-=v.w;if(r<=0)return id}return 'blue'};
   cgSay('「別出聲……牠們會飛走。」',1600);
   function spawn(){const id=pickK(),v=FLYCFG.kinds[id],dir=Math.random()<.5?1:-1;
-    const b={id,v,dir,x:dir>0?-30:CG.W+30,y:110+Math.random()*220,ph:Math.random()*6,sp:v.sp[0]+Math.random()*(v.sp[1]-v.sp[0]),boost:0};
-    b.el=cgEl('bfly',`<img src="assets/bf_${id}1.webp" alt="">`);b.el.style.zIndex=6;bs.push(b)}
+    /* v0.83.19 使用者：蝴蝶小 25%、整隻都留在畫面裡（含翅膀寬度）—— 從畫面內淡入、碰到邊緣轉向、待一陣子再淡出；偶爾停在花上休息再飛起來 */
+    const b={id,v,dir,x:BFW+Math.random()*(CG.W-2*BFW),y:110+Math.random()*220,ph:Math.random()*6,sp:v.sp[0]+Math.random()*(v.sp[1]-v.sp[0]),boost:0,life:performance.now()+7000+Math.random()*5000,rest:0,restDone:Math.random()<.5};
+    b.el=cgEl('bfly bfin',`<img src="assets/bf_${id}1.webp" alt="">`);b.el.style.zIndex=6;bs.push(b)}
   function loop(t){
     if(!cgAlive())return;const dt=Math.min(50,t-(loop.last||t));loop.last=t;
     if(t>next&&bs.length<FLYCFG.max&&tries>0){spawn();next=t+FLYCFG.spawn[0]+Math.random()*(FLYCFG.spawn[1]-FLYCFG.spawn[0])}
@@ -10943,11 +10945,17 @@ function cgFly(k){
       const over=bs.find(b=>Math.abs(b.x-cx)<80&&b.y<FLYCFG.ground-110),r=Math.random();
       const [ps,ms]=over&&r<.7?['stand_up',1700]:r<.3?['rf_lick',1600]:r<.5?['stretch',1500]:r<.65?['pout',1300]:[null,0];
       if(ps){cgCat(ps);if(ps==='pout'&&Math.random()<.5)cgSay(pick(['「哼，我在等最漂亮的那隻。」','「……我才沒有心急。」']),1300);clearTimeout(idleTO);idleTO=cgLater(()=>{if(!busy)cgCat(c.idle)},ms)}}
+    {const sr=c.stage.getBoundingClientRect(),cr=catEl.getBoundingClientRect();if(sr.height){const k=CG.H/sr.height,by=(cr.bottom-sr.top)*k,bx=(cr.left+cr.width/2-sr.left)*k,h=Math.max(0,FLYCFG.ground-by);cgPos(shd,bx,FLYCFG.ground-2);shd.style.transform=`translate(-50%,-50%) scale(${(1-Math.min(.55,h/320)).toFixed(3)})`;shd.style.opacity=(1-Math.min(.75,h/260)).toFixed(3)}}
     flap+=dt;const fr=(flap/140|0)%2?2:1;
     for(let i=bs.length-1;i>=0;i--){const b=bs[i];b.ph+=dt/600;const sp=b.sp*(1+b.boost);b.boost=Math.max(0,b.boost-dt/900);
-      b.x+=b.dir*sp*dt/1000;b.y+=Math.sin(b.ph*1.7)*.6+Math.cos(b.ph)*.3-(b.boost?.9:0);b.y=Math.max(70,Math.min(350,b.y));
+      if(b.rest>t){/* 停在花上：幾乎不動，翅膀慢慢開合 */const im=b.el.firstChild,src=`assets/bf_${b.id}${(t/650|0)%2?2:1}.webp`;if(!im.src.endsWith(src))im.src=src;continue}
+      if(b.goRest){b.x+=(b.goRest[0]-b.x)*Math.min(1,dt/500);b.y+=(b.goRest[1]-b.y)*Math.min(1,dt/500);if(Math.hypot(b.goRest[0]-b.x,b.goRest[1]-b.y)<2){b.rest=t+2200+Math.random()*2200;b.goRest=null}}
+      else{b.x+=b.dir*sp*dt/1000;b.y+=Math.sin(b.ph*1.7)*.6+Math.cos(b.ph)*.3-(b.boost?.9:0);
+        if(!b.restDone&&!b.boost&&t>b.life-4500&&b.y>250){b.restDone=1;b.goRest=[Math.max(BFW,Math.min(CG.W-BFW,b.x+b.dir*20)),FLYREST[0]+Math.random()*(FLYREST[1]-FLYREST[0])]}}
+      b.y=Math.max(70,Math.min(b.goRest||b.rest?FLYREST[1]:350,b.y));
+      if(b.x<BFW){b.x=BFW;b.dir=1}else if(b.x>CG.W-BFW){b.x=CG.W-BFW;b.dir=-1}
       cgPos(b.el,b.x,b.y);const im=b.el.firstChild;const src=`assets/bf_${b.id}${fr}.webp`;if(!im.src.endsWith(src))im.src=src;im.style.transform=`scaleX(${-b.dir})`;
-      if(b.x<-50||b.x>CG.W+50){b.el.remove();bs.splice(i,1)}}
+      if(t>b.life&&!b.rest&&!b.goRest&&!b.gone){b.gone=1;b.el.classList.add('bfout');const e=b.el;cgLater(()=>{e.remove();const k=bs.indexOf(b);if(k>=0)bs.splice(k,1)},600)}}
     cg.raf=requestAnimationFrame(loop);
   }
   cg.raf=requestAnimationFrame(loop);
@@ -10956,23 +10964,32 @@ function cgFly(k){
     clearTimeout(idleTO);busy=true;tries--;$('fyt').textContent=`剩 ${tries} 次`;
     // 白貓靠近時，蝴蝶可能會閃開
     for(const b of bs){if(Math.hypot(b.x-p.x,b.y-p.y)<70&&Math.random()<(b.v.dodge||FLYCFG.dodge))b.boost=1.6}
-    /* v0.83.0 撲跳圖比較寬，靠邊時貓不要被畫面切掉（只影響畫面，碰不碰得到還是看點的位置） */const high=p.y<FLYCFG.low,mid=!high&&p.y<FLYCFG.mid;const em=high?84:64;cx=Math.max(em,Math.min(CG.W-em,p.x));
-    catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('rf_run');cgPos(catEl,cx,FLYCFG.ground);if(high||mid)cgLater(()=>cgCat('rf_crouch'),130);
-    cgLater(()=>{/* v0.67.29 使用者：撲蝴蝶時要有聲音（跟屋頂跳躍同一個） */try{CS.sfx('page')}catch(e){}
-      if(mid){cgCat('reach_up');cgLater(()=>{/* v0.83.15 使用者：舉手抓要跳高一點 */const my=Math.min(FLYCFG.ground-65,p.y+100);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'leap':'rf_leap');
-      const jy=high?Math.max(p.y+70,150):FLYCFG.ground;if(high){catEl.style.transition='top .22s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,jy)}
-      cgLater(()=>{
-        let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
-        if(hit){touch++;$('fyn').textContent=`碰到 ${touch} 隻`;try{tapChirp()}catch(e){}hit.boost=2.2;hit.dir=hit.x<CG.W/2?-1:1;
+    /* v0.83.19 使用者：跳躍要像真的跳 —— 遠的先小跑靠近，蹲低→拋物線起跳（橫向等速＋縱向先快後慢）→頂點判定→落下→落地緩衝蹲一下；地上的影子跟著高度縮放。
+       碰不碰得到仍照點的位置、同樣的距離判定（只改畫面）。 */
+    const high=p.y<FLYCFG.low,mid=!high&&p.y<FLYCFG.mid;const em=high?84:64;const tx=Math.max(em,Math.min(CG.W-em,p.x));
+    const f=tx<cx-4?-1:tx>cx+4?1:face;face=f;const im=catEl.querySelector('img');if(im)im.style.transform=`scaleX(${f})`;
+    const settle=(hit)=>{cgLater(()=>{cgCat(hit?'stand_up':'pout',hit?900:1200,c.idle);busy=false;idleNext=performance.now()+3500;if(tries<=0)cgLater(endFly,1300)},180)};
+    const check=()=>{let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
+        if(hit){touch++;$('fyn').textContent=`碰到 ${touch} 隻`;try{tapChirp()}catch(e){}hit.boost=2.2;hit.rest=0;hit.goRest=null;hit.life=Math.min(hit.life,performance.now()+900);hit.dir=hit.x<CG.W/2?-1:1;
           const sp=cgEl('flysp','✦',hit.x,hit.y);cgLater(()=>sp.remove(),700);
           got.push({id:hit.id,n:hit.v.n,ic:`<img class="fic" src="assets/bf_${hit.id}1.webp" alt="">`});
           if(hit.id==='gold'){cgEvent('goldfly');cgSay('「金色的！牠停在我鼻子上了！」',1800)}
           else cgSay(pick(['「碰到了！」','「打招呼成功。」','「牠的翅膀好軟。」','「嘿嘿。」']),1100);
         }else{cgSay(pick(['「我只是在伸懶腰。」','「哼，我又不是真的想抓。」','「……剛剛那隻飛太快了。」','「風太大了。」']),1300)}
-        catEl.style.transition='top .3s ease-in';cgPos(catEl,cx,FLYCFG.ground);
-        cgLater(()=>{catEl.classList.remove('tall');cgCat(hit?'stand_up':'pout',hit?900:1200,c.idle);busy=false;idleNext=performance.now()+3500;if(tries<=0)cgLater(endFly,1300)},300);
-      },high?240:mid?300:180);
-    },230);
+        return hit};
+    if(!high&&!mid){/* 低的：小跑過去，往前撲 */
+      catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('rf_run');cgPos(catEl,tx,FLYCFG.ground);cx=tx;
+      cgLater(()=>{try{CS.sfx('page')}catch(e){}cgCat('rf_leap');cgLater(()=>{const hit=check();cgCat('rf_crouch');settle(hit)},180)},230);
+      return}
+    /* 中、高：太遠先跑近一點 */
+    let run=0;if(Math.abs(tx-cx)>110){const sx=tx-f*110;run=200;catEl.style.transition='left .2s linear';cgCat('rf_run');cgPos(catEl,sx,FLYCFG.ground);cx=sx}
+    cgLater(()=>{cgCat('rf_crouch');/* 起跳前蹲低 */
+      cgLater(()=>{try{CS.sfx('page')}catch(e){}
+        const ay=high?Math.max(p.y+70,150):Math.min(FLYCFG.ground-65,p.y+100),up=high?260:230;
+        cgCat(high?'leap':'reach_up');catEl.style.transition=`left ${up}ms linear,top ${up}ms cubic-bezier(.25,.75,.45,1)`;cgPos(catEl,tx,ay);cx=tx;
+        cgLater(()=>{const hit=check();
+          cgLater(()=>{catEl.style.transition='top .28s cubic-bezier(.55,0,.85,.45)';cgPos(catEl,cx,FLYCFG.ground);
+            cgLater(()=>{cgCat('rf_crouch');settle(hit)},280)},high?90:70)},up)},120)},run);
   });
   function endFly(){
     const evs=cg.ev.length,tier=evs?2:touch>=4?1:0;
