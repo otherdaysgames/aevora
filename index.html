@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.25'};
+const BUILD={devAllowed:true,ver:'v0.83.26'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10377,7 +10377,7 @@ const TRAVEL={
     say:'「聽說森林裡有好多奇怪的蘑菇，我想去看看。」',unlock:()=>towerBest()>=10||tvCount()>=3,ul:'通過低語森林第 10 關，或完成 3 次旅行',
     first:{enc:6,inv:{kaku:5},food:{forest:1},min:120},again:{enc:3,inv:{kaku:3},food:{forest:1},min:120},
     rw:()=>{const a=randPlant(),b=randPlant();return {paw:6+rnd(3),seeds:a===b?{[a]:2}:{[a]:1,[b]:1},inv:{kaku:2}}},souv:['發光的蘑菇孢子','蘑菇小帽','會唱歌的橡實'],stat:'magic'},
-  coast:{n:'藍潮海岸',en:'A Little Seaside Trip',stamp:'🐚',bg:'linear-gradient(170deg,#e3f1f6,#9fcbe0 50%,#e9dcc0 80%,#d4c09a)',deco:'🌊 🐚 🕊️',
+  coast:{n:'藍潮海岸',en:'A Little Seaside Trip',scene:'assets/tv_scene_coast.webp',stamp:'🐚',bg:'linear-gradient(170deg,#e3f1f6,#9fcbe0 50%,#e9dcc0 80%,#d4c09a)',deco:'🌊 🐚 🕊️',
     say:'「聽說山的另一邊有一片很藍的海。我想去吹吹海風。」',unlock:()=>tvCount()>=5,ul:'完成 5 次旅行後開放',
     first:{enc:5,food:{fish:2},min:90},again:{enc:3,food:{fish:1},min:90},
     rw:()=>({paw:5+rnd(3),gold:30,gems:1}),souv:['小貝殼','海玻璃','海鷗羽毛'],stat:'agile'},
@@ -10404,6 +10404,9 @@ const POSTCARDS={
   home_nap:{r:'home',place:'小屋花園',n:'花園午睡',type:'near',mood:'安心、柔軟',rare:'common',souv:'花瓣書籤',img:'assets/pc_home_nap.webp',ar:'4/3',
     t:'今天的陽光曬得剛剛好。<br>我本來只想躺一下，結果做了一個有花香的夢。',hint:'陽光很好的午後',
     ph:{bg:'radial-gradient(circle at 70% 20%,#fff3c8,#f3dca0 30%,#b9cf8f 70%,#8fae6e)',pose:'sleep',at:'close',deco:'🌼 🌸'}},
+  home_hill:{r:'home',place:'花園外的小山丘',n:'看得見雪山的午睡',type:'fantasy',mood:'遼闊、安心',rare:'rare',souv:'風吹來的羽毛',cond:'day',img:'assets/pc_home_hill_v1.webp',ar:'16/9',
+    t:'我爬到花園外面的小山丘上。<br>薰衣草一直開到很遠很遠，遠到看得見雪山。<br>我在石頭上睡著了，醒來的時候，風裡都是紫色的味道。',hint:'走得比平常遠一點',
+    ph:{bg:'linear-gradient(170deg,#e8ddf3,#c9b6e3 45%,#b7cf9a 75%,#8fae6e)',pose:'sleep',at:'close',deco:'🏔️ 🪻'}},
   home_bridge:{r:'home',place:'晨光溪橋',n:'河邊的小橋',type:'near',mood:'安靜、散步',rare:'common',souv:'圓潤鵝卵石',img:'assets/pc_home_bridge.webp',ar:'4/3',
     t:'水流聲很好聽。<br>如果你在這裡，應該也會站很久吧。',hint:'有水聲的地方',
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'sit',at:'far',deco:'🌉 💧'}},
@@ -11437,7 +11440,7 @@ function openTravel(){
   $('tvdep').onclick=()=>{if(tvReady(k))confirmDepart(k)};
 }
 /* v0.83.0 旅行地點卡片縮圖統一：海岸先用明信片裡的海景局部（沒有貓），小徑等正式美術 */
-const TVTHUMB={home:'assets/tv_scene_home.webp',town:'assets/tv_scene_town.webp',forest:'assets/tv_scene_forest.webp',coast:'assets/tvthumb_coast.webp',lane:'assets/tv_scene_lane.webp'};
+const TVTHUMB={home:'assets/tv_scene_home.webp',town:'assets/tv_scene_town.webp',forest:'assets/tv_scene_forest.webp',coast:'assets/tv_scene_coast.webp',lane:'assets/tv_scene_lane.webp'};
 function openPlaces(){
   openSheet(`<h2>白貓想去的地方</h2><p class="sub">選一個當作下一趟旅行的目標。換地點不會清掉已經準備好的東西。</p>
   <div class="list">${Object.entries(TRAVEL).map(([k,t])=>{const open=!t.lock&&t.unlock();return `<button class="item" data-pl="${k}" style="text-align:left;color:inherit;${open?'':'opacity:.55'}${S.travel.plan===k?';border-color:var(--gold)':''}" ${open?'':'disabled'}><span style="font-size:28px">${open?(USE_ART&&TVTHUMB[k]?`<img src="${TVTHUMB[k]}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:10px;display:block">`:t.stamp):uiSm('lock','🔒')}</span><div class="t"><b>${t.hide&&!open?'？？？':t.n}${S.travel.plan===k?'（目前的計畫）':''}</b><small>${open?`去過 ${tvVisited(k)} 次・旅行時間 ${durTxt(tvReqFor(k).min)}`:t.ul}</small></div></button>`}).join('')}</div>
@@ -12424,7 +12427,7 @@ function tvClue(a){const k=a.k;
   const miss=Object.keys(POSTCARDS).filter(id=>POSTCARDS[id].r===k&&!S.cards[id]&&POSTCARDS[id].cond&&id!==a.card);
   if(!miss.length||Math.random()<.45)return '';const c=POSTCARDS[pick(miss)].cond;
   return c==='rain'?'「聽說下雨天，這裡會變得不一樣。下次下雨再來。」':c==='night'?(k==='lane'?'「小徑盡頭有一盞路燈，白天不會亮。晚上再去看看好了。」':'「晚上的這裡，不知道是什麼樣子。月光便當應該很適合。」')
-    :c==='bond'?'「這裡有個地方，我想等我們更熟一點再告訴你。」':c==='day'?'「聽說有個玻璃屋，晴天的白天會變成彩色的。」':''} /* 朋友的小祕密改由 FREV[k][h].clue 給（v0.78.6） */
+    :c==='bond'?'「這裡有個地方，我想等我們更熟一點再告訴你。」':c==='day'?(k==='home'?'「花園外面有座小山丘，天氣好的白天，好像看得見很遠的山。」':'「聽說有個玻璃屋，晴天的白天會變成彩色的。」'):''} /* 朋友的小祕密改由 FREV[k][h].clue 給（v0.78.6） */
 const SEASON=()=>{const m=new Date().getMonth()+1;return m>=3&&m<=5?'春':m>=6&&m<=8?'夏':m>=9&&m<=11?'秋':'冬'};
 const pmTxt=w=>`${SEASON()}・${w&&w.rain?'雨天':w&&w.night?'夜晚':'晴天'}`;
 
