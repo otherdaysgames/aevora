@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.26'};
+const BUILD={devAllowed:true,ver:'v0.83.27'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11525,7 +11525,7 @@ function openReturn(){
     <div class="tvdtt"><h2>我回來了！</h2><small>${[t.n,...(a.pm||'').split('・')].filter(Boolean).join(' ・ ')}</small></div></div>
   <div class="tvdpage">
     <h4>今天的小故事</h4><p class="tvdtale">${a.tale}</p>
-    ${fr.F?`<div class="tvdfr"><div class="tvdfrh">${frIc(fr.F,30)}<b>${fr.neu?'認識了新朋友：':'遇見'}${fr.F.n}</b><span class="tvhearts">${hearts}</span></div>${!fr.neu&&USE_ART&&fr.F.tog?`<img class="tvdtog" src="${fr.F.tog}" alt="">`:''}<p>${fr.neu?fr.F.sp+'。'+fr.line:fr.line}</p>${fr.unl?`<small class="tvdunl">更熟了！解鎖：${fr.unl}</small>`:''}</div>`:''}
+    ${fr.F?`<div class="tvdfr"><div class="tvdfrh">${frIc(fr.F,30)}<b>${fr.neu?'認識了新朋友：':'遇見'}${fr.F.n}</b><span class="tvhearts">${hearts}</span></div>${!fr.neu&&USE_ART&&fr.F.tog&&!/夜晚|雨天/.test(a.pm||'')?`<img class="tvdtog" src="${fr.F.tog}" alt="">`:''}<p>${fr.neu?fr.F.sp+'。'+fr.line:fr.line}</p>${fr.unl?`<small class="tvdunl">更熟了！解鎖：${fr.unl}</small>`:''}</div>`:''}
     ${clue?`<div class="tvdclue"><i class="tvdenv" aria-hidden="true"></i><b>✧ ${clueWho}的小祕密</b><p>${clue}</p></div>`:''}
     <h4>帶回來的小禮物</h4><div class="tvgifts">${gifts.join('')}</div>
     ${groS?`<h4>${catNm()}又長大了一點</h4><div class="tvgrow">${groS}</div>${ups}`:''}
