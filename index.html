@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.29'};
+const BUILD={devAllowed:true,ver:'v0.83.30'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3883,8 +3883,8 @@ function sceneFit(){const sc=$('scene'),svg=sc&&sc.querySelector('svg.art');if(!
   /* v0.83.24 使用者：高螢幕下面的地板被拉得很長很糊 → 地板條不再一直拉長，改成一段一段接下去（鏡像／正向交替，木板接縫自然），越往下越暗 */
   const im0=src.map(im=>im.outerHTML).join(''),th=52*k;let tiles='';for(let i=0;i*th<ext+1;i++){const y0=280+i*th;tiles+=`<svg x="0" y="${y0}" width="360" height="${th+.6}" viewBox="0 228 360 52" preserveAspectRatio="none" overflow="hidden"><g transform="${i%2?'':'translate(0 508) scale(1 -1)'}">${im0}</g></svg>`}
   const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.id='flext';g.setAttribute('pointer-events','none');
-  g.innerHTML=`<defs><clipPath id="flclip"><rect x="0" y="279.6" width="360" height="${ext+1}"/></clipPath><linearGradient id="flsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1608" stop-opacity="0"/><stop offset=".25" stop-color="#2a1608" stop-opacity=".06"/><stop offset="1" stop-color="#2a1608" stop-opacity=".42"/></linearGradient><filter id="flblur" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="1.4 .6"/></filter></defs>
-  <g clip-path="url(#flclip)"><g filter="url(#flblur)">${tiles}</g><rect x="0" y="280" width="360" height="${ext}" fill="url(#flsh)"/></g>`;
+  g.innerHTML=`<defs><clipPath id="flclip"><rect x="0" y="279.6" width="360" height="${ext+1}"/></clipPath><linearGradient id="flsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1608" stop-opacity="0"/><stop offset=".25" stop-color="#2a1608" stop-opacity=".06"/><stop offset="1" stop-color="#2a1608" stop-opacity=".42"/></linearGradient><filter id="flblur" x="-.05" y="0" width="1.1" height="1"><feGaussianBlur stdDeviation="14 .5"/></filter></defs>
+  <linearGradient id="flfd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="flmk"><rect x="0" y="280" width="360" height="30" fill="url(#flfd)"/></mask><g clip-path="url(#flclip)"><g filter="url(#flblur)">${tiles}</g><g mask="url(#flmk)">${tiles.split('</svg>')[0]}</svg></g><rect x="0" y="280" width="360" height="${ext}" fill="url(#flsh)"/></g>`;
   svg.insertBefore(g,svg.firstChild.nextSibling)}
 window.addEventListener('resize',()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,120)});
 setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayCat)render()}catch(e){}},2000);
