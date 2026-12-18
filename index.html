@@ -974,9 +974,9 @@ input,textarea{font:16px system-ui,sans-serif;width:100%;padding:10px 12px;borde
 #clbox.top .clpaper{z-index:3}
 /* v0.67.23 使用者：字再大一點 → 打開後信紙放大到幾乎整個寬度 */#clbox.s2 .clpaper{left:2%;top:24%;width:96%}
 #clbox .clpaper img{width:100%;height:auto;display:block}
-.cltxt{position:absolute;left:15.5%;top:17.5%;width:71%;height:65%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.5;letter-spacing:.01em;transform:rotate(3.4deg);transform-origin:50% 50%;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
+.cltxt{position:absolute;left:19.5%;top:16%;width:65%;height:68%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;color:#4a3122;line-height:1.5;letter-spacing:.01em;transform:rotate(3.4deg);transform-origin:50% 50%;font-family:AevoraHand,Iansui,serif;-webkit-text-stroke:.35px #4a3122;transform:rotate(3.4deg) skewX(-2deg);opacity:0;transition:opacity .7s}
 #clbox.done .cltxt{opacity:1}
-.clsign{text-align:right;margin-top:.4em;color:#7a5a3e;font-size:.7em;line-height:1.4}
+.clsign{text-align:right;margin-top:.3em;color:#7a5a3e;font-size:.62em;line-height:1.35}
 .cltap{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:var(--soft);font-size:13px;margin:0;transition:opacity .3s}
 #clbox:not(.s0) .cltap{opacity:0}
 .clread{margin-top:8px;min-height:36px}
@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.14'};
+const BUILD={devAllowed:true,ver:'v0.83.15'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3579,7 +3579,7 @@ function openCatLetter(){if(!tvAway())return openTravel();
   <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
   <small class="zmtip" id="clzt"${first?' style="visibility:hidden"':''}>點信紙可以放大</small><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
   /* v0.67.15 使用者：信上的字太小 → 信紙圖片還沒載入時高度是 0，縮字迴圈會一路縮到很小；圖片先給尺寸、載入後重算、最小不低於 6 成 */
-  const box=$('clbox'),fit=()=>{if(!box)return;const pw=(box.querySelector('.clpaper')||box).clientWidth;let f=pw*0.092;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.6;let n=0;while(n++<30&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
+  const box=$('clbox'),fit=()=>{if(!box)return;const pw=(box.querySelector('.clpaper')||box).clientWidth;let f=pw*0.092;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.5;let n=0;while(n++<40&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
   let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
     box.classList.add('s1');try{CS.sfx('page')}catch(e){}
     setTimeout(()=>{box.classList.remove('s0','s1');box.classList.add('s2');setTimeout(fit,30);setTimeout(fit,400)},650);
@@ -10926,7 +10926,7 @@ CGEV.goldfly={i:USE_ART?'<img class="fic" src="assets/bf_gold1.webp" alt="">':'�
 function cgFly(k){
   const c=cgOpen(k,'<div class="flyflowers"></div>',`<span id="fyn">碰到 0 隻</span><span id="fyt">剩 ${FLYCFG.tries} 次</span>`);
   /* v0.83.11 使用者：撲蝴蝶統一用戴藍格子領巾的 Donut —— 等待＝伏低盯著（crouch），碰到＝站起來看（stand_up），撲空＝pout，全部是同一條領巾 */
-  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={rf_crouch:29.5,rf_run:25.5,rf_leap:30,leap:20,rf_lick:17,stand_up:28.5,pout:17,stretch:25.5,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
+  /* v0.83.12 使用者：等待＝預備姿勢（屋頂遊戲的星星領巾伏低）；跑＝rf_run、低＝rf_leap 往前撲、中＝rf_reach 跳起伸爪、高＝rf_pounce 飛撲；碰到 stand_up、撲空 pout、等待時偶爾 rf_lick／stretch／抬頭／哼 *//* v0.83.13 使用者：每個姿勢的 Donut 要一樣大 → 依頭的大小量過，各姿勢自己的高度（%） */c.ph={rf_crouch:33,rf_run:25.5,rf_leap:30,leap:20,rf_lick:17,stand_up:28.5,pout:17,stretch:25.5,reach_up:23};/* v0.83.14 使用者：整體放大到跟飛撲（cat_leap）一樣大；凶凶的屋頂飛撲 rf_pounce 不用 */
   c.idle='rf_crouch';cgCat(c.idle);const catEl=$('cgcat');let cx=180;cgPos(catEl,cx,FLYCFG.ground);
   let idleTO=0,idleNext=performance.now()+5000;const bs=[],got=[];let tries=FLYCFG.tries,touch=0,busy=false,next=performance.now()+300,flap=0;
   const wsum=Object.values(FLYCFG.kinds).reduce((a,v)=>a+v.w,0);
@@ -10959,7 +10959,7 @@ function cgFly(k){
     /* v0.83.0 撲跳圖比較寬，靠邊時貓不要被畫面切掉（只影響畫面，碰不碰得到還是看點的位置） */const high=p.y<FLYCFG.low,mid=!high&&p.y<FLYCFG.mid;const em=high?84:64;cx=Math.max(em,Math.min(CG.W-em,p.x));
     catEl.style.transition='left .22s ease-out,top .22s ease-out';cgCat('rf_run');cgPos(catEl,cx,FLYCFG.ground);if(high||mid)cgLater(()=>cgCat('rf_crouch'),130);
     cgLater(()=>{/* v0.67.29 使用者：撲蝴蝶時要有聲音（跟屋頂跳躍同一個） */try{CS.sfx('page')}catch(e){}
-      if(mid){cgCat('reach_up');cgLater(()=>{const my=Math.min(FLYCFG.ground,p.y+118);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'leap':'rf_leap');
+      if(mid){cgCat('reach_up');cgLater(()=>{/* v0.83.15 使用者：舉手抓要跳高一點 */const my=Math.min(FLYCFG.ground-45,p.y+100);if(my<FLYCFG.ground){catEl.style.transition='top .2s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,my)}},130)}else cgCat(high?'leap':'rf_leap');
       const jy=high?Math.max(p.y+70,150):FLYCFG.ground;if(high){catEl.style.transition='top .22s cubic-bezier(.2,.8,.4,1)';cgPos(catEl,cx,jy)}
       cgLater(()=>{
         let hit=null,bd=1e9;for(const b of bs){const d=Math.hypot(b.x-p.x,(b.y-p.y)*1.1);if(d<FLYCFG.reach+(high?6:0)&&d<bd){bd=d;hit=b}}
