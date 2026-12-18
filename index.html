@@ -54,6 +54,15 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .freed{right:2%;top:12%;width:16%;height:30%;background:repeating-linear-gradient(80deg,transparent 0 7px,#7fa36a 7px 9px);opacity:.55;border-radius:40% 40% 0 0;pointer-events:none}
 .fpad{width:20%;aspect-ratio:1.4;border-radius:50%;background:radial-gradient(circle at 40% 40%,#b8d98f,#7fae68);opacity:.8;clip-path:polygon(50% 50%,100% 35%,100% 0,0 0,0 100%,100% 100%,100% 60%);pointer-events:none}.fpad.s{width:13%}
 .fsh{transform:translate(-50%,-50%);pointer-events:none;opacity:.42;z-index:2}.fsh svg{width:100%;display:block;fill:#173a4d}.fsh.blob{opacity:.34}.fsh.art{opacity:.62}.fsh.art.deep{opacity:.36;filter:blur(1.4px)}.fshd{display:block;width:100%;aspect-ratio:2/1;background:url(assets/shadow_v1.webp) 0 0/100% 300% no-repeat}.fspr{display:block;width:100%;aspect-ratio:2/1;background:url(assets/fish_v2.webp) 0 0/100% 600% no-repeat}.fspr.fic{display:inline-block;width:56px;height:28px;vertical-align:middle}.fpop .fspr{width:64px;height:32px}
+.fripple{width:20%;aspect-ratio:1.9;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffffff99;box-shadow:0 0 0 1px #9fd0e055 inset;animation:frip 1.1s ease-out both;pointer-events:none;z-index:3}.fripple.big{width:26%}
+@keyframes frip{from{transform:translate(-50%,-50%) scale(.25);opacity:.9}to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.fdrop{transform:translate(-50%,-50%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#fff,#cdebf5 60%,#8fc4d8);opacity:0;pointer-events:none;z-index:6;animation:fdrop .7s cubic-bezier(.2,.7,.4,1) both}
+@keyframes fdrop{0%{opacity:.95;transform:translate(-50%,-50%)}55%{opacity:.9;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}100%{opacity:0;transform:translate(calc(-50% + var(--dx)*1.25),calc(-50% + var(--dy)*.2 + 22px))}}
+.fpop.catch{animation:fcatch .9s cubic-bezier(.25,.8,.4,1) both;filter:drop-shadow(0 6px 4px #0003)}
+@keyframes fcatch{0%{transform:translate(-50%,-10%) scale(.4) rotate(0);opacity:.3}35%{transform:translate(-50%,-150%) scale(1.15) rotate(-14deg);opacity:1}55%{transform:translate(-50%,-135%) scale(1.1) rotate(12deg)}75%{transform:translate(-50%,-145%) scale(1.1) rotate(-8deg)}100%{transform:translate(-50%,-140%) scale(1.05) rotate(0)}}
+.fpop.catch.fly{animation:none;transform:translate(-50%,-50%) scale(.5)}
+.cgstage.fish .cgcat{height:18%}
+.fdone{transform:translate(-50%,-50%);z-index:9;width:62%;padding:16px 12px 14px;border-radius:18px;background:#fffaf0f2;border:1px solid var(--line);box-shadow:0 6px 18px #2a1d1430;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;animation:fpin .3s ease}.fdone b{font-size:17px;color:#5a3d22}.fdone small{font-size:12.5px;color:#8a6d50}.fdone .btn{margin-top:6px;min-width:60%}
 .fpaw{width:13%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;filter:drop-shadow(0 2px 3px #0003)}.fpaw svg{width:100%;display:block}
 .fsplash{width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #ffffffcc;animation:fspl .7s ease-out forwards;pointer-events:none;z-index:3}
 @keyframes fspl{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
@@ -3209,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.3'};
+const BUILD={devAllowed:true,ver:'v0.83.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6146,7 +6155,7 @@ const AUD={
     AMBER_FULL:{src:null,cat:'bgm',t:'Amberlight 完整曲（備用，不預設載入）'},ECHOES_FULL:{src:null,cat:'bgm',t:'Echoes Of Home 完整曲（備用）'},BREW_FULL:{src:null,cat:'bgm',t:'Gentle Brew 完整曲（備用）'},
     /* こんとどぅふぇ（Conte de Fées）HiLi-ひぃ-：官方允許免費商業遊戲使用、剪輯、循環；v0.67.15 整首播完停 0.5 秒再從頭 */
     HILI_0083:{g:0.19,src:'audio/bgm_hili_0083_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'妖精たちの演奏会 — HiLi-ひぃ-（こんとどぅふぇ）'},
-    HILI_0102:{g:0.14,src:'audio/bgm_hili_0102_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'はるのようせい — HiLi-ひぃ-（こんとどぅふぇ）'},
+    HILI_0102:{g:0.14,src:'audio/bgm_hili_0102_v1.mp3',cat:'bgm',gap:[0.5,0.5],/* v0.83.4 使用者「撈魚的音樂不見了」：這首開頭 9 秒很小聲（比 Donut 主題曲小約 8 dB），小遊戲又很短 → 在小遊戲裡第一次播從 9.5 秒（樂句空拍）開始 */ss:()=>(typeof cg!=='undefined'&&cg&&cg.alive?9.5:0),t:'はるのようせい — HiLi-ひぃ-（こんとどぅふぇ）'},
     HILI_0114:{g:0.162,src:'audio/bgm_hili_0114_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'ティンクルハロータウン 0114 — HiLi-ひぃ-（こんとどぅふぇ）（麵包店）'},
     HILI_0144:{g:0.29,src:'audio/bgm_hili_0144_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'0144（無曲名）— HiLi-ひぃ-（こんとどぅふぇ）（橡木工坊；v0.72.46 使用者選 H）'},
     HILI_0067:{g:0.427,src:'audio/bgm_hili_0067_v1.mp3',cat:'bgm',gap:[0.5,0.5],t:'やっちゃた！ 0067 — HiLi-ひぃ-（こんとどぅふぇ）（肉球雜貨鋪）'},
@@ -6240,7 +6249,7 @@ SKY_PIANO:{g:0.48,src:'audio/ext_peritune_memories6.mp3',cat:'bgm',gap:[6,10],t:
       this.get(id).then(B=>{if(this.cur!==rec||!B||this.lock)return;const a=this.ac(),t=a.currentTime;const n=this.src(B,this.cg.bgm,0);rec.n=n;const soft=rec.soft;rec.soft=0;const pv=(this.pvol[pk]||1);n.g.gain.setTargetAtTime((L.g||1)*pv*(soft?.8:1),t,soft?2.2:.6);
         if(L.lp){n.s.loop=true;n.s.loopStart=L.lp[0];n.s.loopEnd=L.lp[0]+L.lp[1];n.s.start(t+.05,L.lp[0]);if(!L.cyc)return;const cy=L.cyc[0]+Math.floor(Math.random()*(L.cyc[1]-L.cyc[0]+1)),T=L.lp[1]*cy;rec.lt=setTimeout(()=>{if(AUD.cur!==rec||rec.n!==n)return;const a2=AUD.ac(),t2=a2.currentTime;n.g.gain.setTargetAtTime(0,t2,.8);setTimeout(()=>{if(rec.n!==n)return;AUD.kill(n);end()},4000)},(T-3)*1000);return}
         if(L.repeat)n.s.loop=true;else if(L.passes>1){n.s.loop=true;rec.lt=setTimeout(()=>{try{n.s.loop=false}catch(e){}},B.duration*(L.passes-1)*1000+500)}
-        n.s.start(t+.05);
+        n.s.start(t+.05,rec.k===1&&L.ss?L.ss()||0:0);
         n.s.onended=()=>end();
         function end(){if(AUD.cur!==rec||rec.stopped)return;rec.n=null;const [x,y]=L.gap||[0,0];if(!L.gap)return;clearTimeout(AUD.gapT);AUD.gapT=setTimeout(()=>{if(AUD.cur===rec&&!AUD.lock){if(document.hidden){rec.wait=1;return}go()}},(x+Math.random()*(y-x))*1000)}})};
     rec.go=go;go()},
@@ -11230,24 +11239,25 @@ const FISHK={
   bottle:{n:'神祕漂流瓶',ic:fic('bottle','🍾'),w:3,sz:48,shape:'blob',v:0,sp:[14,20],ev:'bottle',souv:'神祕漂流瓶'},
   pinkshell:{n:'粉色貝殼',ic:fic('pinkshell','<i class="pinkic">🐚</i>'),w:2,sz:36,shape:'blob',v:0,sp:[16,22],ev:'pinkshell',souv:'罕見的粉色貝殼'}
 };
-const FISHCFG={tries:5,max:4,spawn:[900,1700],reach:44,top:125,bot:245};
+const FISHCFG={tries:5,max:4,spawn:[900,1700],reach:44,top:125,bot:245,ytop:78,ybot:372,catY:86};
 const SHADOW={fish:'<svg viewBox="0 0 60 30"><path d="M4 15 C14 2 36 2 46 15 C36 28 14 28 4 15Z M44 15 L58 5 L56 15 L58 25Z" /></svg>',
   blob:'<svg viewBox="0 0 60 40"><path d="M8 20 C6 8 22 4 32 6 C46 8 56 14 52 24 C48 34 30 36 18 33 C10 31 9 26 8 20Z"/></svg>'};
 const PAWSVG='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="24" rx="13" ry="11" fill="#fffaf2" stroke="#e8d8c4"/><ellipse cx="20" cy="27" rx="6" ry="4.5" fill="#f0a6a0"/><circle cx="12" cy="19" r="2.6" fill="#f0a6a0"/><circle cx="17" cy="16" r="2.6" fill="#f0a6a0"/><circle cx="23" cy="16" r="2.6" fill="#f0a6a0"/><circle cx="28" cy="19" r="2.6" fill="#f0a6a0"/></svg>';
+function fRipple(x,y,big){for(let i=0;i<(big?2:1);i++){const r=cgEl('fripple'+(big?' big':''),'',x,y);r.style.animationDelay=(i*.18)+'s';cgLater(()=>r.remove(),1300)}}
+function fSplash(x,y){for(let i=0;i<12;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,d=30+Math.random()*38;const e=cgEl('fdrop','',x,y);e.style.setProperty('--dx',(Math.cos(a)*d).toFixed(1)+'px');e.style.setProperty('--dy',(Math.sin(a)*d).toFixed(1)+'px');e.style.animationDelay=(Math.random()*.06).toFixed(2)+'s';const z=5+Math.random()*7;e.style.width=e.style.height=z+'px';cgLater(()=>e.remove(),800)}}
 function cgFish(k){
   const c=cgOpen(k,`<div class="fbank"></div><div class="fpad" style="left:14%;top:62%"></div><div class="fpad s" style="left:70%;top:80%"></div><div class="fpad" style="left:78%;top:44%"></div><div class="freed"></div>`,
     `<span id="fcount">🐟 0 條</span><span id="ftries">剩餘撈魚機會 ${FISHCFG.tries}/${FISHCFG.tries}</span>`);
   /* v0.83.2 使用者畫的「盯著水面」趴姿＝撈魚等待姿勢；v0.83.3 伸爪那一下＝使用者畫的趴著往前下伸爪（cat_fishreach，爪尖約在圖的右下） */
   c.idle='fishwatch';cgCat('fishwatch');
-  const catEl=$('cgcat');let cx=120;cgPos(catEl,cx,114);
-  const paw=cgEl('fpaw',PAWSVG);paw.style.display='none';
+  const catEl=$('cgcat');let cx=120;cgPos(catEl,cx,FISHCFG.catY);
   const sh=[];let tries=FISHCFG.tries,score=0,busy=false,next=performance.now()+400;const got=[];
   cgSay('「池塘裡好像有什麼東西……」',2200);
   const wsum=Object.values(FISHK).reduce((a,v)=>a+v.w,0);
   function pickKind(){let r=Math.random()*wsum;for(const [id,v] of Object.entries(FISHK)){r-=v.w;if(r<=0)return id}return 'fish'}
   function spawn(){
     const id=pickKind(),v=FISHK[id],dir=Math.random()<.5?1:-1;
-    const y=FISHCFG.top+Math.random()*(FISHCFG.bot-FISHCFG.top);
+    const y=FISHCFG.ytop+Math.random()*(FISHCFG.ybot-FISHCFG.ytop);
     const s={id,v,dir,x:dir>0?-40:CG.W+40,y,y0:y,ph:Math.random()*6,sp:v.sp[0]+Math.random()*(v.sp[1]-v.sp[0])};
     const fv=USE_ART&&fishVar(id);s.fv=fv;
     if(USE_ART){const si=v.shape==='blob'?2:id==='big'?0:1;s.el=cgEl('fsh art'+(Math.random()<.45?' deep':''),`<span class="fshd" style="background-position:0 ${si*50}%"></span>`);s.el.style.width=(v.sz*(si===2?1.6:1.4)/CG.W*100)+'%';s.el.style.transform=`translate(-50%,-50%) scaleX(${-dir})`}
@@ -11265,30 +11275,36 @@ function cgFish(k){
   cg.raf=requestAnimationFrame(loop);
   c.stage.addEventListener('pointerdown',ev=>{
     if(!cgAlive()||busy||tries<=0)return;
-    const p=cgPt(ev);if(p.y<FISHCFG.top-30)return;
+    const p=cgPt(ev);if(p.y<FISHCFG.ytop-28)return;
     ev.preventDefault();busy=true;tries--;$('ftries').textContent=`剩餘撈魚機會 ${tries}/${FISHCFG.tries}`;
-    /* v0.83.0 撈魚時 Donut 真的伸出前爪（既有 cat_reach 圖），小肉球再從爪尖撈到點的位置 */
-    cx=Math.max(70,Math.min(CG.W-70,p.x-58));catEl.style.transition='left .18s ease-out';cgPos(catEl,cx,114);
-    cgCat('fishreach');const tipX=Math.min(CG.W-8,cx+56),tipY=108;
-    paw.style.display='block';paw.style.transition='none';cgPos(paw,tipX,tipY);paw.style.opacity=1;paw.style.transform='translate(-50%,-50%) scale(.6)';
-    void paw.offsetWidth;paw.style.transition='left .24s ease-out,top .24s ease-out,transform .24s';cgPos(paw,p.x,p.y);paw.style.transform='translate(-50%,-50%) scale(1.1)';
+    /* v0.83.4 Donut 在岸邊伸爪；點下去的地方是半透明水波紋（取代粉紅肉球），撈的那一下水花噴起來 */
+    cx=Math.max(70,Math.min(CG.W-70,p.x-58));catEl.style.transition='left .18s ease-out';cgPos(catEl,cx,FISHCFG.catY);
+    cgCat('fishreach');
+    fRipple(p.x,p.y,0);
     cgLater(()=>{
-      const sp=cgEl('fsplash','',p.x,p.y);cgLater(()=>sp.remove(),700);
+      fRipple(p.x,p.y,1);fSplash(p.x,p.y);
       let hit=null,bd=1e9;for(const s of sh){const dd=Math.hypot(s.x-p.x,(s.y-p.y)*1.3);if(dd<FISHCFG.reach+s.v.sz*.25&&dd<bd){bd=dd;hit=s}}
       if(hit){
         sh.splice(sh.indexOf(hit),1);hit.el.remove();
         const v=hit.v,fv=hit.fv,vic=fv?fishSp(fv[0],'fic'):v.ic;got.push({id:hit.id,n:fv?fv[1]:v.n,ic:vic,souv:v.souv});score+=v.v;if(v.ev)cgEvent(v.ev);
-        const pop=cgEl('fpop',vic,p.x,p.y);cgLater(()=>pop.classList.add('fly'),350);cgLater(()=>pop.remove(),1200);
+        const pop=cgEl('fpop catch',vic,p.x,p.y);cgLater(()=>pop.classList.add('fly'),900);cgLater(()=>pop.remove(),1800);
         $('fcount').textContent=`🐟 ${score} 條`;
-        if(v.ev){cgCat('surprised',1400);cgSay(v.ev==='bottle'?'「瓶子？裡面好像有紙條！」':'「粉紅色的貝殼……好漂亮。」',1800)}
-        else if(v.v){cgCat(v.v>1?'laugh':'happy',1100);cgSay(pick(v.v>1?['「好大一條！」','「看到沒有？是大魚喔。」']:['「抓到了！」','「嘿嘿。」','「小魚，你好。」']),1200)}
-        else {cgCat('surprised',1100);cgSay(pick(['「……這是什麼？」','「不是魚。不過，好像也不錯。」','「我本來就想撈這個。」']),1400)}
-      }else{cgCat('annoyed',1000);cgSay(pick(['「我只是在試水溫。」','「哼，牠跑得比較快而已。」','「……剛剛那下不算。」','「水好冰。」']),1300)}
-      paw.style.transform='translate(-50%,-50%) scale(.6)';paw.style.opacity=0;
-      cgLater(()=>{busy=false;if(tries<=0)cgLater(endFish,700)},420);
+        if(v.ev){cgCat('fishwatch');cgSay(v.ev==='bottle'?'「瓶子？裡面好像有紙條！」':'「粉紅色的貝殼……好漂亮。」',1800)}
+        else if(v.v){cgCat('fishwatch');cgSay(pick(v.v>1?['「好大一條！」','「看到沒有？是大魚喔。」']:['「抓到了！」','「嘿嘿。」','「小魚，你好。」']),1200)}
+        else {cgCat('fishwatch');cgSay(pick(['「……這是什麼？」','「不是魚。不過，好像也不錯。」','「我本來就想撈這個。」']),1400)}
+      }else{cgCat('fishwatch');cgSay(pick(['「我只是在試水溫。」','「哼，牠跑得比較快而已。」','「……剛剛那下不算。」','「水好冰。」']),1300)}
+      cgLater(()=>{busy=false;if(tries<=0)cgLater(fishDone,900)},420);
     },320);
   });
+  /* v0.83.4 機會用完：先在池塘上顯示「今日撈魚結束」，玩家自己按「收起」再看收穫 */
+  function fishDone(){
+    if(!cgAlive()||$('fdone'))return;
+    const d=cgEl('fdone',`<b>今日撈魚結束</b><small>${score?'撈到 '+got.length+' 樣東西':'今天的魚有點害羞'}</small><button class="btn" id="fdoneb">收起</button>`,CG.W/2,CG.H*.5);
+    $('fdoneb').onclick=e=>{e.stopPropagation();d.remove();endFish()};
+  }
+  let ended=false;
   function endFish(){
+    if(ended)return;ended=true;
     const evs=cg.ev.length,tier=evs||score>=5?2:score>=2?1:0;
     const food=Math.min(3,Math.ceil(score/2));const rw=food?{food:{fish:food}}:{};
     if(cg.ev.includes('bottle'))rw.gems=1;
