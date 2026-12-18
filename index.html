@@ -3209,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.1'};
+const BUILD={devAllowed:true,ver:'v0.83.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3638,7 +3638,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 /* ---------- 場景 ---------- */
 /* ---------- 正式美術（第 1 批）：有圖就用圖，沒圖的部分繼續用程式畫的暫代圖 ---------- */
 const ART={cardBack:'assets/card_back.webp',elder:'assets/elder_knowing.webp',bg:{day:'assets/cottage_bg2_day.webp',night:'assets/cottage_bg2_night.webp',rain:'assets/cottage_bg2_rain.webp'},
-  cat:{travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up2.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
+  cat:{fishwatch:'assets/cat_fishwatch.webp',travel:'assets/cat_travel_pack.webp',pack:'assets/cat_travel_pack.webp',story_smile:'assets/cat_story_smile.webp',story_puzzled:'assets/cat_story2_puzzled.webp',story_surprised:'assets/cat_story2_surprised.webp',story_sad:'assets/cat_story2_sad.webp',story_wistful:'assets/cat_story2_wistful.webp',story_happy:'assets/cat_story2_happy.webp',story_calm:'assets/cat_story2_calm.webp',sit:'assets/cat_sit.webp',reach_up:'assets/cat_reach_up2.webp',stand_up:'assets/cat_stand_up.webp',happy:'assets/cat_happy.webp',sleep:'assets/cat_sleep.webp',playful:'assets/cat_playful.webp',surprised:'assets/cat_surprised.webp',annoyed:'assets/cat_annoyed.webp',eat:'assets/cat_eat.webp',laugh:'assets/cat_laugh.webp',leap:'assets/cat_leap.webp',walk:'assets/cat_walk.webp',crouch:'assets/cat_crouch.webp',belly:'assets/cat_belly.webp',peek:'assets/cat_peek.webp',reach:'assets/cat_reach.webp',stretch:'assets/cat_stretch.webp',pout:'assets/cat_pout.webp',sleep_ball:'assets/cat_sleep_ball.webp',belly_ball:'assets/cat_belly_ball.webp',walk_01:'assets/cat_walk_01.webp',walk_02:'assets/cat_walk_02.webp',walk_03:'assets/cat_walk_03.webp',walk_04:'assets/cat_walk_04.webp',lie_smile:'assets/cat_lie_smile.webp',belly_up:'assets/cat_belly_up.webp',paw_up:'assets/cat_paw_up.webp',curl:'assets/cat_curl.webp',bow:'assets/cat_bow.webp',loaf:'assets/cat_loaf.webp',sit_look:'assets/cat_sit_look.webp'},
   obj:{table:['assets/obj_table_plain.webp','assets/obj_table_full.webp'],collar:['assets/obj_collar_broken.webp','assets/obj_collar_fixed.webp'],bottle:['assets/obj_bottle_broken.webp','assets/obj_bottle_fixed.webp'],cards:['assets/obj_cards_broken.webp','assets/obj_cards_fixed.webp'],book:['assets/obj_book_broken.webp','assets/obj_book_fixed.webp'],plant:['assets/obj_plant_broken.webp','assets/obj_plant_fixed.webp']},
   intro:['assets/intro_rainy_night.webp','assets/intro_letter.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/intro_portal.webp','assets/cottage_exterior.webp','assets/cottage_exterior.webp'],
   exterior:'assets/cottage_exterior.webp',paw:'assets/icon_pawcoin.webp',story:'assets/cottage_exterior_story.webp'};
@@ -11237,7 +11237,8 @@ const PAWSVG='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="24" rx="13" ry="11" 
 function cgFish(k){
   const c=cgOpen(k,`<div class="fbank"></div><div class="fpad" style="left:14%;top:62%"></div><div class="fpad s" style="left:70%;top:80%"></div><div class="fpad" style="left:78%;top:44%"></div><div class="freed"></div>`,
     `<span id="fcount">🐟 0 條</span><span id="ftries">剩餘撈魚機會 ${FISHCFG.tries}/${FISHCFG.tries}</span>`);
-  c.idle='crouch';cgCat('crouch');
+  /* v0.83.2 使用者畫的「盯著水面」趴姿＝撈魚等待姿勢；伸爪那一下還是用 cat_reach */
+  c.idle='fishwatch';cgCat('fishwatch');
   const catEl=$('cgcat');let cx=120;cgPos(catEl,cx,114);
   const paw=cgEl('fpaw',PAWSVG);paw.style.display='none';
   const sh=[];let tries=FISHCFG.tries,score=0,busy=false,next=performance.now()+400;const got=[];
