@@ -3209,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.6'};
+const BUILD={devAllowed:true,ver:'v0.83.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -12101,7 +12101,7 @@ const FRIENDS={
     letters:['（紙袋上蓋著一個大大的腳印）<br>今天的奶油麵包，烤得特別香。我留了一塊。<br>──奶油','（紙袋信）<br>下雨天，小鎮很安靜。我在門口等你們。<br>──奶油'],
     visit:'奶油搖著尾巴走到門口，嘴裡叼著一個小紙袋。',gift:'bell',lg:'遺失的小鈴鐺',clue:'小鎮裡，飄著麵包香氣的地方。',
     tales:['「奶油一直想跟我玩。其實我也有一點想。」','「奶油分了我半塊餅乾。牠吃得比我慢，所以我等牠。」','「我們在麵包店門口曬太陽。誰也沒說話，可是很好。」','「奶油說牠以前也去過很遠的地方。我不太相信，可是聽得很認真。」']},
-  squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',img:'assets/fr_squirrel_face.webp',pic:'assets/fr_squirrel.webp',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
+  squirrel:{n:'栗栗',sp:'森林的小松鼠',i:'🐿️',img:'assets/fr_squirrel_face.webp',pic:'assets/fr_squirrel.webp',tog:'assets/fr_squirrel_together_v1.webp',at:'forest',p:'活潑、愛收藏',like:'找果實和寶物',
     meet:'一顆橡實從樹上掉下來，砸在白貓頭上。一隻松鼠探出頭，盯著白貓看了好久，一點一點爬下來，繞著牠轉了一圈：「你是什麼？……那顆橡實是我的。不過你可以看一下。」',
     letters:['（樹葉包著一顆亮晶晶的石頭）<br>這是我收藏裡第二漂亮的。第一漂亮的不能給。<br>──栗栗','（樹葉信）<br>樹洞裡多了一顆橡實的位置，是留給你的。<br>下次來，我從頭講故事給你聽。<br>──栗栗'],
     visit:'栗栗從窗縫鑽進來，在桌上放了一顆橡實就跑了。',gift:'kaku',lg:'松鼠的橡果',clue:'森林裡，最高的那棵樹上。',
@@ -12129,7 +12129,7 @@ const FRCARD={
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'leap',at:'left',deco:'🐸 💧 🌿'}},
   dog:{place:'小鎮麵包店',n:'和奶油分一塊麵包',type:'town',img:'assets/fr_dog_together_v1.webp',ar:'16/9',mood:'溫暖、慢慢的',souv:'奶油的小紙袋',t:'奶油把最大的一塊給了我。<br>我把最脆的邊邊給了牠。<br>我們都覺得自己賺到了。',
     ph:{bg:'linear-gradient(160deg,#f7e6d0,#e8b9a0 60%,#b97a62)',pose:'eat',at:'right',deco:'🐶 🥐 ☕'}},
-  squirrel:{place:'蘑菇森林',n:'栗栗的祕密樹洞',type:'fantasy',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
+  squirrel:{place:'蘑菇森林',n:'栗栗的祕密樹洞',type:'fantasy',img:'assets/fr_squirrel_together_v1.webp',ar:'16/9',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
     ph:{bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',pose:'peek',at:'left',deco:'🐿️ 🌰 ✨'}}};
 for(const [k,c] of Object.entries(FRCARD))POSTCARDS['fr_'+k]=Object.assign({r:FRIENDS[k].at,rare:'special',cond:'fr_'+k,hint:`和${FRIENDS[k].sp}變成最好的朋友之後……`},c);
 /* v0.83.0 舊存檔（v0.34 時第一封信在 ♥2 寄出）已經收過信的，下一級就不再寫「寄來第一封信」 */
