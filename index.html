@@ -3209,7 +3209,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.4'};
+const BUILD={devAllowed:true,ver:'v0.83.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -12096,7 +12096,7 @@ const FRIENDS={
     letters:['（一片荷葉，上面用泥巴寫著）<br>下次再來比。這次是我讓你的。<br>──呱呱','（荷葉信）<br>溪邊開了白色的小花。不是要給你看的，只是剛好開了。<br>──呱呱'],
     visit:'呱呱跳上窗台，敲了敲玻璃：「白貓在嗎？出來比賽！」',gift:'cloud',lg:'幸運四葉草',clue:'小屋附近，有水聲的地方。',
     tales:['「呱呱說我不會游泳。我決定下次再去找牠理論。」','「我們比了誰跳得遠。呱呱贏了一次，我贏了兩次。牠說第三次不算。」','「呱呱教我抓水黽。我沒抓到，可是弄濕了一隻腳。」','「呱呱今天很安靜，一直看著水面。我陪牠一起看。」']},
-  dog:{n:'奶油',sp:'麵包店的鬆獅犬',i:'🐶',img:'assets/fr_dog_face.webp?v2',pic:'assets/fr_dog.webp?v2',at:'town',p:'溫厚、慢熟',like:'散步、分享點心',
+  dog:{n:'奶油',sp:'麵包店的鬆獅犬',i:'🐶',img:'assets/fr_dog_face.webp?v2',pic:'assets/fr_dog.webp?v2',tog:'assets/fr_dog_together_v1.webp',at:'town',p:'溫厚、慢熟',like:'散步、分享點心',
     meet:'麵包店門口趴著一隻毛茸茸的大狗。牠沒有過來，只是遠遠地看著白貓。白貓也看著牠。過了好久，牠才慢慢把半塊餅乾推到中間。',
     letters:['（紙袋上蓋著一個大大的腳印）<br>今天的奶油麵包，烤得特別香。我留了一塊。<br>──奶油','（紙袋信）<br>下雨天，小鎮很安靜。我在門口等你們。<br>──奶油'],
     visit:'奶油搖著尾巴走到門口，嘴裡叼著一個小紙袋。',gift:'bell',lg:'遺失的小鈴鐺',clue:'小鎮裡，飄著麵包香氣的地方。',
@@ -12127,7 +12127,7 @@ const FREV={
 const FRCARD={
   frog:{place:'晨光溪橋',n:'溪邊的跳遠比賽',type:'near',img:'assets/fr_frog_together_v1.webp',ar:'16/9',mood:'熱鬧、不服輸',souv:'荷葉徽章',t:'呱呱說牠跳得比較遠。<br>我量了一下，其實一樣遠。<br>我們決定明天再比一次。',
     ph:{bg:'linear-gradient(180deg,#e6f0ee,#b9d6d2 45%,#8fb3b0 70%,#6e8f7a)',pose:'leap',at:'left',deco:'🐸 💧 🌿'}},
-  dog:{place:'小鎮麵包店',n:'和奶油分一塊麵包',type:'town',mood:'溫暖、慢慢的',souv:'奶油的小紙袋',t:'奶油把最大的一塊給了我。<br>我把最脆的邊邊給了牠。<br>我們都覺得自己賺到了。',
+  dog:{place:'小鎮麵包店',n:'和奶油分一塊麵包',type:'town',img:'assets/fr_dog_together_v1.webp',ar:'16/9',mood:'溫暖、慢慢的',souv:'奶油的小紙袋',t:'奶油把最大的一塊給了我。<br>我把最脆的邊邊給了牠。<br>我們都覺得自己賺到了。',
     ph:{bg:'linear-gradient(160deg,#f7e6d0,#e8b9a0 60%,#b97a62)',pose:'eat',at:'right',deco:'🐶 🥐 ☕'}},
   squirrel:{place:'蘑菇森林',n:'栗栗的祕密樹洞',type:'fantasy',mood:'驚喜、亮晶晶',souv:'栗栗的亮石頭',t:'樹洞裡全是栗栗撿來的東西。<br>牠說每一樣都有故事。<br>我聽到月亮出來都還沒聽完。',
     ph:{bg:'linear-gradient(160deg,#e9eccf,#a9c28f 55%,#5f7d52)',pose:'peek',at:'left',deco:'🐿️ 🌰 ✨'}}};
