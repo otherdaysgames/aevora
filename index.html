@@ -61,7 +61,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .fpop.catch{animation:fcatch .9s cubic-bezier(.25,.8,.4,1) both;filter:drop-shadow(0 6px 4px #0003)}
 @keyframes fcatch{0%{transform:translate(-50%,-10%) scale(.4) rotate(0);opacity:.3}35%{transform:translate(-50%,-150%) scale(1.15) rotate(-14deg);opacity:1}55%{transform:translate(-50%,-135%) scale(1.1) rotate(12deg)}75%{transform:translate(-50%,-145%) scale(1.1) rotate(-8deg)}100%{transform:translate(-50%,-140%) scale(1.05) rotate(0)}}
 .fpop.catch.fly{animation:none;transform:translate(-50%,-50%) scale(.5)}
-.cgstage.fish .cgcat{height:18%}
+.cgstage.fish .cgcat{height:18%}.cgstage.fish .cgcat.fwalk img{animation:fwalk .32s ease-in-out infinite}@keyframes fwalk{50%{margin-bottom:3px}}
 .fdone{transform:translate(-50%,-50%);z-index:9;width:62%;padding:16px 12px 14px;border-radius:18px;background:#fffaf0f2;border:1px solid var(--line);box-shadow:0 6px 18px #2a1d1430;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;animation:fpin .3s ease}.fdone b{font-size:17px;color:#5a3d22}.fdone small{font-size:12.5px;color:#8a6d50}.fdone .btn{margin-top:6px;min-width:60%}
 .fpaw{width:13%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;filter:drop-shadow(0 2px 3px #0003)}.fpaw svg{width:100%;display:block}
 .fsplash{width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #ffffffcc;animation:fspl .7s ease-out forwards;pointer-events:none;z-index:3}
@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.9'};
+const BUILD={devAllowed:true,ver:'v0.83.10'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11279,35 +11279,54 @@ function cgFish(k){
     if(!cgAlive())return;
     const dt=Math.min(50,t-(loop.last||t));loop.last=t;
     if(t>next&&sh.length<FISHCFG.max&&tries>0){spawn();next=t+FISHCFG.spawn[0]+Math.random()*(FISHCFG.spawn[1]-FISHCFG.spawn[0])}
-    for(let i=sh.length-1;i>=0;i--){const s=sh[i];s.x+=s.dir*s.sp*dt/1000;s.ph+=dt/700;s.y=s.y0+Math.sin(s.ph)*6;cgPos(s.el,s.x,s.y);
+    for(let i=sh.length-1;i>=0;i--){const s=sh[i];if(s.go){const g=s.go,u=Math.min(1,(t-g.t0)/g.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;s.x=g.x0+(g.x1-g.x0)*e;s.y=g.y0+(g.y1-g.y0)*e;cgPos(s.el,s.x,s.y);continue}s.x+=s.dir*s.sp*dt/1000;s.ph+=dt/700;s.y=s.y0+Math.sin(s.ph)*6;cgPos(s.el,s.x,s.y);
       if(s.x<-60||s.x>CG.W+60){s.el.remove();sh.splice(i,1)}}
     cg.raf=requestAnimationFrame(loop);
   }
   cg.raf=requestAnimationFrame(loop);
   fWater(c);
+  /* v0.83.10 使用者：Donut 自己撈魚 —— 點魚影後 Donut 沿岸走到最近的位置、身體前傾、再伸爪；
+     魚在池中央就短暫游向 Donut 的爪子，水花和結果都出現在爪尖（爪子不會無限延伸）。撈不撈得到仍照點的位置判定，數值不變。 */
+  const TIPX=53,TIPY=6;let face=1;
+  const catImg0=()=>catEl.querySelector('img');
+  function setFace(f,lean){face=f;const im=catImg0();if(im){im.style.transition='transform .14s ease-out';im.style.transform=`scaleX(${f})`+(lean?` rotate(${f*5}deg) translateY(2px)`:'')}}
+  function catTo(fx){/* 讓爪尖對準 fx：右邊的魚往右伸，太靠左就轉身往左伸 */
+    let f=fx>=70+TIPX?1:-1;let nx=fx-f*TIPX;nx=Math.max(70,Math.min(CG.W-70,nx));
+    const d=Math.abs(nx-cx),ms=d<4?0:Math.min(650,160+d*2.4);
+    catEl.style.transition=`left ${ms}ms ease-in-out`;cgPos(catEl,nx,FISHCFG.catY);cx=nx;
+    if(ms){catEl.classList.add('fwalk');cgLater(()=>catEl.classList.remove('fwalk'),ms)}
+    setFace(f);return {ms,tx:nx+f*TIPX,ty:FISHCFG.catY-TIPY};
+  }
   c.stage.addEventListener('pointerdown',ev=>{
     if(!cgAlive()||busy||tries<=0)return;
     const p=cgPt(ev);if(p.y<FISHCFG.ytop-28)return;
     ev.preventDefault();busy=true;tries--;$('ftries').textContent=`剩餘撈魚機會 ${tries}/${FISHCFG.tries}`;
-    /* v0.83.4 Donut 在岸邊伸爪；點下去的地方是半透明水波紋（取代粉紅肉球），撈的那一下水花噴起來 */
-    cx=Math.max(70,Math.min(CG.W-70,p.x-58));catEl.style.transition='left .18s ease-out';cgPos(catEl,cx,FISHCFG.catY);
-    cgCat('fishreach');
-    fRipple(p.x,p.y,0);try{CS.sfx('fswish')}catch(_){}
-    cgLater(()=>{
-      fRipple(p.x,p.y,1);fSplash(p.x,p.y);
-      let hit=null,bd=1e9;for(const s of sh){const dd=Math.hypot(s.x-p.x,(s.y-p.y)*1.3);if(dd<FISHCFG.reach+s.v.sz*.25&&dd<bd){bd=dd;hit=s}}
-      if(hit){
-        sh.splice(sh.indexOf(hit),1);hit.el.remove();
-        const v=hit.v,fv=hit.fv,vic=fv?fishSp(fv[0],'fic'):v.ic;got.push({id:hit.id,n:fv?fv[1]:v.n,ic:vic,souv:v.souv});score+=v.v;if(v.ev)cgEvent(v.ev);
-        try{CS.sfx('fcatch');if(v.ev)CS.sfx('frare')}catch(_){}
-        const pop=cgEl('fpop catch',vic,p.x,p.y);cgLater(()=>pop.classList.add('fly'),900);cgLater(()=>pop.remove(),1800);
-        $('fcount').textContent=`🐟 ${score} 條`;
-        if(v.ev){cgCat('fishwatch');cgSay(v.ev==='bottle'?'「瓶子？裡面好像有紙條！」':'「粉紅色的貝殼……好漂亮。」',1800)}
-        else if(v.v){cgCat('fishwatch');cgSay(pick(v.v>1?['「好大一條！」','「看到沒有？是大魚喔。」']:['「抓到了！」','「嘿嘿。」','「小魚，你好。」']),1200)}
-        else {cgCat('fishwatch');cgSay(pick(['「……這是什麼？」','「不是魚。不過，好像也不錯。」','「我本來就想撈這個。」']),1400)}
-      }else{try{CS.sfx('fdrip')}catch(_){}cgCat('fishwatch');cgSay(pick(['「我只是在試水溫。」','「哼，牠跑得比較快而已。」','「……剛剛那下不算。」','「水好冰。」']),1300)}
-      cgLater(()=>{busy=false;if(tries<=0)cgLater(fishDone,900)},420);
-    },320);
+    fRipple(p.x,p.y,0);
+    let hit=null,bd=1e9;for(const s of sh){const dd=Math.hypot(s.x-p.x,(s.y-p.y)*1.3);if(dd<FISHCFG.reach+s.v.sz*.25&&dd<bd){bd=dd;hit=s}}
+    const aimX=hit?hit.x:p.x,m=catTo(aimX),wy=m.ty+12;
+    let swim=0;
+    if(hit){/* 魚游向爪子下方的水面 */const dd=Math.hypot(hit.x-m.tx,hit.y-wy);swim=Math.max(260,Math.min(900,dd*2.6));hit.go={x0:hit.x,y0:hit.y,x1:m.tx,y1:wy,t0:performance.now(),d:Math.max(swim,m.ms)};hit.dir=m.tx>=hit.x?1:-1;
+      if(USE_ART)hit.el.style.transform=`translate(-50%,-50%) scaleX(${-hit.dir})`;else hit.el.style.transform=`translate(-50%,-50%) scaleX(${hit.dir})`;hit.el.style.opacity=.75}
+    const T=Math.max(m.ms,hit?hit.go.d:0);
+    cgLater(()=>{setFace(face,1);/* 前傾一下 */
+      cgLater(()=>{setFace(face,0);cgCat('fishreach');try{CS.sfx('fswish')}catch(_){}
+        cgLater(()=>{
+          const sx=m.tx,sy=wy;fRipple(sx,sy,1);
+          if(hit){
+            fSplash(sx,sy);const k=sh.indexOf(hit);if(k>=0)sh.splice(k,1);hit.el.remove();
+            const v=hit.v,fv=hit.fv,vic=fv?fishSp(fv[0],'fic'):v.ic;got.push({id:hit.id,n:fv?fv[1]:v.n,ic:vic,souv:v.souv});score+=v.v;if(v.ev)cgEvent(v.ev);
+            try{CS.sfx('fcatch');if(v.ev)CS.sfx('frare')}catch(_){}
+            const pop=cgEl('fpop catch',vic,sx,sy+6);cgLater(()=>pop.classList.add('fly'),900);cgLater(()=>pop.remove(),1800);
+            $('fcount').textContent=`🐟 ${score} 條`;
+            cgLater(()=>cgCat('fishwatch'),500);
+            if(v.ev)cgSay(v.ev==='bottle'?'「瓶子？裡面好像有紙條！」':'「粉紅色的貝殼……好漂亮。」',1800);
+            else if(v.v)cgSay(pick(v.v>1?['「好大一條！」','「看到沒有？是大魚喔。」']:['「抓到了！」','「嘿嘿。」','「小魚，你好。」']),1200);
+            else cgSay(pick(['「……這是什麼？」','「不是魚。不過，好像也不錯。」','「我本來就想撈這個。」']),1400);
+          }else{try{CS.sfx('fdrip')}catch(_){}cgLater(()=>cgCat('fishwatch'),450);cgSay(pick(['「我只是在試水溫。」','「哼，牠跑得比較快而已。」','「……剛剛那下不算。」','「水好冰。」']),1300)}
+          cgLater(()=>{busy=false;if(tries<=0)cgLater(fishDone,900)},560);
+        },150);
+      },140);
+    },T);
   });
   /* v0.83.4 機會用完：先在池塘上顯示「今日撈魚結束」，玩家自己按「收起」再看收穫 */
   function fishDone(){
