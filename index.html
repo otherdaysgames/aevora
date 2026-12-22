@@ -763,6 +763,7 @@ box-shadow:0 1px 0 #fff inset,0 6px 14px #3b2a1a33,0 1px 2px #3b2a1a33;border:1p
 #dnface{flex-direction:column;gap:12px}#dnface .dfz{display:flex;gap:8px;opacity:0;transition:opacity .35s}#dnface.on .dfz{opacity:1}#dnface.out .dfz{opacity:0}#dnface .dfz button{border:1.5px solid #e6d3a8;background:#fbf6ec;color:#5a4636;border-radius:18px;padding:7px 16px;font-size:14px}#dnface .dfz button.on{background:#e6d3a8;font-weight:bold}#dnface .dfz i{font-style:normal;font-size:11px;margin-right:2px}
 #dnface .dfc{position:relative;width:min(80vw,340px);aspect-ratio:1;border-radius:22px;overflow:hidden;border:3px solid #e6d3a8;box-shadow:0 10px 30px #0006;background:#efe4d4;touch-action:none;transform:scale(.9);opacity:0;transition:transform .35s,opacity .35s}
 #dnface.on .dfc{transform:none;opacity:1}#dnface.out .dfc{transform:scale(.92);opacity:0}
+#dnface .dfh.why,#dnface .dfh.why.gone{opacity:1;left:12px;right:12px;width:fit-content;margin:0 auto;padding:6px 14px;border-radius:12px;background:#3b2f28c7;text-shadow:none;line-height:1.5}.rhtrv{display:block;color:#a9772b;font-size:12.5px;line-height:1.5}
 #dnface .dfc.shy .dff.on{animation:dnshy .9s ease-in-out both}
 @keyframes dnshy{40%{transform:translateY(6%) scale(.94)}100%{transform:translateY(4%) scale(.96);filter:brightness(.92)}}
 #dnface .dff{position:absolute;inset:0;background:url(assets/dclose_v1.webp) 0 0/900% 300% no-repeat;opacity:0;transition:opacity .45s;pointer-events:none}
@@ -3230,7 +3231,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.85.6'};
+const BUILD={devAllowed:true,ver:'v0.85.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4179,7 +4180,7 @@ function brewResult(list,m){const use={};list.forEach(k=>use[k]=(use[k]||0)+1);
 const qCtx=()=>({rain:!!S.rain,night:S.phase>=2});
 const knownPot=id=>id&&id!=='fail'&&(S.found[id]||(S.famFound||{})[id]||(S.my&&S.my[id]));
 function qPreview(){if(!sel.length)return '';const b=brewResult(sel,meth);if(b.res.fail)return `<div class="qpv">品質預估：<b>不穩定</b><small>（鍋裡的屬性還湊不成一瓶魔藥）</small></div>`;
-  const q=qScore(b.vec,meth,b.id,sel,qCtx());return `<div class="qpv">品質預估：<b>${q.score} 分</b> <span class="stars">${'★'.repeat(q.stars)}${'☆'.repeat(3-q.stars)}</span><small>${knownPot(b.id)?b.res.n+'・':''}${QADV[b.id]&&knownPot(b.id)?'進階配方・':''}${q.T.n} ${q.T.r.join(':')}</small></div>`}
+  const q=qScore(b.vec,meth,b.id,sel,qCtx());return `<div class="qpv">品質預估：<b>${q.score} 分</b> <span class="stars">${'★'.repeat(q.stars)}${'☆'.repeat(3-q.stars)}</span>${S.firstBrew&&fx('traveler')&&q.stars<3?'<small class="rhtrv">命運牌「旅人」會再多一顆星</small>':''}<small>${knownPot(b.id)?b.res.n+'・':''}${QADV[b.id]&&knownPot(b.id)?'進階配方・':''}${q.T.n} ${q.T.r.join(':')}</small></div>`}
 const QN={str:'強度',har:'協調度',pur:'純度',tech:'技法'};
 function advShort(id){const t=QADV[id]||'';const i=t.indexOf('。');return (i>=0&&i<t.length-1?t.slice(i+1):t).replace(/。$/,'')}
 function qualHTML(q,b,list,m,mode){const W=QUAL.w,tips=[],r=q.raw,T=q.T;
@@ -4211,10 +4212,10 @@ function brew(){
   // consume
   sel.forEach((k,i)=>{if(i===0&&fx('magician')&&!TRMAT[k])return;invDec(k)});
   const B=brewResult(sel,meth);let res=B.res,id=B.id;if(res.fail)window.__dnFail=Date.now();/* v0.72.0 回到小屋時 Donut：「不是我弄的。」 */const q=res.fail?null:qScore(vec,meth,id,sel,qCtx());
-  let stars=1;
+  let stars=1,trvStar=0;
   if(!res.fail){
     stars=q.stars;
-    if(S.firstBrew&&fx('traveler'))stars=Math.min(3,stars+1);
+    if(S.firstBrew&&fx('traveler')&&stars<3){stars++;trvStar=1}
     if(S.talent==='create'&&stars<3&&Math.random()<.15+.15*trank()){stars++;setTimeout(()=>talentPop('多了一顆星！'),1200)}
     stars=Math.min(3,stars);
   }
@@ -4243,7 +4244,7 @@ function brew(){
   const U=PUSE[potTop(id)];
   const cer=!res.fail&&(isNew||(res.fam&&famNew));
   const hd=res.fail?'嗯……這是什麼？':isVar?'✦ 特殊異變！':(isNew||(res.fam&&famNew))?'✧ 發現新的魔藥 ✧':stars>=3&&!tm.length?'✧ 完美煉製！':'煉製成功！';
-  openSheet(`<h2 class="resh">${hd}</h2>${isVar?`<p class="sub varline">在${q.why.join('、')}之下產生了異變。</p>`:''}<div class="reshero"><div class="popb ${!res.fail&&(stars>=3||isNew||nt.isNew)?'burst':''} ${cer?'cer':''} ${tq===100?'pglow':''}" style="--gl:${attrCol(vec)}">${potIcon(id,96)}${cer?'<b class="newstamp">新收錄</b>':''}</div><div class="rhx"><b class="rhn">${res.n}</b>${res.fail?'<span class="rhq">不穩定魔藥</span>':`<span class="rhs ${cer?'seq':''}">${[0,1,2].map(i=>`<i>${i<stars?'★':'☆'}</i>`).join('')}</span><span class="rhq">品質 <b>${q.score}</b> 分・<em class="qtt">${qTitle(q.score)}</em></span>`}${!res.fail&&top?`<span class="rht">${adv?'<i class="advt">進階</i> ':''}${asym(top,12)}${ATTR[top]}系</span>`:''}<small>${res.d}</small></div></div>
+  openSheet(`<h2 class="resh">${hd}</h2>${isVar?`<p class="sub varline">在${q.why.join('、')}之下產生了異變。</p>`:''}<div class="reshero"><div class="popb ${!res.fail&&(stars>=3||isNew||nt.isNew)?'burst':''} ${cer?'cer':''} ${tq===100?'pglow':''}" style="--gl:${attrCol(vec)}">${potIcon(id,96)}${cer?'<b class="newstamp">新收錄</b>':''}</div><div class="rhx"><b class="rhn">${res.n}</b>${res.fail?'<span class="rhq">不穩定魔藥</span>':`<span class="rhs ${cer?'seq':''}">${[0,1,2].map(i=>`<i>${i<stars?'★':'☆'}</i>`).join('')}</span><span class="rhq">品質 <b>${q.score}</b> 分・<em class="qtt">${qTitle(q.score)}</em></span>${trvStar?'<span class="rhtrv">今天的命運牌「旅人」多送了一顆星</span>':''}`}${!res.fail&&top?`<span class="rht">${adv?'<i class="advt">進階</i> ':''}${asym(top,12)}${ATTR[top]}系</span>`:''}<small>${res.d}</small></div></div>
   <div class="item" style="display:none">${potIcon(id,52)}<div class="t"><b>${res.n}</b><small>${res.d}</small></div>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`}</div>
   <div class="rstat">${res.fail?'':`<div><b>${pp}%</b><i><s style="width:${pp}%"></s></i><small>研究進度${pp>=100?'・完成':''}</small></div>`}<div><b>+${axp}</b><small>魔藥學經驗</small></div></div>
   ${ms.length?`<div class="prms">${ms.map(x=>`<div>${x.p>=100?'<span class="prmast">精通</span>':'<img class="uism" src="assets/ui_unlock.webp" alt="">'} 研究 ${x.p}%：${x.n}</div>`).join('')}</div>`:''}
@@ -4602,7 +4603,9 @@ function todaysCustomers(){
 }
 /* ---------- v0.60 接待客人：推薦魔藥優先、其他收合、選好再交付 ---------- */
 function doorList(){const list=todaysCustomers();if(rareOn('midnight')&&S.phase===2&&!list.includes('午夜的客人'))list.unshift('午夜的客人');return list}
-function custFit(c,key){const [id]=key.split(':');if(tutHeal(c,id))return 'right';const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
+/* v0.85.7 客人只要一種屬性（例如只要療癒）：最強的屬性對了就算符合，付全額。旅人指定藥名、常客的招牌不算 */
+function custSolo(c,id){const w=POTIONS[c.want];return !!(w&&w.k&&w.k.length===1&&!c.trv&&!c.my&&potAttrs(id)[0]===w.k[0])}
+function custFit(c,key){const [id]=key.split(':');if(tutHeal(c,id)||custSolo(c,id))return 'right';const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
   const right=c.want==='attr'?pa[0]===c.main&&!!pa[0]:c.minSt&&+key.split(':')[1]<c.minSt?false:cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want;
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&(cNear||(wk&&fd&&fd.top===wk[0]));return right?'right':near?'near':''}
 function custReq(c){if(c.want==='combo')return [c.main,c.sub];if(c.want==='attr')return [c.main,null];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
@@ -4647,7 +4650,7 @@ function give(c,key){
   const [id,st]=key.split(':');const stars=+st;
   const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
   if(c.minSt&&stars<c.minSt&&id===c.want){say(c.n,`「藥是對的……不過我想要做得更好一點的，至少 ${'★'.repeat(c.minSt)}。」`);return}
-  const right=tutHeal(c,id)||(c.want==='attr'?pa[0]===c.main&&!!pa[0]:cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want);
+  const right=tutHeal(c,id)||custSolo(c,id)||(c.want==='attr'?pa[0]===c.main&&!!pa[0]:cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want);
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=cNear||(!right&&wk&&fd&&fd.top===wk[0]);
   if(!right&&!near){say(c.n,'「嗯……好像不是我需要的。」');toast('對方搖了搖頭');return}
   const base=potDef(id).p;
@@ -11900,13 +11903,15 @@ function dnStroke(n,isE){const lv=catLv();DN.idle=Date.now();if(n===1)dhAdd('pet
     if(DN.at==='E')DN.rest=Math.max(DN.rest,Date.now()+60000);else dnHome()})}
 /* 近距離摸摸（使用者提供的三組影格）：臉頰 Lv4+／下巴 Lv5+／肚子 Lv7+。用手指來回滑動，越熟能走到越後面的影格。
    影格 0–4 是基本五步；之後是延伸：intro＝一打開就主動做、pause＝停手時討摸、deep＝摸久了 [距離, 需要等級, 影格] */
+/* v0.85.7 還不熟的時候：不顯示鎖頭，也不說系統話，Donut 自己退開，偶爾說一句 */
+var DNNO={face:['「……手，先放下。」','「你的手，有草的味道。先不要。」'],chin:['「下巴？再說吧。」','「……我自己會抓。」'],belly:['「肚子不行。」','「只是給你看，沒有說可以摸。」']};
 var DCLOSE={face:{n:'臉頰',row:0,k:9,min:4,intro:[6,5],pause:[7,6],deep:[[650,8,7],[900,10,8]]},
   chin:{n:'下巴',row:1,k:8,min:5,intro:[6,5],pause:null,deep:[[650,7,6],[900,9,7]]},
   belly:{n:'肚子',row:2,k:8,min:7,intro:null,pause:[7,5],deep:[[650,8,6],[900,10,7]]}};
 /* 秘密狀態（沉浸式解鎖 v1.0）：解鎖了但還沒體驗 → 小光點；第一次有效撫摸（摸到呼嚕）才算發現，S.dz[部位]=1 之後永遠不再提示 */
 function dzNew(){if(typeof catLv!=='function')return [];const lv=catLv(),d=S.dz||{};return Object.keys(DCLOSE).filter(z=>lv>=DCLOSE[z].min&&!d[z])}
 function dnFace(z){if(!dnOk()||$('dnface'))return;dnHome();const nz=dzNew();const o=document.createElement('div');o.id='dnface';
-  o.innerHTML=`<div class="dfc"><div class="dff a"></div><div class="dff b"></div><button class="dfx" aria-label="關閉">✕</button><small class="dfh"></small></div><div class="dfz">${Object.entries(DCLOSE).map(([k,c])=>`<button data-z="${k}"${nz.includes(k)?' class="hdot"':''}>${catLv()>=c.min?'':'<i>🔒</i>'}${c.n}</button>`).join('')}</div>`;
+  o.innerHTML=`<div class="dfc"><div class="dff a"></div><div class="dff b"></div><button class="dfx" aria-label="關閉">✕</button><small class="dfh"></small></div><div class="dfz">${Object.entries(DCLOSE).map(([k,c])=>`<button data-z="${k}"${nz.includes(k)?' class="hdot"':''}>${c.n}</button>`).join('')}</div>`;
   document.body.appendChild(o);const close=()=>{clearInterval(o._t);o.classList.add('out');setTimeout(()=>o.remove(),350);DN.idle=Date.now()};
   o.onclick=e=>{if(e.target===o||e.target.classList.contains('dfx'))close()};
   o.querySelectorAll('[data-z]').forEach(b=>b.onclick=e=>{e.stopPropagation();dnZone(o,b.dataset.z)});
@@ -11920,7 +11925,7 @@ function dnZone(o,z){const C=DCLOSE[z],lv=catLv(),A=o.querySelector('.dff.a'),B=
   if(C.intro&&lv>=C.intro[0])setTimeout(()=>{if(o._z===tok&&dist<40){show(C.intro[1]);dnPurr();setTimeout(()=>{if(o._z===tok&&dist<40)show(0)},1500)}},700);
   card.onpointerdown=e=>{st=[e.clientX,e.clientY]};
   card.onpointermove=e=>{if(!st)return;const d=Math.hypot(e.clientX-st[0],e.clientY-st[1]);st=[e.clientX,e.clientY];if(d<1)return;dist+=d;lastMv=Date.now();hint.classList.add('gone');
-    if(shy){if(dist>60){shy=0;card.classList.add('shy')}return}   /* 還沒那麼熟：往後退開 */
+    if(shy){if(dist>60&&!card.classList.contains('shy')){dist=0;card.classList.add('shy');const no=!(o._no=o._no||{})[z];o._no[z]=1;hint.className=no?'dfh why':'dfh gone';hint.textContent=no?pick(DNNO[z]):'';/* 每個部位只說一次，之後只用動作拒絕 */setTimeout(()=>{if(o._z===tok){card.classList.remove('shy');hint.classList.remove('why');hint.classList.add('gone');dist=0}},2600)}return}   /* 還沒那麼熟：往後退開 */
     let g=dist>430?4:dist>280?3:dist>150?2:dist>50?1:0;C.deep.forEach(([dd,l,f])=>{if(dist>dd&&lv>=l)g=f});
     if(g>=3&&maxF<3){dnPurr();dhAdd('pet');if(!(S.dz||{})[z]){S.dz=S.dz||{};S.dz[z]=1;S.dfUsed=1;save();const zb=o.querySelector(`[data-z="${z}"]`);if(zb)zb.classList.remove('hdot')}}maxF=Math.max(maxF,g);show(maxF)};
   card.onpointerup=card.onpointercancel=card.onpointerleave=()=>{st=null};
