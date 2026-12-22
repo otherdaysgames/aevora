@@ -3230,7 +3230,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.85.5'};
+const BUILD={devAllowed:true,ver:'v0.85.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -12075,7 +12075,8 @@ function rwNoteOff(){const n=$('rwnote');if(n)n.remove()}
 function rwNote(t,btn,ms){rwNoteOff();dnBubHide();stHide();const n=document.createElement('div');n.id='rwnote';n.innerHTML=t+(btn?`<button class="btn sm">${btn}</button>`:'');$('app').appendChild(n);
   const s=$('scene').getBoundingClientRect(),{a,r}=dnApp(),d=$('dnx'),on=d&&d.style.display!=='none'&&DN.at==='E',b=on?d.getBoundingClientRect().top-14:s.top+s.height*.62;
   n.style.top=Math.max(s.top-r.top+8,b-n.offsetHeight-r.top)+a.scrollTop+'px';n.onclick=()=>{rwNoteOff();if(btn)openPaw()};clearTimeout(rwNote.t);rwNote.u=Date.now()+ms;rwNote.t=setTimeout(rwNoteOff,ms)}
-/* 回到小屋（使用者 2026-12-22 五步）：踩著濕腳印跑進來 → 舔腳約 4 秒（可以點牠）→ 突然停下來看自己的腳，冒出「？」→ 才跳出肉球特寫。
+/* 回到小屋（使用者 2026-12-22 五步）：踩著濕腳印跑進來 → 舔腳約 4 秒（可以點牠）→ 突然停下來看自己的腳，冒出「？」→ 玩家點牠，才看到肉球特寫。
+   之後的 Donut 生活小事件也照這個順序：異常動作 → 玩家察覺 → 主動點 → 發現 → 照顧或先不管 → 牠回應。不由系統替牠說話。
    先讓玩家看到牠怪怪的，不是一回來就跳通知。front：1＝從外面跑回來、2＝從窩裡走到前面、0＝在原位舔 */
 var RWS=0;   /* 這段演出期間，其他閒話先不要說 */
 function rwPrints(ms){const a=$('app');let sd=0;const iv=setInterval(()=>{const e=$('dnx');if(!e||e.style.display==='none')return;const b=e.getBoundingClientRect(),{r}=dnApp(),p=document.createElement('i');p.className='rwpr';sd^=1;
@@ -12086,11 +12087,11 @@ var RWLIV=0;const RWLF=[1,2,3,4,4,3,2];
 function rwLickAnim(){const e=dnEl(),im=e.querySelector('img');let i=0,hold=0;clearInterval(RWLIV);RWLIV=setInterval(()=>{if(e._k!=='lick_wet'||e.style.display==='none'){clearInterval(RWLIV);return}if(hold>0){hold--;return}
   im.src=NA+'cat_lickwet'+RWLF[i%7]+'_v1.webp';i++;if(i%21===0)hold=4},110)}
 function rwNear(k,on){const e=dnEl(),b=dnEBox();e._near=on?1.4:1;if(on){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp();e._y=Math.min(b[1]+16,s.bottom-r.top+a.scrollTop-8)}dnPose(k,on?260:0)}
-function rwLick(front,quick){for(let i=1;i<5;i++)new Image().src=NA+'cat_lickwet'+i+'_v1.webp';const w=S.rw;dnRun(async t=>{rwQ(0);const m=!!w.mush;if(m){w.shown=1;save()}if(m&&!w.open)RWS=Date.now()+12000;
+function rwLick(front,quick){for(let i=1;i<5;i++)new Image().src=NA+'cat_lickwet'+i+'_v1.webp';const w=S.rw;dnRun(async t=>{rwQ(0);const m=!!w.mush;if(m){w.shown=1;save()}if(m&&!w.open)RWS=Date.now()+16000;
     if(front===1){const b=dnEBox();DN.lv=0;dnAt($('app').clientWidth-26,b[1],b[2],DNTROT?'trot_1':'sit',0);dnHideHome(true);DN.at='E';await dnW(80,t);const iv=rwPrints(6000);try{await dnGoTo(t,b[0],b[1],b[2],0,'trot')}finally{clearInterval(iv)}}
     else{dnFromHome('sit');if(front)await dnToE(t,'trot')}
     dnCls('flipx',false);if(front)rwNear('lick_wet',1);else dnPose('lick_wet');rwLickAnim();dnCls('wetd',true);await dnW(m||quick?4200:front?9000:5000,t);dnCls('wetd',false);
-    if(m&&w.mush&&!w.open&&!dnBlocked()){dnPose('paw_up');rwQ(1);try{await dnW(1900,t)}finally{rwQ(0)}if(w.mush&&!w.open&&!dnBlocked())openPaw()}
+    if(m&&w.mush&&!w.open&&!dnBlocked()){dnPose('paw_up');rwQ(1);try{for(let i=0;i<24&&!w.open;i++)await dnW(300,t)}finally{rwQ(0)}}   /* v0.85.6 使用者：不自動跳彈窗，「？」停約 7 秒，點牠才看腳；沒點就回去過日子，過一陣子再舔 */
     while($('sheet').classList.contains('on'))await dnW(300,t);RWS=0;
     if(m&&w.mush&&front){dnPose('lick_wet');rwLickAnim();await dnW(2600,t)}   /* 先不管它：又舔了起來 */
     dnPose('sit');await dnW(500,t);if(front){rwNear('sit',0);await dnBack(t)}else dnHome()})}
@@ -12656,7 +12657,7 @@ const pick1=a=>Math.random()<.55?a[0]:pick(a);   /* 第一個（通常是不說�
 function catTap(){window.__tapSay=true;try{catTap0()}finally{window.__tapSay=false}}
 function catTap0(){
   track('cat');
-  if(rwMush()&&!S.rw.open){openPaw();return}   /* v0.85.0 腳上有蘑菇：第一次點牠先看腳 */
+  if(rwMush()&&(!S.rw.open||(DN.busy&&$('dnx')&&$('dnx')._k==='lick_wet'))){openPaw();return}   /* v0.85.0 腳上有蘑菇：第一次點牠先看腳 */
   const now=Date.now();CATTAP.n=now-CATTAP.t<5000?CATTAP.n+1:1;CATTAP.t=now;
   /* v0.70.0 Lv3 起偶爾慢慢眨眼（Lv4 起更常）；眨完馬上再點一下，會再眨一次 */
   if(USE_ART&&window.DN&&!DN.busy&&!DN.at&&!hatOn()){const lv=catLv();
