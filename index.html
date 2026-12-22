@@ -3219,7 +3219,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.84.5'};
+const BUILD={devAllowed:true,ver:'v0.84.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7794,7 +7794,7 @@ const CLOUDSEC2={
   seam:{f:3,n:'封印上方的雲縫',tease:'封印上方有一道雲縫……飄上去看看',hint:'第 3 關：封印上方好像有風吹進來。',found:'飄進封印上方的雲縫，收集雲之露。'},
   over:{f:4,n:'從天上看水晶',tease:'',hint:'第 4 關：從高處往下看，看得出青蛙想去哪裡。',found:'從天上看見青蛙盯上的水晶。'},
   bridge:{f:7,n:'斷掉的橋',tease:'',hint:'第 7 關：橋斷了，只有會飄的東西過得去。',found:'穿過斷橋下的亂流，找到橋另一邊的房間和星屑。'},
-  sky:{f:8,n:'從天上看蘑菇洞',tease:'',hint:'第 8 關：從高處往下看，也許看得到更多。',found:'從天上看得到所有洞，金色蘑菇變多了。'},
+  sky:{f:8,n:'從天上看蘑菇洞',tease:'',hint:'第 8 關：從高處往下看，也許看得到更多。',found:'從天上看見蘑菇們在太陽底下迷路了。'},
   rainkid:{f:7,n:'雨雲小孩',tease:'',hint:'第 7 關：下雨天，岔路上好像有誰在哭。（不只會遇到一次）',found:'下雨天遇到迷路的雨雲小孩，聽它說了一個故事。',rain:1}
 };
 Object.assign(MATS,{
@@ -8227,6 +8227,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   r.got=r.got||{};const dup=!!r.got['sky'+f];r.got['sky'+f]=1;
   if(dup)rw=null;else if(!first)rw={inv:{clouddew:1}};
   if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'雲裡找到的東西'),500)}track('room');fst('room',{floor:f,mod:'sky'+f});gainExp(4);
+  const sid={4:'over',8:'sky'}[f];if(sid&&!(S.formSec||{})[sid])secMark(sid);   /* v0.84.6 玩家回報：第 4、8 關改成浮雲自己的玩法後，變身紀錄一直是問號 → 過關就記進去 */
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
   openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
@@ -10539,7 +10540,7 @@ function catUnlockCheck(){
   S.catUnl=1;S.encGoal=1;save();
   const go=()=>{if($('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1000);return}catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)};setTimeout(go,1200);
 }
-function catInit(){try{earthMigrate()}catch(e){}if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
+function catInit(){try{earthMigrate()}catch(e){}{const c=(S.sky||{}).clr||{};if(c[4]||c[8]){S.formSec=S.formSec||{};if(c[4])S.formSec.over=true;if(c[8])S.formSec.sky=true}}   /* v0.84.6 以前過關卻沒記到的，補上 */if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
   const d=fresh();
   ['cat','daily','travel','cards','souv','ledger','catFood'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]=JSON.parse(JSON.stringify(d[k]))});
   S.cat.stats=Object.assign({},d.cat.stats,S.cat.stats);S.cat.care=Object.assign({},d.cat.care,S.cat.care);
