@@ -3228,7 +3228,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.85.1'};
+const BUILD={devAllowed:true,ver:'v0.85.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3983,7 +3983,10 @@ function hot(h){
   }else if(h==='dream'){dreamShow();return
   }else if(h==='earthbox'){openEarthBox(()=>closeSheet());return
   }else if(h==='ecards'){
-    sysN('長老的舊撲克牌','一副被摸得很光滑的舊撲克牌，聞起來有蘑菇茶的味道。牌盒內側刻著一行小字：「第三十三局，下次一定贏。」<br><br>白貓：「……那個老頭子，大概是想要你常常去找他打牌。」',((S.tower||{}).boss||{})[10]?'低語森林頁面可以「找長老打牌」。':'');return
+    sysN('長老的舊撲克牌','一副被摸得很光滑的舊撲克牌，聞起來有蘑菇茶的味道。牌盒內側刻著一行小字：「第三十三局，下次一定贏。」<br><br>白貓：「……那個老頭子，大概是想要你常常去找他打牌。」');
+    /* 打贏過長老：直接從這副牌去找他（使用者 2026-12-22），不用先進低語森林 */
+    if(((S.tower||{}).boss||{})[10]&&sysQ.length===1){const b=$('sysOk'),ok=b.onclick,no=document.createElement('button');b.textContent='去找長老打牌';b.onclick=()=>{ok();ELHOME=true;openElderTea()};
+      no.className='btn ghost';no.id='sysNo';no.textContent='先不要';b.style.minWidth=no.style.minWidth='0';b.style.marginRight='10px';no.onclick=ok;b.after(no)}return
   }else if(h==='shelf'&&USE_ART&&!window.__shelfStory){openSlotPick('shelf');
   }else if(h==='shelf'){window.__shelfStory=0;
     const s=STORIES[S.read%STORIES.length];S.read++;
@@ -6710,7 +6713,7 @@ function openTower(sel){
   <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：進森林 ${DGCOST.entry} 點；${cleared?'已經通關，裡面走到哪都不再扣（自由探索）':`第一次走到的新樓層每層再 ${DGCOST.newFloor} 點（牌類對決的樓層不收）`}；挑戰失敗 ${DGCOST.fail} 點（牌類、骰子輸了不扣）。在樓層之間回家不扣點。</p>
   ${pbLine()}<div class="row"><button class="btn" data-st="${pick_}" ${(!aeInf()&&S.energy<runCost()&&!catPot())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>${(S.catMems||{})[10]?'<button class="btn ghost" id="replay10">🎬 重看長老的劇情</button>':''}`:''}<button class="btn ghost" id="beads">記憶收藏館</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
   $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
-  $('beads').onclick=()=>openBeads();const rp=$('replay10');if(rp)rp.onclick=()=>elderScene(()=>openTower());const tb=$('tea');if(tb)tb.onclick=openElderTea;
+  $('beads').onclick=()=>openBeads();const rp=$('replay10');if(rp)rp.onclick=()=>elderScene(()=>openTower());const tb=$('tea');if(tb)tb.onclick=()=>{ELHOME=false;openElderTea()};
   if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sysN('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」','低語森林頁面多了「找長老打牌」，不用冒險力。')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
   $('panel').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>openTower(+b.dataset.tf));
   $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>enterForest(+b.dataset.st));
@@ -10190,12 +10193,13 @@ function elderGreet(){
   if(!(S.collect||{}).elderCards)return '「上次你贏得太快，老頭子都沒機會跟你好好玩一局。來，陪我打牌吧。贏了，有樣舊東西送你。」';
   return pick([r==='back'?'「你說『他已經回來了』……老頭子這幾天一直在想這句話。」':r==='wait'?'「說好要陪我等的人，今天也來了啊。」':'「又來啦？坐、坐。」','「茶還熱著。來一局？」','「今天手氣好像不錯。……我是說我。」']);
 }
+var ELHOME=false;   /* 從小屋櫃子上的舊撲克牌來的：返回就回小屋 */
 function openElderTea(){
   const daily=S.elderDay!==today();
   openSheet(`<div class="dh">TEA TIME</div><h2>找長老打牌</h2>${elderPic()}<div class="bosstalk"><span>${SPK("elder")}</span><p>${elderGreet()}</p></div>
   <p class="sub">不用冒險力，輸了也不扣任何東西。${daily?'今天第一次贏，長老會送你一點小禮物。':'今天的小禮物已經拿過了，但還是可以一直玩。'}${S.elderRec?`<br>戰績：${S.elderRec.w} 勝 ${S.elderRec.l} 敗`:''}</p>
   <div class="row"><button class="btn" id="tgo">坐下來打牌</button><button class="btn ghost" id="tb">返回</button></div>`);
-  $('tb').onclick=()=>openTower();
+  $('tb').onclick=()=>ELHOME?closeSheet():openTower();
   $('tgo').onclick=()=>tableStart('tea',()=>{
     let html='<p>長老把牌收好，笑得鬍子一抖一抖：「好、好。下次再來。」</p>',rw=null;
     if(!(S.collect||{}).elderCards){S.collect=Object.assign({},S.collect,{elderCards:true});rw={inv:{catnip:1,scale:1}};html+='<p>他從菌褶裡拿出一個舊木盒：「這副牌陪了我很多年。以前有個人老是輸給我……送你吧。」</p><p class="sub">✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。</p>'}
