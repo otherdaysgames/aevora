@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.2'};
+const BUILD={devAllowed:true,ver:'v0.86.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11771,7 +11771,7 @@ function dhLv(k){const v=((S&&S.dh||{})[k])||0;return v>=60?3:v>=25?2:v>=8?1:0}
 var DSPOT={C:[160,190]};
 var DN={tok:0,at:null,busy:0,idle:Date.now(),cd:{},rest:0,sleep:0,hm:0,noClick:0};
 const dnLate=()=>{const h=new Date().getHours();return h>=23||h<4};
-function dnOk(){try{return USE_ART&&S&&!S.intro&&S.catUnl&&catState()==='home'&&(!hatOn()||RWH)&&!window.HEDIT&&!rwOut()&&!!$('catpic')}catch(e){return false}}
+function dnOk(){try{return USE_ART&&S&&!S.intro&&(S.catUnl||RWH)&&catState()==='home'&&(!hatOn()||RWH)&&!window.HEDIT&&!rwOut()&&!!$('catpic')}catch(e){return false}}
 const dnSheet=()=>$('sheet').classList.contains('on');
 const dnFree=()=>dnOk()&&!dnSheet()&&!document.hidden;
 const dnPurr=()=>{try{AUD.cat('CAT_PURR')}catch(e){}};
@@ -12069,19 +12069,22 @@ function dnUmbTap(){if(DN.at!=='U')return;DN.idle=Date.now();if(DN.peekT)return;
    S.rw = {n 距離上次長蘑菇的雨天數, first, day 今天已經算過, out 今天會溜出去, mush 今天長蘑菇, t0 開始時間, seen 在花園看到了, back 已經回來舔腳, shown 蘑菇出現過, open 看過腳了, fell 掉過了, rem 提醒過雨傘} */
 var RWCFG={every:2,out:.5,pre:40,dur:120,last:860,again:100},RWO=false,RWAT=0;
 function rwHas(){try{return Object.keys(S.furn||{}).some(k=>S.furn[k]&&FURN[k]&&FURN[k].slot==='gumbrella')}catch(e){return false}}
-function rwDay(){if(!S||S.intro||!USE_ART||!S.catUnl)return;const w=S.rw=S.rw||{n:0};if(w.day===S.day)return;
-  if(w.day&&w.mush){if(w.shown){w.fell=1;w.old=1}else{w.n=RWCFG.every;w.mush=0}}   /* 還沒幫牠處理：蘑菇留著，牠偶爾舔腳，直到擦掉（v0.85.4）。還沒出現過就睡到隔天 → 下一個雨天補上 */
-  w.wet=0;if(w.out)w.out=0;
+function rwDay(){if(!S||S.intro||!USE_ART)return;const w=S.rw=S.rw||{n:0};
+  if(w.cd!==S.day){w.cd=S.day;if(w.day!==S.day){w.wet=0;w.out=0}}   /* v0.86.3 濕腳只在換日時清掉。以前晚上 20:20 以後（或雨傘收起來時）每兩秒就清一次，牠從花園回來就不舔腳 */
+  if(!S.catUnl||w.day===S.day)return;
+  if(w.day&&w.mush){if(w.shown){w.fell=1;w.old=1}}   /* 還沒幫牠處理：蘑菇留著，牠偶爾舔腳，直到擦掉（v0.85.4） */
   if(!S.rain||catState()!=='home'||rwHas()||(S.t||0)>RWCFG.last)return;
-  w.day=S.day;w.n=(w.n||0)+1;const has=!!w.mush,hit=!has&&(!w.first||w.n>=RWCFG.every);if(hit){w.first=1;w.n=0}   /* 腳上已經有一朵：不會再長第二朵 */
-  w.out=hit||Math.random()<RWCFG.out?1:0;w.t0=S.t||0;w.seen=w.back=w.amb=0;if(!has){w.mush=hit?1:0;w.shown=w.open=w.old=0}}
+  w.day=S.day;w.n=(w.n||0)+1;const go=!w.first||w.n>=RWCFG.every;if(go)w.n=0;
+  w.out=go||Math.random()<RWCFG.out?1:0;w.t0=S.t||0;w.seen=w.back=w.amb=0}   /* 這裡只決定今天牠會不會自己溜出去；長蘑菇看 rwGrow */
+/* v0.86.3 使用者：不看天數，看淋雨出去的次數。第一次回來一定長，之後每出去回來兩次長一次，同一天也可以。腳上還有一朵就不長第二朵；買了花園雨傘就不再長 */
+function rwGrow(){const w=S.rw;if(!w||w.mush||rwHas())return;w.k=(w.k||0)+1;if(!w.first||w.k>=RWCFG.every){w.first=1;w.k=0;w.mush=1;w.shown=w.open=w.old=0}}
 /* pre 還在小屋／out 在花園踩水／back 回來了 */
 /* v0.85.4 使用者：下雨時跟前跟後。你去花園牠就跟去踩水（wet＝跟出去了、腳是濕的），你回小屋牠也跟回來舔腳。
-   長蘑菇的規則不變，還是看雨天天數。有花園雨傘時牠本來就在傘下 */
+   長蘑菇看 rwGrow。有花園雨傘時牠本來就在傘下 */
 var RWG=0,RWFT=0,RWH=0;   /* RWH：戴著帽子也先脫下來舔腳 */
 function rwOk(){RWH=1;if(dnOk())return true;RWH=0;return false}
 function rwBlk(){const r=S.run;S.run=null;try{return dnBlocked()}finally{S.run=r}}   /* 森林走到一半回小屋（還留著進度）也要照樣演 */
-function rwFollow(){if(!S||S.intro||!USE_ART||!S.rain||!S.catUnl||slotItem('gumbrella')||catState()!=='home')return;rwDay();const w=S.rw;if(!w||rwOut())return;
+function rwFollow(){if(!S||S.intro||!USE_ART||!S.rain||slotItem('gumbrella')||catState()!=='home')return;rwDay();const w=S.rw;if(!w||rwOut())return;
   if(rwPh()==='pre')w.t0=(S.t||0)-RWCFG.pre;else w.wet=1;RWG=Date.now()+300}
 function rwInGarden(){return Date.now()<RWG||($('sheet').classList.contains('on')&&$('panel').classList.contains('gpanel'))}
 function rwPh(){try{const w=S&&S.rw;if(w&&w.wet&&!S.intro&&catState()==='home'&&rwInGarden())return 'out';if(!w||!w.out||w.day!==S.day||S.intro||catState()!=='home')return null;if(w.back)return 'back';if(rwHas())return null;
@@ -12159,9 +12162,9 @@ function rwTick(){if(!S||S.intro||!USE_ART)return;rwDay();const o=rwOut();
   if(document.hidden||rwBlk()||window.HEDIT||window.FPREV||(typeof townIsOpen==='function'&&townIsOpen())){rwNoteOff();return}const w=S.rw,now=Date.now();if(!w)return;
   if(!w.wet&&$('dnbub')&&$('dnbub').classList.contains('on'))return;   /* 等牠把話說完 */
   if(w.wet&&!o){   /* 跟著你從花園回來了 */
-    if(catState()!=='home'){w.wet=0;save();return}if(DN.at||DN.busy)dnHome();if(!rwOk())return;dnBubHide();w.wet=0;if(w.out)w.back=1;save();const again=now<RWFT;RWFT=now+45000;RWAT=now+RWCFG.again*1000;rwLick(1,again);return}
+    if(catState()!=='home'){w.wet=0;save();return}if(DN.at||DN.busy)dnHome();if(!rwOk())return;dnBubHide();w.wet=0;if(w.out)w.back=1;rwGrow();save();const again=now<RWFT;RWFT=now+45000;RWAT=now+RWCFG.again*1000;rwLick(1,again);return}
   if(o){if(!w.amb){w.amb=1;save();rwNote(`${catNm()}不在窩裡。<br>花園那邊，傳來踩水的聲音。`,'',9000)}return}
-  if(rwPh()==='back'&&!w.back){if(DN.at||DN.busy)dnHome();if(!rwOk())return;w.back=1;save();RWAT=now+RWCFG.again*1000;rwLick(1);return}
+  if(rwPh()==='back'&&!w.back){if(DN.at||DN.busy)dnHome();if(!rwOk())return;w.back=1;rwGrow();save();RWAT=now+RWCFG.again*1000;rwLick(1);return}
   if(DN.busy||DN.at)return;
   if(rwMush()&&now>=RWAT&&rwOk()){RWAT=now+RWCFG.again*1000;rwLick(w.open?0:2);return}
   if(w.fell&&!w.rem&&(!w.mush||w.old)&&now>=(w.mush?0:RWAT)){const st=$('story');if(st&&!st.classList.contains('gone')&&st.dataset.keep)return;rwRemind()}}
