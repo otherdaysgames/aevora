@@ -12059,7 +12059,7 @@ function rwLick(front){const w=S.rw;dnRun(async t=>{if(front){const b=dnEBox();D
     await dnW(m?(front?20000:9000):(front?12000:5000),t);rwNoteOff();dnCls('groom',false);dnPose('sit');await dnW(500,t);if(front)await dnBack(t);else dnHome()})}
 function rwPot(){return Object.keys(S.pots||{}).filter(k=>S.pots[k]>0&&potTop(k.split(':')[0])==='heal').sort((a,b)=>{const q=k=>{const p=k.split(':');return (+p[1]||1)*1000+(+p[2]||0)};return q(a)-q(b)})[0]||null}   /* 先用星星最少的那一瓶 */
 function openPaw(){if(!rwMush())return;rwNoteOff();S.rw.open=1;save();dnBubHide();const k=rwPot(),cn=catNm();
-  openSheet(`<h2>腳腳長蘑菇了</h2><img class="rwpaw" src="${NA}cat_paw_mushroom_v2.webp" alt="腳趾之間長出一朵小蘑菇的貓掌"><p>${cn}的腳趾之間，冒出了一朵小小的蘑菇。</p><p><span class="who">${cn}</span>「不是我種的。」</p>
+  openSheet(`<h2>腳腳長蘑菇了</h2><img class="rwpaw" src="${NA}cat_paw_mushroom_v3.webp" alt="腳趾之間長出一朵小蘑菇的貓掌"><p>${cn}的腳趾之間，冒出了一朵小小的蘑菇。</p><p><span class="who">${cn}</span>「不是我種的。」</p>
     ${k?`<button class="btn" id="rwwipe" style="width:100%">用${potName(k)}擦一擦</button><p class="sub" style="text-align:center">會用掉 1 瓶（你有 ${S.pots[k]} 瓶）</p>`:`<p class="sub">療癒系的魔藥可以擦掉它，你現在沒有。放著也沒關係，明天會自己掉。</p>${S.fixed[0]?'<button class="btn" id="rwlab" style="width:100%">去實驗桌</button>':''}`}
     <button class="btn ghost" id="rwno" style="width:100%;margin-top:8px">先不管它</button>`);
   $('rwno').onclick=closeSheet;if($('rwlab'))$('rwlab').onclick=()=>openLab();
