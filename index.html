@@ -836,6 +836,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* v0.65.4 畫面不夠高時，裁掉天花板、保住地板上的 Donut */
 .scene svg.art{top:min(0px,calc(100% - min(100vw,480px)*7/9))}
 .goal{font-size:14px;padding:6px 12px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.goal.open{white-space:normal}
+.goal .gsub{display:none}.goal.open .gsub{display:block;font-size:12px;opacity:.7;margin-top:3px}   /* v0.84.2 生活提示：點開才看到主線進度 */
 #hrow{margin-bottom:4px}#hrow #ptrib,.fateln{padding:2px 10px!important;font-size:12px}
 .app{overflow-y:auto;overflow-x:hidden}
 .catimg image{transition:opacity .2s}
@@ -3218,7 +3219,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.84.0'};
+const BUILD={devAllowed:true,ver:'v0.84.2'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3890,7 +3891,7 @@ window.addEventListener('resize',()=>{clearTimeout(sceneFit.t);sceneFit.t=setTim
 setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayCat)render()}catch(e){}},2000);
 try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
 /* 新手引導：下一步要點的地方會輕輕發光（第一章期間） */
-const guideOn=()=>{try{return goal().id!=='g12'}catch(e){return false}};
+const guideOn=()=>{try{const g=goal();return g.id!=='g12'&&!g.life}catch(e){return false}};
 const GOALHOT={g1:'book',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
 function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(!e||e.querySelector('.gglowE'))return;
   // iPhone Safari 不支援 SVG 元素上的 CSS filter，所以畫一圈真的光暈在物件後面
@@ -5109,10 +5110,10 @@ function openOut(){
   <div class="wmap ${(fade?!night:night)?'night':''} ${WMAP.bg?'art':''} ${S.rain?'rainy':''}" id="wmap" style="--fog:${mapFog().toFixed(2)}">${WMAP.bg?`<img class="wmbg wday" src="${WMAP.bg}" alt="">${WMAP.bgNight?`<img class="wmbg wnight" src="${WMAP.bgNight}" alt="">`:''}<div class="wtint" id="wtint"></div>${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
     ${wmapSpot('far',{cls:'fog',d:S.cards&&Object.keys(S.cards).length?'白貓去過那裡':'迷霧之外'})}
     ${wmapSpot('tower',{cls:'fog',d:S.towerClue?'蘑菇長老提過它':'尚未開放'})}
-    ${wmapSpot('forest',{cls:open?(guideOn()&&goal().b==='out'&&!/^(g9b_|genc1)/.test(goal().id)?'gglow':''):'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
+    ${wmapSpot('forest',{cls:open?(guideOn()&&goal().b==='out'&&!/^(g9b_|genc1|gtown)/.test(goal().id)?'gglow':''):'lock',d:open?`森林探險・第 ${Math.min(towerBest(),OPEN_FLOORS)}/${OPEN_FLOORS} 關`:'修好命運牌後開放'})}
     ${wmapSpot('home',{cls:'home',badge:S.sign?'🪧':''})}
     ${wmapSpot('walk',{cls:cat?(left?'glow':'')+(guideOn()&&goal().id==='genc1'?' gglow':''):'lock',d:cat?`今日剩餘奇遇 ${left}/${CATCFG.encDaily}`:'白貓還不想出門',badge:cat&&left?left:''})}
-    ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:(rareOn('runaway')?'glow ':'')+(guideOn()&&/^g9b_/.test(goal().id)?'gglow':'')})}
+    ${wmapSpot('town',{badge:rareOn('runaway')?'!':'',cls:(rareOn('runaway')?'glow ':'')+(guideOn()&&/^(g9b_|gtown)/.test(goal().id)?'gglow':'')})}
   </div>
   ${cat?`<button class="tvbar" id="tvbar">${USE_ART?`<img src="${ART.cat[tvAway()?'walk':'sit']||ART.cat.sit}" alt="">`:'<span>🐈</span>'}<div><small>${catNm()}的旅行</small><b>${tvPrepLine().replace(/^🐾\s*/,'')}</b></div><i>›</i></button>`:''}`);
   save();
@@ -5174,7 +5175,7 @@ const BREADS=['月蘿蔔麵包','雲高麗鹹派','星星番茄小圓餅','鈴�
 function townOpen(k){const t=TOWN[k];if(!t)return false;if((S.lv||1)>=t.lv)return true;if(t.old&&S.townOld)return true;if(t.cat&&S.catUnl)return true;return false}
 function townNeed(k){const t=TOWN[k];return t.cat?`Lv${t.lv} 或白貓能出門時`:`Lv${t.lv}`}
 function townInit(){if(S.townV)return;S.townV=1;if(S.firsts&&S.firsts.bakery||(S.acts||{}).bakery)S.townOld=1}
-function openTownSheet(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
+function openTownSheet(){townInit();S.onb=S.onb||{};S.onb.town=1;if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
   const ks=Object.keys(TOWN),run=rareOn('runaway');
   const path=`<svg class="tmpath" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 52 L24 30 M50 52 L76 28 M50 52 L18 62 M50 52 L82 60 M50 52 L30 86 M50 52 L70 86 M50 52 L50 12 M50 52 L50 100" stroke="#e9dcc2" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 52 L24 30 M50 52 L76 28 M50 52 L18 62 M50 52 L82 60 M50 52 L30 86 M50 52 L70 86 M50 52 L50 12 M50 52 L50 100" stroke="#cdb88f" stroke-width=".6" stroke-dasharray="1.5 2" fill="none"/></svg>`;
   const spot=k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k]&&S.townV&&k!=='plaza';
@@ -5195,7 +5196,7 @@ function openTownSheet(){townInit();if(!S.townSeen){S.townSeen={};for(const k in
 const TV={W:941,H:1672,s:1,s0:1,tx:0,ty:0,pts:new Map(),moved:0};
 const TVFX={smoke:[[195,312],[880,342],[35,462],[245,792]],glow:[[225,495,50],[490,430,80],[770,500,60],[110,710,45],[210,1055,55],[870,722,40],[760,742,30],[850,1035,40],[715,1062,25]],
   lamp:[[215,665],[632,455],[605,880],[390,955],[352,1010]],fount:[470,612]};
-function openTown(){townInit();if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
+function openTown(){townInit();S.onb=S.onb||{};if(!S.onb.town){S.onb.town=1;save()}if(!S.townSeen){S.townSeen={};for(const k in TOWN)if(townOpen(k))S.townSeen[k]=1}
   if(!USE_ART){openTownSheet();return}
   closeSheet();let v=$('townv');if(!v){v=document.createElement('div');v.id='townv';$('sheet').parentNode.insertBefore(v,$('sheet'))}
   const ks=Object.keys(TOWN),run=rareOn('runaway'),night=S.phase>=2,eve=tvEve();
@@ -6345,6 +6346,22 @@ function potIcon(id,s){
 
 
 /* ---------- 目標與引導 ---------- */
+/* v0.84.1 新手照顧步驟只給「還在新手階段」的存檔：命運牌沒修好、也還沒進過森林 */
+const onbCare=()=>!S.visited&&!(S.onb||{}).care0;
+/* v0.84.2 方案 v1 方案二：打完第 3 關以後，頂部一次只放一句話，從「白貓的日常／魔法生活／主線冒險」裡輪流挑。
+   不是任務、沒有紅點；點開可以看到主線進度。每 2 分鐘（現實時間）換一句。 */
+function goalRefresh(){const e=$('goal');if(!e||S.intro)return;const g=goal();e.innerHTML=g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`;e.classList.toggle('lite',!!g.lite)}
+function lifeHint(best){const cn=catNm(),L=[],c=S.cat.care||{};
+  try{if(tvBack())L.push({id:'gl_back',t:'門口有小小的腳步聲。',b:''})}catch(e){}
+  try{if(catOpen()&&catState()==='home'&&encLeft()>0)L.push({id:'gl_walk',t:`${cn}趴在窗邊，好像想出去走走。`,b:'out'})}catch(e){}
+  if(catState()==='home'&&(c.full||0)<40)L.push({id:'gl_food',t:`${cn}在空碗旁邊坐了一會兒。`,b:''});
+  if((S.plots||[]).some(p=>p&&p.age>=1))L.push({id:'gl_garden',t:'花園裡的植物，不知道長得怎麼樣了？',b:'garden'});
+  try{if(S.fixed[0]&&todaysCustomers().length)L.push({id:'gl_door',t:'門外好像有人在等。',b:'door'})}catch(e){}
+  if(fateOn()&&!fateDrawn())L.push({id:'gl_fate',t:'桌上的命運牌，今天還沒翻開。',b:'fate'});
+  const main={id:'gl_main',t:'低語森林深處，似乎還藏著什麼……',b:'out'};
+  const pool=(S.onb||{}).f3due?L.concat([main]):[main].concat(L);   /* 第 3 關剛回家：先給生活提示 */
+  const h=pool[Math.floor(Date.now()/12e4)%pool.length];
+  return Object.assign({},h,{lite:1,life:1,t:`${h.t}<small class="gsub">主線：低語森林 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關</small>`,cat:''})}
 function goal(){
   /* v0.66 第一章文案（使用者 Aevora-Story-Flow 12-14）：白貓對眼前的事反應，操作指令由目標承接。 */
   const f=S.fixed,best=towerBest(),nx=Math.min(best+1,OPEN_FLOORS),fn=n=>(FLOORS[n]&&FLOORS[n].t)||'';
@@ -6355,6 +6372,11 @@ function goal(){
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
+  /* v0.84.1 方案 v1：救活植物後，第一次照顧白貓（餵一次、摸一次）。只在命運牌修好前出現；舊存檔、已經餵過摸過的人直接跳過 */
+  if(f[1]&&!f[2]&&onbCare()){const bf=S.cat.bf||{};
+    if(!bf.feed){if(!(S.catFood.fish>0))S.catFood.fish=1;   /* 一定有食物可以餵 */
+      return {id:'gfeed',t:`點${catNm()} →「照顧」，餵牠一條小魚乾`,cat:''}}
+    if(!bf.pet)return {id:'gpet',t:`點${catNm()}，摸摸牠`,cat:''}}
   if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」點一塊空的泥土，選種子種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
   if(!f[2]&&S.sold<TUTN){
     if(todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
@@ -6362,9 +6384,12 @@ function goal(){
   }
   if(!f[2])return {id:'g5',t:'翻開桌上的命運牌',cat:'「先歇一下吧。那盒牌裡還有一個空位，你想看看剩下的牌嗎？」'};
   const rest=!aeInf()&&S.energy<1&&!S.run;
+  /* v0.84.1 方案 v1：散步區在修好命運牌後就開放 → 先陪白貓玩一次，再去小鎮看看，最後才是森林 */
+  if(S.encGoal===1)return {id:'genc1',t:`${catNm()}趴在窗邊，好像想出去走走。按「出門」→「白貓散步區」，陪牠玩一次`,b:'out',cat:''};
+  if(!S.visited&&S.encGoal===2&&!(S.onb||{}).town)return {id:'gtown',t:'出門看看晨霧小鎮吧。肉球雜貨鋪有賣小魚乾（逛逛就好，不一定要買）',b:'out',cat:''};
   if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」前往低語森林，從第 1 關開始探索':'先按「命運牌」抽今天的牌，再「出門」去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「窗邊那只琉璃瓶少了一塊。要出門的話，我們去低語森林看看？」'};
-  if(S.encGoal===1)return {id:'genc1',t:'白貓想出門了！按「出門」→「白貓散步區」，陪牠玩一次白貓奇遇',b:'out',cat:'「走吧走吧。森林等一下再去，先陪我玩一次。」'};
-  if(!S.shard)return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''};
+  if(!S.shard){const lh=best>=3&&best<OPEN_FLOORS?lifeHint(best):null;if(lh)return lh;
+    return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''}}
   if(!f[3])return {id:'g8',t:'帶琉璃碎片回小屋，修好架上的香水瓶',cat:''};
   if(!S.secret){
     if(formPot)return {id:'g10',t:'帶著變身藥進低語森林（進門時喝下），去第 7 關找隱藏路',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
@@ -6682,7 +6707,7 @@ function beginRun(formKey,start){
   let form='';
   dgInit();if(!/^(catform|cloudform)/.test(formKey||'')&&!aeSpend(runCost())){openAE(()=>openTower());return}
   if(formKey){S.pots[formKey]--;form=formKey.split(':')[0];fst('form',{form});fst('form_'+form)}
-  S.visited=true;passTime(60);
+  S.visited=true;passTime(60);if(S.onb)S.onb.f3due=0;
   S.run={floor:start||1,start:start||1,diff:S.dgDiff||'normal',paid:{},form,secretDone:false,data:null,room:null,gold:0,gems:0,got:{},sec:{},pick:{}};
   if(S.whisper&&!form){S.run.whisper=1;S.whisper=0;setTimeout(()=>toast('耳朵裡沙沙的……森林好像在說話'),900)}
   save();
@@ -6705,7 +6730,10 @@ function runPick(back){const r=S.run;if(!r||r.enc)return;dgInit();const best=tow
 const pickBtn='<button class="btn ghost" id="pfo">選擇關卡</button>';
 const pickBind=back=>{const b=$('pfo');if(b)b.onclick=()=>runPick(back)};
 function leaveTower(){RULESNOW=null;
-  const r=S.run;if(!r)return;S.run=null;save();
+  const r=S.run;if(!r)return;S.run=null;S.onb=S.onb||{};
+  /* v0.84.1 方案 v1：第一次打完第 3 關回家，白貓在門口說一句，頂部先給生活提示（不鎖關） */
+  if(!r.enc&&!r.form&&!S.onb.f3&&towerBest()>=3){S.onb.f3=1;S.onb.f3due=1;whenFree(()=>setTimeout(()=>{if(catState()==='home'){catFace('sit_look',3000);say('白貓',`「……你身上都是森林的味道。」（${catNm()}湊過來聞了聞，在你腳邊坐下）`)}},700))}
+  save();
   if(r.enc){closeSheet();render();return}
   openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p><button class="btn" onclick="window.__close()">好</button>`);
 }
@@ -10483,8 +10511,8 @@ const now=()=>Date.now();
 const catLv=()=>cstLv('bond');
 /* 白貓奇遇與旅行：開放條件（白貓教完基本玩法：修好命運牌＋第一次去過遺忘之塔）。舊存檔已玩過的直接開放 */
 /* 旅行還沒開放時，直接寫出要做什麼 */
-function tvLockHTML(){return `<div class="row"><button class="btn lockbtn" onclick="sayPop('🔒 修好桌上的「${OBJ[2].n}」，再自己出門逛一次，就會開放。')">🔒 旅行計畫・還沒開放</button></div>`}
-const catOpen=()=>!!(S.catUnl||(S.fixed[2]&&S.visited)||tvCount()||tvAct()||(S.cards&&Object.keys(S.cards).length));
+function tvLockHTML(){return `<div class="row"><button class="btn lockbtn" onclick="sayPop('🔒 修好桌上的「${OBJ[2].n}」，就會開放。')">🔒 旅行計畫・還沒開放</button></div>`}
+const catOpen=()=>!!(S.catUnl||S.fixed[2]||tvCount()||tvAct()||(S.cards&&Object.keys(S.cards).length));
 function catUnlockCheck(){
   if(S.catUnl||S.intro||!catOpen())return;
   S.catUnl=1;S.encGoal=1;save();
@@ -10505,6 +10533,7 @@ function catInit(){try{earthMigrate()}catch(e){}if(S.mems)S.mems=S.mems.map(m=>/
   if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;  // 舊存檔：保留原本每天的客人數
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
   bondMig();
+  S.onb=S.onb||{};if(!S.onb.v){S.onb.v=1;if(towerBest()>=3)S.onb.f3=1;if(S.visited)S.onb.town=S.onb.care0=1}   /* v0.84.1 舊存檔：新手提示視為看過 */
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
 /* ===== v0.84.0 親密度節奏（使用者 2026-12-22 同意「新手體驗與 Donut 親密度節奏重整・方案 v1」） =====
@@ -10515,7 +10544,7 @@ const BONDCFG={src:{feed:[2,1],treat:[3,1],pet:[1],enc:[1,1,1],trav:[3,1],toy:[1
 function bondGain(src){const c=S.cat,d=today();if(!c.bd||c.bd.d!==d)c.bd={d,n:{},v:0};const b=c.bd;
   const base=src.split(':')[0],key=(BONDCFG.share[base]||base)+(src.includes(':')?':'+src.split(':')[1]:''),tbl=BONDCFG.src[base]||[1];
   const i=b.n[key]||0;b.n[key]=i+1;let g=tbl[i]||0;
-  const fk=BONDCFG.share[base]||base;c.bf=c.bf||{};if(BONDCFG.first[fk]&&!c.bf[fk]){c.bf[fk]=1;g+=BONDCFG.first[fk]}
+  const fk=BONDCFG.share[base]||base;c.bf=c.bf||{};if(BONDCFG.first[fk]&&!c.bf[fk]){c.bf[fk]=1;g+=BONDCFG.first[fk];setTimeout(()=>{try{goalRefresh()}catch(e){}},600)}
   if(!b.v){const kinds=new Set(Object.keys(b.n).map(x=>x.split(':')[0]).filter(x=>x!=='chime'));if(kinds.size>=BONDCFG.variety.kinds){b.v=1;g+=BONDCFG.variety.pts}}
   if(g)catGrow('bond',g);return g}
 /* 舊存檔：依「所在等級＋這一級走了幾成」換到新門檻，等級不掉 */
@@ -12719,7 +12748,7 @@ function render(){try{b7Scan()}catch(e){}
   if(S.lastGoal!==g.id){S.lastGoal=g.id;if(g.cat)say('白貓',g.cat,g.cat);save()}
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   const fglow=fateOn()&&!fateDrawn();
-  $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k?'pulse':''} ${k==='fate'&&fglow?'fglow':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):uiIc('lock','🔒')}</span>${n}${k==='fate'&&fglow?'<small class="fnot">今日尚未抽取 ●</small>':''}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>${uiSm('sun','☀️','dic')}</span><span>${uiSm('moon','🌙','dic')}</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
+  $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k&&!g.life?'pulse':''} ${k==='fate'&&fglow?'fglow':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):uiIc('lock','🔒')}</span>${n}${k==='fate'&&fglow?'<small class="fnot">今日尚未抽取 ●</small>':''}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>${uiSm('sun','☀️','dic')}</span><span>${uiSm('moon','🌙','dic')}</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x[0]===b.dataset.a);if(b.dataset.a==='sleep')earlyRest();else if(b.dataset.a==='journal')openJournal();else if(a&&a[3])a[4]();else if(a)say('白貓',LOCKHINT[a[0]]||'「還沒到時候。」')});
   $('me').onclick=openProfile;
   catUnlockCheck();if(!catNameCheck())loginHintCheck();
