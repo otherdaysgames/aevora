@@ -3219,7 +3219,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.84.2'};
+const BUILD={devAllowed:true,ver:'v0.84.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5104,7 +5104,7 @@ function openOut(){
   // 新發現的地點：第一次看到時迷霧散開＋金色光點（舊存檔第一次只記下，不播）
   const openNow={home:1,town:1,forest:open,walk:cat,tower:!!S.towerClue,far:!!(S.cards&&Object.keys(S.cards).length)};
   if(!S.mapSeen){S.mapSeen={};for(const k in openNow)if(openNow[k])S.mapSeen[k]=1}
-  WMAP.reveal=fade?[]:Object.keys(openNow).filter(k=>openNow[k]&&!S.mapSeen[k]);WMAP.reveal.forEach(k=>S.mapSeen[k]=1);
+  WMAP.reveal=fade?[]:Object.keys(openNow).filter(k=>openNow[k]&&!S.mapSeen[k]);WMAP.reveal.forEach(k=>S.mapSeen[k]=1);if(WMAP.reveal.includes('walk')){const m=onbMin();if(m!=null)onbLog().ft.walk=m}
   WMAP.isNight=night;WMAP.codeLbl=!!WMAP.bg&&!(night&&WMAP.bgNight?WMAP.nightText:WMAP.dayText);
   openSheet(`<div class="wmhead slim"><h3>翡翠森域 <small class="wmen">EMERALD WILDS</small></h3><button class="btn ghost sm" onclick="window.__close()">回到小屋</button></div>
   <div class="wmap ${(fade?!night:night)?'night':''} ${WMAP.bg?'art':''} ${S.rain?'rainy':''}" id="wmap" style="--fog:${mapFog().toFixed(2)}">${WMAP.bg?`<img class="wmbg wday" src="${WMAP.bg}" alt="">${WMAP.bgNight?`<img class="wmbg wnight" src="${WMAP.bgNight}" alt="">`:''}<div class="wtint" id="wtint"></div>${WMAP.codeLbl?`<div class="wtitle" style="left:${(night?WMAP.titleAtNight:WMAP.titleAt)[0]/WMAP.W*100}%;top:${(night?WMAP.titleAtNight:WMAP.titleAt)[1]/WMAP.H*100}%">${WMAP.title}</div>`:''}<div class="wfog"></div>${wmapFX(night)}`:wmapSVG(night)}
@@ -6350,6 +6350,22 @@ function potIcon(id,s){
 const onbCare=()=>!S.visited&&!(S.onb||{}).care0;
 /* v0.84.2 方案 v1 方案二：打完第 3 關以後，頂部一次只放一句話，從「白貓的日常／魔法生活／主線冒險」裡輪流挑。
    不是任務、沒有紅點；點開可以看到主線進度。每 2 分鐘（現實時間）換一句。 */
+/* v0.84.3 方案 v1 驗收：開發者模式「新手紀錄」。從新遊戲開始記，玩完 30 分鐘打開截圖就是測試紀錄 */
+function onbLog(){S.onbLog=S.onbLog||{t0:0,ft:{},h:{}};return S.onbLog}
+const onbMin=()=>{const L=onbLog();return L.t0?Math.round((Date.now()-L.t0)/6e4):null};
+function onbDevHTML(){const L=onbLog(),A=S.acts||{},bf=S.cat.bf||{},m=onbMin(),ft=k=>L.ft[k]!=null?`（第 ${L.ft[k]} 分鐘）`:'';
+  const sys=[['魔法書',S.fixed[0]],['實驗桌',S.brewed],['救活植物',S.fixed[1]],['花園',A.plant],['客人',S.sold],['命運牌',A.fate||S.fateDay],['餵食',bf.feed],['摸摸',bf.pet],['白貓散步區',S.travel.enc],['晨霧小鎮',(S.onb||{}).town],['旅行',tvCount()],['低語森林',S.visited]];
+  const yn=v=>v?'✓':'—';
+  return `<p class="sub">${m!=null?`這個存檔從新遊戲開始已經 ${m} 分鐘（現實時間）。`:'這個存檔是 v0.84.3 以前開始的，沒有開始時間。'}</p>
+  <h3>1. 接觸過的系統</h3><p>${sys.map(([n,v])=>`${yn(v)} ${n}`).join('　')}</p>
+  <h3>2. 第一次餵食與摸摸</h3><p>餵食 ${yn(bf.feed)}${ft('feed')}　摸摸 ${yn(bf.pet)}${ft('pet')}</p>
+  <h3>3. 白貓散步區</h3><p>${(S.mapSeen||{}).walk?'✓ 地圖上看過':'— 還沒看過'}${ft('walk')}</p>
+  <h3>4. 貓咪日常活動</h3><p>白貓奇遇 ${S.travel.enc||0} 次${ft('enc')}・旅行 ${tvCount()} 次</p>
+  <h3>5. 森林進度</h3><p>最遠第 ${Math.min(towerBest(),OPEN_FLOORS)}／${OPEN_FLOORS} 關</p>
+  <h3>6. 數值</h3><p>玩家 Lv${S.lv}・金幣 ${S.gold}・魔晶石 ${S.gems||0}・親密度 Lv${catLv()}（${S.cat.stats.bond||0} 點）</p>
+  <h3>7. 遊戲內時間</h3><p>第 ${S.day} 天 ${clockTxt()}</p>
+  <h3>8. 自由活動時頂部出現過的提示</h3><p>${Object.keys(L.h).map(k=>({gl_back:'旅行回來',gl_walk:'想出去走走',gl_food:'空碗',gl_garden:'花園',gl_door:'客人',gl_fate:'命運牌',gl_main:'主線森林'})[k]||k).join('、')||'還沒有'}</p>
+  <p class="sub">目前頂部：${goal().t.replace(/<[^>]+>/g,' ')}</p>`}
 function goalRefresh(){const e=$('goal');if(!e||S.intro)return;const g=goal();e.innerHTML=g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`;e.classList.toggle('lite',!!g.lite)}
 function lifeHint(best){const cn=catNm(),L=[],c=S.cat.care||{};
   try{if(tvBack())L.push({id:'gl_back',t:'門口有小小的腳步聲。',b:''})}catch(e){}
@@ -6360,7 +6376,7 @@ function lifeHint(best){const cn=catNm(),L=[],c=S.cat.care||{};
   if(fateOn()&&!fateDrawn())L.push({id:'gl_fate',t:'桌上的命運牌，今天還沒翻開。',b:'fate'});
   const main={id:'gl_main',t:'低語森林深處，似乎還藏著什麼……',b:'out'};
   const pool=(S.onb||{}).f3due?L.concat([main]):[main].concat(L);   /* 第 3 關剛回家：先給生活提示 */
-  const h=pool[Math.floor(Date.now()/12e4)%pool.length];
+  const h=pool[Math.floor(Date.now()/12e4)%pool.length];try{onbLog().h[h.id]=1}catch(e){}
   return Object.assign({},h,{lite:1,life:1,t:`${h.t}<small class="gsub">主線：低語森林 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關</small>`,cat:''})}
 function goal(){
   /* v0.66 第一章文案（使用者 Aevora-Story-Flow 12-14）：白貓對眼前的事反應，操作指令由目標承接。 */
@@ -10533,7 +10549,7 @@ function catInit(){try{earthMigrate()}catch(e){}if(S.mems)S.mems=S.mems.map(m=>/
   if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;  // 舊存檔：保留原本每天的客人數
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
   bondMig();
-  S.onb=S.onb||{};if(!S.onb.v){S.onb.v=1;if(towerBest()>=3)S.onb.f3=1;if(S.visited)S.onb.town=S.onb.care0=1}   /* v0.84.1 舊存檔：新手提示視為看過 */
+  if(!S.onbLog)S.onbLog={t0:S.intro&&!S.visited?Date.now():0,ft:{},h:{}};S.onb=S.onb||{};if(!S.onb.v){S.onb.v=1;if(towerBest()>=3)S.onb.f3=1;if(S.visited)S.onb.town=S.onb.care0=1}   /* v0.84.1 舊存檔：新手提示視為看過 */
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
 /* ===== v0.84.0 親密度節奏（使用者 2026-12-22 同意「新手體驗與 Donut 親密度節奏重整・方案 v1」） =====
@@ -10544,7 +10560,7 @@ const BONDCFG={src:{feed:[2,1],treat:[3,1],pet:[1],enc:[1,1,1],trav:[3,1],toy:[1
 function bondGain(src){const c=S.cat,d=today();if(!c.bd||c.bd.d!==d)c.bd={d,n:{},v:0};const b=c.bd;
   const base=src.split(':')[0],key=(BONDCFG.share[base]||base)+(src.includes(':')?':'+src.split(':')[1]:''),tbl=BONDCFG.src[base]||[1];
   const i=b.n[key]||0;b.n[key]=i+1;let g=tbl[i]||0;
-  const fk=BONDCFG.share[base]||base;c.bf=c.bf||{};if(BONDCFG.first[fk]&&!c.bf[fk]){c.bf[fk]=1;g+=BONDCFG.first[fk];setTimeout(()=>{try{goalRefresh()}catch(e){}},600)}
+  const fk=BONDCFG.share[base]||base;c.bf=c.bf||{};if(BONDCFG.first[fk]&&!c.bf[fk]){c.bf[fk]=1;try{const m=onbMin();if(m!=null)onbLog().ft[fk]=m}catch(e){}g+=BONDCFG.first[fk];setTimeout(()=>{try{goalRefresh()}catch(e){}},600)}
   if(!b.v){const kinds=new Set(Object.keys(b.n).map(x=>x.split(':')[0]).filter(x=>x!=='chime'));if(kinds.size>=BONDCFG.variety.kinds){b.v=1;g+=BONDCFG.variety.pts}}
   if(g)catGrow('bond',g);return g}
 /* 舊存檔：依「所在等級＋這一級走了幾成」換到新門檻，等級不掉 */
@@ -12617,9 +12633,9 @@ function openDev(tab){
   if(!DEV)return;
   if(!devGate.ok){openSheet(`<div class="dh">OTHER DAYS・DEVELOPER</div><h2>開發者工具</h2><p>${devGate.why||'驗證中……'}</p><p class="sub">開發者模式綁定 Google 帳號。登入後再打開一次。</p><div class="row"><button class="btn ghost" onclick="window.__close()">關閉</button></div>`);if(!cl.api)clLoad().catch(()=>{});return}
   tab=tab||openDev.tab||'res';openDev.tab=tab;
-  const T={res:'資源',play:'關卡/時間',sec:'祕密狀態',save:'存檔',stat:'帳本',fb:'試玩回饋'};
+  const T={res:'資源',play:'關卡/時間',sec:'祕密狀態',save:'存檔',stat:'帳本',fb:'試玩回饋',onb:'新手紀錄'};
   const b=(id,t,x)=>`<button class="btn ghost sm" data-dv="${id}" ${x||''}>${t}</button>`;
-  let body='';
+  let body='';if(tab==='onb')body=onbDevHTML();
   if(tab==='res')body=`<p class="sub">金幣 ${S.gold}・魔晶石 ${S.gems||0}・白貓奇遇券 ${S.encTix||0}・冒險力 ${aeInf()?'∞（無限）':S.energy}</p>
     <h3>金幣</h3><div class="row">${b('g+1e4','+1萬')}${b('g+1e5','+10萬')}${b('g+1e6','+100萬')}${b('g-1e4','−1萬')}${b('g0','歸零')}</div>
     <h3>其他資源</h3><div class="row">${b('gem','魔晶石 +100')}${b('tix','奇遇券 +999')}${b('mat','植物和材料 +20')}${b('seed','種子 +10')}${b('cat','白貓資源')}${b('trs','旅行寶物 全部 +3')}${b('gq','寶箱禮物 +3')}</div>
