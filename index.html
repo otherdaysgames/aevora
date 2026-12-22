@@ -72,7 +72,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes cgin{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
 .fic{height:1.15em;width:auto;vertical-align:middle;filter:drop-shadow(0 2px 2px #0003)}.cggot .fic{height:1.6em;display:block;margin:0 auto 2px}
 .pinkic{font-style:normal;filter:hue-rotate(300deg) saturate(1.6)}
-.cgres{text-align:center}.cgres h2{margin:2px 0 6px}.cgresart{height:150px;display:flex;justify-content:center;align-items:flex-end}.cgresart img{height:100%;filter:drop-shadow(0 4px 6px #0002)}
+.cgres{text-align:center}.encbtns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:12px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#f6eedd00,var(--ui-paper2,#f6eedd) 30%);z-index:2}.cgres h2{margin:2px 0 6px}.cgresart{height:150px;display:flex;justify-content:center;align-items:flex-end}.cgresart img{height:100%;filter:drop-shadow(0 4px 6px #0002)}
 .cgev{display:flex;gap:10px;align-items:center;text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;border:1px solid var(--gold);animation:cgin .4s}.cgev>span{font-size:30px;flex:none;width:68px;display:flex;justify-content:center;align-items:center}.cgev>span img{max-width:68px;max-height:56px;width:auto;height:auto!important;object-fit:contain}.cgev>div{min-width:0;flex:1}.cgev small{display:block;color:var(--soft);font-size:12px;line-height:1.5}
 .cggot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:flex-start}.cggot span{display:flex;flex-direction:column;align-items:center;font-size:24px;min-width:52px}.cggot .cgi{height:42px;display:flex;align-items:center;justify-content:center;font-weight:normal;line-height:1}.cggot .cgi .fic{margin:0 auto;max-height:42px}.cggot .cgi .cgpaw{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}.cggot small{font-size:11px;color:var(--soft)}
 .token .tknum{position:absolute;right:-4px;top:-6px;background:var(--gold);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.10'};
+const BUILD={devAllowed:true,ver:'v0.86.11'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10712,6 +10712,10 @@ function encIntro(k){
   $('encgo').onclick=()=>{S.run={enc:k,floor:0,form:'',data:null,room:e.mod||e.game,gold:0,gems:0};save();if(e.game)runCatGame(k);else runMod(e.mod,e.p)};
   $('encback').onclick=openEnc;
 }
+/* v0.86.11 使用者：結算按鈕被切在畫面最下面點不到 → 按鈕固定在面板底部；新手要去小鎮時，主按鈕就是去小鎮（一次只引導一件事） */
+function encBtns(left){const town=!S.visited&&S.encGoal===2&&!(S.onb||{}).town;
+  return `<div class="row encbtns">${town?`<button class="btn" id="totown">去晨霧小鎮</button>`:`${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button>`}<button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`}
+function encBtnBind(){const m=$('encmore');if(m)m.onclick=openEnc;const t=$('tvgo');if(t)t.onclick=()=>openTravel();const w=$('totown');if(w)w.onclick=()=>openTown()}
 function encDone(html){
   fst('catgame',{k:S.run.enc,n:ENC[S.run.enc].n});
   const r=S.run,e=ENC[r.enc],stars=starsOf(e.mod,r.data);
@@ -10722,8 +10726,8 @@ function encDone(html){
   const left=encLeft();
   openSheet(`<h2>${encIc(e)} ${e.n}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html||''}${lootHtml(rw)}
   <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點。<br>${tvPrepLine()}</p>
-  <div class="row" style="margin-top:12px">${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
-  const m=$('encmore');if(m)m.onclick=openEnc;$('tvgo').onclick=()=>openTravel();
+  ${encBtns(left)}`);
+  encBtnBind();
 }
 /* ==========================================================
    白貓專屬小遊戲（v0.7）：陪伴、玩耍、意外發現。
@@ -10774,8 +10778,8 @@ function cgFinish(tier,rw,got,line){RULESNOW=null;
   ${got&&got.length?`<p class="sub" style="margin:8px 0 2px">這次的收穫</p><div class="cggot">${got.map(g=>`<span title="${g.n}"><b class="cgi">${g.ic}</b><small>${g.n}</small></span>`).join('')}</div>`:''}
   ${lootHtml(rw)}
   <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點。<br>${tvPrepLine()}</p>
-  <div class="row" style="margin-top:12px">${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button><button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
-  const m=$('encmore');if(m)m.onclick=openEnc;$('tvgo').onclick=()=>openTravel();
+  ${encBtns(left)}`);
+  encBtnBind();
 }
 const fic=(id,e)=>USE_ART?`<img class="fic" src="assets/fi_${id}.webp" alt="">`:e;
 const CGEV={
