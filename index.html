@@ -3231,7 +3231,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.85.7'};
+const BUILD={devAllowed:true,ver:'v0.85.8'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -12065,16 +12065,15 @@ function rwSplash(x,y){setTimeout(rwPlay,0);return `<span id="rwsp" style="left:
 var RWPT=0;function rwPlay(){const e=$('rwsp');if(!e)return;clearInterval(RWPT);const img=e.querySelector('img'),cat=$('rwcat');let dir=-1;
   const spl=(p,m)=>{const a=document.createElement('i');a.className='rwr';a.style.setProperty('--x',p+'%');cat.appendChild(a);setTimeout(()=>a.remove(),900);
     for(let j=0;j<m;j++){const d=document.createElement('i');d.className='rwd';d.style.setProperty('--x',p+'%');d.style.setProperty('--dx',(Math.random()*26-13).toFixed(0)+'px');d.style.setProperty('--dy',(-8-Math.random()*13).toFixed(0)+'px');cat.appendChild(d);setTimeout(()=>d.remove(),560)}};
-  /* v0.85.5 使用者：一直跑太躁動 → 大部分時間坐著淋雨，偶爾踩幾步、踩完甩甩水。點花圃會重畫，所以下次踩水的時間記在外面 */
+  /* v0.85.8 使用者：跑大約 10 秒、停下來休息 5 秒，再重複（先甩水再坐下，也算在休息裡）。點花圃會重畫，所以現在是跑還是休息記在 RWSP */
   const sit=()=>{const k=pick(['sit','sit_look','happy']);img.src=ART.cat[k];img.className='st';e.style.setProperty('--f',1)};
-  let mode='sit',n=0;const now=Date.now();if(now-RWSP.last>8000){RWSP.next=now;mode='run'}RWSP.last=now;if(mode==='sit')sit();
+  let n=0,sk=0;const now=Date.now();if(now-RWSP.last>8000){RWSP.run=1;RWSP.next=now+RWSP.on}RWSP.last=now;if(!RWSP.run)sit();
   RWPT=setInterval(()=>{if(!e.isConnected){clearInterval(RWPT);return}const t=Date.now();RWSP.last=t;
-    if(mode==='sit'){if(Math.random()<.03)spl(20+Math.random()*60,1);if(t>=RWSP.next){mode='run';n=0;dir=-dir}return}
-    if(mode==='shake'){n++;cat.style.transform=n<7?`rotate(${n%2?3:-3}deg)`:'';if(n<6)spl(30+Math.random()*40,2);if(n>=7){mode='sit';RWSP.next=t+9000+Math.random()*8000}return}
-    if(n===0){img.className='';e.style.setProperty('--f',dir);cat.style.left=dir*9+'px'}
-    const f=n%4;img.src='assets/catmv_donut_trot'+(f+1)+'_v1.webp';if(f===0)spl(dir>0?34:66,2);if(f===3)spl(dir>0?74:26,4);n++;
-    if(n>=8){sit();n=0;if(Math.random()<.5)mode='shake';else{mode='sit';RWSP.next=t+9000+Math.random()*8000}}},170)}
-var RWSP={next:0,last:0};
+    if(t>=RWSP.next){RWSP.run=RWSP.run?0:1;RWSP.next=t+(RWSP.run?RWSP.on:RWSP.off);n=0;if(!RWSP.run){sit();sk=Math.random()<.6?7:0}else{sk=0;cat.style.transform=''}}
+    if(!RWSP.run){if(sk>0){sk--;cat.style.transform=sk?`rotate(${sk%2?3:-3}deg)`:'';if(sk>1)spl(30+Math.random()*40,2)}else if(Math.random()<.03)spl(20+Math.random()*60,1);return}
+    if(n%12===0){if(n)dir=-dir;img.className='';e.style.setProperty('--f',dir);cat.style.left=dir*9+'px'}   /* 每 2 秒左右轉一次身，不會一直急轉 */
+    const f=n%4;img.src='assets/catmv_donut_trot'+(f+1)+'_v1.webp';if(f===0)spl(dir>0?34:66,2);if(f===3)spl(dir>0?74:26,4);n++},170)}
+var RWSP={next:0,last:0,run:1,on:10000,off:5000};
 /* v0.85.0 使用者：放在下面的小字不容易看到 → 改成小屋畫面裡的大字卡片；卡片在的時候，Donut 的日常閒話先不說 */
 function rwNoteOff(){const n=$('rwnote');if(n)n.remove()}
 function rwNote(t,btn,ms){rwNoteOff();dnBubHide();stHide();const n=document.createElement('div');n.id='rwnote';n.innerHTML=t+(btn?`<button class="btn sm">${btn}</button>`:'');$('app').appendChild(n);
