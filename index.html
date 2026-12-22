@@ -3218,7 +3218,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.83.30'};
+const BUILD={devAllowed:true,ver:'v0.84.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4278,7 +4278,7 @@ function potUse(key,back){const [id,st]=key.split(':'),stars=+st||1,a=potTop(id)
   if(a!=='heal'&&pbOn(a)){toast('這個效果已經生效了，等它用掉再喝');return}
   S.pots[key]--;S.pb=S.pb||{};track('potuse');fst('potuse',{id,a});let msg=U.on;
   if(a==='heal'){const out=[];
-    if(S.catUnl&&S.cat&&S.cat.care){S.cat.care.full=100;let b='';if(S.healDay!==S.day){S.healDay=S.day;catGrow('bond',2);b='，親密度 +2'}out.push(`${catNm()}舔了舔瓶口，毛變得又亮又蓬。（飽足感回滿${b}）`)}
+    if(S.catUnl&&S.cat&&S.cat.care){S.cat.care.full=100;let b='';{const g=bondGain('heal');if(g)b=`，親密度 +${g}`}out.push(`${catNm()}舔了舔瓶口，毛變得又亮又蓬。（飽足感回滿${b}）`)}
     if(S.pets&&S.pets.tribeast){const k=randPlant(),n=stars;S.inv[k]=(S.inv[k]||0)+n;out.push(`三角菇獸開心地轉圈圈，從頭上的角抖下 ${PLANTS[k].n} ×${n}。`)}
     msg=out.join('<br>')}
   else if(a==='lure'){S.pb.lure=stars;todaysCustomers();if(!S.cust.includes(LURECUST.n))S.cust.unshift(LURECUST.n);S.pb.lure=0}
@@ -4729,7 +4729,7 @@ function khPetDo(a,el,k){const cn=catNm(),c=S.cat.care,p=document.querySelector(
   if(!S.gPetUsed){S.gPetUsed=1;save();document.querySelectorAll('.gnew').forEach(e=>e.classList.remove('gnew'))}
   if(a==='stay'){say(`你在${cn}旁邊坐下。${cn}沒有走開。`);return}
   if(a==='quiet'){say(`你在旁邊安靜地坐了一會兒。${cn}睡得很熟。`);return}
-  if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond)}try{dhAdd('pet')}catch(e){}track('cat');save();   /* 和小屋一樣：每天第一次摸摸加親密度 */
+  if(c.petDay!==S.day)c.petDay=S.day;bondGain('pet');try{dhAdd('pet')}catch(e){}track('cat');save();   /* 和小屋一樣：每天第一次摸摸加親密度 */
   if((a==='belly'||a==='face')&&catLv()>=DCLOSE[a].min&&dnOk()){dnFace(a);return}   /* 夠熟了：進近距離摸摸，關掉就回到花園 */
   try{AUD.cat('CAT_PURR')}catch(e){}
   if(k==='umb'){const g=$('gumbk');if(g){g.src=gUmbCat('peek');setTimeout(()=>{if($('gumbk'))$('gumbk').src=gUmbCat(gUmbState()||'rest')},2600)}say(`${cn}瞇起眼睛，喉嚨裡呼嚕呼嚕的。`);return}
@@ -5591,7 +5591,7 @@ function wake(early,bonus){
   S.rain=Math.random()<.3;
   S.plots.forEach(p=>{if(p&&p.age<1&&S.rain)p.w=true});
   S.catSill=Math.random()<Math.min(.85,.6+.08*dhLv('mat'));/* v0.70.0 常拍窗邊睡墊 → 越來越常睡窗邊 */
-  if(decoOn('chime')&&S.rain&&S.cat&&S.cat.stats)catGrow('bond',1);
+  if(decoOn('chime')&&S.rain&&S.cat&&S.cat.stats)bondGain('chime');
   if(decoOn('bread')&&Math.random()<.3){const k=randPlant();S.seeds[k]=(S.seeds[k]||0)+1}
   if(S.cat&&S.cat.care)S.cat.care.full=Math.max(CATCFG.fullMin,S.cat.care.full-CATCFG.fullDrop);
   {const np=Math.random()<.3?pick([{t:'gold',v:15+rnd(20)},{t:'seed',v:pick(Object.keys(PLANTS))},{t:'plant',v:pick(Object.keys(PLANTS))}]):null;const q=gq();if(np&&q.length<6)q.push({k:'parcel',p:np,d:S.day})}   /* v0.82.0 包裹放進回憶寶箱，沒拆的會一直留著 */
@@ -10504,8 +10504,24 @@ function catInit(){try{earthMigrate()}catch(e){}if(S.mems)S.mems=S.mems.map(m=>/
   if(DEV&&!S.devInit2){S.devInit2=1;S.encTix=Math.max(S.encTix||0,DEVCFG.tix)}
   if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;  // 舊存檔：保留原本每天的客人數
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
+  bondMig();
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
+/* ===== v0.84.0 親密度節奏（使用者 2026-12-22 同意「新手體驗與 Donut 親密度節奏重整・方案 v1」） =====
+   「今天」＝現實日期（提早休息不會多拿）。同一種陪伴一天內越做收穫越少，最後是 0（動作、動畫、飽足感都照常，只是不顯示 +數字）。
+   小魚乾和貓草餅乾共用「餵食」的次數。一輩子只有一次的「第一次」另外加分。今天做了 3 種以上不同的陪伴 +1。永遠不扣。 */
+const BONDCFG={src:{feed:[2,1],treat:[3,1],pet:[1],enc:[1,1,1],trav:[3,1],toy:[1],yarn:[1],heal:[2],chime:[1]},
+  share:{treat:'feed'},first:{feed:2,pet:1,enc:1,trav:2},variety:{kinds:3,pts:1}};
+function bondGain(src){const c=S.cat,d=today();if(!c.bd||c.bd.d!==d)c.bd={d,n:{},v:0};const b=c.bd;
+  const base=src.split(':')[0],key=(BONDCFG.share[base]||base)+(src.includes(':')?':'+src.split(':')[1]:''),tbl=BONDCFG.src[base]||[1];
+  const i=b.n[key]||0;b.n[key]=i+1;let g=tbl[i]||0;
+  const fk=BONDCFG.share[base]||base;c.bf=c.bf||{};if(BONDCFG.first[fk]&&!c.bf[fk]){c.bf[fk]=1;g+=BONDCFG.first[fk]}
+  if(!b.v){const kinds=new Set(Object.keys(b.n).map(x=>x.split(':')[0]).filter(x=>x!=='chime'));if(kinds.size>=BONDCFG.variety.kinds){b.v=1;g+=BONDCFG.variety.pts}}
+  if(g)catGrow('bond',g);return g}
+/* 舊存檔：依「所在等級＋這一級走了幾成」換到新門檻，等級不掉 */
+function bondMig(){const c=S.cat;if(c.bv===2)return;c.bv=2;const OLD=[0,10,20,30,40,50,60,70,80,90],N=CATLV.needBond,b=c.stats.bond||0;
+  if(b<=0)return;if(b>=90){c.stats.bond=N[9];return}
+  const L=Math.floor(b/10),f=(b-OLD[L])/10;c.stats.bond=Math.max(N[L],Math.floor(N[L]+f*(N[L+1]-N[L])));c.bf={feed:1,pet:1,enc:1,trav:1}}
 /* ---- 每日奇遇 ---- */
 function daily(){
   const t=today();
@@ -10589,7 +10605,7 @@ function encDone(html){
   const r=S.run,e=ENC[r.enc],stars=starsOf(e.mod,r.data);
   const d=daily();encCount(d);if(!d.done.includes(r.enc))d.done.push(r.enc);encAfter();
   const a=randPlant();const rw={paw:1+stars};if(Math.random()<.5)rw.inv={[a]:1};else rw.seeds={[a]:1};
-  giveReward(rw,'cat_enc');S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);catGrow('bond',1);
+  giveReward(rw,'cat_enc');S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);bondGain('enc');
   S.run=null;gainExp(4);save();refreshBar();
   const left=encLeft();
   openSheet(`<h2>${encIc(e)} ${e.n}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html||''}${lootHtml(rw)}
@@ -10636,7 +10652,7 @@ function cgFinish(tier,rw,got,line){RULESNOW=null;
   const a=randPlant();if(Math.random()<.5)rw.inv=Object.assign({},rw.inv,{[a]:((rw.inv||{})[a]||0)+1});else rw.seeds=Object.assign({},rw.seeds,{[a]:1});
   giveReward(rw,'cat_game');
   (got||[]).forEach(g=>{if(g.souv)S.souv[g.souv]=(S.souv[g.souv]||0)+1});
-  S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);catGrow('bond',1);
+  S.travel.enc=(S.travel.enc||0)+1;catGrow(e.st,1);bondGain('enc');
   S.run=null;gainExp(4);save();refreshBar();
   const left=encLeft(),pose=['sit','happy','laugh'][tier];
   const evHtml=evs.map(id=>{const v=CGEV[id];return `<div class="cgev"><span>${v.i}</span><div><b>${v.n}</b><small>${v.t}</small></div></div>`}).join('');
@@ -11019,7 +11035,7 @@ function cgFly(k){
    玩得很開心時結束，偶爾會抱著球睡著（隱藏事件）。看過的動作記在 S.catActs（動作收藏）。 */
 const YARNCFG={time:28,speed:85,near:70,top:190,bot:405,cool:2200};
 const CATACT={pounce:'撲毛線球',belly_ball:'翻肚抱球',stretch:'伸懶腰',sleep_ball:'抱著球睡著'};
-CGEV.sleepball={i:USE_ART?'<img class="fic" src="assets/cat_sleep_ball.webp" alt="" style="height:1.6em">':'😴',n:'抱著毛線球睡著了',t:'玩到最後，白貓抱著毛線球，在地毯上睡著了。你輕輕幫牠蓋上一條小毯子。（親密度 +2）'};
+CGEV.sleepball={i:USE_ART?'<img class="fic" src="assets/cat_sleep_ball.webp" alt="" style="height:1.6em">':'😴',n:'抱著毛線球睡著了',t:'玩到最後，白貓抱著毛線球，在地毯上睡著了。你輕輕幫牠蓋上一條小毯子。'};
 /* v0.83.17 毛線球：依頭的大小量過，各姿勢一樣大 */var YH={_:19,sit:19,yarn_watch:17,yarn_chase:12.6,yarn_pounce:13.5,yarn_hug:13.6,walk:22.5,leap:19,belly_ball2:15,sleep_ball2:11.5,happy:19,stretch:24};function c0ph(){}
 /* v0.83.21 衣櫥：使用者畫的 Donut 穿戴圖 */var WGEARCAT={'🧣':'cat_gear_scarf','🏮':'cat_gear_lantern','🎒':'cat_gear_backpack','🌟':'cat_gear_cape'};
 function cgYarn(k){
@@ -11069,7 +11085,7 @@ function cgYarn(k){
   }
   function endYarn(){
     const evs=cg.ev.length,tier=evs?2:hap>=40||Object.keys(acts).length>=2?1:0;
-    const rw={};const n=1+tier;rw.inv={cat:n};if(cg.ev.includes('sleepball'))catGrow('bond',2);
+    const rw={};const n=1+tier;rw.inv={cat:n};if(cg.ev.includes('sleepball'))bondGain('yarn');
     const got=Object.keys(acts).map(id=>({id,n:CATACT[id]+(acts[id]>1?` ×${acts[id]}`:''),ic:USE_ART?`<img class="fic" src="${ART.cat[id==='pounce'?YP.leap:(ART.cat[YP[id]]?YP[id]:id)]}" alt="">`:'🐾'}));
     cgFinish(tier,rw,got,Object.keys(acts).length?null:'「今天先這樣。毛線球借我放在窩裡就好。」');
   }
@@ -11463,7 +11479,7 @@ function confirmDepart(k){
 }
 function pickCard(k,rain,moon){
   const ids=Object.keys(POSTCARDS).filter(id=>POSTCARDS[id].r===k);
-  const okc=id=>{const c=POSTCARDS[id].cond;return !c||(c==='day'&&S.phase<2&&!moon&&!rain)||(c==='rain'&&(rain||moon))||(c==='night'&&(S.phase>=2||moon))||(c==='bond'&&S.cat.stats.bond>=15)||(c.startsWith('fr_')&&frH(c.slice(3))>=FRCFG.card)};
+  const okc=id=>{const c=POSTCARDS[id].cond;return !c||(c==='day'&&S.phase<2&&!moon&&!rain)||(c==='rain'&&(rain||moon))||(c==='night'&&(S.phase>=2||moon))||(c==='bond'&&S.cat.stats.bond>=7)||(c.startsWith('fr_')&&frH(c.slice(3))>=FRCFG.card)};
   const fresh_=ids.filter(id=>!S.cards[id]&&okc(id));
   const frc=fresh_.find(id=>POSTCARDS[id].cond&&POSTCARDS[id].cond.startsWith('fr_'));if(frc)return frc;
   if(fresh_.length)return !tvVisited(k)&&fresh_.includes(ids[0])?ids[0]:pick(fresh_);
@@ -11498,7 +11514,7 @@ function openReturn(){
   S.travel.history.push({id:a.id,k:a.k,card:a.card,date:a.date,souv:a.souv});if(S.travel.history.length>200)S.travel.history.shift();
   S.travel.count=tvCount()+1;S.travel.visits[a.k]=tvVisited(a.k)+1;S.travel.active=null;
   const st0=Object.assign({},S.cat.stats),lv0=Object.fromEntries(Object.keys(STATN).map(k=>[k,cstLv(k)]));
-  catGrow('bond',CATCFG.travelBond);catGrow('curio',3);catGrow(t.stat,2);gainExp(10);
+  bondGain('trav');catGrow('curio',3);catGrow(t.stat,2);gainExp(10);
   if(a.sn==='starpie')catGrow('magic',3);if(a.sn==='rainbow')catGrow('social',3);
   const fr=frTrip(a)||{},clue=fr.clue||tvClue(a);let s2='';const clueWho=(Object.values(FRIENDS).find(F=>clue&&clue.startsWith('「'+F.n+'說'))||{}).n||catNm();
   if(cstLv('curio')>=3&&Math.random()<.35){s2=pick(t.souv||[a.souv]);S.souv[s2]=(S.souv[s2]||0)+1}
@@ -12095,17 +12111,17 @@ function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if
   const c=$('catpic'),g=c&&c.closest('.catimg');if(g&&!g._dn){g._dn=1;dnBindPet(g,false)}}
 function feedCat(f){
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
-  const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;catGrow('bond',tr?CATCFG.treatBond:CATCFG.feedBond);
-  save();const line=[tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,tr?'親密度 +4':'親密度 +2'];
+  const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;const bg=bondGain(tr?'treat':'feed');
+  save();const line=[!bg?pick([`${catNm()}慢慢吃完，舔了舔嘴巴`,`${catNm()}吃飽了，滿足地瞇起眼睛`,`${catNm()}吃完，用頭蹭了蹭空碗`]):tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,bg?`親密度 +${bg}`:''];
   if(USE_ART&&$('sheet').classList.contains('on')){closeSheet();if(dnOk()){foodPop(f,line[0],line[1],1400);setTimeout(()=>{dnFeed(f,line)},1650);return}}   /* v0.82.2 使用者：先把食物放大給你看一下，再進入 Donut 跑過來吃 */
   const st=catLv()>=DNSTAND_LV;if(st)catFace('stand_beg',1600);if(DNFAV[f]){dnHmm();setTimeout(dnStandPurr,650)}else dnStandPurr();setTimeout(()=>{catFace('eat',2200);dnEatSfx(f)},st?1600:1100);
   openCat();foodPop(f,line[0],line[1]);
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
 const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] → Lv i+1（可直接調） */
-  needBond:[0,10,20,30,40,50,60,70,80,90],              /* 親密度沿用舊公式（Lv = 1 + 能力值÷10），舊存檔不會降級 */
+  needBond:[0,4,10,20,35,56,85,125,180,260],             /* v0.84.0 使用者同意方案 v1：前快後慢，一般玩家約 3–4 週到 Lv10；舊存檔在 catInit 依比例換算（bondMig），等級不掉 */
   path:{
-    bond:{how:'餵食、撫摸、一起旅行',t:['','觀察','好奇','友善','自在','熟悉','親近','信任','依偎','眷戀','你就是家'],
+    bond:{how:'餵食、摸摸、一起玩、一起旅行，每天換換花樣',t:['','觀察','好奇','友善','自在','熟悉','親近','信任','依偎','眷戀','你就是家'],
       u:['','遠遠看著你，耳朵轉向你的方向',['拍拍睡墊，偶爾會走過來聞一聞',1],['會對你慢慢眨眼，願意回應拍拍睡墊',1],['在你面前舔毛、伸懶腰，願意讓你摸臉頰',1],['豎起尾巴迎接你，摸摸時會呼嚕',1],['小跑過來蹭你，在睡墊上踩奶',1],['摸久了會側躺、翻肚子撒嬌',1],['自己走過來，在你身邊睡覺',1],'在你身上踩奶、用額頭蹭你',['不用呼喚，也會自己過來陪你',1]]},
     curio:{how:'旅行、探索新地點',t:['','附近散步','探索小鎮角落','好奇的小旅人','收集家','冒險貓','地圖畫家','遠方的客人','傳奇的腳印','世界的旅人','傳奇旅行家'],
       u:['','在小屋附近散步',['可以去晨霧小鎮旅行',1],['旅行時有機會多帶回一個紀念品',1],['發現祕密旅行地點「無人知曉的小徑」',1],'帶回神祕紀念品','發現未標記的小徑','收到遠方朋友的邀請','可以去更遠的國度','把旅行寫成故事','傳奇旅行家']},
@@ -12138,7 +12154,7 @@ function petReact(z){if(z==='belly'&&window.__cpNoBelly)z='back';const bl=cstLv(
     head:[['閉上眼睛，把頭往你手心頂。','happy'],['發出小小的呼嚕聲。','lie'],['假裝不在意，耳朵卻轉向你。','look'],['抬起一隻前爪，輕輕碰了碰你的手。','wave']],
     back:[['背弓了一下，尾巴慢慢豎起來。','stretch'],['舒服地伸了個懶腰。','stretch'],['舒服得趴了下來，整隻變成一條麵包。','loaf'],['尾巴在你手臂上繞了一圈。','happy']],
     belly:bl>=4?[['翻過來露出肚子，用前爪抱住你的手。','belly'],['肚子軟軟的。牠瞇著眼，一點也不想動。','belly']]:[['「那裡不行。」用肉球輕輕拍開你的手。','annoyed'],['尾巴啪地甩了一下，又轉回去。','annoyed']]}[z];
-  const r=pick(R),c=S.cat.care;let x='';if(c.petDay!==S.day){c.petDay=S.day;catGrow('bond',CATCFG.petBond);x='（親密度 +1）'}track('cat');save();
+  const r=pick(R),c=S.cat.care;let x='';if(c.petDay!==S.day)c.petDay=S.day;{const g=bondGain('pet');if(g)x=`（親密度 +${g}）`}track('cat');save();
   const im=$('cpimg'),b=$('cpbub');if(im)im.src=catImg(r[1]);if(b)b.textContent=`${catNm()}${r[0]}${x}`;catFace(r[1]==='annoyed'?'annoyed':'happy',1600);
   const st=$('cpst');if(st){st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump')}}
 /* 旅行料理 */
@@ -12146,7 +12162,7 @@ Object.assign(CATFOOD,{
   moonbento:{n:'月光便當',i:'🌙',need:{moon:2,cloud:1},fx:'比較容易遇到夜晚和下雨的回憶',sh:'夜晚・雨天回憶',d:'月蘿蔔做的便當，晚上會微微發光。'},
   starpie:{n:'星星魚派',i:'🥧',need:{star:2},food:{fish:1},fx:'容易感應魔法，回來時魔法感知 +3',sh:'魔法感知 +3',d:'小魚乾和星星番茄烤成的派。'},
   rainbow:{n:'彩虹旅行便當',i:'🌈',need:{star:1,bell:1,cloud:1},fx:'容易交朋友：社交力 +3，朋友友好度多 +1',sh:'容易交朋友',d:'三種顏色的便當，看起來很熱鬧。'}});
-CATFOOD.treat.fx='親密度成長（餵牠 +4）';CATFOOD.forest.fx='森林旅行要帶的補給';CATFOOD.bento.fx='小鎮旅行的補給';
+CATFOOD.treat.fx='親密度成長（比小魚乾多一點）';CATFOOD.forest.fx='森林旅行要帶的補給';CATFOOD.bento.fx='小鎮旅行的補給';
 /* 料理水彩圖（v0.65.9）：.ie 保留原本 emoji */
 if(USE_ART)for(const k of ['fish','bento','forest','treat','moonbento','starpie','rainbow'])if(CATFOOD[k]){CATFOOD[k].ie=CATFOOD[k].i;CATFOOD[k].i=`<img class="fdic" src="assets/food_${k}.webp" alt="">`}
 const CATKIT=['bento','forest','treat','moonbento','starpie','rainbow'],TSNACK=['moonbento','starpie','rainbow'];
@@ -12250,7 +12266,7 @@ function openCat(tab){if(tab)catTab=tab;const c=S.cat,care=c.care,bl=cstLv('bond
     <h3 style="margin:8px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_food.webp" alt="">':'🍽️'} 餵食</h3><p class="sub">飽足感：${fullTxt(care.full)}</p><div class="rushbar"><i style="width:${care.full}%"></i></div><div class="list">
     ${['fish','treat'].map(f=>`<div class="item" data-food="${f}"><span style="font-size:26px">${CATFOOD[f].i}</span><div class="t"><b>${CATFOOD[f].n} ×${S.catFood[f]||0}</b><small>${CATFOOD[f].d}</small></div>${(S.catFood[f]||0)>0?`<button class="btn" data-feed="${f}" style="min-height:40px;padding:6px 12px">餵牠</button>`:`<button class="btn ghost" data-get="${f}" style="min-height:40px;padding:6px 10px">${f==='fish'?'去肉球雜貨鋪買':'去廚房做'}</button>`}</div>`).join('')}</div>${toyHTML()}`;
   if(catTab==='grow')body=`<div class="cgl">${Object.keys(STATN).map(k=>{const l=cstLv(k),v=c.stats[k]||0,N=cstNeed(k),lo=N[l-1]||0,hi=N[l];
-    return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
+    return `<button class="cgr" data-cg="${k}"><div class="cgh"><b>${STATN[k]}・Lv${l} ${CATLV.path[k].t[l]}</b><span>${k==='bond'?(l>=8?'非常高':l>=5?'很不錯':l>=2?'慢慢長大中':'剛開始'):statWord(v)}</span></div><span class="rushbar"><i style="width:${hi?Math.min(100,(v-lo)/(hi-lo)*100):100}%"></i></span>
     <small>${hi?`下一級：${cuT(k,l+1)}${cuBuilt(k,l+1)?'':'（之後開放）'}・還差 ${Math.max(0,hi-v)}`:'已經到最高了'}</small><small class="cgw">怎麼長大：${CATLV.path[k].how}　<u>成長路線 ›</u></small></button>`}).join('')}</div>`;
   if(catTab==='kitchen')body=`<p class="sub">用花園的植物做點心和旅行料理。特別料理要在旅行前，自己決定要不要帶。</p><div class="list">${CATKIT.map(f=>{const F=CATFOOD[f],can=cookOk(f);return `<div class="item" data-food="${f}"><span style="font-size:26px">${F.i}</span><div class="t"><b>${F.n}（有 ${S.catFood[f]||0}）</b><small>${cookHave(f)}</small><small class="fx">✦ ${F.fx||F.d}</small></div><button class="btn" data-cook="${f}" style="min-height:40px;padding:6px 12px" ${can?'':'disabled'}>${can?'做一份':'材料不夠'}</button></div>`}).join('')}</div>`;
   if(catTab==='travel')body=`<p class="sub">${tvAct()?`牠出門旅行了，${tvBack()?'已經回來了！':'還在路上。'}`:catOpen()?`下一站：${TRAVEL[S.travel.plan].n}。要帶什麼，在旅行計畫裡選。`:'有一天，牠會自己出門去看看這個世界。'}</p>
@@ -12384,7 +12400,7 @@ function openCraft(back){S.craft=S.craft||{};
     sys(`${d.n} 做好了！`,`<div class="lvup celeb"><b style="font-size:80px">${crIc(d,170)}</b><p>${d.kind==='deco'?'掛好了。小屋看起來更像家了。':`${catNm()}一直盯著它看。`}</p><p class="unl">✦ ${d.fx}</p></div>`);openCraft(back)})}
 function toyHTML(){const t=Object.keys(S.craft||{}).filter(k=>TRCRAFT[k]&&TRCRAFT[k].kind==='toy');if(!t.length)return '';S.toyDay=S.toyDay||{};
   return `<h3 style="margin:10px 0 4px">${USE_ART?'<img class="ie" src="assets/ui_toy.webp" alt="">':'🧸'} 玩具</h3><div class="toyrow">${t.map(k=>`<button class="btn ghost" data-toy="${k}">${crIc(TRCRAFT[k],28)} ${TRCRAFT[k].n}${S.toyDay[k]===S.day?'<small>今天玩過了</small>':''}</button>`).join('')}</div>`}
-function playToy(k){const d=TRCRAFT[k];S.toyDay=S.toyDay||{};let x='';if(S.toyDay[k]!==S.day){S.toyDay[k]=S.day;catGrow('bond',1);catGrow(d.st,1);x=`（親密度 +1、${STATN[d.st]} +1）`}track('cat');save();
+function playToy(k){const d=TRCRAFT[k];S.toyDay=S.toyDay||{};let x='';const bg=bondGain('toy:'+k);if(S.toyDay[k]!==S.day){S.toyDay[k]=S.day;catGrow(d.st,1);x=`（${bg?`親密度 +${bg}、`:''}${STATN[d.st]} +1）`}else if(bg)x=`（親密度 +${bg}）`;track('cat');save();
   const im=$('cpimg'),b=$('cpbub');if(im)im.src=catImg(d.pose);if(b)b.textContent=`${catNm()}${pick(d.say)}${x}`;const st=$('cpst');if(st){st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');st.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 /* 故事寶物：交給對的人，或打開看看 */
 const TRSTORY={
@@ -12488,8 +12504,8 @@ function catTap0(){
     else if(m==='care')openCat('care');else if(m==='travel')openTravel();else openAlbum()});
 }
 
-function catPet(){const c=S.cat.care;let bond=false;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0;catGrow('bond',CATCFG.petBond);bond=true}
-  c.petN=(c.petN||0)+1;track('cat');save();const plus=bond?'（親密度 +1）':'';
+function catPet(){const c=S.cat.care;if(c.petDay!==S.day){c.petDay=S.day;c.petN=0}const bg=bondGain('pet');
+  c.petN=(c.petN||0)+1;track('cat');save();const plus=bg?`（親密度 +${bg}）`:'';
   const st=PETSTEP[Math.min(c.petN,PETSTEP.length-1)];
   try{AUD.cat(st==='trap'?'':Math.random()<.12?'CAT_HMM':'CAT_PURR')}catch(e){}
   if(st==='trap'){catFace('belly_up',1800);say('白貓',`（${catNm()}翻過身，露出肚子）`);
