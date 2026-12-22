@@ -899,13 +899,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mccard b{display:block;font-size:18px}.mccat{display:block;color:#9a8466;font-size:12px;margin:2px 0 8px;padding-bottom:8px;border-bottom:1px solid #eadcc0}
 .mccard p{margin:6px 0;line-height:1.8;color:#5a4a3a}.mcday{display:block;color:#a8937a;font-size:12px}
 .mcempty{text-align:center;color:#9a8466;padding:24px 8px}
-.chglow{animation:chpulse 3.2s ease-in-out infinite}@keyframes chpulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.chglow,.chhalo{animation:chpulse 2.6s ease-in-out infinite}@keyframes chpulse{0%,100%{opacity:.6}50%{opacity:1}}
+.chcard{animation:chbob 2.8s ease-in-out infinite}.chnudge{animation:chnudge 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes chnudge{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-2.5deg)}92%{transform:rotate(2.5deg)}95%{transform:rotate(-1.5deg)}98%{transform:rotate(1deg)}}
 .chstar{animation:chtw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes chtw{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}
 .chup{animation:chup 1.2s cubic-bezier(.2,.9,.3,1.1) both}@keyframes chup{0%{transform:translateY(24px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
 .chbob{animation:chbob 2.8s ease-in-out infinite}@keyframes chbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .chlid{animation:chlid .55s ease-out both;transform-box:fill-box;transform-origin:50% 100%}@keyframes chlid{0%{transform:scale(1)}40%{transform:scale(1.05,.95)}100%{transform:scale(1)}}
 .chbeam{animation:chbeam 1.2s ease-out both}@keyframes chbeam{from{opacity:0}to{opacity:.85}}
-@media (prefers-reduced-motion:reduce){.chglow,.chstar,.chup,.chbob,.chlid,.chbeam{animation:none}}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.chglow,.chhalo,.chcard,.chnudge,.chstar,.chup,.chbob,.chlid,.chbeam{animation:none}}@keyframes gfade{0%,60%{opacity:1}100%{opacity:0}}
 #fatebox{min-width:0;flex:0 1 auto}.fateln .flic{width:15px;height:22px;object-fit:cover;border-radius:2px;flex:none;box-shadow:0 1px 2px #0003}.fateln{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;border:1px solid #e2cf9f;background:#fbf4e2;border-radius:14px;padding:4px 12px;font:inherit;font-size:13px;color:#5a4632}.fateln b{color:#8a5f1f;flex:none}.fateln span{color:#6b5a42;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px}.fateln em{flex:none;font-style:normal;font-size:11px;color:#6f8c53;border:1px solid #b9cba0;border-radius:999px;padding:0 7px}.fateln em.used{color:#9a8a74;border-color:#d3c6ae}.fateln.none em{color:#b0862f;border-color:#e2c983}
 .fatemorn{text-align:center}#catpic.ccome{transform-box:fill-box;transform-origin:50% 100%;animation:ccome 1.2s ease-out}#catpic.crun{transform-box:fill-box;transform-origin:50% 100%;animation:crun .9s ease-out}@keyframes ccome{0%{transform:translateY(-6px) scale(.86);opacity:.6}50%{transform:translateY(-3px) scale(.94)}100%{transform:none;opacity:1}}@keyframes crun{0%{transform:scale(.8);opacity:.5}30%{transform:translateY(-10px) scale(.92)}55%{transform:translateY(0) scale(.97)}75%{transform:translateY(-5px) scale(1)}100%{transform:none;opacity:1}}.enctag{text-align:center;color:#b0862f;letter-spacing:.2em;font-size:12px;margin:0 0 2px}.encfoot{text-align:center;font-style:italic;margin-top:10px}.fatemorn .row{justify-content:center}
 .act.new{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77833}
@@ -3238,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.0'};
+const BUILD={devAllowed:true,ver:'v0.86.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5458,8 +5459,11 @@ function chestSVG(){if(S.intro)return '';
   if(op&&!CHART.open)c+=`<radialGradient id="chbm"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe3a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient><ellipse class="${fresh?'chbeam':''}" cx="${cx}" cy="${y+w*.2}" rx="${w*.5}" ry="${w*.42}" fill="url(#chbm)"/>`;
   c+=`<image class="${(op&&fresh)||pk?'chlid':''}" href="${src}" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
   if(op&&!CHART.open)c+=`<ellipse cx="${cx}" cy="${y+w*.43}" rx="${w*.36}" ry="${w*.05}" fill="#fff1bf" opacity=".75"/>`;
-  if(!op&&q.length)c+=`<radialGradient id="chgw"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd166" stop-opacity=".45"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient><g class="chglow"><ellipse cx="${cx}" cy="${y+w*.55}" rx="${w*.48}" ry="${w*.14}" fill="url(#chgw)"/><path d="M${x+w*.14} ${y+w*.55} H${x+w*.86}" stroke="#ffe38a" stroke-width="1.8" stroke-linecap="round"/></g>`
-    +`<circle class="chstar" cx="${cx+w*.3}" cy="${y+w*.1}" r="5" fill="#ffe9a8" opacity=".3"/><path class="chstar" d="M${cx+w*.3} ${y+w*.1-5} l1.4 3.6 l3.6 1.4 l-3.6 1.4 l-1.4 3.6 l-1.4 -3.6 l-3.6 -1.4 l3.6 -1.4z" fill="#ffe9a8" stroke="#fffbe8" stroke-width=".6"/>`;
+  if(!op&&q.length){const st=(px,py,k,dl)=>`<path class="chstar" style="animation-delay:${dl}s" d="M${px} ${py-5*k} l${1.4*k} ${3.6*k} l${3.6*k} ${1.4*k} l${-3.6*k} ${1.4*k} l${-1.4*k} ${3.6*k} l${-1.4*k} ${-3.6*k} l${-3.6*k} ${-1.4*k} l${3.6*k} ${-1.4*k}z" fill="#ffe9a8" stroke="#fffbe8" stroke-width=".6"/>`,cd=q.find(g=>g.k==='card'),pc=cd&&POSTCARDS[cd.id];
+    c+=`<g class="chglow"><ellipse cx="${cx}" cy="${y+w*.55}" rx="${w*.5}" ry="${w*.17}" fill="url(#chgw)"/><path d="M${x+w*.14} ${y+w*.55} H${x+w*.86}" stroke="#fff0b0" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    c=`<radialGradient id="chgw"><stop offset="0" stop-color="#fff0b8" stop-opacity="1"/><stop offset=".45" stop-color="#ffd76a" stop-opacity=".7"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient><g class="chhalo"><ellipse cx="${cx}" cy="${y+w*.48}" rx="${w*.86}" ry="${w*.78}" fill="url(#chgw)"/></g>`
+      +(pc?`<g class="chcard"><g transform="rotate(-9 ${cx} ${y})"><rect x="${cx-15}" y="${y-9}" width="30" height="23" rx="1.5" fill="#fffaf0" stroke="#c9a56a" stroke-width=".5"/><image href="${pc.img}" x="${cx-14}" y="${y-8}" width="28" height="21"/></g></g>`:'')
+      +`<g class="chnudge">${c}</g>`+st(cx+w*.36,y+w*.06,1.15,0)+st(cx-w*.42,y+w*.2,.8,.9)+st(cx-w*.1,y-w*.3,.65,1.8)}
   let o=ed?c:`<g class="hot" data-h="chest">${c}${op?'':`<rect class="hl" x="${x+2}" y="${y+w*.12}" width="${w-4}" height="${w*.84}" rx="6" fill="#fff"/>`}</g>`;
   if(op&&!ed){const gw=26,gx=cx-gw/2,gy=y-gw*.9;
     o+=`<g class="hot" data-h="chestgift"><g class="${fresh?'chup':''}"><g class="chbob"><ellipse cx="${cx}" cy="${gy+gw+5}" rx="10" ry="1.6" fill="#ffe9a8" opacity=".5"/><image href="assets/gift_closed.webp" x="${gx}" y="${gy}" width="${gw}" height="${gw*1.07}"/>${q.length>1?`<text x="${gx+gw+2}" y="${gy+8}" font-size="7" fill="#fff8dc" stroke="#8a6a3a" stroke-width=".3">×${q.length}</text>`:''}</g></g><rect class="hl" x="${gx-4}" y="${gy-4}" width="${gw+8}" height="${gw+10}" rx="5" fill="#fff"/></g>`}
@@ -11208,13 +11212,23 @@ POSTCARDS.solstice={r:'season',rn:'節日',place:'小屋的窗邊',n:'冬至・�
   t:'在一年中最漫長的夜晚，<br>願每一扇窗，都有為你亮著的燈。<br>願每一段旅程，都有回家的方向。',ph:{}};
 const HOLSAY='「寶箱裡好像多了一張卡片。不是我放的。」';
 const HOLPC={solstice:{from:[12,1],to:[12,31],day:y=>[12,y%4<2?21:22],say:'「今天夜晚最長。……寶箱裡好像多了一張卡片。不是我放的。」'}};
+/* v0.86.1 使用者：沒注意到明信片。沒領之前，每次打開遊戲都提醒一次（以前只說一次，森林走到一半或牠在踩水時還會被吃掉）；開發者改過「現實日期」也照真正的日期收得到 */
+const HOLR={on:0};
 function holidayCheck(){
-  if(S.intro||!S.cards||!catOpen())return;const d=new Date(Date.now()+devOff()*864e5),n=(d.getMonth()+1)*100+d.getDate();
-  for(const [id,h] of Object.entries(HOLPC)){const [m,dd]=h.day(d.getFullYear()),a=m*100+dd;
-    if(n<h.from[0]*100+h.from[1]||n>h.to[0]*100+h.to[1]||S.cards[id]||gq().some(g=>g.k==='card'&&g.id===id))continue;
-    gq().push({k:'card',id,d:S.day});save();
-    let k=0;const go=()=>{if(S.cards[id]||++k>80)return;if(S.run||S.intro||$('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1500);return}   /* 等畫面空下來（命運牌、手札都關了）才亮寶箱、說話 */
-      render();if(catState()==='home')say('白貓',n===a?h.say:HOLSAY)};setTimeout(go,4500)}
+  if(S.intro||!S.cards||!catOpen())return;
+  const days=[...new Set([0,devOff()])].map(o=>new Date(Date.now()+o*864e5)),q=gq();let add=0;
+  for(const [id,h] of Object.entries(HOLPC)){if(S.cards[id]||q.some(g=>g.k==='card'&&g.id===id))continue;
+    if(days.some(d=>{const n=(d.getMonth()+1)*100+d.getDate();return n>=h.from[0]*100+h.from[1]&&n<=h.to[0]*100+h.to[1]})){q.unshift({k:'card',id,d:S.day});add=1}}
+  if(add){save();setTimeout(()=>{if(!S.intro)render()},60)}
+  if(!HOLR.on&&q.some(g=>g.k==='card')){HOLR.on=1;setTimeout(holidaySay,3000)}
+}
+function holidaySay(){const g=gq().find(g=>g.k==='card'),again=()=>setTimeout(holidaySay,1500);if(!g){HOLR.on=0;return}
+  /* 等畫面空下來（命運牌、手札、小鎮都關了）才說；森林走到一半回小屋也要說 */
+  if(S.intro||(S.run&&S.run.enc)||rwBlk()||townIsOpen()||document.hidden)return again();
+  const st=catState();if(st==='away'||st==='back'){toast('寶箱裡好像多了一張卡片');return}
+  if(!dnBubOk())return again();
+  const h=HOLPC[g.id],d=new Date(),[m,dd]=h.day(d.getFullYear()),run=S.run;
+  S.run=null;try{say('白貓',d.getMonth()+1===m&&d.getDate()===dd?h.say:HOLSAY)}finally{S.run=run}
 }
 function rfShower(el){if(!el)return;const R=(a,b)=>a+Math.random()*(b-a);let h='';
   for(let i=0;i<30;i++)h+=`<b class="tw${i%7===0?' x':''}" style="left:${R(2,98).toFixed(1)}%;top:${R(2,58).toFixed(1)}%;--s:${R(1.2,2.8).toFixed(1)}px;--d:${R(1.4,3.4).toFixed(2)}s;--dl:${R(-3,0).toFixed(2)}s"></b>`;
