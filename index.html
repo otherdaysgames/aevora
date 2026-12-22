@@ -1530,7 +1530,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .item .fx{display:block;color:var(--gold);font-size:12px}
 .catbub{position:fixed;z-index:97;left:50%;bottom:90px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:min(340px,90vw);background:#fbf6ec;border:1px solid #d9b778;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 6px 18px #0004;color:#3f2e22;font-size:14px;animation:lvin .35s ease-out;transition:opacity .5s}.catbub.out{opacity:0}.catbub img{width:44px;height:44px;object-fit:contain}
 .cathint{background:#fff6dd;border-radius:10px;padding:4px 8px;margin:4px 0}
-.xpf{position:fixed;z-index:99;transform:translate(-50%,0);font:700 13px system-ui;color:#f3d38a;background:#3a281bd9;border-radius:99px;padding:2px 9px;white-space:nowrap;pointer-events:none;animation:xpf 1.5s ease-out forwards}@keyframes xpf{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px)}}
+.skplus{display:inline-block;margin-right:6px;color:#b9852f;font-weight:800;animation:skplus 2.2s ease-out forwards}@keyframes skplus{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}.skbar .rushbar i{transition:width 1s ease-out}#lvpill.bump{animation:lvbump .5s ease}@keyframes lvbump{50%{transform:scale(1.15)}}.expf{position:fixed;z-index:99;transform:translate(-50%,0);font:700 12px system-ui;color:#f3d38a;background:#3a281be6;border-radius:99px;padding:2px 8px;white-space:nowrap;pointer-events:none;animation:expf 1.8s ease-out forwards}@keyframes expf{0%{opacity:0;margin-top:-4px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:6px}}.xpf{position:fixed;z-index:99;transform:translate(-50%,0);font:700 13px system-ui;color:#f3d38a;background:#3a281bd9;border-radius:99px;padding:2px 9px;white-space:nowrap;pointer-events:none;animation:xpf 1.5s ease-out forwards}@keyframes xpf{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px)}}
 .lvban{position:fixed;z-index:98;left:50%;top:64px;transform:translateX(-50%);width:min(340px,90vw);background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0005;animation:lvin .35s ease-out;transition:opacity .5s,transform .5s}.lvban.out{opacity:0;transform:translate(-50%,-14px)}.lvban b{display:block;color:#f3d38a;font-size:15px}.lvban small{font-size:12px;line-height:1.5}@keyframes lvin{from{opacity:0;transform:translate(-50%,-14px)}}
 .skbar.ready{border-color:var(--gold);box-shadow:0 0 0 2px #d9b77855}.skbar .nx{color:inherit;font-size:12px}.skbar .nx b{color:var(--gold)}
 .grw{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gl{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;border:1px solid var(--line)}.gl>div{flex:1}.gl b{font-size:14px}.gl small{display:block;font-size:11.5px;color:var(--soft)}.gl em{font:600 11px system-ui;font-style:normal;color:var(--soft);white-space:nowrap}.gl .gn{font:700 12px system-ui;width:34px;color:var(--soft)}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.8'};
+const BUILD={devAllowed:true,ver:'v0.86.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3648,10 +3648,13 @@ function say(who,text,hint){
 document.addEventListener('click',()=>{window.__inTap=1;setTimeout(()=>{window.__inTap=0},0)},true);
 function sayPop(t){let e=$('saypop');if(!e){e=document.createElement('div');e.id='saypop';document.body.appendChild(e);e.onclick=()=>e.classList.remove('on')}
   const m=/^([^：]{1,10})：(.*)$/.exec(t);e.innerHTML=m&&!t.startsWith('🔒')?`<b>${esc(m[1])}</b>${esc(m[2])}`:esc(t);e.classList.add('on');clearTimeout(sayPop.t);sayPop.t=setTimeout(()=>e.classList.remove('on'),Math.min(7000,3000+t.length*60))}
+/* v0.86.9 角色經驗：上方 Lv 旁邊短暫浮出 +N，不跳視窗 */
+function expFloat(n){if(!n)return;setTimeout(()=>{const p=$('lvpill');if(!p)return;const r=p.getBoundingClientRect();if(!r.width)return;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');
+  const k=document.querySelectorAll('.expf').length,f=document.createElement('div');f.className='expf';f.textContent=`+${n} 經驗`;f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.bottom+4+k*20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1900)},250)}
 function gainExp(n){
   if(fx('sun'))n*=2;
   if(S.talent==='power')n=Math.round(n*(1+.2*trank()));
-  S.exp+=n;
+  S.exp+=n;try{expFloat(n)}catch(e){}
   while(S.lv<10&&S.exp>=LV[S.lv]){S.lv++;
     const perk={2:'白貓好像比較願意理你了。',3:'你照顧植物的手越來越穩了。',4:'稱號變成「見習魔法師」。',5:'實驗桌可以放第 4 種材料。',6:'客人開始口耳相傳你的名字。',7:'命運牌每天可以重抽 1 次；客人變多。',8:'你對植物的聲音越來越敏感。',9:'小鎮的人開始跟你打招呼。',10:'稱號變成「正式居民」，小屋變成溫暖的魔法之家。'}[S.lv];
     sys('系統提示',`${call()}，等級提升！Lv.${S.lv}<br>${perk}`);
@@ -4271,7 +4274,7 @@ function brew(){
   <p class="sub rcat">${catNm()}：「${cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
   <div class="resgap"></div>${S.labFor&&labReqHTML()?`<button class="btn" id="toCust2" style="width:100%;margin-bottom:8px">🚪 回到${S.labFor}</button>`:''}<div class="row resbtns">${!S.fixed[1]&&!S.labFor?`<button class="btn" onclick="window.__close()">帶著魔藥回到小屋</button><button class="btn ghost" id="again">再做一瓶</button>`:`<button class="btn${S.labFor?' ghost':''}" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button>`}</div>`);
   $('again').onclick=()=>{sel=[];stir=0;drawLab()};{const b=$('toCust2');if(b)b.onclick=openDoor}bindRbb($('panel'));if(isNew&&(id==='catform'||id==='cloudform')&&!(S.audSeen||{})[id]){S.audSeen=Object.assign({},S.audSeen,{[id]:1});AUD.story('CH01_04',{pre:700})}else if(!res.fail)setTimeout(()=>{cer?(AUD.play('SUCCESS')||CS.sfx('glass')):AUD.play('BREW_OK')},350);
-  setTimeout(()=>skGain('alc',axp),1500);   /* v0.86.8 先看成品，升級通知晚一點 */
+  setTimeout(()=>skGain('alc',axp,1),1500);   /* v0.86.8 先看成品，升級通知晚一點 */
   if(!S.fixed[1]&&S.brewed===1)say('白貓','「做出來了。窗邊那盆植物，好像很渴。」');  },0);
 }
 
@@ -8042,7 +8045,10 @@ function skNext(s){const l=skLv(s),d=SKILL[s];
   if(up&&up[1].lv===l+1)return {t:`下一階段：${up[1].n}・${UPSHORT[up[0]]?UPSHORT[up[0]]():''}・${up[1].g.toLocaleString()} G`,need};
   return {t:`下一階段：${d.unl[l+1]}`,need}}
 function skBar(s){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp,lo=SKILL.need[l-1]||0,hi=l<SKILL.max?SKILL.need[l]:0,nx=skNext(s);
-  return `<button class="skbar${nx.ready?' ready':''}" data-skn="${s}"><b>${skIc(d)} ${d.n}・Lv${l} ${d.t[l]}</b><em>${hi?`${x-lo} / ${hi-lo}`:'目前等級上限'}</em><span class="rushbar"><i style="width:${hi?Math.min(100,(x-lo)/(hi-lo)*100):100}%"></i></span>
+  /* v0.86.9 使用者：經驗增加看不到 → 經驗條從上次看到的位置長到現在，旁邊浮出 +N */
+  const SN=window.__skSeen=window.__skSeen||{},pv=SN[s]==null?x:SN[s],pct=v=>hi?Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)):100,up=x>pv;SN[s]=x;
+  if(up)setTimeout(()=>document.querySelectorAll('.rushbar i[data-to]').forEach(i=>{i.style.width=i.dataset.to+'%';i.removeAttribute('data-to')}),400);
+  return `<button class="skbar${nx.ready?' ready':''}" data-skn="${s}"><b>${skIc(d)} ${d.n}・Lv${l} ${d.t[l]}</b><em>${up?`<span class="skplus">+${x-pv}</span>`:''}${hi?`${x-lo} / ${hi-lo}`:'目前等級上限'}</em><span class="rushbar"><i style="width:${up?pct(Math.max(pv,lo)):pct(x)}%"${up?` data-to="${pct(x)}"`:''}></i></span>
   <small class="nx">${nx.t}${nx.need?`<br>距離 Lv${l+1} 還差 <b>${nx.need}</b> EXP`:''}</small><small class="skhow"><u>怎麼升級・成長手札 ›</u></small></button>`}
 function skBind(back){window.__skBack=back;$('panel').querySelectorAll('[data-skn]').forEach(b=>b.onclick=()=>openGrowth(b.dataset.skn,back));$('panel').querySelectorAll('.uplock').forEach(b=>b.onclick=()=>openGrowth(b.dataset.us,back))}
 function openGrowth(s,back){const d=SKILL[s],l=skLv(s),x=S.sk[s].xp;
@@ -12935,7 +12941,7 @@ function devDo(a,btn){
   }
 }
 function refreshBar(){
-  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ${uiSm('gear','⚙')}</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill">Lv<b>${S.lv}</b></span><span class="pill gold">${uiSm('gold','◎ ')}<b>${S.gold}</b></span><span class="pill gem" title="魔晶石">${uiSm('gem','◆ ')}<b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
+  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ${uiSm('gear','⚙')}</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill" id="lvpill">Lv<b>${S.lv}</b></span><span class="pill gold">${uiSm('gold','◎ ')}<b>${S.gold}</b></span><span class="pill gem" title="魔晶石">${uiSm('gem','◆ ')}<b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
   const m=$('me');if(m)m.onclick=openProfile;const ab=$('aeb');if(ab)ab.onclick=()=>openAE();const dvb=$('devb');if(dvb)dvb.onclick=()=>openDev();
 }
 const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。花園照顧好以後，桌上那副缺一張的牌會開始發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
