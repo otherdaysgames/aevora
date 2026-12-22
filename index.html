@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.4'};
+const BUILD={devAllowed:true,ver:'v0.86.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3916,7 +3916,7 @@ setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayC
 try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
 /* 新手引導：下一步要點的地方會輕輕發光（第一章期間） */
 const guideOn=()=>{try{const g=goal();return g.id!=='g12'&&!g.life}catch(e){return false}};
-const GOALHOT={g1:'book',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
+const GOALHOT={g1:'book',g3:'plant',gfeed:'cat',gpet:'cat',g5:'cards',g8:'bottle',g11:'collar'};
 function homeGuide(){if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(!e||e.querySelector('.gglowE'))return;
   // iPhone Safari 不支援 SVG 元素上的 CSS filter，所以畫一圈真的光暈在物件後面
   const svg=e.ownerSVGElement,NS='http://www.w3.org/2000/svg';if(!svg)return;let bb;try{bb=e.getBBox()}catch(x){return}if(!bb.width)return;
