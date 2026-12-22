@@ -3231,7 +3231,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.85.8'};
+const BUILD={devAllowed:true,ver:'v0.85.9'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3873,7 +3873,7 @@ const CATAR={sleep_ball2:1.379,belly_ball2:1.934,sit:.992,happy:.847,surprised:.
 const CATMUL={sleep_ball2:1.15,belly_ball2:1.3,curl:1.15,sleep:1.3,loaf:1.25,lie_smile:1.2,belly:1.3,belly_up:1.3,bow:1.35,eat:1.3,peek:1.2};
 const DNSTAND_LV=6;   /* v0.81.15 使用者：站起來要親密度夠高才會（餵食站起來呼嚕、菇凳旁站起來）；改這個數字即可 */
 ART.cat.stand_beg='assets/cat_stand_beg.webp';CATAR.stand_beg=369/600;CATMUL.stand_beg=.86;ART.cat.stand_side='assets/cat_stand_side.webp';CATAR.stand_side=313/600;CATMUL.stand_side=.66;   /* v0.81.3 站起來（吃東西、很興奮時） */
-ART.cat.lick_wet=NA+'cat_lickwet2_v1.webp';CATAR.lick_wet=726/836;CATMUL.lick_wet=1.01;   /* v0.85.5 四格：抬頭 1／靠近 2／低頭舔 3／舔到底 4（使用者的圖做成動作格） */ART.cat.sit_innocent='assets/cat_sit_innocent.webp';CATAR.sit_innocent=529/600;CATMUL.sit_innocent=.8;   /* v0.81.0 若無其事地坐好（使用者的圖） */
+ART.cat.lick_wet=NA+'cat_lickpaw2_v1.webp';CATAR.lick_wet=510/606;CATMUL.lick_wet=.93;   /* v0.85.9 使用者：要秀氣 → 閉眼舔掌（使用者的花園舔毛圖），四格只動頭和前掌 */ART.cat.sit_innocent='assets/cat_sit_innocent.webp';CATAR.sit_innocent=529/600;CATMUL.sit_innocent=.8;   /* v0.81.0 若無其事地坐好（使用者的圖） */
 const CATHOME={pout:'annoyed',stretch:'bow',leap:'playful',sleep_ball:'sleep_ball2',belly_ball:'belly_ball2',reach_up:'paw_up',stand_up:'paw_up',crouch:'loaf',reach:'playful',walk:'sit',peek:'sit_look'};
 /* v0.67.18 玩毛線球：跳到地板上（沒領巾的新圖） */const CATFLOOR={sleep_ball2:1,belly_ball2:1};
 /* 兩張圖合成一張 sprite_v3.webp（1400×1197：左上毛線球兩張；右上一排觀察力挑戰貓臉 200px×5；下面兩張封印石門 700×700：沒有 Donut／Donut 撥藤蔓）（上：抱球睡 400×290，下：仰躺玩球 400×207），載入後切開 */
@@ -12089,13 +12089,13 @@ function rwQ(on){const o=$('rwq');if(o)o.remove();if(!on)return;const e=$('dnx')
 /* v0.85.5 使用者：舔腳要看得出來在動 → 四格循環，牠坐近一點；舔三下停一下 */
 var RWLIV=0;const RWLF=[1,2,3,4,4,3,2];
 function rwLickAnim(){const e=dnEl(),im=e.querySelector('img');let i=0,hold=0;clearInterval(RWLIV);RWLIV=setInterval(()=>{if(e._k!=='lick_wet'||e.style.display==='none'){clearInterval(RWLIV);return}if(hold>0){hold--;return}
-  im.src=NA+'cat_lickwet'+RWLF[i%7]+'_v1.webp';i++;if(i%21===0)hold=4},110)}
-function rwNear(k,on){const e=dnEl(),b=dnEBox();e._near=on?1.4:1;if(on){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp();e._y=Math.min(b[1]+16,s.bottom-r.top+a.scrollTop-8)}dnPose(k,on?260:0)}
-function rwLick(front,quick){for(let i=1;i<5;i++)new Image().src=NA+'cat_lickwet'+i+'_v1.webp';const w=S.rw;dnRun(async t=>{rwQ(0);const m=!!w.mush;if(m){w.shown=1;save()}if(m&&!w.open)RWS=Date.now()+16000;
+  im.src=NA+'cat_lickpaw'+RWLF[i%7]+'_v1.webp';i++;if(i%21===0)hold=4},110)}
+function rwNear(k,on){const e=dnEl(),b=dnEBox();e._near=on?1.1:1;if(on){const s=$('scene').getBoundingClientRect(),{a,r}=dnApp();e._y=Math.min(b[1]+16,s.bottom-r.top+a.scrollTop-8)}dnPose(k,on?260:0)}
+function rwLick(front,quick){for(let i=1;i<5;i++)new Image().src=NA+'cat_lickpaw'+i+'_v1.webp';const w=S.rw;dnRun(async t=>{rwQ(0);const m=!!w.mush;if(m){w.shown=1;save()}if(m&&!w.open)RWS=Date.now()+16000;
     if(front===1){const b=dnEBox();DN.lv=0;dnAt($('app').clientWidth-26,b[1],b[2],DNTROT?'trot_1':'sit',0);dnHideHome(true);DN.at='E';await dnW(80,t);const iv=rwPrints(6000);try{await dnGoTo(t,b[0],b[1],b[2],0,'trot')}finally{clearInterval(iv)}}
     else{dnFromHome('sit');if(front)await dnToE(t,'trot')}
     dnCls('flipx',false);if(front)rwNear('lick_wet',1);else dnPose('lick_wet');rwLickAnim();dnCls('wetd',true);await dnW(m||quick?4200:front?9000:5000,t);dnCls('wetd',false);
-    if(m&&w.mush&&!w.open&&!dnBlocked()){dnPose('paw_up');rwQ(1);try{for(let i=0;i<24&&!w.open;i++)await dnW(300,t)}finally{rwQ(0)}}   /* v0.85.6 使用者：不自動跳彈窗，「？」停約 7 秒，點牠才看腳；沒點就回去過日子，過一陣子再舔 */
+    if(m&&w.mush){const had=w.open;for(let i=0;i<40&&rwBlk();i++)await dnW(300,t);if(w.mush&&!rwBlk()&&(had||!w.open)){dnPose('paw_up');rwQ(1);try{for(let i=0;i<(had?12:24)&&w.mush&&(had||!w.open)&&!$('sheet').classList.contains('on');i++)await dnW(300,t)}finally{rwQ(0)}}}   /* v0.85.9 修好：森林走到一半回小屋時沒有「？」；腳上還有蘑菇，每次舔完都會冒「？」 */   /* v0.85.6 使用者：不自動跳彈窗，「？」停約 7 秒，點牠才看腳；沒點就回去過日子，過一陣子再舔 */
     while($('sheet').classList.contains('on'))await dnW(300,t);RWS=0;
     if(m&&w.mush&&front){dnPose('lick_wet');rwLickAnim();await dnW(2600,t)}   /* 先不管它：又舔了起來 */
     dnPose('sit');await dnW(500,t);if(front){rwNear('sit',0);await dnBack(t)}else dnHome()})}
