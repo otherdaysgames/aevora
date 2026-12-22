@@ -3219,7 +3219,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.84.3'};
+const BUILD={devAllowed:true,ver:'v0.84.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5432,6 +5432,9 @@ function chestSVG(){if(S.intro)return '';
     o+=`<g class="hot" data-h="chestgift"><g class="${fresh?'chup':''}"><g class="chbob"><ellipse cx="${cx}" cy="${gy+gw+5}" rx="10" ry="1.6" fill="#ffe9a8" opacity=".5"/><image href="assets/gift_closed.webp" x="${gx}" y="${gy}" width="${gw}" height="${gw*1.07}"/>${q.length>1?`<text x="${gx+gw+2}" y="${gy+8}" font-size="7" fill="#fff8dc" stroke="#8a6a3a" stroke-width=".3">×${q.length}</text>`:''}</g></g><rect class="hl" x="${gx-4}" y="${gy-4}" width="${gw+8}" height="${gw+10}" rx="5" fill="#fff"/></g>`}
   return o}
 function chestClaim(){const q=gq(),g=q.shift();if(!g){CHO.open=0;render();return}
+  if(g.k==='card'){const rec=S.cards[g.id]||{n:0,first:today()};rec.n++;S.cards[g.id]=rec;save();
+    const ge=document.querySelector('[data-h=chestgift]');if(ge){ge.style.pointerEvents='none';ge.classList.add('gopen')}
+    setTimeout(()=>{chSfx('magic');pcPop(g.id)},350);if(!q.length)CHO.open=0;setTimeout(()=>{CHO.t=Date.now();render()},q.length?1500:700);return}
   const p=g.p||{};let rw;
   if(p.t==='gold'){S.gold+=p.v;glIn('parcel',p.v);rw={gold:p.v}}
   else if(p.t==='seed'){S.seeds[p.v]=(S.seeds[p.v]||0)+2;rw={seeds:{[p.v]:2}}}
@@ -11160,6 +11163,19 @@ const RFX={
 CGEV.moonday={i:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙',n:'離月亮最近的那一天',t:'一場散步裡乘著雲飛了三次。Donut 坐在最高的鐘樓上，小手剛好碰到月亮。（限定明信片「離月亮最近的那一天」）'};
 POSTCARDS.roof_moon={r:'roof',rn:'屋頂散步',place:'鐘樓頂端',n:'離月亮最近的那一天',type:'fantasy',mood:'浪漫、得意',rare:'special',souv:'一點點月光',img:'assets/pc_roof_moon.webp',ar:'3/2',hint:'屋頂散步的隱藏成就',
   get t(){return `今天的月亮，好像伸手就摸得到了。<br><br>……我有碰到喔。<br><br>— ${catNm()} 🐾`},ph:{}};
+/* v0.84.4 節日明信片（使用者 2026-12-22 冬至）：到了那天，回憶寶箱裡會多一份禮物，拆開就是明信片。每張一輩子只寄一次；晚幾天打開也收得到（冬至～12/31）。
+   from(年)＝當年的開始日期 [月,日]（台灣冬至：閏年和閏年隔年是 12/21，其他年 12/22），to＝最後一天。之後的節日照樣加一筆 */
+POSTCARDS.solstice={r:'season',rn:'節日',place:'小屋的窗邊',n:'冬至安好',type:'event',mood:'溫暖、團圓',rare:'special',img:'assets/pc_solstice_v1.webp',ar:'4/3',hint:'一年裡夜晚最長的那一天',
+  get t(){return `今天是一年裡夜晚最長的一天。<br>我幫你看著湯圓，沒有讓它涼掉。<br>……本來有四顆。<br>早點睡吧。從明天開始，天會亮得早一點點。`},ph:{}};
+const HOLPC={solstice:{from:y=>[12,y%4<2?21:22],to:[12,31],say:'「今天夜晚最長。……寶箱裡好像多了一張卡片。不是我放的。」',late:'「寶箱裡好像多了一張卡片。不是我放的。」'}};
+function holidayCheck(){
+  if(S.intro||!S.cards||!catOpen())return;const d=new Date(Date.now()+devOff()*864e5),n=(d.getMonth()+1)*100+d.getDate();
+  for(const [id,h] of Object.entries(HOLPC)){const [m,dd]=h.from(d.getFullYear()),a=m*100+dd;
+    if(n<a||n>h.to[0]*100+h.to[1]||S.cards[id]||gq().some(g=>g.k==='card'&&g.id===id))continue;
+    gq().push({k:'card',id,d:S.day});save();
+    let k=0;const go=()=>{if(S.cards[id]||++k>80)return;if(S.run||S.intro||$('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1500);return}   /* 等畫面空下來（命運牌、手札都關了）才亮寶箱、說話 */
+      render();if(catState()==='home')say('白貓',n===a?h.say:h.late)};setTimeout(go,4500)}
+}
 function rfShower(el){if(!el)return;const R=(a,b)=>a+Math.random()*(b-a);let h='';
   for(let i=0;i<30;i++)h+=`<b class="tw${i%7===0?' x':''}" style="left:${R(2,98).toFixed(1)}%;top:${R(2,58).toFixed(1)}%;--s:${R(1.2,2.8).toFixed(1)}px;--d:${R(1.4,3.4).toFixed(2)}s;--dl:${R(-3,0).toFixed(2)}s"></b>`;
   for(let i=0;i<11;i++){const big=i%5===0,ang=R(-38,-24),len=big?R(120,170):R(50,110),dist=big?R(230,300):R(140,240),a=ang*Math.PI/180,d=big?R(2.6,3.2):R(1.6,2.8),gap=R(.6,3);
@@ -11612,7 +11628,7 @@ function pcFlipHTML(id){
   return `<div class="pcflip" id="pcf"><div class="pcin">
     <div class="pcface front"><div class="pcard big">${pcArt(id,true)}<div class="pctxt"><b>${c.n}</b><small>${t.n||c.rn||''}・${c.place}・${rec.first||''}${rec.trip?`・第 ${rec.trip} 次旅行`:''}</small></div></div></div>
     <div class="pcface back"><div class="pcback"><div class="pcbh"><span>FROM：${catNm()}</span><span>${c.place}</span></div><p class="pcmsg">${c.t}</p>
-      <div class="pcmeta"><span>帶回來的紀念：${c.souv} ×1</span><span>${PCTYPE[c.type]}・${c.mood}${c.rare!=='common'?`・<em class="rare">${PCRARE[c.rare]}</em>`:''}</span><span>收到 ${rec.n||0} 次・第一次 ${rec.first||''}</span>${rec.pms?`<span>郵戳：${rec.pms.join('、')}</span>`:''}</div><i class="pcpaw">🐾</i></div></div>
+      <div class="pcmeta">${c.souv?`<span>帶回來的紀念：${c.souv} ×1</span>`:''}<span>${PCTYPE[c.type]}・${c.mood}${c.rare!=='common'?`・<em class="rare">${PCRARE[c.rare]}</em>`:''}</span><span>收到 ${rec.n||0} 次・第一次 ${rec.first||''}</span>${rec.pms?`<span>郵戳：${rec.pms.join('、')}</span>`:''}</div><i class="pcpaw">🐾</i></div></div>
   </div></div>`}
 /* 第一次拿到旅行以外的明信片：大大地跳出來，可以翻面 */
 function pcPop(id){const o=document.getElementById('pcpop');if(o)o.remove();
@@ -12769,7 +12785,7 @@ function render(){try{b7Scan()}catch(e){}
   $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k&&!g.life?'pulse':''} ${k==='fate'&&fglow?'fglow':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):uiIc('lock','🔒')}</span>${n}${k==='fate'&&fglow?'<small class="fnot">今日尚未抽取 ●</small>':''}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>${uiSm('sun','☀️','dic')}</span><span>${uiSm('moon','🌙','dic')}</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=acts.find(x=>x[0]===b.dataset.a);if(b.dataset.a==='sleep')earlyRest();else if(b.dataset.a==='journal')openJournal();else if(a&&a[3])a[4]();else if(a)say('白貓',LOCKHINT[a[0]]||'「還沒到時候。」')});
   $('me').onclick=openProfile;
-  catUnlockCheck();if(!catNameCheck())loginHintCheck();
+  catUnlockCheck();holidayCheck();if(!catNameCheck())loginHintCheck();
 }
 
 
