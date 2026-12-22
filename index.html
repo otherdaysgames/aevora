@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.5'};
+const BUILD={devAllowed:true,ver:'v0.86.6'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6430,17 +6430,15 @@ function goal(){
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
-  /* v0.86.4 使用者：澆活植物後先去花園，種下第一棵之後才餵白貓、摸摸牠 */
+  /* v0.86.4 使用者：澆活植物後先去花園 */
   if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」點一塊空的泥土，選種子種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
-  /* v0.84.1 方案 v1：救活植物後，第一次照顧白貓（餵一次、摸一次）。只在命運牌修好前出現；舊存檔、已經餵過摸過的人直接跳過 */
+  if(!f[2]&&S.sold<TUTN&&todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
+  /* v0.86.6 使用者順序：花園 → 開門迎客 → 餵白貓 → 摸摸。v0.84.1 第一次照顧白貓（餵一次、摸一次）。只在命運牌修好前出現；舊存檔、已經餵過摸過的人直接跳過 */
   if(f[1]&&!f[2]&&onbCare()){const bf=S.cat.bf||{};
     if(!bf.feed){if(!(S.catFood.fish>0))S.catFood.fish=1;   /* 一定有食物可以餵 */
-      return {id:'gfeed',t:`點${catNm()} →「照顧」，餵牠一條小魚乾`,cat:'「種好了？……那個，我的碗好像空了。我沒有在等，只是剛好看到。」'}}
+      return {id:'gfeed',t:`點${catNm()} →「照顧」，餵牠一條小魚乾`,cat:'「忙完了？……那個，我的碗好像空了。我沒有在等，只是剛好看到。」'}}
     if(!bf.pet)return {id:'gpet',t:`點${catNm()}，摸摸牠`,cat:'「……吃飽了。要摸的話，一下下就好。」'}}
-  if(!f[2]&&S.sold<TUTN){
-    if(todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
-    return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
-  }
+  if(!f[2]&&S.sold<TUTN)return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
   if(!f[2])return {id:'g5',t:'翻開桌上的命運牌',cat:'「先歇一下吧。那盒牌裡還有一個空位，你想看看剩下的牌嗎？」'};
   const rest=!aeInf()&&S.energy<1&&!S.run;
   /* v0.84.1 方案 v1：散步區在修好命運牌後就開放 → 先陪白貓玩一次，再去小鎮看看，最後才是森林 */
