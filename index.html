@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.12'};
+const BUILD={devAllowed:true,ver:'v0.86.13'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3655,12 +3655,20 @@ function gainExp(n){
   if(fx('sun'))n*=2;
   if(S.talent==='power')n=Math.round(n*(1+.2*trank()));
   S.exp+=n;try{expFloat(n)}catch(e){}
+  /* v0.86.13 使用者：升級通知等玩家看完結算（面板關掉）才出現；等級和天賦覺醒合成一個通知，不會疊在一起 */
+  const ups=[];
   while(S.lv<10&&S.exp>=LV[S.lv]){S.lv++;
     const perk={2:'白貓好像比較願意理你了。',3:'你照顧植物的手越來越穩了。',4:'稱號變成「見習魔法師」。',5:'實驗桌可以放第 4 種材料。',6:'客人開始口耳相傳你的名字。',7:'命運牌每天可以重抽 1 次；客人變多。',8:'你對植物的聲音越來越敏感。',9:'小鎮的人開始跟你打招呼。',10:'稱號變成「正式居民」，小屋變成溫暖的魔法之家。'}[S.lv];
-    sys('系統提示',`${call()}，等級提升！Lv.${S.lv}<br>${perk}`);
-    if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());sys('天賦覺醒',`天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`)}
-  }
+    let h=`${call()}，等級提升！Lv.${S.lv}<br>${perk}`;
+    if((S.lv===4||S.lv===7)&&myT()){const t=myT();if(S.talent==='free')S.energy=Math.max(S.energy,maxEnergy());h+=`<br><br><b>天賦覺醒</b><br>天賦「${t.n}」升到第 ${trank()} 階！<br>${t.e[trank()-1]}`}
+    ups.push(h)}
+  if(ups.length)sysAfterSheet('系統提示',ups.join('<hr style="border:0;border-top:1px solid #d9c6a3;margin:10px 0">'));
+  window.__lastExp=n;return n
 }
+/* v0.86.13 使用者：活動結算寫出這次拿到多少角色經驗 */
+function expLine(){const n=window.__lastExp;window.__lastExp=0;return n?`<p class="sub expl">✦ 角色經驗 +${n}</p>`:''}
+function sysAfterSheet(t,h){const busy=()=>{try{return $('sheet').classList.contains('on')||!!($('cs')&&$('cs').classList.contains('on'))}catch(e){return false}};
+  const go=()=>{if(busy()){setTimeout(go,700);return}sys(t,h)};setTimeout(go,900)}
 const REGIMG={home:'reg_home',town:'reg_town',forest:'reg_forest',coast:'reg_coast'};
 const UIEMO={'🐾':'paw','🔒':'lock','⚙':'gear','🏠':'home','🎒':'bag','🐞':'bug','🎼':'music','🎵':'music','🎁':'gift','💌':'letter','✉':'letter','🗺':'map','☀':'sun','🛏':'sleep','🏆':'trophy','🏅':'medal','💡':'hint','📜':'scroll','🚪':'door','🪑':'furn','🧺':'treasure','💎':'gem','📖':'journal','📚':'books','⚗':'lab','🛠':'craft'};
 const UIEMO_RE=new RegExp('>(\\s*)('+Object.keys(UIEMO).join('|')+')\uFE0F?','gu');
@@ -7388,7 +7396,7 @@ function roomDone(html,reward){RULESNOW=null;
   if(rankName()!==rk0){S.energy=Math.max(S.energy,maxEnergy());bonus+=`<p class="sub">✦ 冒險者階級提升為「${rankName()}」！冒險力完全恢復。</p>`}
   if(r.form==='cloudform'&&!r.boss&&skyMapAdd(f))html+=skyMapLine(f);  /* v0.72.2 每一關（含第 7 關岔路）都給自己的天空記憶 */
   const qe=r.c10end;r.c10end=null;
-  r.room=null;r.data=null;r.boss=null;gainExp(6);
+  r.room=null;r.data=null;r.boss=null;gainExp(6);html+=expLine();
   const cp=f%5===0&&f<OPEN_FLOORS;
   r.floor++;save();refreshBar();
   const nextOpen=r.floor<=OPEN_FLOORS;
@@ -8291,7 +8299,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
   openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
-  <div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
+  ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
 }
@@ -8376,7 +8384,7 @@ function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const
   track('room');fst('room',{floor:f,mod:'cat'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${emN?earthLine(f):''}${newSec?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub">✦ 進度已保存。</p><div style="height:16px"></div>
-  <div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
+  ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   earthEndLater();{const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
   /* v0.77.3 使用者：大地記憶卡片被底部按鈕擋住 → 拿到新的大地記憶時，稍後自動捲到最下面讓卡片完整露出 */
@@ -10715,7 +10723,7 @@ function encIntro(k){
 /* v0.86.11 使用者：結算按鈕被切在畫面最下面點不到 → 按鈕固定在面板底部；新手要去小鎮時，主按鈕就是去小鎮（一次只引導一件事） */
 function encBtns(left){const town=!S.visited&&S.encGoal===2&&!(S.onb||{}).town;
   return `<div class="row encbtns">${town?`<button class="btn" id="totown">去晨霧小鎮</button>`:`${left?`<button class="btn" id="encmore">下一個奇遇（還剩 ${left} 次）</button>`:''}<button class="btn ${left?'ghost':''}" id="tvgo">看旅行計畫</button>`}<button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`}
-function encBtnBind(){const m=$('encmore');if(m)m.onclick=openEnc;const t=$('tvgo');if(t)t.onclick=()=>openTravel();const w=$('totown');if(w)w.onclick=()=>openTown()}
+function encBtnBind(){try{goalRefresh()}catch(e){}const m=$('encmore');if(m)m.onclick=openEnc;const t=$('tvgo');if(t)t.onclick=()=>openTravel();const w=$('totown');if(w)w.onclick=()=>openTown()}
 function encDone(html){
   fst('catgame',{k:S.run.enc,n:ENC[S.run.enc].n});
   const r=S.run,e=ENC[r.enc],stars=starsOf(e.mod,r.data);
@@ -10725,7 +10733,7 @@ function encDone(html){
   S.run=null;gainExp(4);save();refreshBar();
   const left=encLeft();
   openSheet(`<h2>${encIc(e)} ${e.n}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html||''}${lootHtml(rw)}
-  <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點。<br>${tvPrepLine()}</p>
+  <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點・角色經驗 +${window.__lastExp||0}<br>${tvPrepLine()}</p>
   ${encBtns(left)}`);
   encBtnBind();
 }
@@ -10777,7 +10785,7 @@ function cgFinish(tier,rw,got,line){RULESNOW=null;
   ${evHtml}
   ${got&&got.length?`<p class="sub" style="margin:8px 0 2px">這次的收穫</p><div class="cggot">${got.map(g=>`<span title="${g.n}"><b class="cgi">${g.ic}</b><small>${g.n}</small></span>`).join('')}</div>`:''}
   ${lootHtml(rw)}
-  <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點。<br>${tvPrepLine()}</p>
+  <p class="sub">✦ 旅行準備 +1・白貓的${STATN[e.st]}長了一點・角色經驗 +${window.__lastExp||0}<br>${tvPrepLine()}</p>
   ${encBtns(left)}`);
   encBtnBind();
 }
