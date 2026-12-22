@@ -353,7 +353,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .labc .potn{position:absolute;right:10px;bottom:8px;font:700 12px system-ui;color:#fbf6ec;background:#0006;border-radius:10px;padding:2px 8px;z-index:3}
 .labc .labclr{position:absolute;left:10px;bottom:8px;font-size:12px;color:#fbf6ec;background:#0006;border:1px solid #fff4;border-radius:10px;padding:3px 10px;z-index:3}
 .labc .fires{margin:6px 0 4px;gap:5px}.labc .fire{min-height:0;padding:4px 2px;font-size:13px;line-height:1.2}.labc .fire span{font-size:17px}.labc .fire small{font-size:10px;color:var(--soft);line-height:1.2}
-.labc .pvw.rad{padding:3px 8px;margin:2px 0 4px}.labc .vbars{grid-template-columns:repeat(3,1fr);gap:1px 8px;margin:3px 0}.labc .vb span{width:26px}
+.labc .pvw.rad{padding:3px 8px;margin:2px 0 4px}.labc .pvw.rad.empty{display:none}.labc .vbars{grid-template-columns:repeat(3,1fr);gap:1px 8px;margin:3px 0}.labc .vb span{width:26px}
 .labc .radr small:not(.radg){display:none}
 .labc .cathint{margin:2px 0;font-size:12px}.cfit{color:#5b8a4a;font-weight:700}.cnear{color:var(--soft)}.hidclue{background:linear-gradient(90deg,#efe4ff,#fff6dd);color:#5a3f7a}.askcat{margin:2px 0;padding:3px 10px;font-size:12px}
 .labc .jars{display:flex;overflow-x:auto;gap:7px;margin:4px -4px 0;padding:2px 4px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.6'};
+const BUILD={devAllowed:true,ver:'v0.86.7'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4106,7 +4106,7 @@ function drawLab(){
   </div>
   ${sel.length?`<div class="potin">${sel.map((k,i)=>`<button class="pchip" data-rm="${i}">${plantIcon(k,20)}${ING(k).n}<i>✕</i></button>`).join('')}</div>`:''}
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${fxTxt(m.fx)}</small></button>`).join('')}</div>
-  <div class="pvw rad">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>${reqGap(pv)}
+  <div class="pvw rad${sel.length?'':' empty'}">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>${reqGap(pv)}
   ${catLabHint()}${catSenseHTML()}
   <div class="jarhd"><b>材料背包</b><small>← 左右滑動 →</small></div>
   <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,56)}<b>${p.n}</b><span class="jrows">${ingAttrRows(k,aL>=2)}</span></button>`}).join('')}</div>
@@ -4241,10 +4241,10 @@ function brew(){
   else if(res.fun&&FUNPOT[id].use&&!(S.funMade||{})[id])setTimeout(()=>sys('新的生活魔法',`<p>做出了「<b>${res.n}</b>」！</p><p class="sub">${FUNPOT[id].d}<br>放在背包裡，想用的時候按「使用」。這瓶不能賣，只是讓日子多一點有趣的事。</p>`),1600);
   if(res.fun)S.funMade=Object.assign({},S.funMade,{[id]:(S.funMade||{})[id]||S.day});
   if(id!=='fail'&&!res.fam&&!res.fun)S.found[id]=true;if(id==='dew'&&S.dewTut===1)S.dewTut=2;if(res.fam){S.famFound=S.famFound||{};var famNew=!S.famFound[id];S.famFound[id]=1}
-  gainExp(isNew?20:4);if(isNew)track('newrec');
+  gainExp(isNew?(S.fixed[2]?20:5):4);if(isNew)track('newrec');   /* v0.86.7 使用者：教學期間（命運牌修好前）新配方 +20 → +5，免得教學中連升 */
   const nt=noteAdd(pk,vec,id,stars,res.fail?null:res.n);const ms=res.fail?[]:prAdd(id,stars,meth,pk,q,sel);
   const pf=res.fail?null:perfRecord(id,q);
-  const ax=SKILL.alc.xp;let axp=ax.brew+(nt.isNew?ax.newProfile:0)+(isNew?ax.newPotion:0)+(pf&&pf.first?PERFCFG.firstXp:0);if(decoOn('glass')&&S.glassDay!==S.day){S.glassDay=S.day;axp*=2}
+  const ax=SKILL.alc.xp;let axp=ax.brew+(nt.isNew?ax.newProfile:0)+(isNew?ax.newPotion:0)+(pf&&pf.first?PERFCFG.firstXp:0);if(!S.fixed[2])axp=ax.brew+Math.round((axp-ax.brew)/2);   /* v0.86.7 教學期間：新發現的魔藥學經驗減半 */if(decoOn('glass')&&S.glassDay!==S.day){S.glassDay=S.day;axp*=2}
   save();
   const cols=sel.map(k=>(ING(k).c));
   if(0)openSheet(`<div class="cauldron"><div class="pot"><i style="background:${cols[0]}"></i><i style="background:${cols[1]||cols[0]}"></i><i style="background:${cols[2]||cols[0]}"></i><i style="background:${cols[0]}"></i><div class="liq" style="background:linear-gradient(90deg,${cols.join(',')}${cols.length<2?','+cols[0]:''})"></div></div><p class="sub">咕嘟……咕嘟……</p></div>`);
@@ -4639,7 +4639,7 @@ function openDoor(){
   openSheet(`${tm?'':repBar()}${c.trv?'<p class="sub" style="margin:6px 0 -6px;letter-spacing:2px">✦ 神祕訪客・命運之輪</p>':''}<h2>${c.n}</h2><p>${line}</p>
   <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${tm&&c.n==='瑪莉奶奶'?'':reqChips(c)}<p>「${custHint(c)}」</p></div>
   ${rec.length?`<h3 class="dh">適合這位客人的魔藥 <small>${rec.length} 種符合</small></h3><div class="list">${rec.map(row).join('')}</div>`:
-   `<div class="dnone"><b>${cn} 想了一下……</b><p>「你的背包裡好像沒有適合的魔藥。要不要先去做一瓶？」</p><button class="btn" id="tolab">前往實驗桌</button><small>客人會在這裡等你。</small></div>`}
+   tm?`<div class="dnone"><button class="btn" id="tolab">去實驗桌做這瓶</button><small>客人會在這裡等你。</small></div>`/* v0.86.7 使用者：教學時一次只給一個提示（上面那句已經教怎麼做） */:`<div class="dnone"><b>${cn} 想了一下……</b><p>「你的背包裡好像沒有適合的魔藥。要不要先去做一瓶？」</p><button class="btn" id="tolab">前往實驗桌</button><small>客人會在這裡等你。</small></div>`}
   ${oth.length&&!tm?`<button class="dmore" id="dmore">${rec.length?'查看其他魔藥':'查看現有魔藥'}（${oth.length}）<i>▾</i></button><div class="list dother" id="doth" ${showO?'':'hidden'}>${oth.map(row).join('')}</div>`:''}
   ${tm?'':giftHTML()}
   <div class="dact">${all.length?`<button class="btn" id="dgive" ${pickK?'':'disabled'}>${pickK?`交付${potName(pickK)}`:'先選一瓶魔藥'}</button>`:''}
@@ -4680,7 +4680,7 @@ function give(c,key){
   if(c.want==='any'){const g=stars>=3?2:1;S.gems=(S.gems||0)+g;glIn('lure',g,1);setTimeout(()=>popItems([{ic:itemIc('gems'),n:'魔晶石',c:g,d:'收藏家多送的謝禮'}],'謝禮'),800)}
   if(c.want==='midnight'){rareDone();S.mems.push(MIDNIGHT_MEM);setTimeout(()=>sysN('隱藏劇情',`<span class="mem">${MIDNIGHT_MEM}</span>`,'得到記憶碎片。魔法書裡可以重看。'),300)}
   const tg=c.trv?travGift():'',tl=c.trv&&Math.random()<TRAV.lore?pick(TRAV.lore):'';if(c.trv)skGain('alc',10);
-  gainExp(12);save();closeSheet();
+  gainExp(S.fixed[2]?12:5);save();closeSheet();   /* v0.86.7 教學的兩位客人 +12 → +5 */
   if(c.trv)setTimeout(()=>popItems([{ic:itemIc('gold'),n:'金幣',c:pay},travGift.it],'無名旅人的謝禮'),500);
   if(c.trv)say(c.n,`「${TRAV.thanks}」<br>得到 <b class="gold">${pay} 金幣</b>。<br>${tg}${tl?`<br><br><i>臨走前，旅人回頭說：「${tl}」</i>`:''}`);else if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
   if(S.fixed[1]&&!S.fixed[2]&&S.sold>=TUTN)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
