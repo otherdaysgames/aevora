@@ -438,7 +438,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .tvback{position:absolute;inset:0;background:#e9dcc4;overflow:hidden}.tvback img{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(16px) brightness(.9);transition:filter 1.5s}
 .tvvp{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none}
 .tvin{position:absolute;left:0;top:0;transform-origin:0 0}.tvin img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tvhit{position:absolute;background:none;border:0;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent;cursor:pointer}.tvhit:active{background:#fff2}
+.tvhit.tvguide{z-index:3;background:radial-gradient(closest-side,#ffeaa855,#ffeaa800);animation:tvgd 2s ease-in-out infinite}@keyframes tvgd{0%,100%{box-shadow:0 0 0 3px #e9a93ccc,0 0 16px 4px #ffcf5faa,inset 0 0 18px #fff1c099}50%{box-shadow:0 0 0 4px #f0b445,0 0 30px 10px #ffd36fdd,inset 0 0 30px #fff4cccc}}.tvhit{position:absolute;background:none;border:0;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent;cursor:pointer}.tvhit:active{background:#fff2}
 .tvtint{position:absolute;inset:0;pointer-events:none;transition:background 1.5s}#townv.eve .tvtint{background:#ffb46a22;mix-blend-mode:multiply}#townv.night .tvtint{background:#2a2f6acc;mix-blend-mode:multiply}#townv.night .tvback img{filter:blur(16px) brightness(.35) saturate(.7) hue-rotate(20deg)}#townv.night .tvttl{color:#f7f1e8}#townv.eve .tvback img{filter:blur(16px) brightness(.85) sepia(.2)}#townv.rain .tvback img{filter:blur(16px) brightness(.7) saturate(.6)}#townv.rain .tvtint{background:#7a8aa055;mix-blend-mode:multiply}
 .tvsmoke{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);animation:tvsm 4.4s linear infinite;pointer-events:none}
 @keyframes tvsm{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:.8}100%{transform:translate(28px,-70px) scale(2.2);opacity:0}}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.11'};
+const BUILD={devAllowed:true,ver:'v0.86.12'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5252,7 +5252,7 @@ function openTown(){townInit();S.onb=S.onb||{};if(!S.onb.town){S.onb.town=1;save
   if(!USE_ART){openTownSheet();return}
   closeSheet();let v=$('townv');if(!v){v=document.createElement('div');v.id='townv';$('sheet').parentNode.insertBefore(v,$('sheet'))}
   const ks=Object.keys(TOWN),run=rareOn('runaway'),night=S.phase>=2,eve=tvEve();
-  const hit=k=>{const [x,y,w,h]=TOWNA[k];return `<button class="tvhit" data-ts="${k}" style="left:${x-w/2}%;top:${y-h/2}%;width:${w}%;height:${h}%" aria-label="${TOWN[k].n}"></button>`};
+  const g1=goal().id==='gtown';const hit=k=>{const [x,y,w,h]=TOWNA[k];return `<button class="tvhit${g1&&k==='paw'?' tvguide':''}" data-ts="${k}" style="left:${x-w/2}%;top:${y-h/2}%;width:${w}%;height:${h}%" aria-label="${TOWN[k].n}"></button>`};
   const P=(x,y)=>`left:${x/TV.W*100}%;top:${y/TV.H*100}%`;
   const fx=`${TVFX.smoke.map(([x,y],i)=>`<i class="tvsmoke" style="${P(x,y)};animation-delay:${-i*1.3}s"></i><i class="tvsmoke" style="${P(x,y)};animation-delay:${-i*1.3-2.2}s"></i>`).join('')}
     <i class="tvfount" style="${P(...TVFX.fount)}"><b></b><b></b><b></b><b></b><b></b></i>
@@ -5266,7 +5266,7 @@ function openTown(){townInit();S.onb=S.onb||{};if(!S.onb.town){S.onb.town=1;save
     <div class="tvlbls" id="tvlbls">${ks.map(k=>{const t=TOWN[k],o=townOpen(k),nw=o&&!S.townSeen[k];
       return `<button class="tvlbl ${o?'':'lock'} ${nw?'new':''}" data-ts="${k}" data-k="${k}">${t.sn||t.n}${!o?`<small>籌備中・${townNeed(k)}</small>`:t.prep?'<small>籌備中</small>':nw?'<small>新開張</small>':''}${k==='plaza'&&run?'<i class="tbadge">!</i>':''}</button>`}).join('')}</div>
     <div class="tvtop"><button class="tvbtn" id="tvmap" aria-label="回到地圖">${uiSm('map','🗺️','tvic')}</button><div class="tvttl"><b>晨霧小鎮</b><small>MORNING MIST TOWN</small></div><button class="tvbtn" id="tvhome" aria-label="回到小屋">${uiSm('home','🏠','tvic')}</button></div>
-    ${S.townHint?'':'<div class="tvhint" id="tvhint">點房子走進店裡<br><small>雙指可以放大、拖曳看看</small></div>'}`;
+    ${g1?'<div class="tvhint" id="tvhint">點發光的「肉球雜貨鋪」走進去看看</div>':S.townHint?'':'<div class="tvhint" id="tvhint">點房子走進店裡<br><small>雙指可以放大、拖曳看看</small></div>'}`;
   if(!S.townHint){S.townHint=1;setTimeout(()=>{const h=$('tvhint');if(h)h.classList.add('bye')},3800)}
   save();
   $('tvmap').onclick=()=>{townClose();openOut()};$('tvhome').onclick=()=>{townClose()};
@@ -5309,7 +5309,7 @@ const pawIc=()=>USE_ART&&ART.paw?`<img class="pawic" src="${ART.paw}" alt="貓�
 const soon=(ic,n,d)=>`<div class="item soon"><span style="font-size:26px">${artIc(ic,36)}</span><div class="t"><b>${n}</b><small>${d||''}</small></div><span class="tag">之後開放</span></div>`;
 /* v0.67.47 使用者：商店配樂 v1.1，每間店不同（同一首不重播；離開回到小鎮音樂）。異世界魔藥鋪（還沒開）先預留 shop_potion＝M3 */
 /* v0.67.49 使用者選：麵包店＝0114、肉球雜貨鋪＝0067、郵局＝0014 */const SHOPMUS={bakery:'shop_bakery',paw:'shop_paw',post:'shop_post',seeds:'shop_seeds',oak:'shop_furn',books:'read',moon:'shop_myst',plaza:'town'};
-function openShop(k,keepSay){if(window.MUSIC&&SHOPMUS[k])MUSIC.hint=SHOPMUS[k];townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
+function openShop(k,keepSay){if(k==='paw'){S.onb=S.onb||{};if(!S.onb.paw){S.onb.paw=1;save();setTimeout(goalRefresh,300)}}if(window.MUSIC&&SHOPMUS[k])MUSIC.hint=SHOPMUS[k];townInit();const t=TOWN[k],say=keepSay||(t.hi?t.hi():'');let b='';
   if(k==='bakery'){if(!openBakery.on){track('bakery');fst('bakery')}openBakery.on=true;setTimeout(()=>openBakery.on=false,50);
     const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily;
     b=`<h3 class="shh">今日出爐：${BREADS[S.day%BREADS.length]}</h3><div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・今天還剩 ${left} 個・你有 ${S.food||0} 個</small></div><button class="btn" id="buyfood" ${left>0&&S.gold>=AE.food.g?'':'disabled'}>${gI(AE.food.g)}</button></div>
@@ -6459,7 +6459,7 @@ function goal(){
   const rest=!aeInf()&&S.energy<1&&!S.run;
   /* v0.84.1 方案 v1：散步區在修好命運牌後就開放 → 先陪白貓玩一次，再去小鎮看看，最後才是森林 */
   if(S.encGoal===1)return {id:'genc1',t:`${catNm()}趴在窗邊，好像想出去走走。按「出門」→「白貓散步區」，陪牠玩一次`,b:'out',cat:'「窗外好像有什麼在動。……要不要陪我出去看一下？」'};
-  if(!S.visited&&S.encGoal===2&&!(S.onb||{}).town)return {id:'gtown',t:'出門看看晨霧小鎮吧。肉球雜貨鋪有賣小魚乾（逛逛就好，不一定要買）',b:'out',cat:'「小魚乾吃完的話，小鎮的肉球雜貨鋪有在賣。……我只是隨口說說。」'};
+  if(!S.visited&&S.encGoal===2&&!(S.onb||{}).paw)return {id:'gtown',t:'出門到晨霧小鎮，走進「肉球雜貨鋪」看看（逛逛就好，不一定要買）',b:'out',cat:'「小魚乾吃完的話，小鎮的肉球雜貨鋪有在賣。……我只是隨口說說。」'};   /* v0.86.12 使用者：去小鎮也要先引導到一間店；走進肉球雜貨鋪就算完成 */
   if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」前往低語森林，從第 1 關開始探索':'先按「命運牌」抽今天的牌，再「出門」去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「窗邊那只琉璃瓶少了一塊。要出門的話，我們去低語森林看看？」'};
   if(!S.shard){const lh=best>=3&&best<OPEN_FLOORS?lifeHint(best):null;if(lh)return lh;
     return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''}}
@@ -10616,7 +10616,7 @@ function catInit(){try{earthMigrate()}catch(e){}{const c=(S.sky||{}).clr||{};if(
   if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;  // 舊存檔：保留原本每天的客人數
   if(S.mig!==2){S.mig=2;const st=S.cat.stats;st.bond=Math.max(st.bond,Math.min(15,(S.day||1)-1));st.curio=Math.max(st.curio,Math.min(15,towerBest()));st.wisdom=Math.max(st.wisdom,Math.min(10,Object.keys(S.found||{}).length));st.magic=Math.max(st.magic,Math.min(10,S.brewed||0));st.social=Math.max(st.social,Math.min(10,S.sold||0))}
   bondMig();
-  if(!S.onbLog)S.onbLog={t0:S.intro&&!S.visited?Date.now():0,ft:{},h:{}};S.onb=S.onb||{};if(!S.onb.v){S.onb.v=1;if(towerBest()>=3)S.onb.f3=1;if(S.visited)S.onb.town=S.onb.care0=1}   /* v0.84.1 舊存檔：新手提示視為看過 */
+  if(!S.onbLog)S.onbLog={t0:S.intro&&!S.visited?Date.now():0,ft:{},h:{}};S.onb=S.onb||{};if(!S.onb.v){S.onb.v=1;if(towerBest()>=3)S.onb.f3=1;if(S.visited)S.onb.town=S.onb.care0=1}if(S.onb.town&&!S.onb.paw)S.onb.paw=1;   /* v0.86.12 已經逛過小鎮的存檔：直接算完成 */   /* v0.84.1 舊存檔：新手提示視為看過 */
 }
 function catGrow(k,n){const st=S.cat.stats;st[k]=(st[k]||0)+(n||1)}
 /* ===== v0.84.0 親密度節奏（使用者 2026-12-22 同意「新手體驗與 Donut 親密度節奏重整・方案 v1」） =====
