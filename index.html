@@ -375,7 +375,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes gring{0%,100%{opacity:.35}50%{opacity:1}}
 .gglow{animation:ggl 1.6s ease-in-out infinite!important}
 @keyframes ggl{0%,100%{filter:drop-shadow(0 0 3px #ffe08a99) drop-shadow(0 0 4px #f6c24f44) brightness(1)}50%{filter:drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 20px #f6c24f) brightness(1.15)}}
-.gglowE{animation:gsoftb 2.4s ease-in-out infinite}.tbglow{/* v0.86.21 不能叫 tglow：屋頂散步的白貓已經用了這個名字 */box-shadow:0 0 0 2px #f3d98f,0 0 10px #ffe3a0aa!important;animation:gsoftb 2.4s ease-in-out infinite}.gglowR{opacity:.9}
+.gglowE{animation:gsoftb 2.4s ease-in-out infinite}.tfban{height:150px;margin:-4px -4px 12px;border-radius:16px;background:center 60%/cover no-repeat}.tfrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px}.tfrow small{color:#8a7558}.tfae{color:#b9852f;font-weight:700}.tfinfo{border:0;background:none;color:#8a7558;font:inherit;font-size:14px;padding:4px 0}.lnk{border:0;background:none;color:#8a7558;font:inherit;text-decoration:underline}.pill.aelow{color:#f3c56a;border-color:#d9a54a;box-shadow:0 0 0 1px #d9a54a66}.aeguide{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fbf3df;border:1px solid #e2c98f;text-align:left}.aeguide p{margin:0 0 8px}.aeguide .row{gap:8px}.tbglow{/* v0.86.21 不能叫 tglow：屋頂散步的白貓已經用了這個名字 */box-shadow:0 0 0 2px #f3d98f,0 0 10px #ffe3a0aa!important;animation:gsoftb 2.4s ease-in-out infinite}.gglowR{opacity:.9}
 .hot.gbob{transform-box:fill-box;transform-origin:50% 60%;animation:gbob 1.4s ease-in-out infinite}
 @keyframes gbob{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .acts .act.pulse{animation:gbob 1.4s ease-in-out infinite!important;z-index:2}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.25'};
+const BUILD={devAllowed:true,ver:'v0.86.26'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6789,17 +6789,27 @@ function openTower(sel){
   const z=zoneOf(pick_),canGo=pick_<=best+1;
   const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=D.clr[f]?'done':f<=best+1?'here':'lock';const st=starsOfFloor(f,dk);const ri=roomIc(floorDef(f).mod,32);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${ri}${ri?`<b class="tfn">${f}</b>`:f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
   const fd=floorDef(pick_),ch=CH[fd.mod==='boss'?'tof':fd.mod]||{};
-  const info=`第 ${pick_} 關｜${fd.tn||(CH[fd.mod]||{}).n||FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}<br><small>${D.clr[pick_]?`${DIFF[dk].n}已通過・最佳 ${starTxt(starsOfFloor(pick_,dk))}`:canGo?(pick_>best?'還沒去過的新樓層。':'這個難度還沒通過。'):'要先通過前面的關卡。'}${ch.fail?`<br>輸的條件：${ch.fail}${ch.luck?'（有運氣成分，輸了不扣冒險力）':''}`:''}</small>`;
+  const info=`第 ${pick_} 關｜${fd.tn||(CH[fd.mod]||{}).n||FNAME[ftype(pick_)]}${ftype(pick_)==='boss'?'・守護者 '+z.boss:''}<br><small>${D.clr[pick_]?`${DIFF[dk].n}已通過・最佳 ${starTxt(starsOfFloor(pick_,dk))}`:canGo?(pick_>best?'還沒去過的新關卡。':'這個難度還沒通過。'):'要先通過前面的關卡。'}${ch.fail?`<br>輸的條件：${ch.fail}${ch.luck?'（有運氣成分，輸了不扣冒險力）':''}`:''}</small>`;
   const cleared=!!((S.tower.boss||{})[10]);const fsl=formStarLine(pick_);
+  /* v0.86.26 使用者：第一次進低語森林＝對未知的好奇，不是考試 → 只留難度、第 1 關、冒險力和出發。關卡導航、收藏館、補充冒險力、扣點規則都等走過一次再出現 */
+  if(!best&&!Object.keys(D.clr).length&&!S.run){const n1=fd.tn||(CH[fd.mod]||{}).n||FNAME[ftype(1)],cost=runCost(),ok=aeInf()||S.energy>=cost||catPot();
+    openSheet(`<div class="tower tfirst">${USE_ART?'<div class="tfban" style="background-image:url(assets/tv_scene_forest.webp)"></div>':''}<div class="dh">THE WHISPERING WOODS</div><h2>低語森林</h2><p class="sub">小屋另一邊的森林，越往深處越安靜。</p>
+    <div class="seg diffseg">${Object.entries(DIFF).map(([k,v])=>`<button data-dif="${k}" class="${k===dk?'on':''}">${dfIc(k)}<b>${v.n}</b><small>${DIFF1[k][0]}</small></button>`).join('')}</div>
+    <p class="sub" style="text-align:center;margin:4px 0 2px">${DIFF1[dk][1]}</p><p class="sub" style="text-align:center;margin:0 0 10px"><small>難度隨時可以調整</small></p>
+    <div class="tfrow"><b>第 1 關｜${n1}</b><small>0/${OPEN_FLOORS} 關</small></div>
+    <div class="tfrow"><span class="tfae">✦ 冒險力 ${aeTxt()}</span><button class="tfinfo" id="aeinfo">出發消耗 ${cost} 點 ⓘ</button></div>
+    <button class="btn" style="width:100%;margin-top:10px" id="tfgo" ${ok?'':'disabled'}>踏入低語森林</button><button class="lnk" style="display:block;margin:10px auto 0" onclick="window.__close()">先回小屋</button></div>`);
+    $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
+    $('aeinfo').onclick=()=>openAE(()=>openTower());$('tfgo').onclick=()=>enterForest(1);return}
   openSheet(`<div class="tower"><div class="dh">THE WHISPERING WOODS</div><h2>低語森林</h2><p class="sub">小屋另一邊的森林，越往深處越安靜。走到哪裡都會記著，下次可以接著走。<br>探索進度 <b>${Math.min(best,OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關・冒險者階級：<b>${rankName()}</b></p>
   <div class="seg diffseg">${Object.entries(DIFF).map(([k,v])=>`<button data-dif="${k}" class="${k===dk?'on':''}">${dfIc(k)}<b>${v.n}</b><small>${v.t}</small><small class="dfcnt">${Object.keys(dgRec(k).clr).filter(f=>+f>=1&&+f<=OPEN_FLOORS).length}/${OPEN_FLOORS}</small></button>`).join('')}</div>
   <p class="sub" style="margin:2px 0 6px">${DIFF[dk].d}<br><small>每一關也會記住你上次選的難度，開始前或「？規則」裡都能再換。</small></p>
   <div class="tgrid">${tiles}</div><div class="tinfo">${info}${fsl}</div></div>
-  <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：${cleared?`進森林用 ${DGCOST.entry} 點，通關後裡面走到哪都不再扣`:`進森林和走到新的關卡，各用 ${DGCOST.entry} 點`}。挑戰失敗再扣 ${DGCOST.fail} 點，牌局不扣。</p>
+  <div class="tfrow"><span class="tfae">✦ 冒險力 ${aeTxt()}</span><button class="tfinfo" id="aeinfo">出發消耗 ${runCost()} 點 ⓘ</button></div>   <!-- v0.86.26 使用者：扣點規則收進「補充冒險力」頁 -->
   ${pbLine()}<div class="row"><button class="btn" data-st="${pick_}" ${(!aeInf()&&S.energy<runCost()&&!catPot())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>${(S.catMems||{})[10]?'<button class="btn ghost" id="replay10">🎬 重看長老的劇情</button>':''}`:''}<button class="btn ghost" id="beads">記憶收藏館</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
   $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
   $('beads').onclick=()=>openBeads();const rp=$('replay10');if(rp)rp.onclick=()=>elderScene(()=>openTower());const tb=$('tea');if(tb)tb.onclick=()=>{ELHOME=false;openElderTea()};
-  if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sysN('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」','低語森林頁面多了「找長老打牌」，不用冒險力。')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));
+  if((S.tower.boss||{})[10]&&!(S.collect||{}).elderCards&&!S.elderInv){S.elderInv=true;save();sysN('蘑菇長老的邀請','森林深處傳來一封用蘑菇孢子寫的信：<br><br>「上次你走得太快，老頭子都沒機會好好招待你。最近學了一種新的牌戲，叫『魔法 21 點』。有空來陪我打一局吧。」','低語森林頁面多了「找長老打牌」，不用冒險力。')}$('aeb2').onclick=()=>openAE(()=>openTower(pick_));{const ai=$('aeinfo');if(ai)ai.onclick=()=>openAE(()=>openTower(pick_))}
   $('panel').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>openTower(+b.dataset.tf));
   $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>enterForest(+b.dataset.st));
   const sb=$('panel').querySelector('.tf.sel');if(sb)sb.scrollIntoView({block:'nearest'});
@@ -7287,7 +7297,7 @@ function floorIntro(){if(window.MUSIC){MUSIC.c10mus=null;/* v0.67.38 使用者�
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
   if(f>towerBest()&&f!==r.start&&!r.paid[f]&&!floorFree(f)){
-    if(!runFree()&&!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新樓層，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><p class="sub">小鎮麵包店的${AE.food.n}，吃一個冒險力 +1。</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
+    if(!runFree()&&!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新關卡，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><p class="sub">小鎮麵包店的${AE.food.n}，吃一個冒險力 +1。</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
     r.paid[f]=1}
   save();
   openSheet(`<div class="enter">${USE_ART?`<div class="bigdoor art"><div class="bdglow"></div><span>${roomIc(fd.mod,42)||(fd.sky&&USE_ART?'<img src="assets/form_cloud.webp" width="56" alt="">':fd.cat&&USE_ART?'<img src="assets/form_cat.webp" width="52" alt="">':fd.mod==='boss'?'🍄':f)}</span><img class="bdimg" src="assets/forest_door.webp" alt=""></div>`:`<div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div>`}<p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))?`<p class="sub">最佳紀錄 ${starTxt(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))}</p>`:''}</div>`);
@@ -7328,13 +7338,21 @@ function playFloor(){
    地下城挑戰框架（v0.13.0 Phase 1）——要調平衡，只改這一區
    ========================================================== */
 /* 三種難度：進森林前選。各自記錄最佳成績。mult = 首次通關金幣倍率 */
+/* v0.86.26 第一次進森林用的短標籤＋說明（使用者的文字） */
+var DIFF1={easy:['輕鬆','輕鬆探索，享受故事'],normal:['標準','適度挑戰，需要觀察與技巧'],hard:['進階','進階挑戰，考驗解謎能力']};
 const DIFF={
   /* v0.72.51 使用者：三種難度＝三種玩法需求，不只是數字。故事、隱藏劇情、天空記憶、收藏品、三星在每個難度都拿得到；金幣 1／1.2／1.5 倍（重複挑戰仍受每日上限） */
   easy:{n:'漫遊者',sub:'簡單',t:'享受故事與風景',mult:1,d:'享受故事與風景。提示多、容錯高，失敗也不扣冒險力。'},
   normal:{n:'冒險家',sub:'普通',t:'享受探索與挑戰',mult:1.2,d:'享受探索與挑戰。需要一點觀察、技巧與策略。'},
   hard:{n:'探秘者',sub:'困難',t:'享受解謎與精通',mult:1.5,d:'享受解謎與精通。提示少，適合研究最佳解法。首次通關多 1 顆魔晶石。'}
 };
-const DGCOST={entry:1,newFloor:1,fail:1}; // 進場、第一次走到的新樓層、挑戰失敗
+const DGCOST={entry:1,newFloor:1,fail:1};
+/* v0.86.26 使用者：快用完時才介紹補充冒險力。照實際扣點規則算「走下一關（含輸一次）要幾點」，不寫死數字 */
+function aeNeed(f){if(aeInf()||runFree()||f>OPEN_FLOORS)return 0;const fd=curDef(f),enter=f>towerBest()&&!floorFree(f)&&!(S.run&&S.run.paid&&S.run.paid[f])?DGCOST.newFloor:0;let fail=0;try{fail=fd.mod==='boss'?0:chCost(fd.mod)}catch(e){}return enter+fail}
+function aeGuideHTML(f){if(aeInf()||runFree()||f>OPEN_FLOORS)return '';const need=aeNeed(f),e=S.energy;S.onb=S.onb||{};
+  const short=need>0&&e<need,first=e<=2&&!S.onb.ae2;if(!short&&!first)return '';if(first){S.onb.ae2=1;save()}
+  return `<div class="aeguide"><p><b>${catNm()}</b>「累了嗎？可以補充冒險力繼續走，也可以先回小屋休息。森林又不會跑掉。」</p><p class="sub" style="margin:0 0 8px">✦ 冒險力剩 ${e} 點${short?`，走第 ${f} 關可能要 ${need} 點`:''}。</p><div class="row"><button class="btn" id="aegAE">補充冒險力</button><button class="btn ghost" id="aegHome">回小屋休息</button></div></div>`}
+function aeGuideBind(){const a=$('aegAE');if(a)a.onclick=()=>openAE(()=>floorIntro());const h=$('aegHome');if(h)h.onclick=leaveTower} // 進場、第一次走到的新樓層、挑戰失敗
 const REPEAT={gold:.35,gems:0};            // 重複挑戰：金幣只給首次的 35%，不給魔晶石（植物、種子照給）
 const HARD_FIRST_GEM=1;
 /* 挑戰設定表：每個小遊戲的難度參數、失敗條件、三星條件、輸了扣不扣冒險力。
@@ -7447,9 +7465,9 @@ function roomDone(html,reward){RULESNOW=null;
     <div class="resbtns"><div class="row"><button class="btn" id="home">帶著記憶回家</button><button class="btn ghost" id="again">再來一次</button>${pickBtn}</div></div>`);pickBind();
     $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};$('home').onclick=leaveTower;return}
   const cl=r.form==='cloudform';  /* v0.72.31 使用者：浮雲篇的結算畫面統一（CLOUD・STAGE、關卡名、再玩一次） */
-  openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!floorFree(r.floor)&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>
+  openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!floorFree(r.floor)&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>${nextOpen?aeGuideHTML(r.floor):''}
   <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row${cl?' g2':''}" style="margin-top:${secB?6:0}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">${cl?'再玩一次':'再挑戰一次'}</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
-  const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
+  aeGuideBind();const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
   $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
   $('home').onclick=leaveTower;pickBind();
 }
@@ -13007,7 +13025,7 @@ function devDo(a,btn){
   }
 }
 function refreshBar(){
-  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ${uiSm('gear','⚙')}</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill" id="lvpill">Lv<b>${S.lv}</b></span><span class="pill gold">${uiSm('gold','◎ ')}<b>${S.gold}</b></span><span class="pill gem" title="魔晶石">${uiSm('gem','◆ ')}<b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
+  if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ${uiSm('gear','⚙')}</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill" id="lvpill">Lv<b>${S.lv}</b></span><span class="pill gold">${uiSm('gold','◎ ')}<b>${S.gold}</b></span><span class="pill gem" title="魔晶石">${uiSm('gem','◆ ')}<b>${S.gems||0}</b></span><button class="pill ${!aeInf()&&S.energy<=3?'aelow':''}" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
   const m=$('me');if(m)m.onclick=openProfile;const ab=$('aeb');if(ab)ab.onclick=()=>openAE();const dvb=$('devb');if(dvb)dvb.onclick=()=>openDev();
 }
 const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。等輪到它的時候，桌上那副缺一張的牌會自己發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
