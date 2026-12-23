@@ -385,7 +385,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .gscene.kh .mound.gglow::after{inset:auto;left:50%;bottom:4px;width:86px;height:46px;margin-left:-43px;border-radius:50%;background:radial-gradient(closest-side,#fff6cf33,#fff6cf00);box-shadow:none;border:2px solid #f6dc95d9;filter:drop-shadow(0 0 4px #ffe3a0aa);z-index:2}
 .gnur .mound.gglow::after{inset:auto;left:2%;right:2%;bottom:3px;height:36px;border-radius:7px;background:none;box-shadow:none;border:2px solid #f6dc95d9;filter:drop-shadow(0 0 4px #ffe3a0aa)}
 @media (prefers-reduced-motion:reduce){.gglow,.gglowE,.hot.gbob,.acts .act.pulse,.acts .act.pulse::after{animation:none!important}.gglow{filter:drop-shadow(0 0 6px #ffd97a)}}
-.labc.tutm .pvw,.labc.tutm .reqgap{display:none}.gpaper.tutg .skbar,.gpaper.tutg .gtabs{display:none}
+.labc.tutm .pvw,.labc.tutm .reqgap{display:none}.gpaper.tutg .skbar,.gpaper.tutg .gtabs{display:none}.gpaper.gpre .skbar .nx,.gpaper.gpre .skbar .skhow,.gpaper.gpre .gtabs,.gpaper.gpre .glvc{display:none}/* v0.86.25 第一次收成前：只看得到等級和經驗條，擴建、價錢、還差多少、雜交／培育、升級路線都先收起來 */
 .marys{margin:6px 0 8px;padding:10px 14px;border-radius:14px;background:#fff8e6;border:1px solid #e6cf9a}.marys b{color:#6a4a2a}.marys ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}.marys li.done{color:#7a9a5a}.marys li b{color:#8a5a1e}
 .bigcard>b{font-size:17px;color:#5a3e2c}.bigcard small{color:#8a7560}
 .bigcard.r-r,.bigcard.r-s{border-color:#d9b778;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d9b778,0 0 16px #f0d79a88}
@@ -1286,7 +1286,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .gscene.kh .mound .soil{left:8%;right:8%;bottom:10px;height:26px;border:0;box-shadow:none;background:radial-gradient(ellipse,#3b2618aa,#3b261800 70%)}
 .gscene.kh .mound.wet .soil{background:radial-gradient(ellipse,#1f130bdd,#1f130b00 72%)}
 .gscene.kh .mound .pl{bottom:22px}.gscene.kh .mound .pl img,.gscene.kh .mound .pl svg{max-height:44px;max-width:46px;width:auto}
-.gscene.kh .mound small{font-size:10px;padding:0 5px;max-width:70px;overflow:hidden;text-overflow:ellipsis}.gscene.kh .mound.ripe small{max-width:110px}.gscene.kh .mound .mutic i{right:-5px;top:-2px}
+.gscene.kh .mound small{font-size:10px;padding:0 5px;max-width:118px;overflow:hidden;text-overflow:ellipsis}.gscene.kh .mound.ripe small{max-width:110px}.gscene.kh .mound .mutic i{right:-5px;top:-2px}
 .gscene.kh2 .mound .soil,.gscene.kh2 .mound.wet .soil{background:none}
 .gscene.kh2 .mound .pl{bottom:15px}.gscene.kh2 .mound .pl img,.gscene.kh2 .mound .pl svg,.gscene.kh2 .mound .pl .mutic{max-height:50px;max-width:52px}
 .gscene.kh2 .mound .glow{bottom:18px}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.24'};
+const BUILD={devAllowed:true,ver:'v0.86.25'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4762,7 +4762,7 @@ function moundHTML(p,i,sty,cls){
   /* v0.79.5 使用者的無泥土生長圖：種子 → 嫩芽 → 幼苗 → 花苞（澆水後隨著時間長，只是畫面，不影響收成） */
   const gs=st==='sprout'?gStage(p):'';
   const inner=st==='empty'?'':st==='seed'?(USE_ART?`<img class="gspr gseed" src="${NA}garden_seed_v3.webp" alt="">`:'<i class="seedbump"></i>'):st==='sprout'?(USE_ART?`<img class="gspr g${gs}" src="${NA}garden_${gs}_v3.webp" alt="">`:sproutSVG(p.k)):plantIcon(p.k,54);
-  const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?'💧 要澆水':st==='sprout'?'育苗中':`✦ ${n}`;
+  const lab=nur&&st==='empty'?'育苗床':st==='empty'?'空地':st==='seed'?`${n}・要澆水`:st==='sprout'?`${n}・育苗中${p.w?' 💧':''}`:`✦ ${n}`;   /* v0.86.25 使用者：嫩芽都長一樣 → 下面寫植物名字，澆過水加小水滴 */
   return `<button class="mound ${st} ${p&&p.w?'wet':''} ${nur?'nurse':''} ${cls||''}" data-i="${i}" ${sty?`style="${sty}"`:''} aria-label="${n&&st!=='ripe'?n+'・':''}${st==='ripe'?n+'・可採收':lab}"><span class="soil"></span>${nur?'<em class="nurtag">育苗床</em>':''}${st==='ripe'?'<span class="glow"></span>':''}<span class="pl">${inner}</span>${st==='empty'?'<span class="esp" aria-hidden="true"></span>':`<small>${lab}</small>`}</button>`;
 }
 /* v0.61 花園改版：羊皮紙框、種植/雜交/培育分頁、石圈地塊、Donut 狀態、種子背包篩選。
@@ -4917,7 +4917,7 @@ function openGarden(){gPickClose();gInit();if(gReady()&&catState()==='home'&&!S.
   const hint0=hasRipe?'成熟的植物在發光！點它就能採收。':hasDry?'點還沒澆水的植物幫它澆水，明天會多收 1 份。':hasEmpty?(gSeed?`手上拿著${PL(gSeed).n}種子，點一塊空的泥土種下去。`:'點一塊空的泥土，選要種的種子。'):'今天的花園都照顧好了。睡一覺，植物就會長大。';
   const hint=msg?`<b style="color:var(--gold)">✦ ${msg}</b>`:learn||!seeds.length?hint0:'';
   const tabs=[['plant',USE_ART?'<img class="uism" src="assets/garden_sprout.webp" alt="">':'🌱','種植'],['cross','<img class="uism" src="assets/ui_cross.webp" alt="">','雜交'],['raise','<img class="uism" src="assets/ui_nurture.webp" alt="">','培育']];
-  const kp=gKeep();openSheet(`<div class="gpaper ${goal().id==='g3b'?'tutg':''}"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()"><img class="uism" src="assets/ui_home.webp" alt=""> 回到小屋</button></div>
+  const kp=gKeep();openSheet(`<div class="gpaper ${goal().id==='g3b'?'tutg':''} ${(S.acts||{}).harvest>0?'':'gpre'}"><div class="labhd"><h2>魔法花園</h2><button class="btn ghost sm" onclick="window.__close()"><img class="uism" src="assets/ui_home.webp" alt=""> 回到小屋</button></div>
   ${skBar('bot')}
   <div class="gtabs">${tabs.map(([k,i,n])=>`<button data-gt="${k}" class="${gTab===k?'on':''}">${i} ${n}</button>`).join('')}</div>
   ${gTab==='cross'?gardenCross():gTab==='raise'?gardenRaise():gardenPlant(seeds,hint)}</div>`.replace(/<img /g,'<img decoding="sync" '));const kept=gKeepPut(kp);
@@ -5063,7 +5063,7 @@ function gardenTap(i,el){
     if((!gSeed||!(S.seeds[gSeed]>0))&&Object.values(S.seeds).some(n=>n>0)){gPick(i,el);return}
     if(!gSeed||!(S.seeds[gSeed]>0)){const t=$('tools');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');t.scrollIntoView({block:'center',behavior:'smooth'});const t1=t.querySelector('.tool');if(t1&&goal().id==='g3b')t1.classList.add('gglow');$('ghint').textContent=Object.values(S.seeds).some(n=>n>0)?'先在下面選一包種子。':'沒有種子了，可以去小鎮的四季種子屋買。';return}
     gBusy=true;const k=gSeed;el.insertAdjacentHTML('beforeend','<i class="fallseed"></i>');
-    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain,...(S.rain?{wt:S.t,wd:S.day}:{})};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant+(nk&&S.skBF2?SKILL.bot.xp.newKind:0);const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
+    setTimeout(()=>{S.seeds[k]--;S.plots[i]={k,age:0,w:S.rain,...(S.rain?{wt:S.t,wd:S.day}:{})};S.plantSeen=S.plantSeen||{};const nk=!S.plantSeen[k];S.plantSeen[k]=1;const ex=SKILL.bot.xp.plant;   /* v0.86.25 使用者：第一次收成才升 Lv2 → 新品種獎勵移到第一次收成這種植物 */const fr=el.getBoundingClientRect();setTimeout(()=>skGain('bot',ex,0,{getBoundingClientRect:()=>fr}),30);S.gPlant=(S.gPlant??(S.day>1?3:0))+1;gMsg=S.rain?`種下了${PL(k).n}。下雨天，已經自動澆好水了。`:`種下了${PL(k).n}。記得幫它澆水，明天會多收 1 份。`;track('plant');save();gBusy=false;openGarden()},450/slow);return;
   }
   if(p.age>=1){
     gBusy=true;el.classList.add('harvesting');const n=2+(p.w?1:0)+(fx('queen')?1:0);
@@ -7910,7 +7910,7 @@ Object.assign(MATS,{
 /* ===== 養成原型：植物學・魔藥學（數值都在 SKILL，可以直接調） ===== */
 const SKILL={
   max:5,need:[0,40,120,260,480,760,1100,1500,2000,2600],  /* 累計經驗到 need[i] → Lv i+1。max = 目前做好的最高等級；之後開放只要改 max */
-  bot:{n:'植物學',i:'🌱',xp:{plant:2,newKind:15,harvest:5,mutate:30,cross:50},how:'種植 +2・收成 +5・第一次種新品種 +15・發現變異 +30・培育新品種 +50',
+  bot:{n:'植物學',i:'🌱',xp:{plant:2,newKind:15,harvest:5,mutate:30,cross:50},how:'種植 +2・收成 +5・第一次收成新品種 +15・發現變異 +30・培育新品種 +50',
     t:['','植物學徒','綠芽照護者','花園管理者','異種探索者','魔法育種師','自然術士','森林園藝師','琉璃溫室主人','月光培育師','自然之賢者'],
     unl:['','種子包上看得到兩種屬性','收成時有機會長出「變異植物」','育苗床擴建：鑰匙孔花園 +3 格，含 1 塊育苗床','變異植物會掉下變異種子','相鄰的兩種變異植物可以雜交出新品種','魔法肥料','自動灌溉、再次擴建','琉璃魔法溫室','月光花園','傳說植物培育']},
   alc:{n:'魔藥學',i:'⚗️',xp:{brew:3,newProfile:20,newPotion:30,gift:12,myRec:25},how:'煉藥 +3・新組合 +20・新魔藥 +30・送禮 +12・取名招牌 +25',
@@ -8176,7 +8176,7 @@ function harvestPlot(i,p,n,el){const k=p.k,P=PL(k),bl=skLv('bot'),got={},parts=[
   if(decoOn('planter')&&Math.random()<.15)got[k]=(got[k]||0)+1;
   for(const [x,c] of Object.entries(got))if(c>0){S.inv[x]=(S.inv[x]||0)+c;parts.push(`${c} 份${PL(x).n}`)}
   S.seeds[seed]=(S.seeds[seed]||0)+1;
-  skGain('bot',SKILL.bot.xp.harvest,0,el);
+  {S.harvSeen=S.harvSeen||{};const hk=P.mut?P.base:k,nk=PLANTS[hk]&&!S.harvSeen[hk];if(PLANTS[hk])S.harvSeen[hk]=1;skGain('bot',SKILL.bot.xp.harvest+(nk?SKILL.bot.xp.newKind:0),0,el)}
   const keep=i===S.nurse&&(P.mut||mutK);
   S.plots[i]=keep?{k:mutK||k,age:0,w:S.rain}:null;
   if(P.mut&&bl>=5&&Math.random()<SKILL.crossChance){const j=adjPlots(i).find(j=>{const q=S.plots[j];return q&&PL(q.k)&&PL(q.k).mut&&q.k!==k});
@@ -10650,7 +10650,7 @@ function catUnlockCheck(){
   S.catUnl=1;S.encGoal=1;save();
   const go=()=>{if($('sheet').classList.contains('on')||$('sys').classList.contains('on')){setTimeout(go,1000);return}catFace('happy',2500);say('白貓',`「${call()}，我最近一直在想……窗外的世界，好像比我記得的還要大。陪我玩幾次『白貓奇遇』吧，準備好了，我想出去旅行一趟。」<br><small>🐾 新功能開放：白貓奇遇・旅行・明信片紀念冊（點白貓，或到「出門」）</small>`)};setTimeout(go,1200);
 }
-function catInit(){try{earthMigrate()}catch(e){}{const c=(S.sky||{}).clr||{};if(c[4]||c[8]){S.formSec=S.formSec||{};if(c[4])S.formSec.over=true;if(c[8])S.formSec.sky=true}}   /* v0.84.6 以前過關卻沒記到的，補上 */if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
+function catInit(){if(!S.hsV){S.hsV=1;S.harvSeen=Object.assign({},S.plantSeen||{},S.harvSeen||{})}/* v0.86.25 舊存檔種過的品種已經拿過新品種獎勵，收成時不再重複給 */try{earthMigrate()}catch(e){}{const c=(S.sky||{}).clr||{};if(c[4]||c[8]){S.formSec=S.formSec||{};if(c[4])S.formSec.over=true;if(c[8])S.formSec.sky=true}}   /* v0.84.6 以前過關卻沒記到的，補上 */if(S.mems)S.mems=S.mems.map(m=>/^（天空保存的記憶）/.test(m)?FORM10.cloudform.mem:m);
   const d=fresh();
   ['cat','daily','travel','cards','souv','ledger','catFood'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]=JSON.parse(JSON.stringify(d[k]))});
   S.cat.stats=Object.assign({},d.cat.stats,S.cat.stats);S.cat.care=Object.assign({},d.cat.care,S.cat.care);
