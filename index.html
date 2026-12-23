@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.15'};
+const BUILD={devAllowed:true,ver:'v0.86.16'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3954,12 +3954,21 @@ function bindScene(){
 }
 
 /* ---------- 物品互動 ---------- */
+/* v0.86.16 使用者「被遺忘的記憶」音樂事件：植物復活 → 背景音樂淡出 → 若有似無的 Do Re Sol Mi（只有四音，慢速長笛）→ 記憶文字 → 旋律結束後背景音樂回來 */
+function plantBgm(v,tc){try{const c=AUD.cur;if(!c||!c.n)return;const L=AUD.lib[c.id]||{},a=AUD.ac(),t=a.currentTime,g=c.n.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime((L.g||1)*(AUD.pvol[c.pk]||1)*v,t,tc||.8)}catch(e){}}
+function plantMotif(pop){let shown=0;const show=()=>{if(!shown){shown=1;pop()}};
+  try{AUD.init();AUD.get('MOTIF4_RIBBON')}catch(e){}
+  setTimeout(()=>plantBgm(.04,.7),1500);   /* 復活音效（約 1.7 秒）先響完，再讓背景音樂淡出，避免疊在一起 */
+  setTimeout(()=>{let ok=0;try{const L=AUD.lib.MOTIF4_RIBBON;AUD.get('MOTIF4_RIBBON').then(B=>{if(!B){show();plantBgm(1,2);return}ok=1;window.__m4t=Date.now();const a=AUD.ac(),n=AUD.src(B,AUD.cg.story,0),t=a.currentTime+.05;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime((L.g||.55)*.75,t+1.2);
+      setTimeout(show,2600);n.s.onended=()=>setTimeout(()=>plantBgm(1,2.2),600)}).catch(()=>{show();plantBgm(1,2)})}catch(e){show();plantBgm(1,2)}
+    setTimeout(()=>{if(!ok){show();plantBgm(1,2)}},4000)},3300);
+}
 function fix(i){
   S.fixed[i]=true;const o=OBJ[i];fst('fix_'+o.id,{n:o.n});fst('fix',{id:o.id,n:o.n});
   const nb=['lab','garden','fate','lab',null][i];if(nb)S.newBtn[nb]=true;
   save();render();
-  sysN('被遺忘的記憶',`<span class="mem">${o.mem}</span>`,`解鎖：${o.unl}`,'✦ 解鎖了新的東西');
-  gainExp(15);save();
+  const memPop=()=>sysN('被遺忘的記憶',`<span class="mem">${o.mem}</span>`,`解鎖：${o.unl}`,'✦ 解鎖了新的東西');
+  if(i===1)plantMotif(()=>{memPop();gainExp(15);save()});else{memPop();gainExp(15);save()}
 }
 function hot(h){
   if(h&&h.startsWith('keep_')){keepShow(h.slice(5),closeSheet);return}
