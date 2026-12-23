@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.17'};
+const BUILD={devAllowed:true,ver:'v0.86.18'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3931,6 +3931,7 @@ const guideOn=()=>{try{const g=goal();return g.id!=='g12'&&!g.life}catch(e){retu
 const GOALHOT={g1:'book',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
 /* v0.86.17 使用者：新手不用一直點白貓。餵食／摸摸這兩步，訊息框直接放「照顧」或「摸摸」按鈕（會發光），白貓身上不再有大光圈 */
 var TUTCM={gfeed:'care',gpet:'pet'};
+function onbCalm(){try{return !S.intro&&!S.catUnl&&!!ONBG[goal().id]}catch(e){return false}}
 var ONBG={g1:1,g2:1,g3:1,g3b:1,g4:1,gfeed:1,gpet:1,g4b:1,g5:1,genc1:1,gtown:1,g6:1};   /* 新手教學期間先收起上方的試玩手札（教學結束後出現） */
 function catMenuBind(){document.querySelectorAll('#story [data-cm],#dnbub [data-cm]').forEach(b=>b.onclick=()=>{const m=b.dataset.cm;dnBubHide();
   if(m==='pet')catPet();else if(m==='paw')openPaw();else if(m==='care')openCat('care');else if(m==='travel')openTravel();else openAlbum()})}
@@ -3959,7 +3960,7 @@ function bindScene(){
   hLongBind();sceneFit();setTimeout(homeGuide,0);
   $('scene').classList.toggle('hedit',!!window.HEDIT);if(window.HEDIT)setTimeout(hEditBind,0);
   try{dnSync()}catch(e){}
-  $('scene').querySelectorAll('.hot').forEach(g=>{g.setAttribute('tabindex','0');g.onclick=()=>{if(window.DN&&DN.noClick>Date.now())return;if(g.dataset.h==='cat')catFace(S.catSill?pick(['happy','laugh','playful','surprised','laugh']):'annoyed');hot(g.dataset.h)};g.onkeydown=e=>{if(e.key==='Enter')hot(g.dataset.h)}});
+  $('scene').querySelectorAll('.hot').forEach(g=>{g.setAttribute('tabindex','0');g.onclick=()=>{if(window.DN&&DN.noClick>Date.now())return;if(g.dataset.h==='cat'&&!onbCalm())catFace(S.catSill?pick(['happy','laugh','playful','surprised','laugh']):'annoyed');hot(g.dataset.h)};g.onkeydown=e=>{if(e.key==='Enter')hot(g.dataset.h)}});
 }
 
 /* ---------- 物品互動 ---------- */
@@ -11788,6 +11789,7 @@ function callCat(){if(catState()!=='home'){toast(`${catNm()}去旅行了，叫�
     say('白貓',pick([`（還沒叫完，${catNm()}就小跑步衝過來了！）`,'「零食？」',`（${catNm()}跑過來，用頭蹭了蹭你的腳。）「……我只是路過。」`]))},350)}
 /* v0.69.8 使用者：點牠的窩／窗邊小睡墊，Donut 會自己跑過去（看親密度，同「叫叫 Donut」） */
 function catToSpot(sill){const cn=catNm(),pl=sill?'窗邊的小睡墊':'牠的窩';
+  if(onbCalm()){say('白貓','「……我在這裡就好。」');return}   /* v0.86.17 教學期間不換位置 */
   if(catState()!=='home'){toast(`${cn}去旅行了，${pl}空空的。`);return}
   const lv=catLv(),night=S.phase>=2;if(sill)dhAdd('mat');
   if(window.DN&&DN.at&&dnOk()){S.catSill=sill;save();render();dnRecall(()=>{catFace(sill?'sit':'curl',2600);if(lv>=6||Math.random()<.5)try{AUD.cat('CAT_PURR')}catch(e){}
@@ -12756,6 +12758,9 @@ function catTap(){window.__tapSay=true;try{catTap0()}finally{window.__tapSay=fal
 function catTap0(){
   track('cat');
   if(rwMush()&&(!S.rw.open||(DN.busy&&$('dnx')&&$('dnx')._k==='lick_wet'))){openPaw();return}   /* v0.85.0 腳上有蘑菇：第一次點牠先看腳 */
+  /* v0.86.17 使用者：新手教學期間白貓不要因為被點就一直換姿勢、換位置。點牠只回一句話＋選單（餵食跑過來吃、摸摸的反應照舊） */
+  if(onbCalm()){const g=goal();if(TUTCM[g.id]){tutCatSay(g);return}
+    say('白貓',`${pick(['「嗯？」','「……幹嘛。」','「我在這裡，你忙你的。」','「我沒有在看你。我在看窗外。」'])}<span class="catmenu"><button data-cm="pet">${uiSm('hand','🤚')} 摸摸</button><button data-cm="care">${uiSm('food','🍽️')} 照顧</button></span>`);catMenuBind();return}
   const now=Date.now();CATTAP.n=now-CATTAP.t<5000?CATTAP.n+1:1;CATTAP.t=now;
   /* v0.70.0 Lv3 起偶爾慢慢眨眼（Lv4 起更常）；眨完馬上再點一下，會再眨一次 */
   if(USE_ART&&window.DN&&!DN.busy&&!DN.at&&!hatOn()){const lv=catLv();
