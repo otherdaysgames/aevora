@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.18'};
+const BUILD={devAllowed:true,ver:'v0.86.19'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3997,6 +3997,7 @@ function hot(h){
   }else if(h==='cards'){
     if(f[2]){openFate();return}
     if(!f[1]){say('','一副散落的牌，數一數，少了一張。');return}
+    if(S.sold>=TUTN&&TUTCM[goal().id]){say('白貓',goal().id==='gfeed'?'「那副牌還沒醒。……先別管它，我的碗比較要緊。」':'「那副牌還沒醒。……你不是說要摸摸我嗎？」');return}
     if(S.sold>=TUTN){say('白貓','「牌好像想回家了。」');fix(2)}
     else say('白貓',`「這副牌只回應被需要的人。先幫鎮上的人解決 2 個煩惱吧。」（${S.sold}/2）`);
   }else if(h==='bottle'){
@@ -4727,7 +4728,7 @@ function give(c,key){
   gainExp(S.fixed[2]?12:5);save();closeSheet();   /* v0.86.7 教學的兩位客人 +12 → +5 */
   if(c.trv)setTimeout(()=>popItems([{ic:itemIc('gold'),n:'金幣',c:pay},travGift.it],'無名旅人的謝禮'),500);
   if(c.trv)say(c.n,`「${TRAV.thanks}」<br>得到 <b class="gold">${pay} 金幣</b>。<br>${tg}${tl?`<br><br><i>臨走前，旅人回頭說：「${tl}」</i>`:''}`);else if(near)say(c.n,`「跟我想的不太一樣……不過，這個${ATTR[cmb?c.main:wk[0]]}的感覺也很好。我收下了。」<br>得到 <b class="gold">${pay} 金幣</b>。`);else if(cExact)say(c.n,`「${pick(['就是這個！兩種感覺都在裡面。','你怎麼知道我要的剛剛好是這樣？','這瓶……好像是專門為我做的。'])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);else say(c.n,`「${pick([`太好了，謝謝你，${call()}！`,'這就是我需要的。',`${call()}，你真的是魔法師耶。`,`我會跟大家說${call()}的小屋很厲害！`])}」<br>得到 <b class="gold">${pay} 金幣</b>。${late?`<br><small>${pick(late===2?ECON_TXT.cap:ECON_TXT.late)}</small>`:''}`);
-  if(S.fixed[1]&&!S.fixed[2]&&S.sold>=TUTN)setTimeout(()=>say('白貓','「桌上那副牌……好像在發光。」'),900);
+  /* v0.86.19 使用者：還沒輪到命運牌就說「牌在發光」 → 拿掉，改由輪到命運牌（g5）時的那句和牌的發光一起出現 */
 }
 
 /* ---------- 花園 ---------- */
@@ -12990,7 +12991,7 @@ function refreshBar(){
   if(S.intro||!$('bar'))return;$('bar').innerHTML=`<button class="pill me" id="me" aria-label="我的資料與設定">${call()} ${uiSm('gear','⚙')}</button><span class="pill"><b>第${S.day}天</b>&nbsp;<span id="clk">${clockTxt()}</span>${S.rain?'<span title="下雨">🌧</span>':''}</span><span class="sp"></span><span class="pill" id="lvpill">Lv<b>${S.lv}</b></span><span class="pill gold">${uiSm('gold','◎ ')}<b>${S.gold}</b></span><span class="pill gem" title="魔晶石">${uiSm('gem','◆ ')}<b>${S.gems||0}</b></span><button class="pill" id="aeb" title="冒險力">✦ <b>${aeTxt()}</b></button>${DEV?'<button class="pill devpill" id="devb">DEV</button>':''}`;
   const m=$('me');if(m)m.onclick=openProfile;const ab=$('aeb');if(ab)ab.onclick=()=>openAE();const dvb=$('devb');if(dvb)dvb.onclick=()=>openDev();
 }
-const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。花園照顧好以後，桌上那副缺一張的牌會開始發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
+const LOCKHINT={lab:'「實驗桌還用不了。先點桌上那本舊舊的魔法書，把它修好。」',garden:'「花園還用不了。先在實驗桌做出一瓶魔藥，再點窗邊那盆枯萎的植物，把它救回來。」',fate:'「命運牌還用不了。等輪到它的時候，桌上那副缺一張的牌會自己發光。」',door:'「還沒有人知道這間小屋有人住。先把實驗桌修好吧。」'};
 function render(){try{b7Scan()}catch(e){}
   if(S.intro)return;rwDay();
   if(window.__sayCat&&catState()!==window.__sayCat){const was=window.__sayCat;window.__sayCat=null;setTimeout(()=>{if(catState()==='home'){say('白貓',was==='back'?pick(['「……家裡還是比較好睡。」','「我回來了。不用特地出來迎接。」','「外面很好玩。不過，這裡也還可以。」']):'「……」');if(was==='back')setTimeout(()=>catFace('sit',4000),60)}else say('白貓','')},0)}
