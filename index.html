@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.13'};
+const BUILD={devAllowed:true,ver:'v0.86.14'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3535,7 +3535,8 @@ const address=()=>Math.random()<.5?call():S.gender===0?'小伙子':S.gender===1?
 
 /* ---------- 小工具 ---------- */
 let toastT;
-const catTx=x=>typeof x==='string'&&typeof S!=='undefined'&&S&&S.catNamed&&S.cat&&S.cat.name?x.replace(/(?<!《)白貓(?!奇遇|散步區|專屬|資源|的祕密)/g,S.cat.name):x;
+/* v0.86.14 朋友回報：取了別的名字，後面還是寫 Donut → 畫面上的 Donut 也換成玩家取的名字（真實錄音的署名、取名選單除外） */
+const catTx=x=>{if(typeof x!=='string'||typeof S==='undefined'||!S||!S.catNamed||!S.cat||!S.cat.name||window.__noCatTx)return x;const nm=S.cat.name;x=x.replace(/(?<!《)白貓(?!奇遇|散步區|專屬|資源|的祕密)/g,nm);return nm==='Donut'?x:x.replace(/(?<![\w/._-])Donut(?![\w.]|[^<（]{0,14}（真實錄音)/g,nm)};
 const TOASTIC={'🏠':'ui_rep','📖':'ui_journal','🏷':'ui_showcase','🌟':'garden_seedbag','🎟':'enc_star'};
 function toast(t){if(storyOn()){toast.q=(toast.q||[]).concat([t]);storyAfter(toastFlush);return}t=catTx(t);const e=$('toast');const m=USE_ART&&/^(\S+?)\uFE0F?\s/.exec(t),k=m&&TOASTIC[m[1]];if(k){e.textContent='';const i=document.createElement('img');i.src='assets/'+k+'.webp';i.className='tsic';e.append(i,t.slice(m[0].length))}else e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 let sysQ=[];
@@ -5990,11 +5991,11 @@ function openCatName(rename){if(!rename)AUD.story('CH01_03B',{pre:500});
   const intro=rename?`<p class="tvsay"><span style="color:var(--gold)">${catNm()}</span>「又要換？……好吧，最後一次喔。」</p>`:
    `<p class="tvsay"><small style="color:var(--soft)">白貓突然坐到你面前，尾巴繞了一圈。</small><br>「……你一直叫我『白貓』。這樣好像不太公平。」</p>
     <p class="tvsay">「我以前好像有名字，可是想不起來了。」<br>「不然，在我想起來之前，你先幫我取一個吧。」</p>`;   /* v0.86.10 使用者文案：第一天不說「每天」 */
-  openSheet(`<div style="text-align:center">${USE_ART?`<img src="${ART.cat[rename?'pout':'sit']}" alt="" style="height:120px">`:'🐈'}</div>${intro}
+  window.__noCatTx=1;try{openSheet(`<div style="text-align:center">${USE_ART?`<img src="${ART.cat[rename?'pout':'sit']}" alt="" style="height:120px">`:'🐈'}</div>${intro}
   <div class="cnrow"><input id="cnin" maxlength="${CATNAME.max}" placeholder="幫白貓取個名字" value="${cur.replace(/"/g,'&quot;')}" autocomplete="off"><button class="btn ghost sm" id="cnpick">選一個名字 ▾</button></div>
   <div class="cnlist" id="cnlist">${CATNAME.presets.map(n=>`<button data-cn="${n}">${n}</button>`).join('')}</div>
   <p class="sub" id="cnmsg">最多 ${CATNAME.max} 個字，中文英文都可以。之後在「照顧」裡可以改。</p>
-  <div class="row" style="margin-top:8px"><button class="btn" id="cnok">就叫這個</button>${rename?'<button class="btn ghost" onclick="window.__close()">算了</button>':''}</div>`);
+  <div class="row" style="margin-top:8px"><button class="btn" id="cnok">就叫這個</button>${rename?'<button class="btn ghost" onclick="window.__close()">算了</button>':''}</div>`)}finally{window.__noCatTx=0}
   const inp=$('cnin'),lst=$('cnlist');
   $('cnpick').onclick=()=>lst.classList.toggle('on');
   lst.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.cn;lst.classList.remove('on')});
@@ -6365,7 +6366,7 @@ const AUD_CREDITS=[
   ['妖精たちの演奏会／はるのようせい／0080','HiLi-ひぃ-（BGM: こんとどぅふぇ）','https://conte-de-fees.com/','こんとどぅふぇ 使用規約','10F 蘑菇長老對決、森林挑戰關、可愛動物房間、白貓散步地圖；整首播放並循環'],
   ['ティンクルハロータウン／やっちゃた！／風の道／シルフの森／0176／0144／0148','HiLi-ひぃ-（BGM: こんとどぅふぇ）','https://conte-de-fees.com/','こんとどぅふぇ 使用規約','麵包店、肉球雜貨鋪、風信郵局、浮雲形態、4F 青蛙、橡木工坊；整首播放並循環'],
   ['Cat Purring and Meow','freesound_community (Pixabay)','https://pixabay.com/','Pixabay Content License','Donut 偶爾的叫聲（暫用）']];
-function openAudCredits(){openSheet(`<h2>音樂授權與署名</h2><p class="sub">以下為外部授權素材，不是 Other Days 原創作品。授權：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+function openAudCredits(){window.__noCatTx=1;setTimeout(()=>window.__noCatTx=0,0);/* 授權頁寫的是真實的 Donut 錄音，不換名字 */openSheet(`<h2>音樂授權與署名</h2><p class="sub">以下為外部授權素材，不是 Other Days 原創作品。授權：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
   <div class="acred">${AUD_CREDITS.map(([t,a,u,l,n])=>`<p><b>${t}</b><br>${a}・<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'')}</a>・${l}<br><small>${n}</small></p>`).join('')}</div>
   <p class="sub">其他音樂與音效：Other Days 為《Aevora》製作。</p><button class="btn" id="acx">返回設定</button>`);$('acx').onclick=openSettings}
 /* 按鈕的小「啾」：像小貓短短的一聲，音高每次稍微不同 */
@@ -7125,11 +7126,11 @@ function roomSeal(){
       else{cat.style.left=Math.max(4,Math.min(80,x-(x>50?22:-6)))+'%';cat.classList.toggle('fl',x<=50)}cat.classList.remove('spr');cat.classList.add('walking');cat.querySelector('img').src=catImg('walk');
       setTimeout(()=>{if(!$('scat'))return;cat.classList.remove('walking');const sp=pose==='sniff'?7:pose==='sit_look'||pose==='sit'?8:-1;cat.classList.toggle('spr',sp>=0);if(sp>=0)cat.querySelector('.catsp').style.backgroundPosition=sp*12.5+'% 0';else cat.querySelector('img').src=catImg(pose);cb&&cb()},1100)};
     const pawSeq=j=>{if(j>=3){showHint();return}go(d.seq[j],'walk',()=>{const b=$('panel').querySelector(`.sprop[data-i="${d.seq[j]}"]`);if(b)b.classList.add('pglow');setTimeout(()=>pawSeq(j+1),350)})};
-    const showHint=()=>{if(vart){const sc=$('sealsc');if(sc)sc.classList.add('reveal')}$('sact').textContent=S0.act;$('ssay').textContent=S0.say.replace(/「|」/g,'');const b=$('panel').querySelector(`.sprop[data-i="${tgt}"]`);if(b&&d.k!=='paw')b.classList.add('nudge')};
+    const showHint=()=>{if(vart){const sc=$('sealsc');if(sc)sc.classList.add('reveal')}$('sact').textContent=catTx(S0.act);$('ssay').textContent=catTx(S0.say).replace(/「|」/g,'');const b=$('panel').querySelector(`.sprop[data-i="${tgt}"]`);if(b&&d.k!=='paw')b.classList.add('nudge')};
     const SNIF=['（嗅嗅……）','（嗯……不是這個。）','（這個也普通。）','（嗅嗅嗅……）'];
     const wander=(list,cb)=>{if(!list.length){cb();return}const i=list.shift();$('ssay').textContent=pick(SNIF);go(i,'sniff',()=>setTimeout(()=>{if($('scat'))wander(list,cb)},700))};
     const wrong=shuf(Array.from({length:d.n},(_,i)=>i).filter(i=>i!==tgt)).slice(0,d.n>=4?2:1+rnd(2));
-    setTimeout(()=>{$('ssay').textContent='（Donut 在門前走來走去……）';if(d.k==='paw')pawSeq(0);else wander(wrong,()=>{$('ssay').textContent='……！';go(tgt,S0.pose==='walk'?'sit':S0.pose,showHint)})},500);
+    setTimeout(()=>{$('ssay').textContent=catTx('（Donut 在門前走來走去……）');if(d.k==='paw')pawSeq(0);else wander(wrong,()=>{$('ssay').textContent='……！';go(tgt,S0.pose==='walk'?'sit':S0.pose,showHint)})},500);
     if(d.k==='bfly'){const b=$('panel').querySelector('.sbf');if(b)b.classList.add('land')}
     $('panel').querySelectorAll('.sprop').forEach(b=>b.onclick=()=>{if(d.done)return;const i=+b.dataset.i;
       const ok=d.k==='paw'?i===d.seq[d.step]:i===d.ans;
@@ -10762,7 +10763,7 @@ function cgOpen(k,body,hud){
 const cgPos=(el,x,y)=>{el.style.left=(x/CG.W*100)+'%';el.style.top=(y/CG.H*100)+'%'};
 function cgPt(ev){const r=cg.stage.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width*CG.W,y:(ev.clientY-r.top)/r.height*CG.H}}
 function cgCat(pose,ms,back){const im=cg.stage.querySelector('#cgcat img');if(!im)return;im.src=ART.cat[pose]||ART.cat.sit;if(cg.ph){const h=cg.ph[pose];im.parentNode.style.height=h?h+'%':''}if(ms)cgLater(()=>cgCat(back||cg.idle),ms)}
-function cgSay(t,ms){const b=$('cgbub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(cgSay.t);cgSay.t=setTimeout(()=>{const x=$('cgbub');if(x)x.classList.remove('on')},ms||1500)}
+function cgSay(t,ms){const b=$('cgbub');if(!b)return;b.textContent=catTx(t);b.classList.add('on');clearTimeout(cgSay.t);cgSay.t=setTimeout(()=>{const x=$('cgbub');if(x)x.classList.remove('on')},ms||1500)}
 function cgEl(cls,html,x,y){const d=document.createElement('div');d.className=cls;d.innerHTML=html||'';cg.stage.appendChild(d);if(x!=null)cgPos(d,x,y);return d}
 /* 隱藏事件：記錄在 S.catEv，之後可以發展成收藏 */
 function cgEvent(id){S.catEv=S.catEv||{};S.catEv[id]=(S.catEv[id]||0)+1;if(!cg.ev.includes(id))cg.ev.push(id)}
@@ -10933,7 +10934,7 @@ function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
 function rulesWrap(id,fn){return function(o){if(o&&typeof o==='object')for(const k of Object.keys(o))if(typeof o[k]==='function'){const f=o[k];o[k]=function(){RULESNOW=null;return f.apply(this,arguments)}}
   const args=arguments;rulesGate(id,()=>fn.apply(this,args))}}
 window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=document.createElement('div');d.className='rulesov';
-  d.innerHTML=`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>${rulesHtml(id,true)}${diffOn()?diffRow('換難度會用新的難度重新開始這一關，不扣冒險力。'):''}<button class="btn" style="width:100%">回到遊戲</button>${window.__rulesQuit&&window.__rulesQuitOk&&window.__rulesQuitOk()?'<a class="rulesquit" href="#">暫時離開，回家休息</a>':''}</div>`;{const qa=d.querySelector('.rulesquit');if(qa)qa.onclick=e=>{e.preventDefault();d.remove();window.__rulesQuit()}}diffBind(d,()=>{setTimeout(()=>{d.remove();const r=S.run;if(!r||r.enc)return;RULESNOW=null;r.chal=null;r.data=null;r.room=null;r.boss=null;save();playFloor()},250)});d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
+  d.innerHTML=catTx(`<div class="rulesbox"><h3 style="margin:0 0 8px"><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h3>`)+catTx(rulesHtml(id,true))+`${diffOn()?diffRow('換難度會用新的難度重新開始這一關，不扣冒險力。'):''}<button class="btn" style="width:100%">回到遊戲</button>${window.__rulesQuit&&window.__rulesQuitOk&&window.__rulesQuitOk()?'<a class="rulesquit" href="#">暫時離開，回家休息</a>':''}</div>`;{const qa=d.querySelector('.rulesquit');if(qa)qa.onclick=e=>{e.preventDefault();d.remove();window.__rulesQuit()}}diffBind(d,()=>{setTimeout(()=>{d.remove();const r=S.run;if(!r||r.enc)return;RULESNOW=null;r.chal=null;r.data=null;r.room=null;r.boss=null;save();playFloor()},250)});d.querySelector('button').onclick=()=>{if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.remove(),180)};document.body.appendChild(d)};
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 const CATG0={sniff:sniffGame,paw:pawPath,pad:padGame,sneak:sneakGame};  /* v0.73.0 貓咪篇關卡直接用原版（規則卡由關卡自己出） */
