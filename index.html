@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.22'};
+const BUILD={devAllowed:true,ver:'v0.86.23'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4296,8 +4296,8 @@ function brew(){
   setTimeout(()=>{
   /* v0.86.8 使用者：第一次做出魔藥 = 「我真的做出魔法了」，只給成品、名字、星星、白貓的反應；研究、品質、經驗都留在筆記裡 */
   if(S.brewed===1){const cn=catNm();
-    openSheet(`<p class="f1hd">✧ 第一次魔藥調製成功 ✧</p><div class="f1pot"><div class="popb burst cer" style="--gl:${attrCol(vec)}">${potIcon(id,120)}</div><h2>${res.n}</h2>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`}<p class="sub">${res.d}</p><p class="f1xp">魔藥學經驗 +${axp}</p></div><div class="f1cat">${USE_ART?`<img src="${ART.cat.sit}" alt="">`:''}<div><b>${cn}</b><p>「……居然真的成功了。${S.fixed[1]?'':'拿去試試窗邊那株枯掉的植物吧。'}」</p></div></div><button class="btn" style="width:100%" onclick="window.__close()">帶著魔藥回到小屋</button>`);
-    setTimeout(()=>{AUD.play('SUCCESS')||CS.sfx('glass')},350);setTimeout(()=>skGain('alc',axp,1),3800);return}
+    openSheet(`<p class="f1hd">✧ 第一次魔藥調製成功 ✧</p><div class="f1pot"><div class="popb burst cer" style="--gl:${attrCol(vec)}">${potIcon(id,120)}</div><h2>${res.n}</h2>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`}<p class="sub">${res.d}</p><p class="f1xp">魔藥學經驗 +${axp}</p></div><div class="f1cat">${USE_ART?`<img src="${ART.cat.sit}" alt="">`:''}<div><b>${cn}</b><p>「${S.fixed[1]?'……居然真的成功了。':'……居然成功了。每一瓶魔藥都藏著一點生命的力量。去試試那盆枯萎的花吧。'}」</p></div></div><button class="btn" style="width:100%" onclick="window.__close()">帶著魔藥回到小屋</button>`);
+    setTimeout(()=>{AUD.play('SUCCESS')||CS.sfx('glass')},350);setTimeout(()=>skGain('alc',axp,1),3800);goalRefresh();return}   /* v0.86.23 結算一出現，上方目標就換成下一步 */
   /* v0.86.20 使用者：整個新手教學（命運牌修好前）都用簡單的結算；有客人在等就直接帶著魔藥回去，沒做對就說差在哪、可以再試一次 */
   if(!S.fixed[2]){const cn=catNm(),wc=S.labFor&&labReqHTML()?custOf(S.labFor):null,fit=wc?custFit(wc,key):'';
     const fl=!wc?'':fit==='right'?`<p class="tfit ok">✓ 符合${wc.n}的需求</p>`:fit==='near'?`<p class="tfit ok">△ ${wc.n}會收下，不過和想要的不太一樣</p>`:`<p class="tfit no">這瓶還不是${wc.n}要的</p><p class="sub">${tutMiss(wc,id)}</p>`;
