@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.23'};
+const BUILD={devAllowed:true,ver:'v0.86.24'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3517,7 +3517,7 @@ function openAE(back){
   aeTick();const mx=maxEnergy(),pots=AE_POTS(),food=S.food||0;
   openSheet(`<div class="dh">ADVENTURE ENERGY</div><h2>✦ 冒險力 ${aeInf()?'∞':`${S.energy} / ${mx}`}</h2>
   ${aeInf()?'<p class="sub">開發者模式：冒險力無限，挑戰不消耗。</p>':`<p class="sub">${S.energy>=mx?'已經滿了。滿的時候不會再自然恢復。':`每 ${AE.regenMin} 分鐘（現實時間）恢復 1 點，離開遊戲也會繼續恢復。下一點約 ${aeNextMin()} 分鐘後。`}</p>`}
-  <p class="sub">挑戰低語森林的關卡會用掉冒險力：普通 ${AE.cost.normal}・精英 ${AE.cost.elite}・守護者 ${AE.cost.boss}。睡覺不會恢復冒險力。</p>
+  <p class="sub">進低語森林和第一次走到新的關卡，各用 ${DGCOST.entry} 點冒險力；挑戰失敗再扣 ${DGCOST.fail} 點，牌局和漫遊者難度不扣。變身成貓或浮雲去森林不用冒險力。睡覺不會恢復冒險力。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
   ${food?`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
@@ -6795,7 +6795,7 @@ function openTower(sel){
   <div class="seg diffseg">${Object.entries(DIFF).map(([k,v])=>`<button data-dif="${k}" class="${k===dk?'on':''}">${dfIc(k)}<b>${v.n}</b><small>${v.t}</small><small class="dfcnt">${Object.keys(dgRec(k).clr).filter(f=>+f>=1&&+f<=OPEN_FLOORS).length}/${OPEN_FLOORS}</small></button>`).join('')}</div>
   <p class="sub" style="margin:2px 0 6px">${DIFF[dk].d}<br><small>每一關也會記住你上次選的難度，開始前或「？規則」裡都能再換。</small></p>
   <div class="tgrid">${tiles}</div><div class="tinfo">${info}${fsl}</div></div>
-  <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：進森林 ${DGCOST.entry} 點；${cleared?'已經通關，裡面走到哪都不再扣（自由探索）':`第一次走到的新樓層每層再 ${DGCOST.newFloor} 點（牌類對決的樓層不收）`}；挑戰失敗 ${DGCOST.fail} 點（牌類、骰子輸了不扣）。在樓層之間回家不扣點。</p>
+  <p class="sub">冒險力（現在 <b>${aeTxt()}</b>）：${cleared?`進森林用 ${DGCOST.entry} 點，通關後裡面走到哪都不再扣`:`進森林和走到新的關卡，各用 ${DGCOST.entry} 點`}。挑戰失敗再扣 ${DGCOST.fail} 點，牌局不扣。</p>
   ${pbLine()}<div class="row"><button class="btn" data-st="${pick_}" ${(!aeInf()&&S.energy<runCost()&&!catPot())||!canGo?'disabled':''}>從第 ${pick_} 關出發</button><button class="btn ghost" id="aeb2">✦ 補充冒險力</button>${(S.tower.boss||{})[10]?`<button class="btn ghost ${!(S.collect||{}).elderCards?'glowbtn':''}" id="tea">🃏 找長老打牌</button>${(S.catMems||{})[10]?'<button class="btn ghost" id="replay10">🎬 重看長老的劇情</button>':''}`:''}<button class="btn ghost" id="beads">記憶收藏館</button><button class="btn ghost" onclick="window.__close()">先不要</button></div>`);
   $('panel').querySelectorAll('[data-dif]').forEach(b=>b.onclick=()=>{S.dgDiff=b.dataset.dif;save();openTower()});
   $('beads').onclick=()=>openBeads();const rp=$('replay10');if(rp)rp.onclick=()=>elderScene(()=>openTower());const tb=$('tea');if(tb)tb.onclick=()=>{ELHOME=false;openElderTea()};
