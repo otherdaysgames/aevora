@@ -380,7 +380,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes gbob{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .acts .act.pulse{animation:gbob 1.4s ease-in-out infinite!important;z-index:2}
 .acts .act.pulse::after{inset:-5px!important;box-shadow:0 0 0 3px #f2b93b,0 0 22px 8px #ffd36bcc!important;animation:gring 1.4s ease-in-out infinite!important}
-.wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cfcc,#ffd97a88 55%,#ffd97a00);box-shadow:0 0 0 3px #f2b93bcc,0 0 18px 4px #ffd36b88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
+.wart.gglow,.mound.gglow{animation:none!important}.wart.gglow::after,.mound.gglow::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,#fff6cfcc,#ffd97a88 55%,#ffd97a00);box-shadow:0 0 0 3px #f2b93bcc,0 0 18px 4px #ffd36b88;animation:gring 1.6s ease-in-out infinite;pointer-events:none;z-index:3}.mound.gglow::after{inset:auto;left:50%;bottom:6px;width:74px;height:46px;margin-left:-37px;background:none;border:2px solid #f3d98fd9;box-shadow:0 0 8px #ffe3a066;animation:gbreath 2.4s ease-in-out infinite;z-index:2}@keyframes gbreath{0%,100%{opacity:.55}50%{opacity:1}}.mound .esp{display:none}/* v0.86.15 使用者：花圃光圈縮到約 1.3 倍、淡金色外框不蓋住素材；空花圃不放嫩芽 */
 .wart.gglow{position:absolute}
 .gscene.kh .mound.gglow::after{inset:auto;left:50%;bottom:4px;width:86px;height:46px;margin-left:-43px;border-radius:50%;background:radial-gradient(closest-side,#fff6cf33,#fff6cf00);box-shadow:none;border:2px solid #f6dc95d9;filter:drop-shadow(0 0 4px #ffe3a0aa);z-index:2}
 .gnur .mound.gglow::after{inset:auto;left:2%;right:2%;bottom:3px;height:36px;border-radius:7px;background:none;box-shadow:none;border:2px solid #f6dc95d9;filter:drop-shadow(0 0 4px #ffe3a0aa)}
@@ -3239,7 +3239,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.14'};
+const BUILD={devAllowed:true,ver:'v0.86.15'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4837,8 +4837,9 @@ function gUmbRun(){const g=$('gumb');if(!g)return;const k=$('gumbk'),st=gUmbStat
     setTimeout(()=>{if(!$('gumbk'))return;k.classList.remove('run','go');k.src=gUmbCat(st||'rest')},2700)}}
 function gardenCatHTML(){const st=catState(),cn=catNm();
   const grow=S.plots.some(p=>p),ripe=S.plots.some(p=>p&&p.age>=1);
-  const gu=gUmbState();const t=st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:gu?(S.rain?`${cn}躲在花園的小雨傘下，聽著雨滴落在傘面上。`:S.phase>=2?`${cn}窩在小雨傘下睡著了，晚風輕輕的。`:`${cn}在小雨傘的影子下乘涼。`):S.rain?(gRainCat()?(S.rw&&S.rw.wet?pick([`你一出門，${cn}就跟著跑出來，坐在水窪裡淋雨。`,`${cn}跟在你後面，專挑有水的地方踩。`]):`${cn}坐在水窪裡淋雨，偶爾踩兩下水，四隻腳都濕了。`):`${cn}待在屋裡，隔著窗戶看雨。`):S.phase>=2?(KHON()?`${cn}在花圃中間窩成一團，在月光下睡著了。`:grow?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:`${cn}在月光下繞著空空的花圃走了一圈，好像在想明天要種什麼。`):ripe?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:grow?pick([`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印，還好沒踩到新芽。`]):pick([`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,`${cn}趴在空空的花圃中間曬太陽，好像在等你種點什麼。`,`${cn}用爪子在泥土上挖了一個小洞，又假裝什麼都沒做。`]);
-  return `<div class="gcat">${st==='away'?(USE_ART?'<img class="gcml" src="assets/ui_letter.webp" alt="">':'<span class="gcm">✉️</span>'):`<img src="${catImg(S.phase>=2?'sit':'lie')}" alt="">`}<p>${t}</p>${USE_ART?'<img class="gpaw" src="assets/ui_paw.webp" alt="">':'<i>🐾</i>'}</div>`}
+  const gu=gUmbState(),zz=st==='home'&&!S.rain&&!gu&&!KHON();   /* v0.86.15 使用者：畫面上牠在睡覺，旁邊的話也要是睡覺的樣子 */
+  const t=zz?(S.phase>=2?pick([`${cn}在月光下窩成一團，睡得很熟。`,`${cn}睡在花園的草地上，夜風吹得鬍鬚輕輕動。`]):ripe?pick([`${cn}睡在發光的植物旁邊，好像在幫你看著。`,`${cn}窩在草地上打盹，鼻子朝著可以收成的那一格。`]):grow?pick([`${cn}在新芽旁邊窩成一團睡著了。`,`${cn}曬著太陽睡午覺，尾巴偶爾掃一下草。`]):pick([`${cn}在花園的草地上睡著了，好像在等你種點什麼。`,`${cn}曬著太陽窩成一團，睡得很香。`])):st==='away'?`${cn}出門旅行了，花園今天特別安靜。`:gu?(S.rain?`${cn}躲在花園的小雨傘下，聽著雨滴落在傘面上。`:S.phase>=2?`${cn}窩在小雨傘下睡著了，晚風輕輕的。`:`${cn}在小雨傘的影子下乘涼。`):S.rain?(gRainCat()?(S.rw&&S.rw.wet?pick([`你一出門，${cn}就跟著跑出來，坐在水窪裡淋雨。`,`${cn}跟在你後面，專挑有水的地方踩。`]):`${cn}坐在水窪裡淋雨，偶爾踩兩下水，四隻腳都濕了。`):`${cn}待在屋裡，隔著窗戶看雨。`):S.phase>=2?(KHON()?`${cn}在花圃中間窩成一團，在月光下睡著了。`:grow?`${cn}在月光下巡視花圃，尾巴輕輕掃過葉子。`:`${cn}在月光下繞著空空的花圃走了一圈，好像在想明天要種什麼。`):ripe?`${cn}蹲在發光的植物旁邊，好像在說：「這個可以收了。」`:grow?pick([`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`,`${cn}追著一隻蝴蝶繞了花園一圈。`,`${cn}在泥土上踩出一排小腳印，還好沒踩到新芽。`]):pick([`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,`${cn}趴在空空的花圃中間曬太陽，好像在等你種點什麼。`,`${cn}用爪子在泥土上挖了一個小洞，又假裝什麼都沒做。`]);
+  return `<div class="gcat">${st==='away'?(USE_ART?'<img class="gcml" src="assets/ui_letter.webp" alt="">':'<span class="gcm">✉️</span>'):`<img src="${catImg(zz?'sleep':S.phase>=2?'sit':'lie')}" alt="">`}<p>${t}</p>${USE_ART?'<img class="gpaw" src="assets/ui_paw.webp" alt="">':'<i>🐾</i>'}</div>`}
 function gardenPlant(seeds,hint){const nS=seeds.reduce((a,[,n])=>a+n,0);const fl=seeds.filter(([k])=>!gFilt||(PL(k).a===gFilt||PL(k).x===gFilt));
   const gu=gUmbState();const catIn=catState()==='home'&&!S.rain&&!gu;
   return `<div class="gtip"><span>${USE_ART?'<img src="assets/garden_sprout.webp" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-3px">':'🌱'} ${S.rain?'今天下雨，植物都自動澆好水了。':'今天種下，明天收成。澆過水會多收 1 份。'}</span></div>
