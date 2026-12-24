@@ -439,6 +439,8 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .tvvp{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none}
 .tvin{position:absolute;left:0;top:0;transform-origin:0 0}.tvin img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fhook{margin:10px 4px 6px;padding:8px 12px;border-left:3px solid #c9a6ff;background:#f6f0ff;border-radius:6px;font-size:14px;line-height:1.7;color:#4a3d66}
+.tlvup{margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;text-align:center;animation:tlvin .5s ease-out both}.tlvup b{display:block;color:#f3d28a;font-size:16px}.tlvup small{display:block;margin-top:4px;font-size:13px}.tlvup .skic{width:20px;height:20px;vertical-align:-4px}@keyframes tlvin{from{opacity:0;transform:translateY(6px)}}
+.tpvh{margin:2px 0 6px;font-size:13px;text-align:center;color:#6b4e2e}.tpvh.ok{color:#4f8a4f;font-weight:700}
 .tvhit.tvguide{z-index:3;background:radial-gradient(closest-side,#ffeaa855,#ffeaa800);animation:tvgd 2s ease-in-out infinite}@keyframes tvgd{0%,100%{box-shadow:0 0 0 3px #e9a93ccc,0 0 16px 4px #ffcf5faa,inset 0 0 18px #fff1c099}50%{box-shadow:0 0 0 4px #f0b445,0 0 30px 10px #ffd36fdd,inset 0 0 30px #fff4cccc}}.tvhit{position:absolute;background:none;border:0;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent;cursor:pointer}.tvhit:active{background:#fff2}
 .tvtint{position:absolute;inset:0;pointer-events:none;transition:background 1.5s}#townv.eve .tvtint{background:#ffb46a22;mix-blend-mode:multiply}#townv.night .tvtint{background:#2a2f6acc;mix-blend-mode:multiply}#townv.night .tvback img{filter:blur(16px) brightness(.35) saturate(.7) hue-rotate(20deg)}#townv.night .tvttl{color:#f7f1e8}#townv.eve .tvback img{filter:blur(16px) brightness(.85) sepia(.2)}#townv.rain .tvback img{filter:blur(16px) brightness(.7) saturate(.6)}#townv.rain .tvtint{background:#7a8aa055;mix-blend-mode:multiply}
 .tvsmoke{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);animation:tvsm 4.4s linear infinite;pointer-events:none}
@@ -3240,7 +3242,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.29'};
+const BUILD={devAllowed:true,ver:'v0.86.30'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3953,7 +3955,10 @@ function gardenGuide(){if(!guideOn()&&S.day>5)return;const ms=[...$('panel').que
   let t=ms.filter(m=>{const p=P(m);return p&&p.age>=1});if(!t.length)t=ms.filter(m=>{const p=P(m);return p&&p.age<1&&!p.w});
   if(!t.length&&Object.values(S.seeds).some(n=>n>0)){const e=ms.find(m=>!P(m));if(e)t=[e];}
   t.forEach(m=>m.classList.add('gglow'))}
-function labGuide(){if(tutMary()){const P=$('panel'),q=x=>P.querySelector(x);let e=null;
+function tutHunt(){return tutOn()&&(S.sold||0)===1&&S.labFor==='森林獵人'&&skLv('alc')>=2}
+function tutPvHTML(pv){if(!tutHunt()||sel.length)return '';return '<p class="tpvh">放一份<b>貓尾香草</b>進鍋子，上面會出現屬性預覽，看看哪一條最長。</p>'}   /* 放了材料之後，下面的「森林獵人要的」框會說對不對，不重複 */
+function labGuide(){if(tutHunt()){const P=$('panel');const e=!sel.length?P.querySelector('[data-p="cat"]'):P.querySelector('.pvw.rad');if(e){e.classList.add(sel.length?'lglow':'gglow');if(!sel.length&&e.scrollIntoView)setTimeout(()=>e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}),100)}return}
+  if(tutMary()){const P=$('panel'),q=x=>P.querySelector(x);let e=null;
     if(!sel.includes('moon'))e=q('[data-p="moon"]');else if(!sel.includes('cloud'))e=q('[data-p="cloud"]');else if(meth!=='moon')e=q('[data-m="moon"]');else e=q('.kettle');
     if(e){e.classList.add('gglow');if(e.dataset.p&&e.scrollIntoView)setTimeout(()=>e.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}),100)}return}
   /* v0.86.10 使用者：第一次做魔藥，提示跟著操作一步一步出現：材料背包 → 調製技法 → 魔法鍋；不限制玩家選什麼 */
@@ -4152,7 +4157,7 @@ function drawLab(){
   ${sel.length?`<div class="potin">${sel.map((k,i)=>`<button class="pchip" data-rm="${i}">${plantIcon(k,20)}${ING(k).n}<i>✕</i></button>`).join('')}</div>`:''}
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k&&!(S.brewed<1&&!labMeth1)?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${skLv('alc')<2&&METHSIMPLE[k]?METHSIMPLE[k]:fxTxt(m.fx)}</small></button>`).join('')}</div>
   <div class="pvw rad${sel.length&&aL>=2?'':' empty'}">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>${reqGap(pv)}
-  ${catLabHint()}${catSenseHTML()}
+  ${tutPvHTML(pv)}${catLabHint()}${catSenseHTML()}
   <div class="jarhd"><b>材料背包</b><small>← 左右滑動 →</small></div>
   <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,56)}<b>${p.n}</b><span class="jrows">${ingAttrRows(k,aL>=2)}</span></button>`}).join('')}</div>
   ${sel.length?'':labUpHTML()}</div>`);
@@ -4303,13 +4308,15 @@ function brew(){
   if(!S.fixed[2]){const cn=catNm(),wc=S.labFor&&labReqHTML()?custOf(S.labFor):null,fit=wc?custFit(wc,key):'';
     const fl=!wc?'':fit==='right'?`<p class="tfit ok">✓ 符合${wc.n}的需求</p>`:fit==='near'?`<p class="tfit ok">△ ${wc.n}會收下，不過和想要的不太一樣</p>`:`<p class="tfit no">這瓶還不是${wc.n}要的</p><p class="sub">${tutMiss(wc,id)}</p>`;
     const ok=wc&&fit;
+    if(ok&&wc.n==='瑪莉奶奶'&&skLv('alc')<2)axp=Math.max(axp,skNeed('alc')[1]-S.sk.alc.xp);   /* v0.86.30 獵人來之前一定學會屬性預覽 */
     const bt=!wc?`<button class="btn" style="width:100%" onclick="window.__close()">帶著魔藥回到小屋</button><button class="btn ghost" style="width:100%;margin-top:8px" id="again">再做一瓶</button>`
       :ok?`<p class="sub" style="text-align:center">${wc.n}正在等你。</p><button class="btn" style="width:100%" id="toCust2">帶著魔藥回到客人身邊</button><button class="btn ghost" style="width:100%;margin-top:8px" id="again">再做一瓶</button>`
       :`<button class="btn" style="width:100%" id="again">再試一次</button><button class="btn ghost" style="width:100%;margin-top:8px" id="toCust2">回到${wc.n}身邊</button>`;
-    openSheet(`<div class="f1pot"><div class="popb ${res.fail?'':'burst'}" style="--gl:${attrCol(vec)}">${potIcon(id,110)}</div><h2>${res.n}</h2>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span><p class="sub">品質 ${q.score} 分</p>`}${fl||`<p class="sub">${res.d}</p>`}<p class="f1xp">魔藥學經驗 +${axp}</p></div>${bt}`);
+    const lv0=skLv('alc'),lvN=(()=>{const x=S.sk.alc.xp+axp;let l=0;skNeed('alc').forEach(v=>{if(x>=v)l++});return Math.min(SKILL.max,l)})(),tlv=lvN>lv0?`<div class="tlvup"><b>${skIc(SKILL.alc)} 魔藥學 Lv${lvN}「${SKILL.alc.t[lvN]}」</b><small>✦ ${SKILL.alc.unl[lvN]}</small></div>`:'';   /* v0.86.30 使用者：升級提示先看完，再回到客人身邊（不疊在交付畫面上） */
+    openSheet(`<div class="f1pot"><div class="popb ${res.fail?'':'burst'}" style="--gl:${attrCol(vec)}">${potIcon(id,110)}</div><h2>${res.n}</h2>${res.fail?'':`<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span><p class="sub">品質 ${q.score} 分</p>`}${fl||`<p class="sub">${res.d}</p>`}<p class="f1xp">魔藥學經驗 +${axp}</p></div>${tlv}${bt}`);
     {const b=$('again');if(b)b.onclick=()=>{if(tutOn())tutTopUp();sel=[];stir=0;drawLab()}}{const b=$('toCust2');if(b)b.onclick=openDoor}
     if(!res.fail)setTimeout(()=>{isNew?(AUD.play('SUCCESS')||CS.sfx('glass')):AUD.play('BREW_OK')},350);
-    setTimeout(()=>skGain('alc',axp,1),1500);return}
+    setTimeout(()=>{window.__noLvBan=!!tlv;try{skGain('alc',axp,1)}finally{window.__noLvBan=0}},tlv?0:1500);return}
   const tl=res.fail?[]:qualHTML(q,B,sel,meth,'list'),adv=!res.fail&&QADV[id]&&stars<3;
   const tm=tl.filter(t=>!t.startsWith('（不一定要）')&&!t.startsWith('<i class="advt">')),tip1=res.fail?'屬性還湊不成一種魔藥。換一下材料或技法試試。':adv?`${advShort(id)}。`:(tm[0]||(stars<3?tl[0]||'':''));
   const pp=res.fail?0:prPct(id),got=[isNew?(res.hidden?'隱藏配方':'新配方'):'',res.fam&&famNew?'新系譜':'',nt.isNew?'研究紀錄':''].filter(Boolean);
@@ -4685,7 +4692,7 @@ function custFit(c,key){const [id]=key.split(':');if(tutHeal(c,id)||custSolo(c,i
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=!right&&(cNear||(wk&&fd&&fd.top===wk[0]));return right?'right':near?'near':''}
 function custReq(c){if(c.want==='combo')return [c.main,c.sub];if(c.want==='attr')return [c.main,null];const wp=POTIONS[c.want];if(wp&&wp.k&&!c.my)return [wp.k[0],wp.k[1]||null];if(c.my){const d=potDef(c.want);return d.top?[d.top,d.sec||null]:null}return null}
 function reqChips(c){const r=custReq(c);return r?`<div class="reqc"><span>${asym(r[0],18)}<b>${ATTR[r[0]]}</b><small>主屬性</small></span>${r[1]?`<span>${asym(r[1],18)}<b>${ATTR[r[1]]}</b><small>副屬性</small></span>`:''}</div>`:''}
-function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，技法選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '<b>貓尾香草</b>帶有療癒的力量。這次你自己試試看，讓<b>療癒</b>成為魔藥最強的屬性。';   /* v0.86.20 使用者的新提示（技法會影響屬性，不再說隨便選） */return c.trv?c.hint:c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'這位什麼都收。給一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
+function custHint(c){const wp=POTIONS[c.want];if(tutOn()&&c.n==='瑪莉奶奶')return '安眠藥水：放<b>月蘿蔔＋雲高麗</b>，技法選<b>月光冷萃</b>，攪拌就好。';if(tutOn()&&c.n==='森林獵人')return '<b>貓尾香草</b>帶有療癒的力量。這次你自己試試看，讓<b>療癒</b>成為魔藥最強的屬性。'+(skLv('alc')>=2?'<br><small>剛學會的屬性預覽，會告訴你鍋子裡哪個屬性最強。</small>':'');   /* v0.86.20 使用者的新提示（技法會影響屬性，不再說隨便選） */return c.trv?c.hint:c.want==='combo'?pick(['配方就交給你了，這應該難不倒你吧？','主副屬性對了就好，怎麼做隨你。','哼，這種程度你應該會吧？']):c.want==='any'?'這位什麼都收。給一瓶你最得意的吧，星星越多謝禮越好。':c.my?`這是你的招牌「${potDef(c.want).n}」。`:c.want==='midnight'?'能找回記憶的藥……魔法書上的「記憶之露」？還是有夢境力量的藥也可以？':c.want==='hidden'?'沒人喝過的藥……也許是魔法書上還寫著「？？？」的隱藏配方。':`${c.h}……`}
 function openDoor(){
   if(!S.fixed[0]){say('白貓','「先別急著開店，你連一瓶魔藥都還沒有。」');return}
   const list=doorList();
@@ -4701,7 +4708,7 @@ function openDoor(){
   const row=([k,n])=>{const st=+k.split(':')[1],f=custFit(c,k),t=potTier(k);return `<button class="item dpot ${k===pickK?'on':''}" data-pk="${k}">${potIcon(k.split(':')[0],38)}<div class="t"><b>${potName(k)} ×${n}</b>${f==='right'?`<small class="cfit">✓ ${c.want==='combo'?'主副屬性皆符合':c.want==='any'?'都可以':`正是${c.n}要的`}</small>`:f==='near'?'<small class="cnear">主屬性對了・謝禮少一點</small>':''}</div><span class="stars">${'★'.repeat(st)}</span></button>`};
   const tm=tutOn();
   openSheet(`${tm?'':repBar()}${c.trv?'<p class="sub" style="margin:6px 0 -6px;letter-spacing:2px">✦ 神祕訪客・命運之輪</p>':''}<h2>${c.n}</h2><p>${line}</p>
-  <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${tm&&c.n==='瑪莉奶奶'?'':reqChips(c)}<p>「${custHint(c)}」</p></div>
+  <div class="dhint"><small>🐾 ${cn} 小聲提醒</small>${tm&&(c.n==='瑪莉奶奶'||rec.length)?'':reqChips(c)}<p>「${tm&&rec.length?`這瓶${potDef(rec[0][0].split(':')[0]).n}正好派得上用場。`:custHint(c)}」</p></div>
   ${rec.length?`<h3 class="dh">適合這位客人的魔藥 <small>${rec.length} 種符合</small></h3><div class="list">${rec.map(row).join('')}</div>`:
    tm?`<div class="dnone"><button class="btn" id="tolab">去實驗桌做這瓶</button><small>客人會在這裡等你。</small></div>`/* v0.86.7 使用者：教學時一次只給一個提示（上面那句已經教怎麼做） */:`<div class="dnone"><b>${cn} 想了一下……</b><p>「你的背包裡好像沒有適合的魔藥。要不要先去做一瓶？」</p><button class="btn" id="tolab">前往實驗桌</button><small>客人會在這裡等你。</small></div>`}
   ${oth.length&&!tm?`<button class="dmore" id="dmore">${rec.length?'查看其他魔藥':'查看現有魔藥'}（${oth.length}）<i>▾</i></button><div class="list dother" id="doth" ${showO?'':'hidden'}>${oth.map(row).join('')}</div>`:''}
@@ -4726,6 +4733,7 @@ function give(c,key){
   const pa=potAttrs(id),cmb=c.want==='combo',cExact=cmb&&pa[0]===c.main&&pa[1]===c.sub,cNear=cmb&&!cExact&&pa[0]===c.main;
   if(c.minSt&&stars<c.minSt&&id===c.want){say(c.n,`「藥是對的……不過我想要做得更好一點的，至少 ${'★'.repeat(c.minSt)}。」`);return}
   const tutC=tutOn()&&TUTCUST.includes(c.n);
+  if(tutC&&c.n==='瑪莉奶奶'&&skLv('alc')<2)setTimeout(()=>skGain('alc',Math.max(1,skNeed('alc')[1]-S.sk.alc.xp)),2500);
   const right=tutHeal(c,id)||custSolo(c,id)||(c.want==='attr'?pa[0]===c.main&&!!pa[0]:cmb?cExact:c.want==='any'?true:c.want==='midnight'?(id==='memory'||id==='dream'):c.want==='hidden'?!!HIDDEN[id]:id===c.want);
   const wk=(POTIONS[c.want]||{}).k,fd=famDef(id)||(S.my&&S.my[id]),near=cNear||(!right&&wk&&fd&&fd.top===wk[0]);
   if(!right&&!near){say(c.n,'「嗯……好像不是我需要的。」');toast('對方搖了搖頭');return}
@@ -8105,7 +8113,7 @@ function xpFloat(t,el){const f=document.createElement('div');f.className='xpf';f
   const k=document.querySelectorAll('.xpf').length;f.style.left=x+'px';f.style.top=(y-k*22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1600)}
 SKILL.bot.img='assets/ui_skill_bot.webp';SKILL.alc.img='assets/ui_skill_alc.webp';
 const skIc=d=>USE_ART&&d.img?`<img class="skic" src="${d.img}" alt="">`:d.i;
-function lvBanner(s,l){if(storyOn()){storyAfter(()=>lvBanner(s,l));return}const d=SKILL[s];const e=document.createElement('div');e.className='lvban';
+function lvBanner(s,l){if(window.__noLvBan)return;if(storyOn()){storyAfter(()=>lvBanner(s,l));return}const d=SKILL[s];const e=document.createElement('div');e.className='lvban';
   e.innerHTML=`<b>${skIc(d)} ${d.n} Lv${l}「${d.t[l]}」</b><small>✦ ${d.unl[l]}${upFor(s,l)}</small>`;document.body.appendChild(e);
   e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),4200);setTimeout(()=>e.remove(),4800)}
 function upFor(s,l){const u=Object.entries(SKILL.up).find(([k,x])=>x.sk===s&&x.lv===l);return u&&!hasUp(u[0])?`<br>去${s==='bot'?'花園':'實驗桌'}就能${u[1].n}（${u[1].g.toLocaleString()} G）`:''}
