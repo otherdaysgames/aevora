@@ -1652,8 +1652,8 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .tvgrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tvgrow span{font-size:12px;padding:3px 9px;border-radius:99px;background:#f1e7d4;color:#6b5238}.tvgrow span.up{background:#fff0c8;color:#8a5a1a;font-weight:600}
 .tvdend{text-align:center;font-size:12px;margin:12px 0 2px}
 /* 底部按鈕：整條實色底，連 iPhone 底部安全區也蓋住，捲動時內容不會從按鈕下面透出來 */
-.tvfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px;padding:12px 0 calc(18px + env(safe-area-inset-bottom));margin:10px -16px 0;padding-left:16px;padding-right:16px;background:var(--ui-paper2);box-shadow:0 -10px 14px -4px var(--ui-paper2)}.tvfoot .btn{flex:1}
-.tvdiary .tvdpage{margin-bottom:8px}
+.tvfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px;padding:12px 0 calc(18px + env(safe-area-inset-bottom));margin:10px -16px 0;padding-left:16px;padding-right:16px;background:var(--ui-paper2);box-shadow:0 -4px 6px -2px var(--ui-paper2)}.tvfoot .btn{flex:1}
+.tvdiary .tvdpage{margin-bottom:20px}
 .tvhead{text-align:center}.tvhead .dh{letter-spacing:.3em;font:700 11px system-ui;color:var(--mist);margin-bottom:2px}.tvhead h2{margin:0 0 8px}
 .tvsay{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fffaf0;border:1px solid var(--line);font-size:16px}
 .tvreq{display:flex;flex-direction:column;gap:8px}
@@ -3243,7 +3243,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.34'};
+const BUILD={devAllowed:true,ver:'v0.86.35'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -10672,7 +10672,7 @@ const POSTCARDS={
     ph:{bg:'linear-gradient(180deg,#d9eef5,#a8d4e6 50%,#e9dcc0)',pose:'happy',at:'right',deco:'🌊 ⛵'}}
 };
 const TALES={
-  home:['「今天遇到一隻蝸牛。我陪牠走了一段路，結果太陽就下山了。」','「有一片葉子一直跟著我。後來才發現，是黏在我尾巴上。」','「我在花園外面的石頭上睡了一下。醒來的時候，有一隻蝸牛在看我。」','「草叢裡有聲音。結果是風。我才沒有被嚇到。」','「我原本想帶一朵花給你，可是它太好聞了，我就聞到家了。」'],
+  home:['「今天遇到一隻蝸牛。我陪牠走了一段路，結果太陽就下山了。」','「有一片葉子一直跟著我。後來才發現，是黏在我尾巴上。」','「我在花園外面的石頭上睡了一下。醒來的時候，有一隻蝸牛在看我。」','「草叢裡有聲音。結果是風。我才沒有被嚇到。」','「本來想帶一朵花給你，結果聞著聞著，就想起家裡的味道了。」'],
   town:['「小鎮的鐘響了三次。我數到第二次就忘記了。」','「有個小孩想摸我。我讓他摸了一下下，只有一下下。」','「麵包店的老闆給了我一小塊可頌。我沒有討，是她自己給的。」','「小鎮的狗很吵。我瞪了牠一眼，牠就安靜了。」','「我原本想帶一條魚給你，可是回家的路上太餓了。」'],
   forest:['「森林裡有一扇很小的門。今天沒帶提燈，看不清楚，下次再去看看。」','「有一棵樹在打呵欠。我也跟著打了一個。」','「森林裡遇到了一個長得很像蘑菇的朋友。下次再帶你去找牠。」','「森林好大，我差點迷路。是差點。」','「有一朵蘑菇在唱歌。走音了，但我沒說。」'],
   lane:['「那條路上沒有腳印。現在有了，是我的。」','「我在小徑上聽到有人在哼歌。轉過頭，只有風。」','「路邊的石頭上刻著一個名字。我看不懂，可是覺得很熟悉。」'],
@@ -10721,9 +10721,10 @@ function bondGain(src){const c=S.cat,d=today();if(!c.bd||c.bd.d!==d)c.bd={d,n:{}
   if(!b.v){const kinds=new Set(Object.keys(b.n).map(x=>x.split(':')[0]).filter(x=>x!=='chime'));if(kinds.size>=BONDCFG.variety.kinds){b.v=1;g+=BONDCFG.variety.pts}}
   if(g)catGrow('bond',g);return g}
 /* 舊存檔：依「所在等級＋這一級走了幾成」換到新門檻，等級不掉 */
-function bondMig(){const c=S.cat;if(c.bv===2)return;c.bv=2;const OLD=[0,10,20,30,40,50,60,70,80,90],N=CATLV.needBond,b=c.stats.bond||0;
+function bondMig3(){const c=S.cat;if(!c||c.bv3)return;c.bv3=1;const OLD=[0,4,10,20,35,56,85,125,180,260],N=CATLV.needBond,b=(c.stats&&c.stats.bond)||0;if(b<=0)return;let L=0;OLD.forEach(v=>{if(b>=v)L++});L=Math.min(10,L);if(L>=2)c.stats.bond=Math.max(b,N[L-1])}   /* v0.86.35 門檻提高：舊存檔等級不掉 */
+function bondMig(){const c=S.cat;if(c.bv===2){bondMig3();return}c.bv=2;c.bv3=1;const OLD=[0,10,20,30,40,50,60,70,80,90],N=CATLV.needBond,b=c.stats.bond||0;
   if(b<=0)return;if(b>=90){c.stats.bond=N[9];return}
-  const L=Math.floor(b/10),f=(b-OLD[L])/10;c.stats.bond=Math.max(N[L],Math.floor(N[L]+f*(N[L+1]-N[L])));c.bf={feed:1,pet:1,enc:1,trav:1}}
+  const L=Math.floor(b/10),f=(b-OLD[L])/10;c.stats.bond=Math.max(N[L],Math.floor(N[L]+f*(N[L+1]-N[L])));c.bf={feed:1,pet:1,enc:1,trav:1};c.bv3=1}
 /* ---- 每日奇遇 ---- */
 function daily(){
   const t=today();
@@ -11773,7 +11774,7 @@ function openReturn(){
   for(const [k,n] of Object.entries(rw.inv||{}))G(plantIcon(k,30),ING(k).n,n);
   for(const [k,n] of Object.entries(rw.food||{}))G(CATFOOD[k].i,CATFOOD[k].n,n);
   for(const [k,n] of Object.entries(rw.seeds||{}))G('<span class="seed"></span>',PLANTS[k].n+'種子',n);
-  [a.souv,s2,fr.item].filter(Boolean).forEach(x=>G(TS(x).trim()||'🎁',x,0,'tr'));
+  [a.souv,s2,fr.item].filter(Boolean).forEach(x=>G(USE_ART&&TRIMG[x]?`<img src="${TRIMG[x]}${typeof TRV!=='undefined'?TRV:''}" alt="">`:(TS(x).trim()||'🎁'),x,0,'tr'));   /* v0.86.35 有水彩圖的旅行寶物用圖，不用 emoji */
   const hearts=fr.F?Array.from({length:5},(_,i)=>`<b class="${i<fr.h?'on':''}${i>=fr.h0&&i<fr.h?' fill':''}">${i<fr.h?'♥':'♡'}</b>`).join(''):'';
   const groS=Object.keys(STATN).map(k=>{const d=(S.cat.stats[k]||0)-(st0[k]||0);if(!d)return '';const l=cstLv(k),up=l>lv0[k];return `<span class="${up?'up':''}">${STATN[k]} +${d} · Lv${l}</span>`}).filter(Boolean).join('');
   openSheet(`<div class="tvdiary">
@@ -11816,7 +11817,7 @@ function openCard(id,fromReturn){
   const c=POSTCARDS[id],t=TRAVEL[c.r]||{},rec=S.cards[id]||{};
   openSheet(`${pcFlipHTML(id)}
   <p class="sub" style="text-align:center;margin:8px 0 0">點明信片翻面</p>
-  <div class="row" style="margin-top:10px"><button class="btn" id="alb">${fromReturn?'放進紀念冊':'回到紀念冊'}</button><button class="btn ghost" id="fav">${rec.fav?'★ 最喜歡':'☆ 設為最喜歡'}</button>${fromReturn?'<button class="btn ghost" id="tv">下一趟旅行</button>':''}<button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
+  <div class="row" style="margin-top:10px"><button class="btn" id="alb">${fromReturn?'查看紀念冊':'回到紀念冊'}</button><button class="btn ghost" id="fav">${rec.fav?'★ 最喜歡':'☆ 設為最喜歡'}</button>${fromReturn?'<button class="btn ghost" id="tv">下一趟旅行</button>':''}<button class="btn ghost" onclick="window.__close()">回到小屋</button></div>`);
   const f=$('pcf');f.onclick=()=>f.classList.toggle('on');
   if(fromReturn)setTimeout(()=>{const g=$('pcf');if(g)g.classList.add('hintflip')},900);
   $('alb').onclick=()=>openAlbum();const tv=$('tv');if(tv)tv.onclick=openTravel;
@@ -12474,7 +12475,7 @@ function feedCat(f){if(goal().id==='gfeed'){window.__feedHold=Date.now()+9000;se
 }
 /* ===== 白貓養成（使用者 17:24 / 17:41）：六項能力、分頁、姿勢、撫摸、旅行行囊、動物朋友 ===== */
 const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] → Lv i+1（可直接調） */
-  needBond:[0,4,10,20,35,56,85,125,180,260],             /* v0.84.0 使用者同意方案 v1：前快後慢，一般玩家約 3–4 週到 Lv10；舊存檔在 catInit 依比例換算（bondMig），等級不掉 */
+  needBond:[0,4,30,70,130,165,200,235,268,300],   /* v0.86.35 使用者：慢慢建立信任 → Lv2 第一天、Lv3 第 2～3 天、Lv4 第 5～7 天、Lv5 第 10～14 天、Lv10 約 4 週（舊：0/4/10/20/35/56/85/125/180/260） */             /* v0.84.0 使用者同意方案 v1：前快後慢，一般玩家約 3–4 週到 Lv10；舊存檔在 catInit 依比例換算（bondMig），等級不掉 */
   path:{
     bond:{how:'餵食、摸摸、一起玩、一起旅行，每天換換花樣',t:['','觀察','好奇','友善','自在','熟悉','親近','信任','依偎','眷戀','你就是家'],
       u:['','遠遠看著你，耳朵轉向你的方向',['拍拍睡墊，偶爾會走過來聞一聞',1],['會對你慢慢眨眼，願意回應拍拍睡墊',1],['在你面前舔毛、伸懶腰，願意讓你摸臉頰',1],['豎起尾巴迎接你，摸摸時會呼嚕',1],['小跑過來蹭你，在睡墊上踩奶',1],['摸久了會側躺、翻肚子撒嬌',1],['自己走過來，在你身邊睡覺',1],'在你身上踩奶、用額頭蹭你',['不用呼喚，也會自己過來陪你',1]]},
