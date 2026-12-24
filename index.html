@@ -3246,7 +3246,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.42'};
+const BUILD={devAllowed:true,ver:'v0.86.43'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5761,6 +5761,7 @@ function diaryData(grown,catGift,cs,life,bonus){
   if(S.catUnl)intro.push(cn+pick(S.rain?DIARY.catRain:DIARY.catIdle));
   if(bonus)intro.push('睡得特別好，覺得全身都是力氣。');
   d.sec.push({k:'intro',ic:'☀️',t:'晨間絮語',p:intro});
+  {const o=S.onb||{};if(o.d1e===2&&!o.d2m){o.d2m=1;if(towerBest()<6)d.sec.push({k:'cat',ic:'🐾',t:`${cn}的早安`,p:['「早啊。昨天的事……我有再想了一下。等我們到了森林再說吧。」']})}}   /* v0.86.43 使用者：第一天晚上收尾後的隔天早上，只說一次；已經走過第 6 關就不說 */
   const cnt={};grown.forEach(k=>cnt[k]=(cnt[k]||0)+1);
   if(grown.length)d.sec.push({k:'garden',ic:'🌱',t:'花園裡的好消息',crops:Object.entries(cnt),p:[`共有 ${grown.length} 株植物等待收成。`]});
   const lg=life.map(t=>t.replace('白貓拖來',cn+'拖來'));
@@ -6802,7 +6803,7 @@ const ZONES=[
 ];
 const OPEN_FLOORS=10;
 /* v0.86.27 使用者：第 3、6、9 關第一次過關，各留一段故事線索，慢慢累積懸念（只給人類形態的路線） */
-const FLOOR_HOOK={3:{t:'石門關上之前，門縫裡好像閃過一點藍色的光。',cat:'「……那個光，我好像在哪裡看過。」'},6:{t:'角角菇獸往森林更深的地方跑去。牠一直回頭看你，像是在帶路。'},9:{t:'收拾大鍋的時候，戴尖帽子的魔藥師小聲說：「長老在等一個很久沒回來的人。……也許就是你。」'}};
+const FLOOR_HOOK={3:{t:'石門關上之前，門縫裡好像閃過一點藍色的光。',cat:'「……那個光，我好像在哪裡看過。」'},6:{t:'角角菇獸往森林更深的地方跑去。牠一直回頭看你，像是在帶路。',cat:'「……這條路，我好像走過。那時候，也有誰走在我前面。」'},9:{t:'收拾大鍋的時候，戴尖帽子的魔藥師小聲說：「長老在等一個很久沒回來的人。……也許就是你。」'}};
 const FLOOR_CAT={3:'「你剛才那下挺厲害的。要不要先歇一下？」',5:'「走到一半啦。等等，讓我把腳上的泥甩掉。」'};
 const FTYPE=['boss','intro','spot','combo','puzzle','mini','creature','choice','puzzle2','clue'];
 const FNAME={intro:'新區域探索',spot:'觀察力挑戰',combo:'魔法組合',puzzle:'趣味益智',mini:'小守護者試煉',creature:'魔法生物奇遇',choice:'策略選擇',puzzle2:'進階益智挑戰',clue:'隱藏寶箱與守護者線索',boss:'森林守護者'};
