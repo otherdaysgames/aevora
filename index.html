@@ -3246,7 +3246,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.43'};
+const BUILD={devAllowed:true,ver:'v0.86.44'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5761,7 +5761,7 @@ function diaryData(grown,catGift,cs,life,bonus){
   if(S.catUnl)intro.push(cn+pick(S.rain?DIARY.catRain:DIARY.catIdle));
   if(bonus)intro.push('睡得特別好，覺得全身都是力氣。');
   d.sec.push({k:'intro',ic:'☀️',t:'晨間絮語',p:intro});
-  {const o=S.onb||{};if(o.d1e===2&&!o.d2m){o.d2m=1;if(towerBest()<6)d.sec.push({k:'cat',ic:'🐾',t:`${cn}的早安`,p:['「早啊。昨天的事……我有再想了一下。等我們到了森林再說吧。」']})}}   /* v0.86.43 使用者：第一天晚上收尾後的隔天早上，只說一次；已經走過第 6 關就不說 */
+  {const o=S.onb||{};if(o.d1e===2&&!o.d2m){o.d2m=1;d.sec.push({k:'cat',ic:'🐾',t:`${cn}的早安`,p:['「早啊。……你睡得好嗎？」']})}}   /* v0.86.44 使用者：第一天晚上收尾後的隔天早上，單純的問候，只說一次 */
   const cnt={};grown.forEach(k=>cnt[k]=(cnt[k]||0)+1);
   if(grown.length)d.sec.push({k:'garden',ic:'🌱',t:'花園裡的好消息',crops:Object.entries(cnt),p:[`共有 ${grown.length} 株植物等待收成。`]});
   const lg=life.map(t=>t.replace('白貓拖來',cn+'拖來'));
@@ -6900,7 +6900,7 @@ const pickBind=back=>{const b=$('pfo');if(b)b.onclick=()=>runPick(back)};
 function d1EndOn(){const o=S.onb||{},b=towerBest();return !o.d1e&&!!S.visited&&!S.run&&!S.intro&&!aeInf()&&b>=4&&b<OPEN_FLOORS&&S.energy<runCost(b+1)}
 function d1EndPlay(){S.onb=S.onb||{};S.onb.d1e=1;save();
   if(catState()==='home')catFace('sit_look',9000);
-  const t='「今天發生了好多事呢……」<br>「明天再去森林吧。我好像想起了什麼，但還不是很確定。」<br>「晚安。」';sayFull('白貓',t,t);render()}
+  const t='「今天發生了好多事呢……」<br>「明天再一起去森林吧。晚安。」';sayFull('白貓',t,t);render()}
 function leaveTower(){RULESNOW=null;
   const r=S.run;if(!r)return;S.run=null;S.onb=S.onb||{};
   /* v0.84.1 方案 v1：第一次打完第 3 關回家，白貓在門口說一句，頂部先給生活提示（不鎖關） */
