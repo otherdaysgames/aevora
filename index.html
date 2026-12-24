@@ -441,6 +441,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .fhook{margin:10px 4px 6px;padding:8px 12px;border-left:3px solid #c9a6ff;background:#f6f0ff;border-radius:6px;font-size:14px;line-height:1.7;color:#4a3d66}
 .tlvup{margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;text-align:center;animation:tlvin .5s ease-out both}.tlvup b{display:block;color:#f3d28a;font-size:16px}.tlvup small{display:block;margin-top:4px;font-size:13px}.tlvup .skic{width:20px;height:20px;vertical-align:-4px}@keyframes tlvin{from{opacity:0;transform:translateY(6px)}}
 .tpvh{margin:2px 0 6px;font-size:13px;text-align:center;color:#6b4e2e}.tpvh.ok{color:#4f8a4f;font-weight:700}
+.fateok{text-align:center;margin-top:12px}.fateok .btn{min-width:62%}
 .tvhit.tvguide{z-index:3;background:radial-gradient(closest-side,#ffeaa855,#ffeaa800);animation:tvgd 2s ease-in-out infinite}@keyframes tvgd{0%,100%{box-shadow:0 0 0 3px #e9a93ccc,0 0 16px 4px #ffcf5faa,inset 0 0 18px #fff1c099}50%{box-shadow:0 0 0 4px #f0b445,0 0 30px 10px #ffd36fdd,inset 0 0 30px #fff4cccc}}.tvhit{position:absolute;background:none;border:0;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent;cursor:pointer}.tvhit:active{background:#fff2}
 .tvtint{position:absolute;inset:0;pointer-events:none;transition:background 1.5s}#townv.eve .tvtint{background:#ffb46a22;mix-blend-mode:multiply}#townv.night .tvtint{background:#2a2f6acc;mix-blend-mode:multiply}#townv.night .tvback img{filter:blur(16px) brightness(.35) saturate(.7) hue-rotate(20deg)}#townv.night .tvttl{color:#f7f1e8}#townv.eve .tvback img{filter:blur(16px) brightness(.85) sepia(.2)}#townv.rain .tvback img{filter:blur(16px) brightness(.7) saturate(.6)}#townv.rain .tvtint{background:#7a8aa055;mix-blend-mode:multiply}
 .tvsmoke{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);animation:tvsm 4.4s linear infinite;pointer-events:none}
@@ -3242,7 +3243,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.33'};
+const BUILD={devAllowed:true,ver:'v0.86.34'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3392,7 +3393,7 @@ const FATE=[
   {n:'月之祭司',d:'圖鑑會悄悄告訴你一個隱藏配方的線索。',k:'priest'},
   {n:'花之女王',d:'今天花園每格多收成 1 份。',k:'queen'},
   {n:'命運之輪',d:'今天會有一位神祕客人來訪。',k:'wheel'},
-  {n:'星之引路人',d:'今天低語森林第 9 關的金幣加倍。',k:'star'},
+  {n:'星之引路人',d:'今天在低語森林第一次過關，金幣加倍。',k:'star'},   /* v0.86.34 使用者：不再固定第 9 關，走到哪裡都感受得到 */
   {n:'雨之歌',d:'今天會下雨，花園自動澆水。',k:'rain'},
   {n:'隱者',d:'今天客人比較少，但出價更高。',k:'hermit'},
   {n:'太陽',d:'今天得到的經驗值加倍。',k:'sun'}
@@ -5095,7 +5096,7 @@ const fateOn=()=>!!S.fixed[2]&&!S.intro;
 const fateDrawn=()=>S.fateDay===S.day&&!!S.fate;
 const fateCard=()=>fateDrawn()?(FATE.find(x=>x.k===S.fate)||FATE_WC):null;
 const FATE_DONUT=['（Donut 朝桌上的命運牌伸出小爪子）'];/* v0.72.1 使用者：命運牌提醒用動作，不說話（真正「拍拍牌」的美術到了再換） */
-function fateStat(c){if(c.k==='traveler')return S.firstBrew?'等第一次實驗':'已使用';if(c.k==='star')return '低語森林 9F 生效';return '今天有效'}
+function fateStat(c){if(c.k==='traveler')return S.firstBrew?'等第一次實驗':'已使用';if(c.k==='star')return S.starDay===S.day?'已使用':'等低語森林過關';return '今天有效'}
 function fateLine(){if(!fateOn())return '';const c=fateCard();
   if(!c)return '';  // 還沒抽：只讓命運牌按鈕發光，不多一行
   const st=fateStat(c);return `<button class="fateln" id="fateln">${USE_ART?`<img class="flic" src="assets/fate_${c.k}.webp" alt="" onerror="this.src='assets/fate_back.webp'">`:'🃏'} <b>${c.n}</b><span>${c.k==='priest'?'點我看線索':c.d.replace(/^今天/,'').replace(/。$/,'')}</span><em class="${st==='已使用'?'used':''}">${st==='今天有效'?'有效':st}</em></button>`}
@@ -5108,16 +5109,18 @@ function fateMorning(){if(!fateOn()||fateDrawn()||S.fateAsk===S.day||S.run)retur
   $('fmgo').onclick=openFate;$('fmlater').onclick=()=>{closeSheet();render();if(st==='home'&&Math.random()<.5)setTimeout(()=>(catFace('paw_up',3500),say('白貓',pick(FATE_DONUT))),400)}}
 const fateWait=()=>{try{return !!(S.fixed&&S.fixed[2]&&fateOn()&&!fateDrawn()&&S.fateAsk===S.day)}catch(e){return false}};
 function fateFace(c){return USE_ART?`<img class="fimg" src="${fateImg(c.k)}" alt="${c.n}">`:`<b>${c.n}</b><small>${c.d}</small>`}
+/* v0.86.34 使用者：第一次抽牌只從「當天就用得到」的牌裡抽 */
+var FATE1=['traveler','magician','sun','star'];   /* 花之女王先不放：作物要隔一天才成熟，第一天收不到 */
 function openFate(){
   S.newBtn.fate=false;
   if(rareOn('lostcard')&&!(S.fateDay===S.day&&S.fate)){openLostCard();return}
-  if(S.fateDay===S.day&&S.fate){const c=FATE.find(x=>x.k===S.fate)||FATE_WC;openSheet(`<h2>今日的命運指引</h2>${USE_ART?`<div class="fres"><div class="fc up art">${fateFace(c)}</div><div class="fdesc"><b>${c.k==='whitecat'?catNm():c.n}</b><p>${c.d}</p></div></div>`:`<div class="cards"><div></div><div class="fc up"><b>${c.n}</b><small>${c.d}</small></div><div></div></div>`}<p class="sub">明天早上可以再抽。抽牌只影響遊戲裡的世界。</p>${S.lv>=7&&!S.reroll?`<button class="btn ghost" id="rr">重抽一次</button> `:''}<button class="btn ghost" onclick="window.__close()">好</button>`);const r=$('rr');if(r)r.onclick=()=>{S.reroll=true;S.fate=null;fateDeal=null;openFate()};return}
-  if(!fateDeal){const pool=FATE.concat(S.fateExtra?[FATE_WC]:[]);fateDeal=[0,1,2].map(()=>pool.splice(rnd(pool.length),1)[0])}
+  if(S.fateDay===S.day&&S.fate){const c=FATE.find(x=>x.k===S.fate)||FATE_WC;openSheet(`<h2>今日的命運指引</h2>${USE_ART?`<div class="fres"><div class="fc up art">${fateFace(c)}</div><div class="fdesc"><b>${c.k==='whitecat'?catNm():c.n}</b><p>${c.d}</p></div></div>`:`<div class="cards"><div></div><div class="fc up"><b>${c.n}</b><small>${c.d}</small></div><div></div></div>`}<p class="sub">明天早上可以再抽。抽牌只影響遊戲裡的世界。</p>${S.lv>=7&&!S.reroll?`<button class="btn ghost" id="rr">重抽一次</button> `:''}<div class="fateok"><button class="btn" onclick="window.__close()">收下今日指引</button></div>`);const r=$('rr');if(r)r.onclick=()=>{S.reroll=true;S.fate=null;fateDeal=null;openFate()};return}
+  if(!fateDeal){const pool=!S.fateEver&&!S.visited?FATE.filter(c=>FATE1.includes(c.k)):FATE.concat(S.fateExtra?[FATE_WC]:[]);fateDeal=[0,1,2].map(()=>pool.splice(rnd(pool.length),1)[0])}
   const peekN=S.talent==='intuit'?(trank()>=3?2:1):0;const peek=peekN?0:-1;
   openSheet(`<h2>今日的命運指引</h2><p class="sub">選一張牌，看看今天的世界有什麼變化。</p>
   <div class="cards fate">${fateDeal.map((c,i)=>`<button class="fc ${i<peekN?'up':''} ${USE_ART?'art':''}" data-f="${i}">${i<peekN?(USE_ART?fateFace(c)+'<small class="fpeek">直覺偷看</small>':`<b>${c.n}</b><small>（直覺偷看）</small>`):(USE_ART?'':'<b>✦</b>')}</button>`).join('')}</div><p class="sub" id="fcap" style="text-align:center;min-height:2.6em"></p>`);
   $('panel').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
-    const c=fateDeal[+b.dataset.f];S.fate=c.k;S.fateDay=S.day;fateDeal=null;track('fate');fst('fate',{k:c.k,n:c.n});
+    const c=fateDeal[+b.dataset.f];S.fate=c.k;S.fateDay=S.day;S.fateEver=1;fateDeal=null;track('fate');fst('fate',{k:c.k,n:c.n});
     if(c.k==='rain')S.rain=true;
     save();$('panel').querySelectorAll('[data-f]').forEach(x=>{x.disabled=true;if(x!==b)x.style.opacity='.35'});
     b.classList.add('flip');setTimeout(()=>{b.classList.add('up');b.innerHTML=USE_ART?fateFace(c):`<b>${c.n}</b><small>${c.d}</small>`;const cp=$('fcap');if(cp)cp.innerHTML=`<b>${c.n}</b>　${c.d}`},250);setTimeout(()=>{render();openFate()},USE_ART?1900:1300);
@@ -7260,7 +7263,7 @@ function sealPrize(dup){sealPrize.it=[];const tot=SEALPRIZE.reduce((a,x)=>a+x[1]
 /* 寶箱 */
 function roomChest(){
   const r=S.run;
-  if(!r.data){const mult=fx('star')?2:1;
+  if(!r.data){const mult=1;
     const nf=Object.keys(FURN).filter(k=>!FURN[k].gift&&FURN[k].drop&&!(S.furn||{})[k]);
     const pool=[{gold:20*mult},{gold:40*mult,gems:1},{gems:3},{seeds:{[randPlant()]:2},gold:10*mult},{inv:{[randPlant()]:3}}];
     if(nf.length&&Math.random()<.4)pool.push({furn:pick(nf)});
@@ -7453,6 +7456,7 @@ function roomDone(html,reward){RULESNOW=null;
   if(reward){reward=Object.assign({},reward);
     if(firstD){if(reward.gold)reward.gold=Math.round(reward.gold*DIFF[dk].mult);if(dk==='hard')reward.gems=(reward.gems||0)+HARD_FIRST_GEM;html+=`<p class="sub">✦ ${DIFF[dk].n}・首次通關獎勵${DIFF[dk].mult>1?`（金幣 ×${DIFF[dk].mult}）`:''}</p>`}
     else{reward.gold=econCap(Math.round((reward.gold||0)*REPEAT.gold*DIFF[dk].mult));reward.gems=REPEAT.gems||0;if(!reward.gold)delete reward.gold;if(!reward.gems)delete reward.gems;html+=r.form==='cloudform'?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':'<p class="sub">重複挑戰獎勵（首次通關的大獎只給一次）</p>'}}
+  if(fx('star')&&S.starDay!==S.day&&reward&&reward.gold&&!r.form){S.starDay=S.day;reward.gold*=2;html+='<p class="sub">✦ 星之引路人：這一關的金幣加倍！</p>'}
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
   if(r.form&&FORMS[r.form]&&!dupRw){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}if(pk.txt)html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(pbOn('myst')&&!dupRw){const st=S.pb.myst;S.pb.myst=0;const k=randPlant();reward=Object.assign({},reward||{});reward.gold=(reward.gold||0)+10*st;reward.gems=(reward.gems||0)+1;reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+st;html+=`<p class="dreammem">🔮 神祕魔藥的光照在牆上，浮出一道隱藏的小門。門後是一間沒人來過的房間。</p>`}
@@ -9994,7 +9998,7 @@ function mindGuess(){const M=mind;const g=M.cur.slice();if(g.filter(Boolean).len
 function mindEnd(res){const M=mind;S.mindPlays=(S.mindPlays||0)+1;mindDraw();const e=$('mend');
   if(res==='tie'){e.innerHTML='<button class="btn" id="mre">再來一次（不扣冒險力）</button>';$('mre').onclick=roomMind;return}
   if(res==='lose'){e.innerHTML='<button class="btn" id="mfl">知道了</button>';$('mfl').onclick=()=>roomFail('<p>魔藥師先猜出了你的配方。</p>');return}
-  S.run.data={tries:M.round};const tu=mindTierUp(M.round);e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>${tu}`,{gold:fx('star')?50:25,gems:1});autoGo('mwin',2000);
+  S.run.data={tries:M.round};const tu=mindTierUp(M.round);e.innerHTML='<button class="btn" id="mwin">繼續</button>';$('mwin').onclick=()=>roomDone(`<p>你用了 ${M.round} 次就猜出魔藥師的祕密配方。</p>${tu}`,{gold:25,gems:1});autoGo('mwin',2000);
 }
 /* ===== 4F 青蛙的水晶之戰（試玩原型 v3，2026-12-12，使用者的 B＋C 規格） =====
    棋盤：5 欄 × 7 排河面，上下是岸。左右對稱開局。河上有 5 顆水晶 💎。
@@ -10118,7 +10122,7 @@ function frEnd(w){const B=frog;B.over=true;
   B.line=w==='p'?'「呱！你帶著三顆水晶過河了……下次我不會輸的。」':w==='e'?'「呱呱！三顆水晶，加上對岸，我贏啦！」':'「呱……天黑了，誰都沒贏。再比一次！」';frDraw();const e=$('frend');
   if(w==='t'){e.innerHTML='<button class="btn" id="frre">再來一次（不扣冒險力）</button>';$('frre').onclick=roomFrog;return}
   if(w==='e'){e.innerHTML='<button class="btn" id="frfl">知道了</button>';$('frfl').onclick=()=>roomFail('<p>青蛙先帶著水晶過河了。</p>');return}
-  S.run.data={turns:B.turn+1};e.innerHTML='<button class="btn" id="frwin">繼續</button>';$('frwin').onclick=()=>roomDone(`<p>你拿到 ${B.pc} 顆水晶，先過了河。</p>`,{gold:fx('star')?50:25,gems:1});autoGo('frwin')}
+  S.run.data={turns:B.turn+1};e.innerHTML='<button class="btn" id="frwin">繼續</button>';$('frwin').onclick=()=>roomDone(`<p>你拿到 ${B.pc} 顆水晶，先過了河。</p>`,{gold:25,gems:1});autoGo('frwin')}
 /* ===== 5F 菇菇棋局（試玩原型，2026-12-12）：5×5 孢子地盤 =====
    你和菇菇守門員各有 3 朵蘑菇。輪流走一朵：直線或斜線走 1～2 格，不能穿過其他蘑菇。
    走過和停下的格子都會染成自己的顏色（可以蓋掉對方的）。各走 10 步後（守門員先走，你最後走），地盤多的人贏。沒有特殊地形。 */
@@ -10162,7 +10166,7 @@ function spEnd(){const B=spore;B.over=true;const pc=spCount(B,'p'),ec=spCount(B,
   B.line=pc>ec?'「我、我輸了……你的孢子好厲害。」':pc<ec?'「我贏了！守門員可不是叫假的！」':'「一樣多？……再比一次！」';spDraw();const e=$('spend');
   if(pc===ec){e.innerHTML='<button class="btn" id="spre">再來一次（不扣冒險力）</button>';$('spre').onclick=roomSpore;return}
   if(pc<ec){e.innerHTML='<button class="btn" id="spfl">知道了</button>';$('spfl').onclick=()=>roomFail(`<p>地盤 ${pc} : ${ec}，守門員的孢子比較多。</p>`);return}
-  S.run.data={margin:pc-ec};e.innerHTML='<button class="btn" id="spwin">繼續</button>';$('spwin').onclick=()=>roomDone(`<p>地盤 ${pc} : ${ec}，你贏了菇菇守門員。</p>`,{gold:fx('star')?50:25,gems:1});autoGo('spwin')}
+  S.run.data={margin:pc-ec};e.innerHTML='<button class="btn" id="spwin">繼續</button>';$('spwin').onclick=()=>roomDone(`<p>地盤 ${pc} : ${ec}，你贏了菇菇守門員。</p>`,{gold:25,gems:1});autoGo('spwin')}
 /* 守護者戰第一階段 */
 function roomBJ(){bjStart('boss',st=>{const r=S.run;if(!r)return;r.data={stars:st};roomDone('',null)},leaveTower)}
 /* 守護者戰第三階段：長老的祕密 */
