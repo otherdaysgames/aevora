@@ -3245,7 +3245,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.38'};
+const BUILD={devAllowed:true,ver:'v0.86.39'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6455,7 +6455,7 @@ function plantIcon(k,s){
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
 }
 const POT_IMG={donuthood:NA+'pot_fishhood.webp',catdream:NA+'pot_catdream.webp',whisper:NA+'pot_whisper.webp',fishhood:NA+'pot_fishhood.webp',catform:'assets/pot_catform.webp',cloudform:'assets/pot_cloudform.webp',dreamcloud:'assets/pot_dreamcloud.webp',mushhat:'assets/pot_mushhat.webp?v2',dew:'assets/pot_dew.webp',stardew:'assets/pot_stardew.webp',jam:'assets/pot_jam.webp',tear:'assets/pot_tear.webp',pearl:'assets/pot_pearl.webp',rainbow:'assets/pot_rainbow.webp',memory:'assets/pot_memory.webp',fail:'assets/pot_fail.webp'};
-const BOTTLE_IMG={calm:'assets/bottle_calm_v2.webp',heal:'assets/bottle_heal.webp',vigor:'assets/bottle_vigor.webp',lure:'assets/bottle_lure.webp',myst:'assets/bottle_myst.webp',dream:'assets/bottle_dream.webp'};
+const BOTTLE_IMG={calm:'assets/bottle_calm_v2.webp',heal:'assets/bottle_heal_v2.webp',vigor:'assets/bottle_vigor_v2.webp',lure:'assets/bottle_lure.webp',myst:'assets/bottle_myst.webp',dream:'assets/bottle_dream.webp'};
 function potIcon(id,s){
   {const b0=String(id).split(':')[0];if(USE_ART&&!POT_IMG[id]&&POT_IMG[b0]&&/form$/.test(b0))id=b0}
   if(USE_ART&&POT_IMG[id])return `<img class="poticon" src="${POT_IMG[id]}" width="${s}" height="${s}" alt="">`;
