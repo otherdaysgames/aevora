@@ -3242,7 +3242,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.30'};
+const BUILD={devAllowed:true,ver:'v0.86.31'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4655,11 +4655,11 @@ function showInfo(i,back){const e=S.show[i];if(!e)return;const [id,st]=e.key.spl
 const TUTCUST=['瑪莉奶奶','森林獵人'],TUTN=2;
 /* v0.86.20 使用者：教學兩位客人收到魔藥時多一點個性（也埋下回訪的伏筆） */
 var TUTLINE={'瑪莉奶奶':'今晚終於不用數羊了。也許連羊都能睡個好覺呢。','森林獵人':'好多了。下次經過森林，我再替你留意一些有趣的植物。'};
-function tutMiss(c,id){if(c.n==='瑪莉奶奶')return '瑪莉奶奶要的是安眠藥水：放月蘿蔔＋雲高麗，技法選月光冷萃。';if(c.n==='森林獵人')return id==='fail'?'這瓶的屬性還湊不起來。試試多放一點貓尾香草，讓療癒成為最強的屬性。':'這瓶沒有療癒的感覺。多放一點貓尾香草，讓療癒成為最強的屬性。';return custHint(c)}
+function tutMiss(c,id){if(c.n==='瑪莉奶奶')return '瑪莉奶奶要的是安眠藥水：放月蘿蔔＋雲高麗，技法選月光冷萃。';if(c.n==='森林獵人')return id==='fail'?'這瓶的屬性還湊不起來。試試多放一點貓尾香草，讓療癒成為最強的屬性。':potAttrs(id).includes('heal')?`療癒已經有了，不過${ATTR[potAttrs(id)[0]]}一樣強（或更強）。再多放一份貓尾香草，讓療癒成為最強的屬性。`:'這瓶沒有療癒的感覺。多放一點貓尾香草，讓療癒成為最強的屬性。';return custHint(c)}
 const tutOn=()=>!S.fixed[2]&&(S.sold||0)<TUTN;
 const tutMary=()=>tutOn()&&!(S.sold||0)&&S.fixed[1]&&(S.plots||[]).some(p=>p)||tutOn()&&!(S.sold||0)&&S.labFor==='瑪莉奶奶';
 // 練習客人很寬鬆：只要魔藥裡有「療癒」就收下（不看星等、不看主副）
-const tutHeal=(c,id)=>tutOn()&&c&&c.n==='森林獵人'&&potAttrs(id).includes('heal');
+const tutHeal=(c,id)=>tutOn()&&c&&c.n==='森林獵人'&&potAttrs(id)[0]==='heal';   /* v0.86.31 和屬性預覽一致：療癒要是最強的（被追平不算） */
 /* 每日一般客人上限，跟著魔藥學成長：Lv1–2 一位、Lv3 兩位、Lv4 以上三位。舊存檔保留原本的數量，不會變少 */
 const CUSTCAP={lv:[0,1,1,2,3,3,3,3,3,3,3],easy:['sleep','energy','salve']};
 function custCap(){if(S.custCap0===undefined)S.custCap0=S.fixed[2]?(S.lv>=7?3:2):0;return Math.max(CUSTCAP.lv[Math.min(10,skLv('alc'))]||1,S.custCap0||0)}
@@ -4697,7 +4697,7 @@ function openDoor(){
   if(!S.fixed[0]){say('白貓','「先別急著開店，你連一瓶魔藥都還沒有。」');return}
   const list=doorList();
   if(!list.length){openSheet(`<h2>門口</h2><p>今天的客人都來過了。明天再說吧。</p><button class="btn ghost" onclick="window.__close()">關門</button>`);return}
-  if(tutOn())tutTopUp();
+  if(tutOn()){const c0=custOf(TUTCUST[S.sold||0]);if(!Object.entries(S.pots).some(([k,n])=>n>0&&c0&&custFit(c0,k)==='right'))tutTopUp()}   /* v0.86.31 已經帶著對的魔藥回來就不再補材料 */
   const who=list[0],c=custOf(who),cn=catNm();
   if((c.trv||c.want==='midnight')&&!(AUD.mv||(AUD.mv={}))[S.day+'|'+who]){AUD.mv[S.day+'|'+who]=1;setTimeout(()=>AUD.play('MYSTERY_VISITOR'),300)}  /* v0.67.8 神祕客人來訪提示音（每位客人每天一次） */
   const line=c.n==='瑪莉奶奶'?`「${address()}，${c.say}」`:`「${c.say}」`;
@@ -6508,7 +6508,7 @@ function goal(){
   if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
   /* v0.86.4 使用者：澆活植物後先去花園 */
   if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」點一塊空的泥土，選種子種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
-  if(!f[2]&&S.sold<TUTN&&todaysCustomers().length)return {id:'g4',t:`按「開門迎客」，幫 2 位客人解決煩惱（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
+  if(!f[2]&&S.sold<TUTN&&todaysCustomers().length)return {id:'g4',t:`幫助客人（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
   /* v0.86.6 使用者順序：花園 → 開門迎客 → 餵白貓 → 摸摸。v0.84.1 第一次照顧白貓（餵一次、摸一次）。只在命運牌修好前出現；舊存檔、已經餵過摸過的人直接跳過 */
   if(f[1]&&!f[2]&&onbCare()){const bf=S.cat.bf||{};
     /* v0.86.27 使用者：迎客賺到錢 → 去肉球雜貨鋪買小魚乾 → 回家餵白貓（購買 → 使用 → 情感回饋）。摸摸不再是必做的目標，讓玩家自己發現 */
