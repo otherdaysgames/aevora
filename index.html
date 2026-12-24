@@ -3242,7 +3242,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.31'};
+const BUILD={devAllowed:true,ver:'v0.86.32'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6463,6 +6463,7 @@ function potIcon(id,s){
 
 /* ---------- 目標與引導 ---------- */
 /* v0.84.1 新手照顧步驟只給「還在新手階段」的存檔：命運牌沒修好、也還沒進過森林 */
+function feedHold(){return Date.now()<(window.__feedHold||0)||!!(window.DN&&DN.busy&&window.__feedHold)}
 const onbCare=()=>!S.visited&&!(S.onb||{}).care0;
 /* 還沒買過、錢夠才出現「去買小魚乾」；錢不夠就直接送一條，不會卡住 */
 function gBuyOn(){const o=S.onb||{};return !o.fishBuy&&!o.paw&&!((S.catFood||{}).fish>0)&&(S.gold||0)>=CATCFG.fishG}
@@ -6513,7 +6514,7 @@ function goal(){
   if(f[1]&&!f[2]&&onbCare()){const bf=S.cat.bf||{};
     /* v0.86.27 使用者：迎客賺到錢 → 去肉球雜貨鋪買小魚乾 → 回家餵白貓（購買 → 使用 → 情感回饋）。摸摸不再是必做的目標，讓玩家自己發現 */
     if(!bf.feed&&gBuyOn())return {id:'gbuy',t:'到晨霧小鎮的「肉球雜貨鋪」買一條小魚乾',b:'out',cat:'「……我的碗好像空了。小鎮的肉球雜貨鋪有在賣小魚乾。……我只是隨口說說。」'};
-    if(!bf.feed){if(!(S.catFood.fish>0))S.catFood.fish=1;   /* 一定有食物可以餵 */
+    if(!bf.feed||feedHold()){if(!bf.feed&&!(S.catFood.fish>0))S.catFood.fish=1;   /* 一定有食物可以餵；v0.86.32 餵食的過程中目標先不換（等吃完、反應完） */
       return {id:'gfeed',t:`餵${catNm()}一條小魚乾`,cat:S.onb&&S.onb.fishBuy?'「買回來了？……那個，我沒有在等，只是剛好看到。」':'「忙完了？……那個，我的碗好像空了。我沒有在等，只是剛好看到。」'}}
   }
   if(!f[2]&&S.sold<TUTN)return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
@@ -12458,7 +12459,7 @@ function dnRecall(cb){if(!window.DN||!DN.at||!dnOk()){cb();return}if(DN.at==='U'
   dnBack(t).catch(()=>{}).finally(()=>{DN.busy=0;if(DN.at)dnHome();cb()})}
 function dnSync(){if(!window.DN||!window.DGIFT)return;try{const st=$('story');if(st&&!st.textContent.trim())stHide()}catch(e){}   /* v0.82.22 沒事時不自動補旁白，讓小屋安靜 */if(!dnOk()){if(DN.at)dnHome();}else if(DN.at){dnHideHome(true);if(DN.at==='U')dnUmbDraw(DN.peekT?'peek':DN.umbSt);if(DN.at==='E'&&!DN.busy){const b=dnEBox(),e=$('dnx');if(e){e._x=b[0];e._y=b[1];e._base=b[2];dnPose(e._k)}}}dnGiftSync();
   const c=$('catpic'),g=c&&c.closest('.catimg');if(g&&!g._dn){g._dn=1;dnBindPet(g,false)}}
-function feedCat(f){{const st=$('story');if(st&&st.querySelector('.tcm')){stHide();st.innerHTML=''}window.__sayT=Date.now()+4000}if(rwOut()&&S.catFood[f]>0)rwCome();
+function feedCat(f){if(goal().id==='gfeed'){window.__feedHold=Date.now()+9000;setTimeout(()=>{if(!feedHold()){window.__feedHold=0}},12000)}{const st=$('story');if(st&&st.querySelector('.tcm')){stHide();st.innerHTML=''}window.__sayT=Date.now()+4000}if(rwOut()&&S.catFood[f]>0)rwCome();
   if(!(S.catFood[f]>0))return;S.catFood[f]--;const tr=f==='treat';
   const c=S.cat.care;c.full=Math.min(100,c.full+(tr?CATCFG.treatFull:CATCFG.feedFull));c.fed=(c.fed||0)+1;const bg=bondGain(tr?'treat':'feed');
   save();const line=[!bg?pick([`${catNm()}慢慢吃完，舔了舔嘴巴`,`${catNm()}吃飽了，滿足地瞇起眼睛`,`${catNm()}吃完，用頭蹭了蹭空碗`]):tr?`${catNm()}吃得眼睛都瞇起來了`:catLv()>=6&&Math.random()<.5?`還沒打開，${catNm()}就先衝過來了`:`${catNm()}吃得很專心`,bg?`親密度 +${bg}`:''];
@@ -13073,7 +13074,7 @@ function render(){try{b7Scan()}catch(e){}
   ];
   const g=goal();
   $('goal').innerHTML=catTx(g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`);$('goal').classList.toggle('lite',!!g.lite);$('goal').onclick=()=>$('goal').classList.toggle('open');   /* v0.82.15 使用者：自由生活不是主線任務 → 輕量小標籤，不佔空間 */if(!$('hrow'))$('goal').insertAdjacentHTML('afterend','<div id="hrow"></div>');{let f=$('fatebox');if(!f){$('hrow').insertAdjacentHTML('beforeend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=()=>fx('priest')?openBook():openFate()}{const P=!S.intro&&!ONBG[g.id]&&ptState();let r=$('ptrib');if(P){if(!r){$('hrow').insertAdjacentHTML('afterbegin','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`${uiSm('journal','📜')} 手札 Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
-  if(S.lastGoal!==g.id){const pv=S.lastGoal;S.lastGoal=g.id;const gs=()=>{if(goal().id!==g.id)return;if(TUTCM[g.id])tutCatSay(g);else if(g.cat){if(!S.visited)sayFull('白貓',g.cat,g.cat);else say('白貓',g.cat,g.cat)}};if(TUTCM[pv])setTimeout(gs,pv==='gfeed'?6500:3200);else gs();   /* v0.86.17 餵完／摸完先讓玩家看到白貓的反應，再換下一句 */if(0){}else if(!S.visited){const st=$('story');if(st&&/那本書在發光/.test(st.textContent)){stHide();st.innerHTML=''}}save()}   /* v0.86.4 新手期：白貓這句會留在訊息框，跟著目標換，不會停在「那本書在發光」 */
+  if(S.lastGoal!==g.id){const pv=S.lastGoal;S.lastGoal=g.id;const gs=()=>{if(goal().id!==g.id)return;if(TUTCM[g.id])tutCatSay(g);else if(g.cat){if(!S.visited)sayFull('白貓',g.cat,g.cat);else say('白貓',g.cat,g.cat)}};if(TUTCM[pv])setTimeout(gs,pv==='gfeed'?1500:3200);else gs();   /* v0.86.17 餵完／摸完先讓玩家看到白貓的反應，再換下一句 */if(0){}else if(!S.visited){const st=$('story');if(st&&/那本書在發光/.test(st.textContent)){stHide();st.innerHTML=''}}save()}   /* v0.86.4 新手期：白貓這句會留在訊息框，跟著目標換，不會停在「那本書在發光」 */
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   const fglow=fateOn()&&!fateDrawn();
   $('acts').innerHTML=acts.map(([k,i,n,on])=>`<button class="act ${S.newBtn[k]||g.b===k?'new':''} ${g.b===k&&!g.life?'pulse':''} ${k==='fate'&&fglow?'fglow':''}" data-a="${k}" ${on?'':'aria-disabled="true" data-lock="1"'}><span>${on?uiIc(k,i):uiIc('lock','🔒')}</span>${n}${k==='fate'&&fglow?'<small class="fnot">今日尚未抽取 ●</small>':''}</button>`).join('')+`<div class="daybar"><button class="act" data-a="journal"><span>${uiIc('journal','📖')}</span>手札 ${jDone()}/${S.journal.tasks.length}</button><div class="dtrack"><i id="dayp" style="width:${100*(S.t||0)/DAYLEN}%"></i><span>${uiSm('sun','☀️','dic')}</span><span>${uiSm('moon','🌙','dic')}</span></div><button class="act ${g.b==='sleep'?'new pulse':''}" data-a="sleep"><span>${uiIc('sleep','🛏️')}</span>提早休息</button></div>`;
