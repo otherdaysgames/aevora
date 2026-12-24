@@ -3243,7 +3243,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.35'};
+const BUILD={devAllowed:true,ver:'v0.86.36'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6488,7 +6488,8 @@ function onbDevHTML(){const L=onbLog(),A=S.acts||{},bf=S.cat.bf||{},m=onbMin(),f
   <h3>7. 遊戲內時間</h3><p>第 ${S.day} 天 ${clockTxt()}</p>
   <h3>8. 自由活動時頂部出現過的提示</h3><p>${Object.keys(L.h).map(k=>({gl_back:'旅行回來',gl_walk:'想出去走走',gl_food:'空碗',gl_garden:'花園',gl_door:'客人',gl_fate:'命運牌',gl_main:'主線森林'})[k]||k).join('、')||'還沒有'}</p>
   <p class="sub">目前頂部：${goal().t.replace(/<[^>]+>/g,' ')}</p>`}
-function goalRefresh(){const e=$('goal');if(!e||S.intro)return;const g=goal();e.innerHTML=catTx(g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`);e.classList.toggle('lite',!!g.lite)}
+function goalRefresh(){const e=$('goal');if(!e||S.intro)return;try{const c=fateCard(),em=document.querySelector('#fateln em');if(c&&em){const st=fateStat(c);em.textContent=st==='今天有效'?'有效':st;em.className=st==='已使用'?'used':''}}catch(x){}   /* v0.86.36 在森林裡用掉命運牌，上方狀態也要跟著更新 */
+  const g=goal();e.innerHTML=catTx(g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`);e.classList.toggle('lite',!!g.lite)}
 function lifeHint(best){const cn=catNm(),L=[],c=S.cat.care||{};
   try{if(tvBack())L.push({id:'gl_back',t:'門口有小小的腳步聲。',b:''})}catch(e){}
   try{if(catOpen()&&catState()==='home'&&encLeft()>0)L.push({id:'gl_walk',t:`${cn}趴在窗邊，好像想出去走走。`,b:'out'})}catch(e){}
@@ -6506,7 +6507,7 @@ function goal(){
   const formPot=Object.keys(S.pots||{}).some(k=>/^(catform|cloudform)/.test(k)&&S.pots[k]>0);
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
   if(S.run){if(f[3]&&!S.secret&&S.run.form&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
-    return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林｜已全部走過・正在重玩第 ${S.run.floor} 關，按「出門」繼續`:`低語森林｜已完成 ${best}／${OPEN_FLOORS} 關・你在第 ${S.run.floor} 關，按「出門」繼續`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
+    return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林・重玩第 ${S.run.floor} 關`:`探索低語森林（${best}/${OPEN_FLOORS}）`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用魔藥澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
@@ -6858,7 +6859,7 @@ function beginRun(formKey,start){
   let form='';
   dgInit();if(!/^(catform|cloudform)/.test(formKey||'')&&!aeSpend(runCost())){openAE(()=>openTower());return}
   if(formKey){S.pots[formKey]--;form=formKey.split(':')[0];fst('form',{form});fst('form_'+form)}
-  S.visited=true;passTime(60);if(S.onb)S.onb.f3due=0;
+  S.visited=true;passTime(60);if(S.onb)S.onb.f3due=0;setTimeout(goalRefresh,50);   /* v0.86.36 一進森林，上方目標就換掉 */
   S.run={floor:start||1,start:start||1,diff:S.dgDiff||'normal',paid:{},form,secretDone:false,data:null,room:null,gold:0,gems:0,got:{},sec:{},pick:{}};
   if(S.whisper&&!form){S.run.whisper=1;S.whisper=0;setTimeout(()=>toast('耳朵裡沙沙的……森林好像在說話'),900)}
   save();
@@ -7382,7 +7383,7 @@ const CH={
     easy:{pairs:3,maxFlips:10},normal:{pairs:4,maxFlips:9},hard:{pairs:5,maxFlips:10},
     stars:d=>{const np=d.cards.length/2;return d.flips<=np+2?3:d.flips<=np*2?2:1},s3:'翻牌次數 ≤ 對數 + 2'},
   spot:{n:'找不同',fail:'點錯超過允許次數',cost:1,
-    easy:{maxMiss:4,lvl:0},normal:{maxMiss:2,lvl:1},hard:{maxMiss:1,lvl:2},
+    easy:{maxMiss:3,lvl:0},normal:{maxMiss:2,lvl:1},hard:{maxMiss:1,lvl:2},   /* v0.86.36 使用者：漫遊者 8 隻猜錯 3 次／冒險家 12 隻 2 次／探秘者 12 隻 1 次（貓咪題，不限時間） */
     stars:d=>d.miss===0?3:d.miss<=1?2:1,s3:'一次都沒點錯'},
   simon:{n:'符文記憶',fail:'記錯超過允許次數',cost:1,
     easy:{start:3,maxMiss:3,reverse:false},normal:{start:3,maxMiss:2},hard:{start:4,maxMiss:1,reverse:true},
@@ -7456,7 +7457,7 @@ function roomDone(html,reward){RULESNOW=null;
   if(reward){reward=Object.assign({},reward);
     if(firstD){if(reward.gold)reward.gold=Math.round(reward.gold*DIFF[dk].mult);if(dk==='hard')reward.gems=(reward.gems||0)+HARD_FIRST_GEM;html+=`<p class="sub">✦ ${DIFF[dk].n}・首次通關獎勵${DIFF[dk].mult>1?`（金幣 ×${DIFF[dk].mult}）`:''}</p>`}
     else{reward.gold=econCap(Math.round((reward.gold||0)*REPEAT.gold*DIFF[dk].mult));reward.gems=REPEAT.gems||0;if(!reward.gold)delete reward.gold;if(!reward.gems)delete reward.gems;html+=r.form==='cloudform'?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':'<p class="sub">重複挑戰獎勵（首次通關的大獎只給一次）</p>'}}
-  if(fx('star')&&S.starDay!==S.day&&reward&&reward.gold&&!r.form){S.starDay=S.day;reward.gold*=2;html+='<p class="sub">✦ 星之引路人：這一關的金幣加倍！</p>'}
+  if(fx('star')&&S.starDay!==S.day&&reward&&reward.gold&&!r.form){S.starDay=S.day;const sg=reward.gold;reward.gold*=2;setTimeout(goalRefresh,50);html+=`<p class="sub">✦ 星之引路人：這一關的金幣加倍（多 ${sg} 金幣）</p>`}
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
   if(r.form&&FORMS[r.form]&&!dupRw){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}if(pk.txt)html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(pbOn('myst')&&!dupRw){const st=S.pb.myst;S.pb.myst=0;const k=randPlant();reward=Object.assign({},reward||{});reward.gold=(reward.gold||0)+10*st;reward.gems=(reward.gems||0)+1;reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+st;html+=`<p class="dreammem">🔮 神祕魔藥的光照在牆上，浮出一道隱藏的小門。門後是一間沒人來過的房間。</p>`}
@@ -7478,19 +7479,20 @@ function roomDone(html,reward){RULESNOW=null;
   const qe=r.c10end;r.c10end=null;
   r.room=null;r.data=null;r.boss=null;gainExp(6);html+=expLine();
   const cp=f%5===0&&f<OPEN_FLOORS;
-  r.floor++;save();refreshBar();
+  r.floor++;save();refreshBar();goalRefresh();
   const nextOpen=r.floor<=OPEN_FLOORS;
   const sk=r.form==='catform'?secAfter(f):r.form==='cloudform'&&f===CLOUDSEC2.seam.f?'seam':'';
   const secB=sk&&!(r.sec||{})[sk]?`<button class="btn secbtn ${r.form==='cloudform'?'cloud':''}" id="sec">${r.form==='cloudform'?'☁ '+CLOUDSEC2[sk].tease:'🐾 '+CATSEC[sk].tease}</button>`:'';
   if(qe){openSheet(`<div class="c10end"><div class="dh">低語森林・浮雲篇</div><h2>天空記得</h2>${qe.first?'<p class="c10gem">✧ 一段自然的記憶已被尋回 ✧</p><p class="c10poem">有些事情，大地忘記了。<br>但天空一直記得。</p>':''}<p class="sub">低語森林・浮雲篇已完成</p></div>${html}${lootHtml(reward)}${bonus}
     <div class="resbtns"><div class="row"><button class="btn" id="home">帶著記憶回家</button><button class="btn ghost" id="again">再來一次</button>${pickBtn}</div></div>`);pickBind();
     $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};$('home').onclick=leaveTower;return}
+  const agH=nextOpen?aeGuideHTML(r.floor):'',s3=Math.max(stars,D.stars[f]||0)>=3;   /* v0.86.36 使用者：三星就不強調再挑戰（收進選擇關卡）；冒險力不夠時只留補充／回小屋 */
   const cl=r.form==='cloudform';  /* v0.72.31 使用者：浮雲篇的結算畫面統一（CLOUD・STAGE、關卡名、再玩一次） */
-  openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!floorFree(r.floor)&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>${nextOpen?aeGuideHTML(r.floor):''}
-  <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row${cl?' g2':''}" style="margin-top:${secB?6:0}px">${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">${cl?'再玩一次':'再挑戰一次'}</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
+  openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>${agH}
+  <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row${cl?' g2':''}" style="margin-top:${secB?6:0}px">${nextOpen&&!(agH&&S.energy<aeNeed(r.floor))?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}${cl||(!s3&&!agH)?`<button class="btn ghost" id="again">${cl?'再玩一次':'再挑戰一次'}</button>`:''}${pickBtn}${agH?'':'<button class="btn ghost" id="home">回家休息</button>'}</div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
   aeGuideBind();const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
-  $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};
-  $('home').onclick=leaveTower;pickBind();
+  {const ag=$('again');if(ag)ag.onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()}}
+  {const hm=$('home');if(hm)hm.onclick=leaveTower}pickBind();
 }
 /* ===== 劇情演出系統 Cutscene Engine（2026-12-12，使用者規格）=====
    CS.play(steps,{onEnd,skip}) 依序執行 steps。每個 step 是一個物件，常用欄位：
@@ -10473,7 +10475,7 @@ function catSVG(o){
 }
 function makeSpot(p){
   const COLS=['#c9b8ec','#b9d7e8','#f0c6d8','#d9e6b0'];
-  if(p.theme==='cat'){const n=12,odd=rnd(n),kind=USE_ART?pick(['green','tongue','leaf','ear']):pick(['green','noEar','noNose']);
+  if(p.theme==='cat'){const lv=p.lvl||0,n=[8,12,12][lv]||12,odd=rnd(n),kind=USE_ART?pick([['tongue','leaf'],['leaf','green'],['ear','green']][lv]||['green','tongue','leaf','ear']):pick(['green','noEar','noNose']);   /* 越難差異越細：吐舌頭/葉子 → 葉子/綠眼 → 摺耳/綠眼 */
     /* v0.67.19 使用者的新圖：真貓藍眼；假貓每局隨機一種：綠眼／吐舌頭／頭上有葉子／一邊耳朵摺下來；左右隨機翻面當干擾 */
     const items=Array.from({length:n},(_,i)=>{const o={};if(USE_ART){if(Math.random()<.5)o.fl=1}else if(Math.random()<.25)o.bow=1;if(i===odd)o[kind]=1;return o});
     return {n,odd,items,cols:4,cat:1,ask:'一排白貓裡混進了一隻假貓。牠哪裡不一樣？'}}
@@ -10499,7 +10501,7 @@ function roomSpot(p){
   $('panel').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
     if(+b.dataset.m!==q.odd){d.miss++;b.classList.add('shake');save();if(p.maxMiss!=null&&d.miss>p.maxMiss){setTimeout(()=>roomFail('<p>點錯太多次了，那個不一樣的傢伙趁機溜走了。</p>'),450);return}setTimeout(()=>roomSpot(p),450);return}
     b.classList.add('got');
-    setTimeout(()=>roomDone(q.cat?'<p>假貓被你指出來，「喵」一聲變回一片葉子，飄走了。真正的白貓們一起看著你。</p>':'<p>你指出那株蘑菇，它害羞地縮了縮，讓出一條路。</p>',{gold:15+(d.miss?0:5),gems:d.miss?0:1}),450);
+    setTimeout(()=>roomDone(q.cat?`<p>假貓被你指了出來，「喵」的一聲變回葉子。其他幻影也隨風散去，只剩下${catNm()}得意地看著你。「哼，我就知道你認得出我。」</p>`:'<p>你指出那株蘑菇，它害羞地縮了縮，讓出一條路。</p>',{gold:15+(d.miss?0:5),gems:d.miss?0:1}),450);
   });
   save();
 }
