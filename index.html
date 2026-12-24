@@ -3242,7 +3242,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.32'};
+const BUILD={devAllowed:true,ver:'v0.86.33'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3604,7 +3604,7 @@ function openCatLetter(){if(!tvAway())return openTravel();
   openSheet(`<div class="labhd"><h2>${catNm()}留下的信</h2><button class="btn ghost sm" id="clx">關閉</button></div>
   <div id="clbox" class="${first?'s0':'s2 done'}"><div class="clenv"><img src="assets/cat_letter.webp" alt=""><i class="clseal"></i></div>${letterPaper(catLetterTxt(),catLetterSign())}${first?'<p class="cltap">輕點信封，拆開封蠟</p>':''}</div>
   <div class="clcap ${first?'':'on'}" id="clcap"><div class="dh">${catNm().toUpperCase()} 的留言</div><p>「${catLetterTxt()}」</p><div class="cs">${catLetterSign()}</div></div>
-  <small class="zmtip" id="clzt"${first?' style="visibility:hidden"':''}>點信紙可以放大</small><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row" style="margin-top:8px"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
+  <small class="zmtip" id="clzt"${first?' style="visibility:hidden"':''}>點信紙可以放大</small><p class="sub" style="text-align:center;margin-top:8px">🕰️ ${catBackTxt()}</p><div class="row encbtns"><button class="btn" id="cltv">看看${catNm()}的旅行</button>${(S.catLetters||[]).length?`<button class="btn ghost" id="clbk">留下的信</button>`:''}</div>`);
   /* v0.67.15 使用者：信上的字太小 → 信紙圖片還沒載入時高度是 0，縮字迴圈會一路縮到很小；圖片先給尺寸、載入後重算、最小不低於 6 成 */
   const box=$('clbox'),fit=()=>{if(!box)return;const pw=(box.querySelector('.clpaper')||box).clientWidth;let f=pw*0.092;box.style.fontSize=f+'px';const c=box.querySelector('.cltxt'),i=box.querySelector('.cli');if(!c||!i||c.clientHeight<20)return;const fm=f*.5;let n=0;while(n++<40&&f>fm&&(i.scrollHeight>c.clientHeight*.97||i.scrollWidth>c.clientWidth+1)){f*=.94;box.style.fontSize=f+'px'}};fit();setTimeout(fit,60);setTimeout(fit,400);setTimeout(fit,1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);{const im=box&&box.querySelector('.clpaper img');if(im&&!im.complete)im.addEventListener('load',fit)}
   let go=0;const open=()=>{if(go)return;go=1;a.opened=1;letterKeep();save();
@@ -6506,9 +6506,9 @@ function goal(){
     return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林｜已全部走過・正在重玩第 ${S.run.floor} 關，按「出門」繼續`:`低語森林｜已完成 ${best}／${OPEN_FLOORS} 關・你在第 ${S.run.floor} 關，按「出門」繼續`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
-  if(!f[1])return {id:'g3',t:'用剛做好的魔藥，澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
+  if(!f[1])return {id:'g3',t:'用魔藥澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
   /* v0.86.4 使用者：澆活植物後先去花園 */
-  if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'花園開放了！到「花園」點一塊空的泥土，選種子種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
+  if(f[1]&&!f[2]&&!Object.keys(S.plantSeen||{}).length&&!(S.plots||[]).some(p=>p))return {id:'g3b',t:'到花園種下第一棵植物',b:'garden',cat:'「花園的門打開了。我們去種點什麼吧？……我負責監工。」'};
   if(!f[2]&&S.sold<TUTN&&todaysCustomers().length)return {id:'g4',t:`幫助客人（${S.sold}/2）`,b:'door',cat:'「連那盆花都救得回來，說不定我們也能幫上別人的忙。開門試試吧。」'};
   /* v0.86.6 使用者順序：花園 → 開門迎客 → 餵白貓 → 摸摸。v0.84.1 第一次照顧白貓（餵一次、摸一次）。只在命運牌修好前出現；舊存檔、已經餵過摸過的人直接跳過 */
   if(f[1]&&!f[2]&&onbCare()){const bf=S.cat.bf||{};
@@ -6517,13 +6517,13 @@ function goal(){
     if(!bf.feed||feedHold()){if(!bf.feed&&!(S.catFood.fish>0))S.catFood.fish=1;   /* 一定有食物可以餵；v0.86.32 餵食的過程中目標先不換（等吃完、反應完） */
       return {id:'gfeed',t:`餵${catNm()}一條小魚乾`,cat:S.onb&&S.onb.fishBuy?'「買回來了？……那個，我沒有在等，只是剛好看到。」':'「忙完了？……那個，我的碗好像空了。我沒有在等，只是剛好看到。」'}}
   }
-  if(!f[2]&&S.sold<TUTN)return {id:'g4b',t:`今天的客人都來過了，等天黑就會到明天，也可以按「提早休息」（${S.sold}/2）`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
+  if(!f[2]&&S.sold<TUTN)return {id:'g4b',t:`等明天的客人（${S.sold}/2），也可以提早休息`,b:'sleep',cat:'「今天的客人都來過了。花園的植物，睡一覺就會長大，明天也會有新客人。不想等的話，就提早休息吧。」'};
   if(!f[2])return {id:'g5',t:'翻開桌上的命運牌',cat:'「先歇一下吧。那盒牌裡還有一個空位，你想看看剩下的牌嗎？」'};
   const rest=!aeInf()&&S.energy<1&&!S.run;
   /* v0.84.1 方案 v1：散步區在修好命運牌後就開放 → 先陪白貓玩一次，再去小鎮看看，最後才是森林 */
-  if(S.encGoal===1)return {id:'genc1',t:`${catNm()}趴在窗邊，好像想出去走走。按「出門」→「白貓散步區」，陪牠玩一次`,b:'out',cat:'「窗外好像有什麼在動。……要不要陪我出去看一下？」'};
+  if(S.encGoal===1)return {id:'genc1',t:`陪${catNm()}去散步一次`,b:'out',cat:'「窗外好像有什麼在動。……要不要陪我出去看一下？」'};
   if(!S.visited&&S.encGoal===2&&!(S.onb||{}).paw)return {id:'gtown',t:'出門到晨霧小鎮，走進「肉球雜貨鋪」看看（逛逛就好，不一定要買）',b:'out',cat:'「小魚乾吃完的話，小鎮的肉球雜貨鋪有在賣。……我只是隨口說說。」'};   /* v0.86.12 使用者：去小鎮也要先引導到一間店；走進肉球雜貨鋪就算完成 */
-  if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'按「出門」前往低語森林，從第 1 關開始探索':'先按「命運牌」抽今天的牌，再「出門」去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「窗邊那只琉璃瓶少了一塊。要出門的話，我們去低語森林看看？」'};
+  if(!S.visited)return {id:'g6',t:S.fateDay===S.day?'出門去低語森林探索':'抽今天的命運牌，再去低語森林',b:S.fateDay===S.day?'out':'fate',cat:'「窗邊那只琉璃瓶少了一塊。要出門的話，我們去低語森林看看？」'};
   if(!S.shard){const lh=best>=3&&best<OPEN_FLOORS?lifeHint(best):null;if(lh)return lh;
     return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''}}
   if(!f[3])return {id:'g8',t:'帶琉璃碎片回小屋，修好架上的香水瓶',cat:''};
