@@ -3240,7 +3240,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.28'};
+const BUILD={devAllowed:true,ver:'v0.86.29'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11311,8 +11311,17 @@ POSTCARDS.roof_moon={r:'roof',rn:'屋頂散步',place:'鐘樓頂端',n:'離月�
    from／to＝可以收到的第一天／最後一天 [月,日]；day(年)＝節日當天 [月,日]，當天白貓說 say，其他天說 HOLSAY（台灣冬至：閏年和閏年隔年是 12/21，其他年 12/22） */
 POSTCARDS.solstice={r:'season',rn:'節日',place:'小屋的窗邊',n:'冬至・星光小屋',type:'event',mood:'溫暖、團圓',rare:'special',img:'assets/pc_solstice_v2.webp',ar:'4/3',hint:'一年裡夜晚最長的那一天',
   t:'在一年中最漫長的夜晚，<br>願每一扇窗，都有為你亮著的燈。<br>願每一段旅程，都有回家的方向。',ph:{}};
-const HOLSAY='「寶箱裡好像多了一張卡片。不是我放的。」';
-const HOLPC={solstice:{from:[12,1],to:[12,31],day:y=>[12,y%4<2?21:22],say:'「今天夜晚最長。……寶箱裡好像多了一張卡片。不是我放的。」'}};
+/* v0.86.29 聖誕節兩張（使用者 2026-12-24 的圖，兩張都送） */
+POSTCARDS.christmas={r:'season',rn:'節日',place:'小屋的窗邊',n:'聖誕・窗外的星星',type:'event',mood:'期待、溫暖',rare:'special',img:'assets/pc_christmas_v1.webp',ar:'4/3',hint:'下雪的夜裡，有一顆星掛在窗外',
+  t:'在落著雪的夜晚，<br>願你抬頭時，有顆星為你亮著。<br>願你想念的人，也看得見那道光。',ph:{}};
+POSTCARDS.christmas_star={r:'season',rn:'節日',place:'小屋的窗邊',n:'聖誕・捧在手心的光',type:'event',mood:'安心、滿足',rare:'special',img:'assets/pc_christmas_star_v1.webp',ar:'4/3',hint:'有誰把星星抱進了懷裡',
+  t:'今晚，哪裡也不用趕著去。<br>願你有個柔軟的角落，好好休息。<br>願你的手心，捧著小小的光。',ph:{}};
+const HOLN=()=>['一','兩','三','四'][gq().filter(g=>g.k==='card').length-1]||'好幾';
+const HOLSAY=()=>`「寶箱裡好像多了${HOLN()}張卡片。不是我放的。」`;
+const HOLPC={solstice:{from:[12,1],to:[12,31],day:y=>[12,y%4<2?21:22],say:()=>`「今天夜晚最長。……寶箱裡好像多了${HOLN()}張卡片。不是我放的。」`},
+  /* 後面的會排在寶箱最上面，所以先寫抱星星、再寫看星星 */
+  christmas_star:{from:[12,1],to:[12,31],day:()=>[12,25],say:()=>HOLPC.christmas.say()},
+  christmas:{from:[12,1],to:[12,31],day:()=>[12,25],say:()=>`「今天外面的星星特別亮。……寶箱裡好像多了${HOLN()}張卡片。不是我放的。」`}};
 /* v0.86.1 使用者：沒注意到明信片。沒領之前，每次打開遊戲都提醒一次（以前只說一次，森林走到一半或牠在踩水時還會被吃掉）；開發者改過「現實日期」也照真正的日期收得到 */
 const HOLR={on:0};
 function holidayCheck(){
@@ -11326,10 +11335,10 @@ function holidayCheck(){
 function holidaySay(){const g=gq().find(g=>g.k==='card'),again=()=>setTimeout(holidaySay,1500);if(!g){HOLR.on=0;return}
   /* 等畫面空下來（命運牌、手札、小鎮都關了）才說；森林走到一半回小屋也要說 */
   if(S.intro||(S.run&&S.run.enc)||rwBlk()||townIsOpen()||document.hidden)return again();
-  const st=catState();if(st==='away'||st==='back'){toast('寶箱裡好像多了一張卡片');return}
+  const st=catState();if(st==='away'||st==='back'){toast(`寶箱裡好像多了${HOLN()}張卡片`);return}
   if(!dnBubOk())return again();
   const h=HOLPC[g.id],d=new Date(),[m,dd]=h.day(d.getFullYear()),run=S.run;
-  S.run=null;try{say('白貓',d.getMonth()+1===m&&d.getDate()===dd?h.say:HOLSAY)}finally{S.run=run}
+  S.run=null;try{say('白貓',d.getMonth()+1===m&&d.getDate()===dd?h.say():HOLSAY())}finally{S.run=run}
 }
 function rfShower(el){if(!el)return;const R=(a,b)=>a+Math.random()*(b-a);let h='';
   for(let i=0;i<30;i++)h+=`<b class="tw${i%7===0?' x':''}" style="left:${R(2,98).toFixed(1)}%;top:${R(2,58).toFixed(1)}%;--s:${R(1.2,2.8).toFixed(1)}px;--d:${R(1.4,3.4).toFixed(2)}s;--dl:${R(-3,0).toFixed(2)}s"></b>`;
