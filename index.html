@@ -3242,11 +3242,11 @@ const AE={
   capStart:10,      // 使用者 2026-12-14：第一章結束（修好項圈）之前上限 10；結束時歸零，之後上限 5、每小時 +1
   regenMin:60,      // 現實時間幾分鐘恢復 1 點（離線也會恢復）
   cost:{normal:1,elite:2,boss:3},
-  food:{n:'雲朵能量麵包',g:60,ae:1,daily:2}, // 麵包店：每個現實日限量
+  food:{n:'雲朵能量麵包',g:30,ae:2,daily:2}, // 麵包店：每個現實日限量
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.40'};
+const BUILD={devAllowed:true,ver:'v0.86.41'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3509,6 +3509,8 @@ const runFree=()=>!!(S.run&&(S.run.form==='catform'||S.run.form==='cloudform'));
 function aeTick(){aeStage();
   const mx=maxEnergy(),now=Date.now(),ms=AE.regenMin*60000;
   if(!S.eAt||S.eAt>now)S.eAt=now;
+  /* v0.86.41 使用者：每個現實日第一次登入免費補滿（新存檔、舊存檔更新當天都算已經領過）；睡覺不額外恢復；不會把超過上限的冒險力往下拉 */
+  if(!S.intro&&S.aeDay!==today()){const first=!S.aeDay;S.aeDay=today();if(!first&&S.energy<mx){S.energy=mx;S.eAt=now;setTimeout(()=>toast('✦ 新的一天，冒險力補滿了'),900)}save();if(!first)return true}
   if(S.energy>=mx){S.eAt=now;return false}
   const n=Math.floor((now-S.eAt)/ms);if(n<=0)return false;
   S.energy=Math.min(mx,S.energy+n);S.eAt=S.energy>=mx?now:S.eAt+n*ms;save();return true;
@@ -3521,22 +3523,28 @@ const runCost=f=>DGCOST.entry+(f&&f>towerBest()&&f<=OPEN_FLOORS?DGCOST.newFloor:
 const floorCost=f=>floorDef(f).mod==='boss'?AE.cost.boss:(f%10===5?AE.cost.elite:AE.cost.normal);
 const AE_POTS=()=>Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.ae);
 function openAE(back){
-  aeTick();const mx=maxEnergy(),pots=AE_POTS(),food=S.food||0;
+  aeTick();const mx=maxEnergy(),pots=AE_POTS(),food=S.food||0,rf=S.run&&!S.run.enc&&back?S.run.floor:0,rNeed=rf?(rf>towerBest()&&!(S.run.paid||{})[rf]?DGCOST.newFloor:1):0,runShort=!!(rf&&!aeInf()&&!pots.length&&!food&&S.energy<rNeed);   /* v0.86.41 森林裡冒險力不夠、身上又沒補給：直接在這裡向麵包店買，買完吃掉就回到原本那一關 */
   openSheet(`<div class="dh">ADVENTURE ENERGY</div><h2>✦ 冒險力 ${aeInf()?'∞':`${S.energy} / ${mx}`}</h2>
   ${aeInf()?'<p class="sub">開發者模式：冒險力無限，挑戰不消耗。</p>':`<p class="sub">${S.energy>=mx?'已經滿了。滿的時候不會再自然恢復。':`每 ${AE.regenMin} 分鐘（現實時間）恢復 1 點，離開遊戲也會繼續恢復。下一點約 ${aeNextMin()} 分鐘後。`}</p>`}
-  <p class="sub">進低語森林用 ${DGCOST.entry} 點冒險力，每走到一個還沒去過的關卡再用 ${DGCOST.newFloor} 點（第 1 關也算）；挑戰失敗再扣 ${DGCOST.fail} 點，牌局和漫遊者難度失敗不扣。變身成貓或浮雲去森林不用冒險力。睡覺不會恢復冒險力。</p>
+  <p class="sub">進低語森林用 ${DGCOST.entry} 點冒險力，每走到一個還沒去過的關卡再用 ${DGCOST.newFloor} 點（第 1 關也算）；挑戰失敗再扣 ${DGCOST.fail} 點，牌局和漫遊者難度失敗不扣。變身成貓或浮雲去森林不用冒險力。每個現實日第一次打開遊戲會免費補滿；遊戲裡睡覺不會額外恢復。</p>
   <h3 style="margin:12px 0 6px">補給</h3><div class="list">
   ${pots.map(([k,n])=>`<div class="item">${potIcon(k.split(':')[0],36)}<div class="t"><b>${potName(k)} ×${n}</b><small>冒險力 +${POTIONS[k.split(':')[0]].ae}</small></div><button class="btn" data-drink="${k}" style="min-height:40px;padding:6px 12px">喝下</button></div>`).join('')}
   ${food?`<div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n} ×${food}</b><small>冒險力 +${AE.food.ae}</small></div><button class="btn" id="eat" style="min-height:40px;padding:6px 12px">吃掉</button></div>`:''}
   ${!pots.length&&!food?'<p class="sub">身上沒有補給品。</p>':''}</div>
-  ${!aeInf()&&S.energy<1&&!pots.length&&!food?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>白貓「冒險力用完了？去晨霧小鎮的麵包店買${AE.food.n}吧，吃一個就能再走一關。」</p></div>${S.run?'':'<button class="btn" id="aebak" style="width:100%;margin-top:6px">去麵包店買'+AE.food.n+'</button>'}`:''}
-  <p class="sub" style="margin-top:10px">怎麼補充：<br>・實驗桌做「晨露魔藥」（角角菇＋鈴鈴草）+1、「星露魔藥」（星星番茄＋月蘿蔔）+2<br>・麵包店的${AE.food.n} +1（每天限量）<br>・冒險者階級提升時，冒險力會完全恢復<br>・之後還會有：森林湧泉、白貓的禮物、冒險補給商店</p>
-  <p style="margin-top:12px">${back?'<button class="btn" id="aeback">繼續</button> ':''}<button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
+  ${runShort?aeBreadHTML():!aeInf()&&S.energy<1&&!pots.length&&!food?`<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}「冒險力用完了？去晨霧小鎮的麵包店買${AE.food.n}吧，吃一個就能再走一關。」</p></div>${S.run?'':'<button class="btn" id="aebak" style="width:100%;margin-top:6px">去麵包店買'+AE.food.n+'</button>'}`:''}
+  <p class="sub" style="margin-top:10px">怎麼補充：<br>・實驗桌做「晨露魔藥」（角角菇＋鈴鈴草）+1、「星露魔藥」（星星番茄＋月蘿蔔）+2<br>・新的一天第一次打開遊戲，免費補滿<br>・麵包店的${AE.food.n} +${AE.food.ae}（每天限 ${AE.food.daily} 個）<br>・冒險者階級提升時，冒險力會完全恢復<br>・之後還會有：森林湧泉、白貓的禮物、冒險補給商店</p>
+  <p style="margin-top:12px">${back?`<button class="btn" id="aeback">${rf&&rf<=OPEN_FLOORS?`回到第 ${rf} 關`:'繼續'}</button> `:''}${runShort?'<button class="btn ghost" id="aehome">回家休息</button> ':''}<button class="btn ghost" onclick="window.__close()">關閉</button></p>`);
   $('panel').querySelectorAll('[data-drink]').forEach(b=>b.onclick=()=>{const k=b.dataset.drink;if(!(S.pots[k]>0))return;S.pots[k]--;const v=POTIONS[k.split(':')[0]].ae;aeGain(v);toast(`✦ 冒險力 +${v}`);openAE(back)});
   const e=$('eat');if(e)e.onclick=()=>{if(!(S.food>0))return;S.food--;aeGain(AE.food.ae);toast(`✦ 冒險力 +${AE.food.ae}`);openAE(back)};
   const ab=$('aebak');if(ab)ab.onclick=()=>openBakery();
+  const ah=$('aehome');if(ah)ah.onclick=leaveTower;
+  const bf=$('aebuy');if(bf)bf.onclick=()=>{if(S.foodDay!==today()){S.foodDay=today();S.foodN=0}if(S.foodN>=AE.food.daily||S.gold<AE.food.g)return;S.gold-=AE.food.g;glOut('energyfood',AE.food.g);S.foodN++;S.food=(S.food||0)+1;save();refreshBar();toast(`買了 1 個${AE.food.n}`);openAE(back)};
   const bk=$('aeback');if(bk)bk.onclick=back;
 }
+function aeBreadHTML(){const left=S.foodDay===today()?AE.food.daily-(S.foodN||0):AE.food.daily,poor=S.gold<AE.food.g;
+  return `<div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}「冒險力不太夠？……我去麵包店幫你買一個${AE.food.n}回來，你在這裡等著。」</p></div>
+  <div class="item"><span style="font-size:30px">${USE_ART?'<img src="assets/food_cloudbread.webp" alt="" style="width:44px;height:44px;object-fit:contain">':'🥐'}</span><div class="t"><b>${AE.food.n}</b><small>冒險力 +${AE.food.ae}・${left>0?`今天還剩 ${left} 個`:'今天賣完了'}</small></div><button class="btn" id="aebuy" style="min-height:40px;padding:6px 12px" ${left>0&&!poor?'':'disabled'}>${gI(AE.food.g)}</button></div>
+  ${left<=0?`<p class="sub">今天的${AE.food.n}賣完了，先回家休息吧。</p>`:poor?`<p class="sub">金幣不夠買${AE.food.n}（要 ${AE.food.g} 金幣），先回家休息吧。</p>`:''}`}
 function talentPop(txt){toast(`✦ 天賦・${myT().n}：${txt}`)}
 const address=()=>Math.random()<.5?call():S.gender===0?'小伙子':S.gender===1?'小姑娘':call();
 
@@ -7320,7 +7328,7 @@ function floorIntro(){if(window.MUSIC){MUSIC.c10mus=null;/* v0.67.38 使用者�
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
   if(f>towerBest()&&!r.paid[f]){
-    if(!runFree()&&!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新關卡，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><p class="sub">白貓打了個哈欠：「先回家吧。走到哪裡都記著，下次從這裡接著走。」</p><p class="sub">小鎮麵包店的${AE.food.n}，吃一個冒險力 +1。</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
+    if(!runFree()&&!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新關卡，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}「今天走了好遠呢。森林又不會跑掉，明天再一起來吧。」</p></div><p class="sub">・每小時自然恢復 1 點冒險力<br>・明天第一次打開遊戲時免費補滿<br>・走到哪裡都記著，下次從這裡接著走</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
     r.paid[f]=1}
   save();
   openSheet(`<div class="enter">${USE_ART?`<div class="bigdoor art"><div class="bdglow"></div><span>${roomIc(fd.mod,42)||(fd.sky&&USE_ART?'<img src="assets/form_cloud.webp" width="56" alt="">':fd.cat&&USE_ART?'<img src="assets/form_cat.webp" width="52" alt="">':fd.mod==='boss'?'🍄':f)}</span><img class="bdimg" src="assets/forest_door.webp" alt=""></div>`:`<div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div>`}<p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))?`<p class="sub">最佳紀錄 ${starTxt(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))}</p>`:''}</div>`);
