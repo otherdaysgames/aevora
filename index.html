@@ -442,6 +442,8 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .tlvup{margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(#3a281b,#5a3f2c);color:#f7f1e8;border:1px solid #d9b778;text-align:center;animation:tlvin .5s ease-out both}.tlvup b{display:block;color:#f3d28a;font-size:16px}.tlvup small{display:block;margin-top:4px;font-size:13px}.tlvup .skic{width:20px;height:20px;vertical-align:-4px}@keyframes tlvin{from{opacity:0;transform:translateY(6px)}}
 .tpvh{margin:2px 0 6px;font-size:13px;text-align:center;color:#6b4e2e}.tpvh.ok{color:#4f8a4f;font-weight:700}
 .fateok{text-align:center;margin-top:12px}.fateok .btn{min-width:62%}
+/* v0.86.37 使用者：所有長內容彈窗的底部固定按鈕列一律不透明，內容不會從按鈕之間透出來 */
+.resbtns,.encbtns,.shfoot,.dact,.tvfoot,.stickbtns{background:var(--ui-paper2,#f6eedd)!important;box-shadow:0 -1px 0 var(--line,#e6d5b8),0 -6px 10px -6px #0000001f!important}
 .tvhit.tvguide{z-index:3;background:radial-gradient(closest-side,#ffeaa855,#ffeaa800);animation:tvgd 2s ease-in-out infinite}@keyframes tvgd{0%,100%{box-shadow:0 0 0 3px #e9a93ccc,0 0 16px 4px #ffcf5faa,inset 0 0 18px #fff1c099}50%{box-shadow:0 0 0 4px #f0b445,0 0 30px 10px #ffd36fdd,inset 0 0 30px #fff4cccc}}.tvhit{position:absolute;background:none;border:0;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent;cursor:pointer}.tvhit:active{background:#fff2}
 .tvtint{position:absolute;inset:0;pointer-events:none;transition:background 1.5s}#townv.eve .tvtint{background:#ffb46a22;mix-blend-mode:multiply}#townv.night .tvtint{background:#2a2f6acc;mix-blend-mode:multiply}#townv.night .tvback img{filter:blur(16px) brightness(.35) saturate(.7) hue-rotate(20deg)}#townv.night .tvttl{color:#f7f1e8}#townv.eve .tvback img{filter:blur(16px) brightness(.85) sepia(.2)}#townv.rain .tvback img{filter:blur(16px) brightness(.7) saturate(.6)}#townv.rain .tvtint{background:#7a8aa055;mix-blend-mode:multiply}
 .tvsmoke{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);animation:tvsm 4.4s linear infinite;pointer-events:none}
@@ -3243,7 +3245,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.36'};
+const BUILD={devAllowed:true,ver:'v0.86.37'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6507,7 +6509,7 @@ function goal(){
   const formPot=Object.keys(S.pots||{}).some(k=>/^(catform|cloudform)/.test(k)&&S.pots[k]>0);
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
   if(S.run){if(f[3]&&!S.secret&&S.run.form&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
-    return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林・重玩第 ${S.run.floor} 關`:`探索低語森林（${best}/${OPEN_FLOORS}）`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
+    return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林探索進度 ${best}/${OPEN_FLOORS}`:`低語森林探索進度 ${best}/${OPEN_FLOORS}`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
   if(!f[1])return {id:'g3',t:'用魔藥澆活窗邊枯萎的植物',cat:'「等等，窗邊那盆葉子都垂下來了。要不要先給它一點試試？」'};
