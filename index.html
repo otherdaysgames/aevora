@@ -1767,6 +1767,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .tofsteps{display:flex;justify-content:center;gap:3px;font-size:10.5px;color:#cbb79a;margin-bottom:4px}.tofsteps span{padding:1px 5px;border-radius:8px}.tofsteps span.on{background:#D9B778;color:#3f2e22;font-weight:700}.bjtable .tofsteps span.on,.bjtable .bjc,.bjtable .tofc,.bjtable .bjc *,.bjtable .tofc *{text-shadow:none}
 .rulesquit{display:block;text-align:center;margin-top:10px;font-size:13px;color:#8a7560;text-decoration:underline;text-underline-offset:3px}
 .rulesq{float:right;margin:-4px 0 4px 8px;padding:2px 10px;border-radius:12px;background:#fbf3df;border:1px solid #c9a24f;font-size:12px;color:#5a3f2c;font-family:inherit}
+.rex{margin:8px 0;padding:8px 10px;border:1px solid #e3d3b0;border-radius:12px;background:#fffaf0;font-size:13px}.rex>b{display:block;font-size:12px;color:#9a7a45;margin-bottom:4px}.rexl{display:flex;align-items:center;gap:8px;margin:3px 0}.rexl small{width:86px;flex:none;color:#7a6a52}.rexrow{display:flex;gap:4px}.rexc{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#f4ead6;border:2px solid transparent}.rexc.on{border-color:#4a3a2a}.rexc.half{border-color:#c9a96a;border-style:dashed}.rex p{margin:6px 0 0;line-height:1.6}.rexdot{font-weight:700}
 .rgoal{font-size:19px;font-weight:700;text-align:center;margin:6px 0 10px;color:#3f2e22}
 .rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}.rchips:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}.rturn .rimg,.rgoal .rimg,.rwl .rimg{display:inline-block;vertical-align:-4px;margin:0 3px 0 0;flex:none}.rimg{display:block;margin:0 auto;background:url(assets/rules_v3.webp) no-repeat;font-style:normal}.rchip{background:#fbf6ec;border:1px solid #e2d3b6;border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center}.rchip span{display:block;font-size:24px;margin-bottom:2px}
 .rturn{text-align:center;font-size:13px;background:#efe3c8;border-radius:10px;padding:5px 8px;margin:-4px 0 8px}.rchip b{display:block;font-size:13px}.rchip small{display:block;font-size:11px;color:#6b5440;margin-top:2px;line-height:1.35}.rtip{font-size:12.5px;background:#fff7df;border:1px dashed #d9b778;border-radius:10px;padding:6px 8px;margin-top:8px}
@@ -3246,7 +3247,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.47'};
+const BUILD={devAllowed:true,ver:'v0.86.48'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3387,7 +3388,7 @@ const OBJ=[
   {id:'book',n:'未完成的魔法書',unl:'魔法實驗桌',mem:'書頁上的字跡突然亮起：「如果有一天有人讀到這裡，請替我把剩下的配方寫完。」最後一頁被撕掉了。'},
   {id:'plant',n:'枯萎的植物',unl:'魔法花園',mem:'葉子一片一片舒展開來。你好像聽見有人在哼歌，是一首你從沒聽過、卻覺得很熟悉的歌。'},
   {id:'cards',n:'缺一張的命運牌',unl:'每日命運牌',mem:'牌一張張飛回盒子裡，只剩第 22 張的位置空著。盒蓋內側寫著：「命運缺的那一張，要由你自己來畫。」'},
-  {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，飄出一縷麵包和雨後青草的氣味。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻小白貓。那個人轉過頭來，畫面就散了。<br><br>白貓愣了一下：「那個味道……我好像聞過。」'},
+  {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，飄出一縷麵包和雨後青草的氣味。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻小&#30333;貓。那個人轉過頭來，畫面就散了。<br><br>白貓愣了一下：「那個味道……我好像聞過。」'},
   {id:'collar',n:'舊貓咪項圈',unl:'第一章結局',mem:'你把項圈從牆上取下來，輕輕翻到背面。'}
 ];
 const FATE=[
@@ -4354,6 +4355,9 @@ function brew(){
 /* ---------- 魔法書（圖鑑）---------- */
 function funBookHTML(){const made=k=>(S.funMade||{})[k]||(S.wardrobe||{})[k],hasB7=(S.books||{}).b7;const ks=Object.keys(FUNPOT).filter(k=>made(k)||(FUNPOT[k].book&&hasB7));if(!ks.length)return '';
   return `<h2 style="margin-top:16px;font-size:20px">生活魔法</h2><p class="sub">不能賣，也不會讓你變強。只是讓日子多一點有趣的事。</p><div class="list">${ks.map(k=>{const h=FUNPOT[k];return made(k)?`<div class="item">${potIcon(k,40)}<div class="t"><b>${h.n}</b><small>${h.d}${k==='catdream'?`<br>${catNm()}的夢：${Object.keys(S.catDreams||{}).map(x=>CDREAMS[x].n).join('、')||'還沒有'}（${Object.keys(S.catDreams||{}).length} / ${Object.keys(CDREAMS).length}）`:''}</small></div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>線索在《森林植物與魔法》裡</small></div></div>`}).join('')}</div>`}
+var NOTE9='「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」';
+const note9On=()=>!!S.note9||towerBest()>=9;
+window.__note9=()=>sys('神祕紙條',`<p class="sub">在第 9 關的寶箱底下找到的。</p><p class="dreammem">${NOTE9}</p>`);
 function openBook(){setTimeout(()=>bindRbb($('panel')),0);setTimeout(()=>{try{dnBook()}catch(e){}},50);if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}
   const hint=fx('priest')?`<div class="priest"><b>🌙 月之祭司的低語</b>「把三份同樣的植物，交給最適合它的火或月光。」<small>今天的命運牌給的隱藏配方線索</small></div>`:'';
   openSheet(`<h2>魔法書・配方圖鑑</h2>${perfN()?`<p class="sub perfsum"><img class="uism" src="assets/ui_medal.webp" alt=""> 完美魔藥 ${perfN()} 種${perfTitle()?`・稱號「${perfTitle()}」`:''}<br><small>完美魔藥之後可以放上小屋的傑作展示架（之後開放）</small></p>`:''}<p class="sub">已發現 ${Object.keys(S.found).length} / ${Object.keys(POTIONS).length+Object.keys(HIDDEN).length}${Object.keys(S.potVar||{}).length?`・✦ 特殊異變 ${Object.keys(S.potVar).length} 種：${Object.keys(S.potVar).map(k=>potDef(k).n).join('、')}`:''}</p>${hint}
@@ -4361,7 +4365,7 @@ function openBook(){setTimeout(()=>bindRbb($('panel')),0);setTimeout(()=>{try{dn
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item pbk" data-pbig="${k}">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
-  ${S.mems.length||Object.keys(S.hints).length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
+  ${S.mems.length||Object.keys(S.hints).length||note9On()?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
   ${funBookHTML()}
   <p style="margin-top:12px"><button class="btn ghost" id="tnote"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button> <button class="btn ghost" id="fbook"><img class="uism" src="assets/ui_formbook.webp" alt=""> 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
@@ -6805,7 +6809,7 @@ const ZONES=[
 ];
 const OPEN_FLOORS=10;
 /* v0.86.27 使用者：第 3、6、9 關第一次過關，各留一段故事線索，慢慢累積懸念（只給人類形態的路線） */
-const FLOOR_HOOK={3:{t:'石門關上之前，門縫裡好像閃過一點藍色的光。',cat:'「……那個光，我好像在哪裡看過。」'},6:{t:'角角菇獸往森林更深的地方跑去。牠一直回頭看你，像是在帶路。',cat:'「……這條路，我好像走過。那時候，也有誰走在我前面。」'},9:{t:'收拾大鍋的時候，戴尖帽子的魔藥師小聲說：「長老在等一個很久沒回來的人。……也許就是你。」'}};
+const FLOOR_HOOK={3:{t:'石門關上之前，門縫裡好像閃過一點藍色的光。',cat:'「……那個光，我好像在哪裡看過。」'},6:{t:'角角菇獸往森林更深的地方跑去。牠一直回頭看你，像是在帶路。',cat:'「……這條路，我好像走過。那時候，也有誰走在我前面。」'},9:{t:'收拾大鍋的時候，戴尖帽子的魔藥師小聲說：「長老在等一個很久沒回來的人。」'}};
 const FLOOR_CAT={3:'「你剛才那下挺厲害的。要不要先歇一下？」',5:'「走到一半啦。等等，讓我把腳上的泥甩掉。」'};
 const FTYPE=['boss','intro','spot','combo','puzzle','mini','creature','choice','puzzle2','clue'];
 const FNAME={intro:'新區域探索',spot:'觀察力挑戰',combo:'魔法組合',puzzle:'趣味益智',mini:'小守護者試煉',creature:'魔法生物奇遇',choice:'策略選擇',puzzle2:'進階益智挑戰',clue:'隱藏寶箱與守護者線索',boss:'森林守護者'};
@@ -7023,7 +7027,7 @@ function roomChoice(){
     let catBonus=null;if(r.form==='catform'){const dup=secHad('tree');secMark('tree');if(!dup)catBonus=1}
     const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,catBonus===1?{catnip:1}:catBonus);h+=catBonus===1?'<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>':`<p class="sub formperk">${RIC_CLOUD} 斷橋下的亂流裡，閃著好多星屑。</p>`}rd(h,rw);if(catBonus&&catBonus!==1)setTimeout(()=>popItems(rwItems({inv:catBonus}),'雲裡找到的東西'),400)};
     if(r.form==='cloudform'){const dup=secHad('bridge');secMark('bridge');if(!dup&&r.floatGot!=null)catBonus={stardust:floatAmt(r.floatGot,FLOAT.hard)}}
-    r.secretDone=true;if(S.secret){roomDone_(r.form==='catform'?'<p>你又鑽進了那個小洞。小房間裡多了一個沒見過的小鈴鐺，和一小袋發亮的石頭。白貓聞了聞：「……有人來過。」</p>':'<p>你又飄過了斷橋。橋的另一邊，雲裡藏著一個小小的星星罐子。</p>',{gold:20,gems:1});return}S.secret=true;roomDone_(`<p>${r.form==='catform'?'你鑽過小洞，':'你飄過斷橋，'}來到一間很小的房間。牆上掛著一幅畫：這間小屋、一隻白貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">✦ 找到隱藏房間！</p>`,{gold:80,gems:5,seeds:{kaku:2}})};
+    r.secretDone=true;if(S.secret){roomDone_(r.form==='catform'?'<p>你又鑽進了那個小洞。小房間裡多了一個沒見過的小鈴鐺，和一小袋發亮的石頭。白貓聞了聞：「……有人來過。」</p>':'<p>你又飄過了斷橋。橋的另一邊，雲裡藏著一個小小的星星罐子。</p>',{gold:20,gems:1});return}S.secret=true;roomDone_(`<p>${r.form==='catform'?'你鑽過小洞，':'你飄過斷橋，'}來到一間很小的房間。牆上掛著一幅畫：這間小屋、一隻&#30333;貓，還有一個看不清臉的人。畫的角落寫著兩個字，被人刮掉了。</p><p class="sub">✦ 找到隱藏房間！</p>`,{gold:80,gems:5,seeds:{kaku:2}})};
 }
 /* 翻牌配對 */
 function roomMatch(pairs,title,opt){
@@ -7273,7 +7277,7 @@ function sealOpen(d,txt){d.done=1;S.sealN=(S.sealN||0)+1;save();const sc=$('seal
     sc.appendChild(v);v.onclick=fin;setTimeout(fin,kind==='garden'?3400:2600)},1300)}
 /* 門後面是什麼：每次都不一樣（使用者 12-14 機率：金幣材料 30／魔法泉 20／稀有材料 15／收藏品 15／配方線索 10／故事碎片 8／祕密花園 2） */
 const SEALPRIZE=[['loot',30],['spring',20],['rare',15],['col',15],['clue',10],['story',8],['garden',2]];
-const SEAL_STORY=['牆上刻著一行快要看不清的字：「給還會回來的人。」','門後的石桌上放著一只空茶杯，杯底還是溫的。','角落有一張舊地圖，上面的村莊名字被雨水洗掉了。','石壁上畫著一隻白貓，旁邊有人用很小的字寫著「別亂跑」。','一盞熄掉的提燈掛在牆上，燈罩裡夾著一片乾掉的花瓣。'];
+const SEAL_STORY=['牆上刻著一行快要看不清的字：「給還會回來的人。」','門後的石桌上放著一只空茶杯，杯底還是溫的。','角落有一張舊地圖，上面的村莊名字被雨水洗掉了。','石壁上畫著一隻&#30333;貓，旁邊有人用很小的字寫著「別亂跑」。','一盞熄掉的提燈掛在牆上，燈罩裡夾著一片乾掉的花瓣。'];
 function sealPrize(dup){sealPrize.it=[];const tot=SEALPRIZE.reduce((a,x)=>a+x[1],0);let x=Math.random()*tot,k='loot';for(const [n,w] of SEALPRIZE){x-=w;if(x<=0){k=n;break}}
   if(dup)k='story';  // 這趟已經拿過這關的獎勵：還是會開門，但門後只有故事（避免重複刷魔法泉）
   sealPrize.kind=k;
@@ -7490,7 +7494,7 @@ function roomDone(html,reward){RULESNOW=null;
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
   if(r.form&&FORMS[r.form]&&!dupRw){const pk=FORMS[r.form].room();reward=Object.assign({},reward||{});if(pk.gold)reward.gold=(reward.gold||0)+pk.gold;if(pk.inv){reward.inv=Object.assign({},reward.inv);for(const k in pk.inv)reward.inv[k]=(reward.inv[k]||0)+pk.inv[k]}if(pk.txt)html+=`<p class="sub formperk">${pk.txt}</p>`}
   if(pbOn('myst')&&!dupRw){const st=S.pb.myst;S.pb.myst=0;const k=randPlant();reward=Object.assign({},reward||{});reward.gold=(reward.gold||0)+10*st;reward.gems=(reward.gems||0)+1;reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+st;html+=`<p class="dreammem">🔮 神祕魔藥的光照在牆上，浮出一道隱藏的小門。門後是一間沒人來過的房間。</p>`}
-  if(fd.clue)html+=`<p class="dreammem">寶箱底下壓著一張紙條：「長老最驕傲的孩子，偷偷長出了第三隻角。他的孩子們很調皮，而且他……很容易打噴嚏。」</p>`;
+  if(fd.clue){S.note9=1;html+=`<p class="sub">✦ 寶箱底下壓著一張神祕紙條，你把它夾進了魔法書。<a href="#" onclick="event.preventDefault();window.__note9()">打開看看</a></p>`}   /* v0.86.48 使用者：第 9 關線索太密 → 紙條自動收進魔法書「夢與記憶」，畫面只說拿到了，想讀再打開 */
   if(fd.mini==='guard')html=`<p>守門員摘下小頭盔，擦了擦汗：「你、你的孢子居然比我多！……好吧，這塊地盤就讓你通過吧！」</p>`+html;
   S.tower=S.tower||{best:0};S.tower.stars=S.tower.stars||{};S.tower.rec=S.tower.rec||{};
   const prev=D.stars[f]||0;let bonus='';D.clr[f]=1;D.best=Math.max(D.best||0,f);const noRec=ECON.hintNoRecord&&r.hint;  // 進度照算，紀錄不算
@@ -9965,7 +9969,7 @@ const MTIER=[
 const mindNext=()=>MTIER[S.mindTier||0];
 function mindTierUp(tries){const t=S.mindTier||0,T=MTIER[t],d=S.dgDiff||'normal';if(!T||!T.ok(d,tries))return '';
   S.mindTier=t+1;let x='';
-  if(t===0){skGain('alc',40);x='魔藥學 +40。魔藥師小聲說：「長老年輕的時候，也輸給過一隻白貓。」'}
+  if(t===0){skGain('alc',40);x='魔藥學 +40。魔藥師小聲說：「長老年輕的時候，也曾經輸給過一隻&#30333;貓呢。」'}
   if(t===1){const k=Object.keys(HIDDEN).find(k=>!S.found[k]&&!S.hints[k]&&HINTS[k]);if(k){S.hints[k]=1;x=`魔藥師給你一張紙條：「${HINTS[k]}」（記在魔法書）`}else{skGain('alc',40);x='你的隱藏配方都找齊了，魔藥學 +40。'}}
   if(t===2){const a=randMut(),b=randMut();S.seeds[a]=(S.seeds[a]||0)+1;S.seeds[b]=(S.seeds[b]||0)+1;x=`得到 ${PL(a).n}種子、${PL(b).n}種子。`}
   if(t===3){S.revUnl=1;x='學會「🌀 逆流萃取」：最強的屬性 −1、第二強 +1。實驗桌可以用了。'}
@@ -11028,8 +11032,11 @@ const RULE_IMG={'👆':'tap','✅':'match','🧠':'memory','👀':'look','✨':'
 const IC2='tree bucket fountain basket lantern flowers postbox woodpile bicycle s_shop s_adventure s_astro s_scent s_glass s_trial'.split(' ');
 const ic2=(k,z)=>{const n=IC2.indexOf(k);if(!USE_ART||n<0)return null;z=z||28;return `<i class="ic2" style="display:inline-block;vertical-align:middle;width:${z}px;height:${z}px;background:url(assets/icons2_v1.webp) no-repeat;background-size:${z*6}px auto;background-position:${-(n%6)*z}px ${-Math.floor(n/6)*z}px"></i>`};
 const ruleIc=(i,sz)=>{const k=USE_ART&&RULE_IMG[i];if(!k)return i;const n=RULE_SP.indexOf(k),z=sz||28;return `<i class="rimg" style="width:${z}px;height:${z}px;background-size:${z*6}px auto;background-position:${-(n%6)*z}px ${-Math.floor(n/6)*z}px"></i>`};
+/* v0.86.48 使用者：魔藥推理規則加一個實際範例（用現有的植物水彩圖） */
+function mindExHtml(){const row=(a,hl)=>`<div class="rexrow">${a.map((k,i)=>`<span class="rexc${hl&&hl[i]?' '+hl[i]:''}">${plantIcon(k,26)}</span>`).join('')}</div>`;
+  return `<div class="rex"><b>範例</b><div class="rexl"><small>魔藥師的配方</small>${row(['kaku','cat','bell','moon'])}</div><div class="rexl"><small>你猜的配方</small>${row(['kaku','bell','star','cloud'],['on','half'])}</div><p><span class="rexdot">●</span> 角角菇放對位置　<span class="rexdot">○</span> 鈴鈴草有用到，但位置不對<br>星星番茄、雲高麗沒有用到，所以不會出現記號。</p></div>`}
 function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]&&!CH[id].noFail&&!CH[id].luck;
-  return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
+  return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${id==='mind'?mindExHtml():''}${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
   <div class="rwl"><span>${ruleIc('🏆',20)} ${R.w}</span>${R.l?`<span>${ruleIc('💔',20)} ${R.l}${cost?'（−1 冒險力）':''}</span>`:`<span>${ruleIc('🌼',20)} 不會失敗</span>`}</div>
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
 /* v0.72.49 使用者：選了困難卡關時要能隨時換難度（規則卡、失敗畫面、「？規則」裡都能換），不扣冒險力、不算失敗。紀錄照各難度分開記。 */
