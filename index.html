@@ -1830,7 +1830,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .bjtop .elderpic{margin:0}
 .sealic{display:inline-block;background:url(assets/seal_art.webp) no-repeat;background-size:355.26% auto;background-position:46.39% 111.8%}
 .elderpic.face{width:96px;height:96px;border-radius:18px;background:#efe3c8;border:3px solid #D9B778;box-shadow:0 2px 8px #0002;overflow:visible}
-.elderpic.face .efimg{position:absolute;inset:0;border-radius:15px;background-size:252% auto;background-position:50.3% 21.7%;background-repeat:no-repeat;animation:efin .35s ease-out}
+.elderpic.face .efimg{position:absolute;inset:0;border-radius:15px;clip-path:inset(0 round 15px);-webkit-clip-path:inset(0 round 15px);background-size:252% auto;background-position:50.3% 21.7%;background-repeat:no-repeat;animation:efin .35s ease-out}
 @keyframes efin{from{filter:brightness(1.25);transform:scale(.96)}}
 .bjtop .elderpic.face{width:132px;height:132px}
 .elderpic.face .emtx{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;background:#5a3f2c;color:#f6ecd6;letter-spacing:1px}
@@ -3247,7 +3247,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.48'};
+const BUILD={devAllowed:true,ver:'v0.86.49'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -9652,7 +9652,7 @@ const ELDER_FACE={calm:'😌',think:'🤔',smug:'😏',shock:'😲',laugh:'😆'
 const ELDER_ART={calm:'smile',laugh:'smile',smug:'smile',think:'knowing',tense:'knowing',shock:'serious',sad:'serious'};
 const elderMood=()=>typeof tof!=='undefined'&&tof&&tof.live?tof.mood:typeof md!=='undefined'&&md&&md.live?md.mood:bj&&bj.mood;
 const ELDER_MOODTX={calm:'從容',think:'盤算中',smug:'得意',shock:'吃了一驚',laugh:'笑呵呵',sad:'有點失落',tense:'緊張'};
-const elderPic=()=>{const mm=elderMood();if(USE_ART&&ART.elder){const src=mm&&ELDER_ART[mm]?`assets/elder_${ELDER_ART[mm]}.webp`:ART.elder;
+const elderPic=(img)=>{const mm=img?null:elderMood();if(USE_ART&&ART.elder){const src=img?`assets/elder_${img}.webp`:mm&&ELDER_ART[mm]?`assets/elder_${ELDER_ART[mm]}.webp`:ART.elder;   /* v0.86.49 elderPic('knowing')＝指定表情、不顯示心情標籤（不沿用上一局牌桌的心情） */
   return `<div class="elderpic face m-${mm||'calm'}"><div class="efimg" style="background-image:url(${src})"></div>${mm?`<i class="efx"></i><b class="emtx">${ELDER_MOODTX[mm]||''}</b>`:''}</div>`}
   return `<div class="elderpic"><span>🍄</span><i>🃏</i>${mm?`<em class="emood">${ELDER_FACE[mm]||''}</em>`:''}</div>`};
 const SPK=k=>{if(!USE_ART)return {elder:'🍄',cat:'🐈',guard:'🍄',frog:'🐸'}[k]||'';if(k==='elder'){const mm=elderMood();return `<img class="spk" src="assets/spk_elder_${ELDER_ART[mm]||'smile'}.webp" alt="">`}if(k==='frog')return '<img class="spk" src="assets/fr_frog_face.webp" alt="">';if(k==='guard')return '<img class="spk" src="assets/spk_guard2.webp" alt="">';return `<img class="spk" src="assets/spk_${k}.webp" alt="">`};
@@ -10246,11 +10246,11 @@ function roomSecret(){
   if(d.stage===2&&r.form==='catform'){catElderTalk(d);return}  /* v0.78.0 貓咪版：長老的話＋舊鈴鐺 */
   if(d.stage===2){
     if(S.elderReply){roomDone('',null);return}
-    openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div class="bosstalk"><span>${SPK("elder")}</span><p>長老看著你手裡的東西，沉默了一會兒：「……那個人，你覺得還會回來嗎？」</p></div>
-    <div class="list"><button class="item" data-rp="back" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「我想，他已經回來了。」</b></div></button>
+    openSheet(`<h2>蘑菇長老</h2>${elderPic('knowing')}<div class="bosstalk"><span>${USE_ART?'<img class="spk" src="assets/spk_elder_knowing.webp" alt="">':SPK("elder")}</span><p>長老看著你手裡的東西，沉默了一會兒：「……那個人，你覺得還會回來嗎？」</p></div>
+    <div class="list"><button class="item" data-rp="back" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「也許，正在回來的路上。」</b></div></button>
     <button class="item" data-rp="wait" style="text-align:left;color:inherit"><span style="font-size:24px">💬</span><div class="t"><b>「我會陪你一起等。」</b></div></button></div>`);
     $('panel').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{S.elderReply=b.dataset.rp;save();
-      sys('蘑菇長老',S.elderReply==='back'?'長老的菇傘輕輕抖了一下：「……是嗎。那老頭子就再多活幾年，等他想起來。」':'長老笑出聲來：「呵呵，好、好。那以後打牌，三缺一的時候就找你。」','story');roomDone('',null)});
+      sys('蘑菇長老',S.elderReply==='back'?'長老的菇傘輕輕抖了一下：「……正在回來的路上啊。那老頭子就把茶一直溫著。」':'長老笑出聲來：「呵呵，好、好。那以後打牌，三缺一的時候就找你。」','story');roomDone('',null)});
   }
 }
 /* ===== v0.69.3 第 10 關浮雲版「雲端下的林地」（使用者 2026-12-15）=====
@@ -10357,7 +10357,7 @@ const rewardTxtX=rw=>[rw.gold?`${rw.gold} 金幣`:'',rw.gems?`${rw.gems} 魔晶�
 function elderGreet(){
   const r=S.elderReply;
   if(!(S.collect||{}).elderCards)return '「上次你贏得太快，老頭子都沒機會跟你好好玩一局。來，陪我打牌吧。贏了，有樣舊東西送你。」';
-  return pick([r==='back'?'「你說『他已經回來了』……老頭子這幾天一直在想這句話。」':r==='wait'?'「說好要陪我等的人，今天也來了啊。」':'「又來啦？坐、坐。」','「茶還熱著。來一局？」','「今天手氣好像不錯。……我是說我。」']);
+  return pick([r==='back'?'「茶一直溫著呢。……路上的人，應該快到了吧。」':r==='wait'?'「說好要陪我等的人，今天也來了啊。」':'「又來啦？坐、坐。」','「茶還熱著。來一局？」','「今天手氣好像不錯。……我是說我。」']);
 }
 var ELHOME=false;   /* 從小屋櫃子上的舊撲克牌來的：返回就回小屋 */
 function openElderTea(){if(window.MUSIC){MUSIC.hint='forest_boss';setTimeout(()=>MUSIC.pick(),60)}   /* v0.85.4 使用者：從小屋或森林去找長老打牌，都用打牌的音樂 */
