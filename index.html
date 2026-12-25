@@ -3247,7 +3247,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.49'};
+const BUILD={devAllowed:true,ver:'v0.86.50'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3388,7 +3388,7 @@ const OBJ=[
   {id:'book',n:'未完成的魔法書',unl:'魔法實驗桌',mem:'書頁上的字跡突然亮起：「如果有一天有人讀到這裡，請替我把剩下的配方寫完。」最後一頁被撕掉了。'},
   {id:'plant',n:'枯萎的植物',unl:'魔法花園',mem:'葉子一片一片舒展開來。你好像聽見有人在哼歌，是一首你從沒聽過、卻覺得很熟悉的歌。'},
   {id:'cards',n:'缺一張的命運牌',unl:'每日命運牌',mem:'牌一張張飛回盒子裡，只剩第 22 張的位置空著。盒蓋內側寫著：「命運缺的那一張，要由你自己來畫。」'},
-  {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，飄出一縷麵包和雨後青草的氣味。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻小&#30333;貓。那個人轉過頭來，畫面就散了。<br><br>白貓愣了一下：「那個味道……我好像聞過。」'},
+  {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，飄出一縷麵包和雨後青草的氣味。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻小&#30333;貓。那個人轉過頭來，畫面就散了。<br><br>白貓愣了一下：「那個味道……我好像聞過。」<br><br>瓶底刻著一行小小的字：「貓尾香草，加上角角菇。想換一雙眼睛看森林的時候。」<br><small>（配方已經記進魔法書的「夢與記憶」）</small>'},
   {id:'collar',n:'舊貓咪項圈',unl:'第一章結局',mem:'你把項圈從牆上取下來，輕輕翻到背面。'}
 ];
 const FATE=[
@@ -4365,7 +4365,7 @@ function openBook(){setTimeout(()=>bindRbb($('panel')),0);setTimeout(()=>{try{dn
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item pbk" data-pbig="${k}">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
-  ${S.mems.length||Object.keys(S.hints).length||note9On()?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
+  ${S.mems.length||Object.keys(S.hints).length||note9On()||S.fixed[3]?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${S.fixed[3]?`<div class="item">${potIcon('catform',32)}<div class="t"><b>變身魔藥的配方</b><small>香水瓶底刻著：「${((POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']).map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」</small></div></div>`:''}${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
   ${funBookHTML()}
   <p style="margin-top:12px"><button class="btn ghost" id="tnote"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button> <button class="btn ghost" id="fbook"><img class="uism" src="assets/ui_formbook.webp" alt=""> 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
@@ -6526,7 +6526,12 @@ function goal(){
   const f=S.fixed,best=towerBest(),nx=Math.min(best+1,OPEN_FLOORS),fn=n=>(FLOORS[n]&&FLOORS[n].t)||'';
   const formPot=Object.keys(S.pots||{}).some(k=>/^(catform|cloudform)/.test(k)&&S.pots[k]>0);
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
-  if(S.run){if(f[3]&&!S.secret&&S.run.form&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
+  if(S.run){const rf=S.run.form;   /* v0.86.50 試玩：打完長老後目標一直停在「探索進度 10/10」，不知道下一步 → 森林裡也指出第一章的下一步 */
+    if(S.shard&&!f[3])return {id:'grun_g8',t:'第一章的線索帶回來了：按「出門」→「回家休息」，再用琉璃碎片修好架上的香水瓶',b:'out',cat:''};
+    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'按「出門」→「回家休息」，下次進森林時喝下變身藥，去第 7 關找隱藏路':'回小屋調製變身藥（貓尾香草＋角角菇），下次進森林時喝下，去第 7 關找隱藏路',b:'out',cat:''};
+    if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'隱藏路在第 7 關：按「出門」，從「選擇關卡」回到第 7 關',b:'out',cat:''};
+    if(S.secret&&!f[4])return {id:'grun_g11',t:'找到隱藏的小房間了。按「出門」→「回家休息」，回小屋查看牆上的項圈',b:'out',cat:''};
+    if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
     return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林探索進度 ${best}/${OPEN_FLOORS}`:`低語森林探索進度 ${best}/${OPEN_FLOORS}`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
