@@ -817,6 +817,10 @@ g.cshk image{transform-box:fill-box;transform-origin:50% 0;animation:cshk .7s ea
 .story.amb .ambsub{display:inline-block;margin-left:6px;font-size:12px;color:#b07a4a;background:#fbeedd;border-radius:9px;padding:0 7px}
 #dnx.tail .dnb{animation:dntail .8s ease-in-out 2}@keyframes dntail{0%,100%{transform:none}30%{transform:skewX(-2.5deg)}65%{transform:skewX(2deg)}}
 #dnx.ear .dnb{animation:dnear .25s ease-in-out 2}@keyframes dnear{0%,100%{transform:none}50%{transform:rotate(1.2deg) translateY(-.6%)}}
+.fpsep{display:block;height:1px;background:rgba(160,120,70,.28);margin:12px 0 10px}.fph{display:block;font-size:15px;margin-bottom:6px}
+.fprow{display:flex;gap:10px;margin:2px 0 8px}.fpmat{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.fpimg{width:84px;height:84px;border-radius:12px;background:#f6efe1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(160,120,70,.15)}
+.fpmat b{font-size:14px}.fpmat small{font-size:11.5px;line-height:1.35;opacity:.75}
 .frcard{background:#fffaf0;border:1px solid rgba(160,120,70,.25);border-radius:16px;padding:14px 12px 12px;text-align:center}
 .frtt{font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
 .frrow{display:flex;align-items:flex-start;justify-content:center;gap:8px}
@@ -3256,7 +3260,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.53'};
+const BUILD={devAllowed:true,ver:'v0.86.54'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6596,9 +6600,10 @@ function formMatStep(k){if((S.inv[k]||0)>0)return null;const n=PLANTS[k].n,pl=(S
   if(pl.length)return {pr:3,id:'gfw_'+k,t:`${n}長大中，睡一覺就成熟`,how:'花園裡正在長大，睡一覺就會成熟',b:'sleep',cat:''};
   return {pr:2,id:'gfb_'+k,t:`去種子屋買${n}種子（變身魔藥材料）`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
 function formRecOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet)}   /* 沒有 b7 的舊存檔也不會卡住 */
-function formRecT(){const nd=formNeed();return `一張夾在書頁裡的小紙片，字跡比其他頁新一點：<br><br>「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」<br><br><b>做法</b><br>1. 到魔藥實驗桌，放入${nd.map(k=>PLANTS[k].n+' ×1').join('、')}<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>（第一次照著做一定會成功）</small><br><br><b>材料</b><br>`+nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `${plantIcon(k,20)} ${PLANTS[k].n}　持有 ×${n}${n>0?' ✓':`<br><small>　${m?m.how:''}</small>`}`}).join('<br>')}
+function formRecT(){const nd=formNeed();   /* v0.86.54 使用者版配方頁：手寫筆記 → 所需材料（水彩圖、持有、取得方式）→ 做法 → 白貓批註（note） */
+  return `今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。<span class="fpsep"></span><b class="fph">所需材料</b><span class="fprow">${nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `<span class="fpmat"><span class="fpimg">${plantIcon(k,64)}</span><b>${PLANTS[k].n} ×1</b><small>${n>0?`持有 ×${n} ✓`:`持有 ×0・${m?m.how:''}`}</small></span>`}).join('')}</span>種子可於晨霧小鎮的四季種子屋取得。採收後，帶到魔藥實驗桌調製。<span class="fpsep"></span><b class="fph">做法</b>1. 到魔藥實驗桌，放入${nd.map(k=>PLANTS[k].n+' ×1').join('、')}<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>（第一次照著做一定會成功）</small>`}
 function formRecPop(){const nd=formNeed();
-  sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」</p><div class="frnote">做法：${nd.map(k=>PLANTS[k].n+' ×1').join('＋')}・星辰結晶・攪拌 3 下<br>配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
+  sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。」</p><div class="frnote">做法：${nd.map(k=>PLANTS[k].n+' ×1').join('＋')}・星辰結晶・攪拌 3 下<br>配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
 function formNeed(){return (POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']}
 function formStep(){const st=formNeed().map(formMatStep).filter(Boolean).sort((a,b)=>a.pr-b.pr);return st[0]||null}
 function openEnding(){AUD.story('DEMO_A',{pre:1500});
@@ -6750,8 +6755,8 @@ const BOOKS={
     {h:'蘑菇幻裝露',t:'角角菇三份，用星辰結晶。<br>攪拌的時候，心裡想著一頂帽子。<br><br>最後一頁寫著：「記得讓&#30333;貓聞一聞。」',rec:'mushhat'}]},
   b7:{n:'森林植物與魔法',img:'book1',cov:NA+'bookcov_b7.webp',g:0,gift:1,tag:'蘑菇長老的贈禮・森林魔藥學',pg:[
     {t:'一本很舊的筆記，封面的布被摸得發亮。<br><br>沒有作者的名字。字跡很細，句子常常只寫到一半，像是寫的人一邊寫，一邊又蹲下去看什麼東西。',mn:'花園的邊界並不像看起來那麼固定，有些道路只是暫時被草木遮住了。'},
-    {fr:1,hide:()=>!!S.formRec,h:'變身魔藥',get t(){return formRecT()}},
     {h:'森林裡的素材',t:'花園裡的植物，是等你去照顧的。<br>森林裡的素材，是等你「變成對的樣子」才肯出來的。<br><br>有些東西只有貓的鼻子聞得到，有些只有貓的爪子碰得到。<br>我試了好多年，最後只好學著蹲低一點。',mn:'有些道路，並不是為人類準備的。'},
+    {fr:1,hide:()=>!!S.formRec,h:'變身魔藥',get t(){return formRecT()},note:'……這次換你當貓了。'},
     {hide:()=>matSeen('catnip'),h:'夜光貓薄荷',t:'晚上會微微發光的薄荷。只有貓鼻子聞得到它藏在哪裡。<br><br>貓薄荷讓貓安心，月蘿蔔讓夢變長。兩樣放在一起，用月光慢慢冷萃……<br>只是火會把夢燒醒。',sk:'一隻蜷成一團的貓，頭上冒著一個圓圓的泡泡。'},
     {hide:()=>matSeen('scale'),h:'銀鱗',t:'河裡的魚影留下的鱗片，會映出彩虹，也會映出「想變成的樣子」。<br><br>和毛茸茸的貓尾香草一起用火烘一下，鱗片的光會軟下來，像一塊布。<br>可惜我做出來的大小，只適合貓戴。<br><br>有一次手邊只剩甜甜的星星番茄，布卻烤成了粉紅色，圓圓的，聞起來像剛出爐的點心。',note:'……我才不會戴那種東西。'},
     {hide:()=>matSeen('tr_dew'),h:'蘑菇露珠',t:'下雨天，蘑菇傘下接到的露水。它聽過很多森林裡的悄悄話。<br><br>加一點會「響」的東西，再讓星光把它結晶。露水就會把聽到的話，說給喝下它的人聽。'},
