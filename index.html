@@ -3256,7 +3256,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.51'};
+const BUILD={devAllowed:true,ver:'v0.86.52'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3390,7 +3390,7 @@ function matSeen(k){S.matSeen=S.matSeen||{};if(S.matSeen[k])return true;const fs
 const B7MAT=['catnip','scale','tr_dew'];
 function b7Scan(){if(!S||!(S.books||{}).b7)return;const nw=B7MAT.filter(k=>!(S.matSeen||{})[k]&&matSeen(k));if(nw.length){save();toast(`《森林植物與魔法》多了一頁：${nw.map(k=>ING(k).n).join('、')}`)}}
 function b7Gift(){if((S.books||{}).b7)return;B7MAT.forEach(matSeen);S.books=Object.assign({},S.books,{b7:1});track('b7gift');save();try{render()}catch(e){}
-  sys('蘑菇長老的贈禮',`<div class="b7g"><img class="b7e" src="assets/elder_smile.webp" alt=""><p>「森林裡的每一株草、每一滴露水，都藏著自己的魔法。從前也有一位魔女，總是蹲在這裡研究這些不起眼的小東西。這本書留在我這裡很久了。現在，或許該交給你了。」</p></div><div class="lvup celeb"><b><img src="${BOOKS.b7.cov}" alt="" style="width:130px;height:143px;object-fit:contain"></b></div><p class="sub">得到《森林植物與魔法》，放上小屋的書架了。<br>書裡記著森林素材的線索。拿到新的素材，或是時候到了，書會多長出一頁。</p>`)}
+  sys('蘑菇長老的贈禮',`<div class="b7g"><img class="b7e" src="assets/elder_smile.webp" alt=""><p>「森林裡的每一株草、每一滴露水，都藏著自己的魔法。從前也有一位魔女，總是蹲在這裡研究這些不起眼的小東西。這本書留在我這裡很久了。現在，或許該交給你了。<br><br>只是，這本書還沒有寫完。有些頁面，得等你親眼見過森林的祕密，才會慢慢浮現。」</p></div><div class="lvup celeb"><b><img src="${BOOKS.b7.cov}" alt="" style="width:130px;height:143px;object-fit:contain"></b></div><p class="sub">得到《森林植物與魔法》，放上小屋的書架了。<br>拿到新的素材時，書會多長出一頁。</p>`)}
 const whenFree=fn=>{const c=()=>{if($('sys').classList.contains('on'))return setTimeout(c,400);fn()};c()};
 const FAILS=['會唱歌的泥漿','有點想家的湯','冒泡泡的紫色疑問','聞起來像星期一的水','害羞的果凍','一直轉圈的霧'];
 const OBJ=[
@@ -4250,6 +4250,7 @@ const ingAttrRows=(k,num)=>{const v=ingV(k);return ordV(v).map(a=>`<span class="
 const ingAttrIc=k=>{const v=ingV(k);return ordV(v).map(a=>`<span class="jai">${asym(a,20)}${v[a]}</span>`).join('')};
 /* 判定配方會煉出什麼（不會消耗材料，實驗桌預覽和煉製共用） */
 function brewResult(list,m){const use={};list.forEach(k=>use[k]=(use[k]||0)+1);
+  /* v0.86.52 使用者：變身魔藥是主線必要道具，第一次照配方調製保證成功（鍋裡只有兩種材料、都有放，用哪種技法都行） */
   const vec=brewVec(list,m),ord=ordV(vec).map(a=>[a,vec[a]]),top=ord[0]?ord[0][0]:null,sec=ord[1]?ord[1][0]:null;let res=null,id=null;
   for(const [k,h] of Object.entries(FUNPOT)){if(funOk(k,h,m,use)){id=k;res={n:h.n,d:h.d,fun:1};break}}
   if(!res)for(const [k,h] of Object.entries(HIDDEN)){if(h.test(m,use)){id=k;res={n:h.n,d:h.d,hidden:1};break}}
@@ -4257,6 +4258,7 @@ function brewResult(list,m){const use={};list.forEach(k=>use[k]=(use[k]||0)+1);
       if(p.alt&&p.alt(m,use)){id=k;res=p;break}
       const okKey=p.k.length===1?(top===p.k[0]&&(!sec||ord[0][1]>=ord[1][1]*2)):((top===p.k[0]&&sec===p.k[1])||(top===p.k[1]&&sec===p.k[0]));
       if(okKey){if(p.need&&!p.need.every(n=>use[n]))continue;if(p.form&&!S.fixed[3]){res={n:'差一點什麼的藥水',d:'它在瓶子裡打轉，好像在等一個「容器」。',fail:1};id='fail';break}id=k;res=p;break}}}
+  {const nd=formNeed();if(S.fixed&&S.fixed[3]&&!S.formBrewed&&nd.every(k=>use[k])&&Object.keys(use).every(k=>nd.includes(k))){id='catform';res=POTIONS.catform}}
   if(!res){const my=myByPk(profKey(vec));if(my){id=my;res=S.my[my]}}
   if(!res&&top&&sec&&FAMILY[top]&&FAMILY[top][sec]){id='f_'+top+'_'+sec;res=famDef(id)}
   if(!res){id='fail';res={n:pick(FAILS),d:'雖然不知道是什麼，但聞起來還不錯。',fail:1}}
@@ -4295,7 +4297,7 @@ function brew(){
   const total=ord.reduce((s,x)=>s+x[1],0);
   // consume
   sel.forEach((k,i)=>{if(i===0&&fx('magician')&&!TRMAT[k])return;invDec(k)});
-  const B=brewResult(sel,meth);let res=B.res,id=B.id;if(res.fail)window.__dnFail=Date.now();/* v0.72.0 回到小屋時 Donut：「不是我弄的。」 */const q=res.fail?null:qScore(vec,meth,id,sel,qCtx());
+  const B=brewResult(sel,meth);let res=B.res,id=B.id;if(id==='catform'&&!S.formBrewed){S.formBrewed=1}if(res.fail)window.__dnFail=Date.now();/* v0.72.0 回到小屋時 Donut：「不是我弄的。」 */const q=res.fail?null:qScore(vec,meth,id,sel,qCtx());
   let stars=1,trvStar=0;
   if(!res.fail){
     stars=q.stars;
@@ -6568,10 +6570,10 @@ function goal(){
     return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''}}
   if(!f[3])return {id:'g8',t:'修復小屋的香水瓶（點架上破掉的琉璃瓶，用森林帶回的碎片）',cat:''};
   if(!S.secret){
-    if(!S.formRec&&!formPot)return {id:'gfbook',t:'書架上的《森林植物與魔法》發出了微光（點書架或這裡翻開）',cat:''};   /* v0.86.51 修好香水瓶 → 魔法書發光 → 翻開才拿到變身魔藥配方 */
+    if(!S.formRec&&!formPot)return {id:'gfbook',t:'閱讀《森林植物與魔法》（書架上發光的那本，點書架或這裡翻開）',cat:''};   /* v0.86.51 修好香水瓶 → 魔法書發光 → 翻開才拿到變身魔藥配方 */
     if(formPot)return {id:'g10',t:'喝下變身魔藥，探索森林第 7 關的隱藏道路（進森林時喝下）',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
     const need=formNeed(),fs=formStep();if(fs)return fs;
-    return {id:'g9',t:`前往實驗桌調製變身魔藥（${need.map(k=>PLANTS[k].n).join('＋')}）`,b:'lab',cat:''};
+    return {id:'g9',t:`前往實驗桌調製變身魔藥（${need.map(k=>PLANTS[k].n).join('＋')}・星辰結晶）`,b:'lab',cat:''};
   }
   if(!f[4])return {id:'g11',t:'回小屋，查看牆上的項圈',cat:'「我們回去看看牆上那個項圈吧。我有點想知道背面寫了什麼。」'};
   const all=Object.keys(POTIONS).length+Object.keys(HIDDEN).length;
@@ -6594,9 +6596,9 @@ function formMatStep(k){if((S.inv[k]||0)>0)return null;const n=PLANTS[k].n,pl=(S
   if(pl.length)return {pr:3,id:'gfw_'+k,t:`${n}正在長大（變身魔藥的材料），睡一覺就會成熟`,how:'花園裡正在長大，睡一覺就會成熟',b:'sleep',cat:''};
   return {pr:2,id:'gfb_'+k,t:`收集變身魔藥的材料：到晨霧小鎮的四季種子屋買${n}種子`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
 function formRecOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet)}   /* 沒有 b7 的舊存檔也不會卡住 */
-function formRecT(){const nd=formNeed();return `一張夾在書頁裡的小紙片，字跡比其他頁新一點：<br><br>「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」<br><br>`+nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `${plantIcon(k,20)} ${PLANTS[k].n}　持有 ×${n}${n>0?' ✓':`<br><small>　${m?m.how:''}</small>`}`}).join('<br>')+`<br><br><small>材料齊了，就到魔藥實驗桌調製。</small>`}
+function formRecT(){const nd=formNeed();return `一張夾在書頁裡的小紙片，字跡比其他頁新一點：<br><br>「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」<br><br><b>做法</b><br>1. 到魔藥實驗桌，放入${nd.map(k=>PLANTS[k].n+' ×1').join('、')}<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>（第一次照著做一定會成功）</small><br><br><b>材料</b><br>`+nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `${plantIcon(k,20)} ${PLANTS[k].n}　持有 ×${n}${n>0?' ✓':`<br><small>　${m?m.how:''}</small>`}`}).join('<br>')}
 function formRecPop(){const nd=formNeed();
-  sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」</p><div class="frnote">配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
+  sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」</p><div class="frnote">做法：${nd.map(k=>PLANTS[k].n+' ×1').join('＋')}・星辰結晶・攪拌 3 下<br>配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
 function formNeed(){return (POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']}
 function formStep(){const st=formNeed().map(formMatStep).filter(Boolean).sort((a,b)=>a.pr-b.pr);return st[0]||null}
 function openEnding(){AUD.story('DEMO_A',{pre:1500});
