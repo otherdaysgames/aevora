@@ -817,6 +817,15 @@ g.cshk image{transform-box:fill-box;transform-origin:50% 0;animation:cshk .7s ea
 .story.amb .ambsub{display:inline-block;margin-left:6px;font-size:12px;color:#b07a4a;background:#fbeedd;border-radius:9px;padding:0 7px}
 #dnx.tail .dnb{animation:dntail .8s ease-in-out 2}@keyframes dntail{0%,100%{transform:none}30%{transform:skewX(-2.5deg)}65%{transform:skewX(2deg)}}
 #dnx.ear .dnb{animation:dnear .25s ease-in-out 2}@keyframes dnear{0%,100%{transform:none}50%{transform:rotate(1.2deg) translateY(-.6%)}}
+.frcard{background:#fffaf0;border:1px solid rgba(160,120,70,.25);border-radius:16px;padding:14px 12px 12px;text-align:center}
+.frtt{font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
+.frrow{display:flex;align-items:flex-start;justify-content:center;gap:8px}
+.frmat{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.frimg{width:96px;height:96px;border-radius:14px;background:#f6efe1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(160,120,70,.15)}
+.frmat b{font-size:15px}.frmat small{font-size:12px;opacity:.7}
+.frplus{align-self:center;margin-top:-30px;font-size:18px;opacity:.6}
+.frinsc{font-size:13px;line-height:1.6;margin:10px 2px 8px;opacity:.85}
+.frnote{border-top:1px solid rgba(160,120,70,.2);padding-top:8px;font-size:13px;line-height:1.7;opacity:.75}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
@@ -3247,7 +3256,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.50'};
+const BUILD={devAllowed:true,ver:'v0.86.51'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -3381,14 +3390,14 @@ function matSeen(k){S.matSeen=S.matSeen||{};if(S.matSeen[k])return true;const fs
 const B7MAT=['catnip','scale','tr_dew'];
 function b7Scan(){if(!S||!(S.books||{}).b7)return;const nw=B7MAT.filter(k=>!(S.matSeen||{})[k]&&matSeen(k));if(nw.length){save();toast(`《森林植物與魔法》多了一頁：${nw.map(k=>ING(k).n).join('、')}`)}}
 function b7Gift(){if((S.books||{}).b7)return;B7MAT.forEach(matSeen);S.books=Object.assign({},S.books,{b7:1});track('b7gift');save();try{render()}catch(e){}
-  sys('蘑菇長老的贈禮',`<div class="b7g"><img class="b7e" src="assets/elder_smile.webp" alt=""><p>「森林裡的每一株草、每一滴露水，都藏著自己的魔法。從前也有一位魔女，總是蹲在這裡研究這些不起眼的小東西。這本書留在我這裡很久了。現在，或許該交給你了。」</p></div><div class="lvup celeb"><b><img src="${BOOKS.b7.cov}" alt="" style="width:130px;height:143px;object-fit:contain"></b></div><p class="sub">得到《森林植物與魔法》，放上小屋的書架了。<br>書裡只有森林素材的線索，沒有完整的配方。拿到新的素材，書會多長出一頁。</p>`)}
+  sys('蘑菇長老的贈禮',`<div class="b7g"><img class="b7e" src="assets/elder_smile.webp" alt=""><p>「森林裡的每一株草、每一滴露水，都藏著自己的魔法。從前也有一位魔女，總是蹲在這裡研究這些不起眼的小東西。這本書留在我這裡很久了。現在，或許該交給你了。」</p></div><div class="lvup celeb"><b><img src="${BOOKS.b7.cov}" alt="" style="width:130px;height:143px;object-fit:contain"></b></div><p class="sub">得到《森林植物與魔法》，放上小屋的書架了。<br>書裡記著森林素材的線索。拿到新的素材，或是時候到了，書會多長出一頁。</p>`)}
 const whenFree=fn=>{const c=()=>{if($('sys').classList.contains('on'))return setTimeout(c,400);fn()};c()};
 const FAILS=['會唱歌的泥漿','有點想家的湯','冒泡泡的紫色疑問','聞起來像星期一的水','害羞的果凍','一直轉圈的霧'];
 const OBJ=[
   {id:'book',n:'未完成的魔法書',unl:'魔法實驗桌',mem:'書頁上的字跡突然亮起：「如果有一天有人讀到這裡，請替我把剩下的配方寫完。」最後一頁被撕掉了。'},
   {id:'plant',n:'枯萎的植物',unl:'魔法花園',mem:'葉子一片一片舒展開來。你好像聽見有人在哼歌，是一首你從沒聽過、卻覺得很熟悉的歌。'},
   {id:'cards',n:'缺一張的命運牌',unl:'每日命運牌',mem:'牌一張張飛回盒子裡，只剩第 22 張的位置空著。盒蓋內側寫著：「命運缺的那一張，要由你自己來畫。」'},
-  {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，飄出一縷麵包和雨後青草的氣味。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻小&#30333;貓。那個人轉過頭來，畫面就散了。<br><br>白貓愣了一下：「那個味道……我好像聞過。」<br><br>瓶底刻著一行小小的字：「貓尾香草，加上角角菇。想換一雙眼睛看森林的時候。」<br><small>（配方已經記進魔法書的「夢與記憶」）</small>'},
+  {id:'bottle',n:'破碎的琉璃香水瓶',unl:'變身魔藥',mem:'瓶子拼回去的瞬間，飄出一縷麵包和雨後青草的氣味。你看見一個背影站在這間小屋的窗前，懷裡抱著一隻小&#30333;貓。那個人轉過頭來，畫面就散了。<br><br>白貓愣了一下：「那個味道……我好像聞過。」<br><br>這時候，書架上那本長老送的書，微微亮了起來。'},
   {id:'collar',n:'舊貓咪項圈',unl:'第一章結局',mem:'你把項圈從牆上取下來，輕輕翻到背面。'}
 ];
 const FATE=[
@@ -3946,7 +3955,7 @@ setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayC
 try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
 /* 新手引導：下一步要點的地方會輕輕發光（第一章期間） */
 const guideOn=()=>{try{const g=goal();return g.id!=='g12'&&!g.life}catch(e){return false}};
-const GOALHOT={g1:'book',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
+const GOALHOT={g1:'book',gfbook:'shelf',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
 /* v0.86.17 使用者：新手不用一直點白貓。餵食／摸摸這兩步，訊息框直接放「照顧」或「摸摸」按鈕（會發光），白貓身上不再有大光圈 */
 var TUTCM={gfeed:'care',gpet:'pet'};
 function onbCalm(){try{return !S.intro&&!S.catUnl&&!!ONBG[goal().id]}catch(e){return false}}
@@ -4056,6 +4065,7 @@ function hot(h){
     /* 打贏過長老：直接從這副牌去找他（使用者 2026-12-22），不用先進低語森林 */
     if(((S.tower||{}).boss||{})[10]&&sysQ.length===1){const b=$('sysOk'),ok=b.onclick,no=document.createElement('button');b.textContent='去找長老打牌';b.onclick=()=>{ok();ELHOME=true;openElderTea()};
       no.className='btn ghost';no.id='sysNo';no.textContent='先不要';b.style.minWidth=no.style.minWidth='0';b.style.marginRight='10px';no.onclick=ok;b.after(no)}return
+  }else if(h==='shelf'&&(()=>{try{return goal().id==='gfbook'}catch(e){return false}})()){formRecOpen();
   }else if(h==='shelf'&&USE_ART&&!window.__shelfStory){openSlotPick('shelf');
   }else if(h==='shelf'){window.__shelfStory=0;
     const s=STORIES[S.read%STORIES.length];S.read++;
@@ -4365,7 +4375,7 @@ function openBook(){setTimeout(()=>bindRbb($('panel')),0);setTimeout(()=>{try{dn
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item pbk" data-pbig="${k}">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
-  ${S.mems.length||Object.keys(S.hints).length||note9On()||S.fixed[3]?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${S.fixed[3]?`<div class="item">${potIcon('catform',32)}<div class="t"><b>變身魔藥的配方</b><small>香水瓶底刻著：「${((POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']).map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」</small></div></div>`:''}${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
+  ${S.mems.length||Object.keys(S.hints).length||note9On()?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
   ${funBookHTML()}
   <p style="margin-top:12px"><button class="btn ghost" id="tnote"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button> <button class="btn ghost" id="fbook"><img class="uism" src="assets/ui_formbook.webp" alt=""> 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
@@ -5609,7 +5619,7 @@ function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S
 /* v0.82.8 《白貓的祕密》：Donut 批註旁偶爾留下的小肉球印 */
 const BKPAW='<svg class="bkpaw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><ellipse cx="5.6" cy="9.6" rx="2" ry="2.5" transform="rotate(-20 5.6 9.6)"/><ellipse cx="9.6" cy="6" rx="2" ry="2.6"/><ellipse cx="14.4" cy="6" rx="2" ry="2.6"/><ellipse cx="18.4" cy="9.6" rx="2" ry="2.5" transform="rotate(20 18.4 9.6)"/></svg>';
 const bookPg=k=>BOOKS[k].pg.filter(p=>!p.hide||(typeof p.hide==='function'?p.hide():S[p.hide]));
-function readBook(k,back,pg){if(!(S.bookSeen||{})[k]){S.bookSeen=S.bookSeen||{};S.bookSeen[k]=1;save()}if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};
+function readBook(k,back,pg){if(k==='b7'&&S.fixed&&S.fixed[3]&&!S.formRec){S.formRec=1;save();pg=Math.max(0,bookPg('b7').findIndex(p=>p.fr));setTimeout(formRecPop,700)}if(!(S.bookSeen||{})[k]){S.bookSeen=S.bookSeen||{};S.bookSeen[k]=1;save()}if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
   if(P.rec&&!(S.funRec||{})[P.rec]){S.funRec=Object.assign({},S.funRec,{[P.rec]:1});save();setTimeout(()=>sys('學會了一個小魔法',`<p>你在筆記的最後一頁，記下了「<b>${FUNPOT[P.rec].n}</b>」的做法。</p><p class="sub">${FUNPOT[P.rec].hint}</p>`),400)}
   if(last&&!S.bookRead[k]){S.bookRead[k]=S.day;save()}
@@ -6528,7 +6538,7 @@ function goal(){
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
   if(S.run){const rf=S.run.form;   /* v0.86.50 試玩：打完長老後目標一直停在「探索進度 10/10」，不知道下一步 → 森林裡也指出第一章的下一步 */
     if(S.shard&&!f[3])return {id:'grun_g8',t:'第一章的線索帶回來了：按「出門」→「回家休息」，再用琉璃碎片修好架上的香水瓶',b:'out',cat:''};
-    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'按「出門」→「回家休息」，下次進森林時喝下變身藥，去第 7 關找隱藏路':'回小屋調製變身藥（貓尾香草＋角角菇），下次進森林時喝下，去第 7 關找隱藏路',b:'out',cat:''};
+    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'按「出門」→「回家休息」，下次進森林時喝下變身藥，去第 7 關找隱藏路':!S.formRec?'按「出門」→「回家休息」，翻開書架上發光的《森林植物與魔法》':'回小屋調製變身藥（貓尾香草＋角角菇），下次進森林時喝下，去第 7 關找隱藏路',b:'out',cat:''};
     if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'隱藏路在第 7 關：按「出門」，從「選擇關卡」回到第 7 關',b:'out',cat:''};
     if(S.secret&&!f[4])return {id:'grun_g11',t:'找到隱藏的小房間了。按「出門」→「回家休息」，回小屋查看牆上的項圈',b:'out',cat:''};
     if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
@@ -6556,12 +6566,12 @@ function goal(){
   if((S.onb||{}).d1e===1)return {id:'gnight',t:'今天辛苦了，可以休息至明天',b:'sleep',lite:1};
   if(!S.shard){const lh=best>=3&&best<OPEN_FLOORS?lifeHint(best):null;if(lh)return lh;
     return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''}}
-  if(!f[3])return {id:'g8',t:'帶琉璃碎片回小屋，修好架上的香水瓶',cat:''};
+  if(!f[3])return {id:'g8',t:'修復小屋的香水瓶（點架上破掉的琉璃瓶，用森林帶回的碎片）',cat:''};
   if(!S.secret){
-    if(formPot)return {id:'g10',t:'帶著變身藥進低語森林（進門時喝下），去第 7 關找隱藏路',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
-    const need=(POTIONS.catform&&POTIONS.catform.need)||['cat','kaku'];
-    for(const k of need){const st=matStep(k);if(st)return st}
-    return {id:'g9',t:`到實驗桌，用${need.map(k=>PLANTS[k].n).join('和')}調製變身藥`,b:'lab',cat:''};
+    if(!S.formRec&&!formPot)return {id:'gfbook',t:'書架上的《森林植物與魔法》發出了微光（點書架或這裡翻開）',cat:''};   /* v0.86.51 修好香水瓶 → 魔法書發光 → 翻開才拿到變身魔藥配方 */
+    if(formPot)return {id:'g10',t:'喝下變身魔藥，探索森林第 7 關的隱藏道路（進森林時喝下）',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
+    const need=formNeed(),fs=formStep();if(fs)return fs;
+    return {id:'g9',t:`前往實驗桌調製變身魔藥（${need.map(k=>PLANTS[k].n).join('＋')}）`,b:'lab',cat:''};
   }
   if(!f[4])return {id:'g11',t:'回小屋，查看牆上的項圈',cat:'「我們回去看看牆上那個項圈吧。我有點想知道背面寫了什麼。」'};
   const all=Object.keys(POTIONS).length+Object.keys(HIDDEN).length;
@@ -6577,6 +6587,18 @@ function matStep(k){
   if((S.seeds[k]||0)>0)return {id:'g9p_'+k,t:`去花園種下${n}`,b:'garden',cat:''};
   return {id:'g9b_'+k,t:`到晨霧小鎮的四季種子屋買${n}種子（按「出門」→ 小鎮）`,b:'out',cat:''};
 }
+/* v0.86.51 使用者：變身魔藥每一步都要看得出目的；兩種材料進度不同時，先給現在就能做的那一步（採收 > 種下 > 買種子 > 等成熟） */
+function formMatStep(k){if((S.inv[k]||0)>0)return null;const n=PLANTS[k].n,pl=(S.plots||[]).filter(p=>p&&p.k===k);
+  if(pl.some(p=>p.age>=1))return {pr:0,id:'gfh_'+k,t:`採收變身魔藥所需的${n}`,how:'到花園採收',b:'garden',cat:''};
+  if((S.seeds[k]||0)>0)return {pr:1,id:'gfp_'+k,t:`前往花園種下${n}（變身魔藥的材料）`,how:'背包有種子，去花園種下',b:'garden',cat:''};
+  if(pl.length)return {pr:3,id:'gfw_'+k,t:`${n}正在長大（變身魔藥的材料），睡一覺就會成熟`,how:'花園裡正在長大，睡一覺就會成熟',b:'sleep',cat:''};
+  return {pr:2,id:'gfb_'+k,t:`收集變身魔藥的材料：到晨霧小鎮的四季種子屋買${n}種子`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
+function formRecOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet)}   /* 沒有 b7 的舊存檔也不會卡住 */
+function formRecT(){const nd=formNeed();return `一張夾在書頁裡的小紙片，字跡比其他頁新一點：<br><br>「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」<br><br>`+nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `${plantIcon(k,20)} ${PLANTS[k].n}　持有 ×${n}${n>0?' ✓':`<br><small>　${m?m.how:''}</small>`}`}).join('<br>')+`<br><br><small>材料齊了，就到魔藥實驗桌調製。</small>`}
+function formRecPop(){const nd=formNeed();
+  sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」</p><div class="frnote">配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
+function formNeed(){return (POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']}
+function formStep(){const st=formNeed().map(formMatStep).filter(Boolean).sort((a,b)=>a.pr-b.pr);return st[0]||null}
 function openEnding(){AUD.story('DEMO_A',{pre:1500});
   openSheet(`${USE_ART?`<div class="banner tall" style="background-image:url(${ART.story})"></div>`:''}<div class="endseq"><p class="e1">項圈背面，刻著你的名字：「${call()}」。</p><p class="e1">名字下面，還有一行更小的字：「歡迎回家。」</p>
   <p class="e2"><span style="color:var(--gold)">${catNm()}</span>「奇怪……我明明才剛認識你。可是，為什麼我突然覺得……已經等了你好久？」</p>
@@ -6726,6 +6748,7 @@ const BOOKS={
     {h:'蘑菇幻裝露',t:'角角菇三份，用星辰結晶。<br>攪拌的時候，心裡想著一頂帽子。<br><br>最後一頁寫著：「記得讓&#30333;貓聞一聞。」',rec:'mushhat'}]},
   b7:{n:'森林植物與魔法',img:'book1',cov:NA+'bookcov_b7.webp',g:0,gift:1,tag:'蘑菇長老的贈禮・森林魔藥學',pg:[
     {t:'一本很舊的筆記，封面的布被摸得發亮。<br><br>沒有作者的名字。字跡很細，句子常常只寫到一半，像是寫的人一邊寫，一邊又蹲下去看什麼東西。',mn:'花園的邊界並不像看起來那麼固定，有些道路只是暫時被草木遮住了。'},
+    {fr:1,hide:()=>!!S.formRec,h:'變身魔藥',get t(){return formRecT()}},
     {h:'森林裡的素材',t:'花園裡的植物，是等你去照顧的。<br>森林裡的素材，是等你「變成對的樣子」才肯出來的。<br><br>有些東西只有貓的鼻子聞得到，有些只有貓的爪子碰得到。<br>我試了好多年，最後只好學著蹲低一點。',mn:'有些道路，並不是為人類準備的。'},
     {hide:()=>matSeen('catnip'),h:'夜光貓薄荷',t:'晚上會微微發光的薄荷。只有貓鼻子聞得到它藏在哪裡。<br><br>貓薄荷讓貓安心，月蘿蔔讓夢變長。兩樣放在一起，用月光慢慢冷萃……<br>只是火會把夢燒醒。',sk:'一隻蜷成一團的貓，頭上冒著一個圓圓的泡泡。'},
     {hide:()=>matSeen('scale'),h:'銀鱗',t:'河裡的魚影留下的鱗片，會映出彩虹，也會映出「想變成的樣子」。<br><br>和毛茸茸的貓尾香草一起用火烘一下，鱗片的光會軟下來，像一塊布。<br>可惜我做出來的大小，只適合貓戴。<br><br>有一次手邊只剩甜甜的星星番茄，布卻烤成了粉紅色，圓圓的，聞起來像剛出爐的點心。',note:'……我才不會戴那種東西。'},
@@ -13126,7 +13149,7 @@ function render(){try{b7Scan()}catch(e){}
     ['bag','🎒','背包',true,openBag],
   ];
   const g=goal();
-  $('goal').innerHTML=catTx(g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`);$('goal').classList.toggle('lite',!!g.lite);$('goal').onclick=()=>$('goal').classList.toggle('open');   /* v0.82.15 使用者：自由生活不是主線任務 → 輕量小標籤，不佔空間 */if(!$('hrow'))$('goal').insertAdjacentHTML('afterend','<div id="hrow"></div>');{let f=$('fatebox');if(!f){$('hrow').insertAdjacentHTML('beforeend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=()=>fx('priest')?openBook():openFate()}{const P=!S.intro&&!ONBG[g.id]&&ptState();let r=$('ptrib');if(P){if(!r){$('hrow').insertAdjacentHTML('afterbegin','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`${uiSm('journal','📜')} 手札 Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
+  $('goal').innerHTML=catTx(g.lite?`<span>✧</span>${g.t}`:`<span>✦ 目標</span>${g.t}`);$('goal').classList.toggle('lite',!!g.lite);$('goal').onclick=()=>{if(g.id==='gfbook')return formRecOpen();$('goal').classList.toggle('open')};   /* v0.82.15 使用者：自由生活不是主線任務 → 輕量小標籤，不佔空間 */if(!$('hrow'))$('goal').insertAdjacentHTML('afterend','<div id="hrow"></div>');{let f=$('fatebox');if(!f){$('hrow').insertAdjacentHTML('beforeend','<div id="fatebox"></div>');f=$('fatebox')}f.innerHTML=fateLine();const fb=$('fateln');if(fb)fb.onclick=()=>fx('priest')?openBook():openFate()}{const P=!S.intro&&!ONBG[g.id]&&ptState();let r=$('ptrib');if(P){if(!r){$('hrow').insertAdjacentHTML('afterbegin','<button id="ptrib"></button>');r=$('ptrib');r.onclick=()=>openPlaytest()}const d=ptDay();r.innerHTML=`${uiSm('journal','📜')} 手札 Day ${d}${P.done[d]?' ✓':P.pend[d]?' …':' <i>●</i>'}`}else if(r)r.remove()}
   if(S.lastGoal!==g.id){const pv=S.lastGoal;S.lastGoal=g.id;const gs=()=>{if(goal().id!==g.id)return;if(TUTCM[g.id])tutCatSay(g);else if(g.cat){if(!S.visited)sayFull('白貓',g.cat,g.cat);else say('白貓',g.cat,g.cat)}};if(TUTCM[pv])setTimeout(gs,pv==='gfeed'?1500:3200);else gs();   /* v0.86.17 餵完／摸完先讓玩家看到白貓的反應，再換下一句 */if(0){}else if(!S.visited){const st=$('story');if(st&&/那本書在發光/.test(st.textContent)){stHide();st.innerHTML=''}}save()}   /* v0.86.4 新手期：白貓這句會留在訊息框，跟著目標換，不會停在「那本書在發光」 */
   if(S.fixed[0])acts[3][2]=`開門迎客（${todaysCustomers().length}）`;
   const fglow=fateOn()&&!fateDrawn();
