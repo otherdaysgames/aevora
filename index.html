@@ -3246,7 +3246,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.45'};
+const BUILD={devAllowed:true,ver:'v0.86.46'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -12700,6 +12700,11 @@ function openCatPath(k){const P=CATLV.path[k],l=cstLv(k),N=cstNeed(k);
 /* 自主行為：只是小小的一句話，不打斷玩家 */
 function catAuto(ctx){if(!S.catUnl||tvAct())return;if(ctx==='home')frTick();S.catAutoD=S.catAutoD||{};const key=ctx+S.day;if(S.catAutoD[key])return;
   const cn=catNm(),L={garden:[S.plots&&S.plots.some(p=>p)?`${cn}跑去聞剛冒出來的新芽，然後在花圃旁邊趴下來了。`:`${cn}在鬆軟的泥土上打了個滾，背上沾滿了土。`,'lie'],lab:[`${cn}跳上桌子，好奇地盯著鍋子。`,'look'],rain:S.rainSong&&Math.random()<.4?[`${cn}坐在窗台上，尾巴一下、一下地搖，好像在跟著雨聲哼一首歌。`,'sit']:[`${cn}窩在窗邊，聽著雨聲睡著了。`,'nap'],home:[`${cn}聽到腳步聲，跑到門口舉起前爪跟你打招呼。`,'wave']}[ctx];
+  /* v0.86.45 試玩：泡泡說牠跑來打招呼，小屋裡的牠卻還在睡 → 回家這句跟畫面一致：睡著就說睡著；醒著就真的走過來 */
+  if(ctx==='home'){const zz=DN.zz>Date.now()||dnLate()||/sleep|curl|nap/.test(($('catpic')||{}).getAttribute?.('href')||($('catpic')||{}).src||'');S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};
+    if(zz)catBubble(`${cn}睡得正香，聽到你回來，耳朵動了一下。`,{pose:'sleep'});
+    else if(dnFree()&&!DN.busy&&!DN.at)dnRun(async t=>{dnFromHome();dnPose('sit_look');await dnW(500,t);await dnToE(t,'walk');dnPose('happy');catBubble(`${cn}聽到腳步聲，走過來看了你一眼。`,{pose:'happy'});await dnW(2500,t);await dnBack(t)});
+    return}
   if(!L||Math.random()>(ctx==='home'?1:.5))return;if(ctx==='lab'){labCat=1;labCatShow(true)}S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
 const DSI_ART={'☀️':'ui_sun','🌱':'garden_sprout','🐾':'ui_paw','🔔':'ui_door','🏘️':'ui_map','✉️':'ui_letter','✨':'ui_fate'};
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
