@@ -3246,7 +3246,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.44'};
+const BUILD={devAllowed:true,ver:'v0.86.45'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5970,6 +5970,7 @@ setInterval(()=>{
   if(S.intro||document.hidden||window.HEDIT)return;
   if(aeTick())refreshBar();
   if(d1EndOn()&&!dnBlocked())d1EndPlay();
+  else if((S.onb||{}).f3say&&!dnBlocked())f3Greet();
   if(tvBack()&&!clockTvBack){clockTvBack=true;render();toast('白貓旅行回來了！');}else if(!tvBack())clockTvBack=false;
   const busy=$('sheet').classList.contains('on')||$('sys').classList.contains('on');
   if((S.t||0)>=DAYLEN){if(!busy&&!S.run)sleep(false);return}
@@ -6897,6 +6898,9 @@ function runPick(back){const r=S.run;if(!r||r.enc)return;dgInit();const best=tow
 const pickBtn='<button class="btn ghost" id="pfo">選擇關卡</button>';
 const pickBind=back=>{const b=$('pfo');if(b)b.onclick=()=>runPick(back)};
 /* v0.86.42 使用者：第一次走完四關、冒險力不夠走下一關而回到小屋 → 第一天的情感收尾（只一次）。台詞照使用者原文 */
+function f3Greet(){S.onb.f3say=0;save();const line=`「……你身上都是森林的味道。」（${catNm()}湊過來聞了聞，在你腳邊坐下）`;
+  if(!dnFree()||DN.busy||DN.at){if(catState()==='home'){catFace('sit_look',3000);say('白貓','「……你身上都是森林的味道。」')}return}   /* 動不了的時候只說話，不寫牠走過來 */
+  dnRun(async t=>{dnFromHome();dnPose('sit_look');await dnW(700,t);await dnToE(t,'walk');dnPose('sit');say('白貓',line);await dnW(5000,t);await dnBack(t)})}
 function d1EndOn(){const o=S.onb||{},b=towerBest();return !o.d1e&&!!S.visited&&!S.run&&!S.intro&&!aeInf()&&b>=4&&b<OPEN_FLOORS&&S.energy<runCost(b+1)}
 function d1EndPlay(){S.onb=S.onb||{};S.onb.d1e=1;save();
   if(catState()==='home')catFace('sit_look',9000);
@@ -6904,7 +6908,7 @@ function d1EndPlay(){S.onb=S.onb||{};S.onb.d1e=1;save();
 function leaveTower(){RULESNOW=null;
   const r=S.run;if(!r)return;S.run=null;S.onb=S.onb||{};
   /* v0.84.1 方案 v1：第一次打完第 3 關回家，白貓在門口說一句，頂部先給生活提示（不鎖關） */
-  if(!r.enc&&!r.form&&!S.onb.f3&&towerBest()>=3&&!d1EndOn()){S.onb.f3=1;S.onb.f3due=1;whenFree(()=>setTimeout(()=>{if(catState()==='home'){catFace('sit_look',3000);say('白貓',`「……你身上都是森林的味道。」（${catNm()}湊過來聞了聞，在你腳邊坐下）`)}},700))}
+  if(!r.enc&&!r.form&&!S.onb.f3&&towerBest()>=3&&!d1EndOn()){S.onb.f3=1;S.onb.f3due=1;S.onb.f3say=1}   /* v0.86.45 試玩：文字說牠走過來，畫面卻還在睡 → 等視窗都關了，真的讓牠走到你面前再說（見 f3Greet） */
   save();
   if(r.enc){closeSheet();render();return}
   openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p><button class="btn" onclick="window.__close()">好</button>`);
