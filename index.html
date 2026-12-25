@@ -3256,7 +3256,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.52'};
+const BUILD={devAllowed:true,ver:'v0.86.53'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6539,10 +6539,10 @@ function goal(){
   const formPot=Object.keys(S.pots||{}).some(k=>/^(catform|cloudform)/.test(k)&&S.pots[k]>0);
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
   if(S.run){const rf=S.run.form;   /* v0.86.50 試玩：打完長老後目標一直停在「探索進度 10/10」，不知道下一步 → 森林裡也指出第一章的下一步 */
-    if(S.shard&&!f[3])return {id:'grun_g8',t:'第一章的線索帶回來了：按「出門」→「回家休息」，再用琉璃碎片修好架上的香水瓶',b:'out',cat:''};
-    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'按「出門」→「回家休息」，下次進森林時喝下變身藥，去第 7 關找隱藏路':!S.formRec?'按「出門」→「回家休息」，翻開書架上發光的《森林植物與魔法》':'回小屋調製變身藥（貓尾香草＋角角菇），下次進森林時喝下，去第 7 關找隱藏路',b:'out',cat:''};
-    if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'隱藏路在第 7 關：按「出門」，從「選擇關卡」回到第 7 關',b:'out',cat:''};
-    if(S.secret&&!f[4])return {id:'grun_g11',t:'找到隱藏的小房間了。按「出門」→「回家休息」，回小屋查看牆上的項圈',b:'out',cat:''};
+    if(S.shard&&!f[3])return {id:'grun_g8',t:'回小屋，用琉璃碎片修好香水瓶',b:'out',cat:''};
+    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'下次進森林時喝下變身魔藥，去第 7 關':!S.formRec?'回小屋，閱讀《森林植物與魔法》':'回小屋調製變身魔藥',b:'out',cat:''};
+    if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'隱藏路在第 7 關：出門 → 選擇關卡',b:'out',cat:''};
+    if(S.secret&&!f[4])return {id:'grun_g11',t:'回小屋，查看牆上的項圈',b:'out',cat:''};
     if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
     return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林探索進度 ${best}/${OPEN_FLOORS}`:`低語森林探索進度 ${best}/${OPEN_FLOORS}`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
@@ -6568,12 +6568,12 @@ function goal(){
   if((S.onb||{}).d1e===1)return {id:'gnight',t:'今天辛苦了，可以休息至明天',b:'sleep',lite:1};
   if(!S.shard){const lh=best>=3&&best<OPEN_FLOORS?lifeHint(best):null;if(lh)return lh;
     return {id:'g7',t:`低語森林｜已完成 ${Math.min(best,OPEN_FLOORS)}／${OPEN_FLOORS} 關・下一關：第 ${nx} 關〈${fn(nx)}〉`+(rest?`<br><small>冒險力不足，可以先回小屋，恢復後再挑戰第 ${nx} 關（約 ${aeNextMin()} 分鐘恢復 1 點）。</small>`:''),b:rest?'':'out',cat:''}}
-  if(!f[3])return {id:'g8',t:'修復小屋的香水瓶（點架上破掉的琉璃瓶，用森林帶回的碎片）',cat:''};
+  if(!f[3])return {id:'g8',t:'用琉璃碎片修好架上的香水瓶',cat:''};
   if(!S.secret){
-    if(!S.formRec&&!formPot)return {id:'gfbook',t:'閱讀《森林植物與魔法》（書架上發光的那本，點書架或這裡翻開）',cat:''};   /* v0.86.51 修好香水瓶 → 魔法書發光 → 翻開才拿到變身魔藥配方 */
-    if(formPot)return {id:'g10',t:'喝下變身魔藥，探索森林第 7 關的隱藏道路（進森林時喝下）',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
+    if(!S.formRec&&!formPot)return {id:'gfbook',t:'閱讀《森林植物與魔法》',cat:''};   /* v0.86.51 修好香水瓶 → 魔法書發光 → 翻開才拿到變身魔藥配方 */
+    if(formPot)return {id:'g10',t:'喝下變身魔藥，去森林第 7 關找隱藏路',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
     const need=formNeed(),fs=formStep();if(fs)return fs;
-    return {id:'g9',t:`前往實驗桌調製變身魔藥（${need.map(k=>PLANTS[k].n).join('＋')}・星辰結晶）`,b:'lab',cat:''};
+    return {id:'g9',t:`實驗桌：${need.map(k=>PLANTS[k].n).join('＋')}・星辰結晶`,b:'lab',cat:''};
   }
   if(!f[4])return {id:'g11',t:'回小屋，查看牆上的項圈',cat:'「我們回去看看牆上那個項圈吧。我有點想知道背面寫了什麼。」'};
   const all=Object.keys(POTIONS).length+Object.keys(HIDDEN).length;
@@ -6591,10 +6591,10 @@ function matStep(k){
 }
 /* v0.86.51 使用者：變身魔藥每一步都要看得出目的；兩種材料進度不同時，先給現在就能做的那一步（採收 > 種下 > 買種子 > 等成熟） */
 function formMatStep(k){if((S.inv[k]||0)>0)return null;const n=PLANTS[k].n,pl=(S.plots||[]).filter(p=>p&&p.k===k);
-  if(pl.some(p=>p.age>=1))return {pr:0,id:'gfh_'+k,t:`採收變身魔藥所需的${n}`,how:'到花園採收',b:'garden',cat:''};
-  if((S.seeds[k]||0)>0)return {pr:1,id:'gfp_'+k,t:`前往花園種下${n}（變身魔藥的材料）`,how:'背包有種子，去花園種下',b:'garden',cat:''};
-  if(pl.length)return {pr:3,id:'gfw_'+k,t:`${n}正在長大（變身魔藥的材料），睡一覺就會成熟`,how:'花園裡正在長大，睡一覺就會成熟',b:'sleep',cat:''};
-  return {pr:2,id:'gfb_'+k,t:`收集變身魔藥的材料：到晨霧小鎮的四季種子屋買${n}種子`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
+  if(pl.some(p=>p.age>=1))return {pr:0,id:'gfh_'+k,t:`到花園採收${n}（變身魔藥材料）`,how:'到花園採收',b:'garden',cat:''};
+  if((S.seeds[k]||0)>0)return {pr:1,id:'gfp_'+k,t:`去花園種下${n}（變身魔藥材料）`,how:'背包有種子，去花園種下',b:'garden',cat:''};
+  if(pl.length)return {pr:3,id:'gfw_'+k,t:`${n}長大中，睡一覺就成熟`,how:'花園裡正在長大，睡一覺就會成熟',b:'sleep',cat:''};
+  return {pr:2,id:'gfb_'+k,t:`去種子屋買${n}種子（變身魔藥材料）`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
 function formRecOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet)}   /* 沒有 b7 的舊存檔也不會卡住 */
 function formRecT(){const nd=formNeed();return `一張夾在書頁裡的小紙片，字跡比其他頁新一點：<br><br>「${nd.map(k=>PLANTS[k].n).join('，加上')}。想換一雙眼睛看森林的時候。」<br><br><b>做法</b><br>1. 到魔藥實驗桌，放入${nd.map(k=>PLANTS[k].n+' ×1').join('、')}<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>（第一次照著做一定會成功）</small><br><br><b>材料</b><br>`+nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `${plantIcon(k,20)} ${PLANTS[k].n}　持有 ×${n}${n>0?' ✓':`<br><small>　${m?m.how:''}</small>`}`}).join('<br>')}
 function formRecPop(){const nd=formNeed();
