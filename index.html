@@ -569,6 +569,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bkpage.blank{background:#fdfaf2}.bkempty{color:#c9b897;text-align:center;margin-top:18vh;font-size:13px}
 .bkmn{font-size:13px;color:#7a6a58;font-style:italic;border-left:2px solid #c9b897;padding-left:8px;margin:12px 0 0;transform:rotate(-1deg)}
 .bknote{font-family:'AevHand','AevoraHand','Iansui',serif;font-size:23px;color:#6a4a8a;margin:14px 0 0 10px;transform:rotate(var(--bkr,-2deg)) skewX(var(--bks,0deg));transform-origin:left center;line-height:1.5;letter-spacing:.5px;text-shadow:.3px .4px 0 #6a4a8a55}.bkpaw{display:inline-block;width:20px;height:20px;fill:#8a6aa8;opacity:.45;margin-left:8px;vertical-align:-2px;transform:rotate(-18deg)}.bkill{display:block;margin:12px auto 4px;max-width:88%;max-height:26vh;object-fit:contain;mix-blend-mode:multiply;opacity:.95}.bknote small{display:block;font-family:inherit;font-size:14px;margin-top:4px;color:var(--soft);transform:none}
+.labhd.bkhd{position:sticky;top:-18px;z-index:5;margin:-18px -16px 6px;padding:14px 16px 8px;background:var(--ui-paper2,#f6eedd);border-radius:var(--r-sheet,20px) var(--r-sheet,20px) 0 0;box-shadow:0 6px 8px -8px rgba(58,40,27,.25)}
 .bkskimg{display:block;margin:6px auto 10px;width:72%;max-height:38vh;object-fit:contain}.bkskimg.bkskw{width:96%}
 .bksk{display:flex;gap:10px;align-items:center;border:1px dashed #c9b897;border-radius:10px;padding:10px;margin:4px 0 8px;background:#fffdf6}.bksk span{font-size:30px;color:#9a8a70}.bksk small{color:#7a6a58;line-height:1.6}
 .bkletter{background:#f3e6c8;border-radius:4px;padding:14px;margin:12px 0;font-size:15px;line-height:1.9;box-shadow:0 2px 6px #0002;transform:rotate(.6deg)}
@@ -3261,7 +3262,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.55'};
+const BUILD={devAllowed:true,ver:'v0.86.56'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5630,7 +5631,7 @@ function readBook(k,back,pg){if(k==='b7'&&S.fixed&&S.fixed[3]&&!S.formRec){S.for
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
   if(P.rec&&!(S.funRec||{})[P.rec]){S.funRec=Object.assign({},S.funRec,{[P.rec]:1});save();setTimeout(()=>sys('學會了一個小魔法',`<p>你在筆記的最後一頁，記下了「<b>${FUNPOT[P.rec].n}</b>」的做法。</p><p class="sub">${FUNPOT[P.rec].hint}</p>`),400)}
   if(last&&!S.bookRead[k]){S.bookRead[k]=S.day;save()}
-  openSheet(`<div class="labhd"><h2>《${b.n}》</h2><button class="btn ghost sm" id="bkback">闔上</button></div>
+  openSheet(`<div class="labhd bkhd"><h2>《${b.n}》</h2><button class="btn ghost sm" id="bkback">闔上</button></div>
   <div class="bkpage ${P.blank?'blank':''}">${pg===0?`<img src="${b.cov||`assets/furn2_${b.img}.webp`}" alt="" class="bkcov ${b.cov?'wide':''}"><small class="bktag">${b.tag||''}</small>`:''}
     ${P.h?`<h3>${P.h}</h3>`:''}${P.sk&&P.skimg?`<img class="bkskimg${P.skw?' bkskw':''}" src="assets/${P.skimg}.webp" alt="${P.sk}">`:P.sk?`<div class="bksk"><span>✎</span><small>（一幅鉛筆速寫）<br>${P.sk}</small></div>`:''}${P.blank?'<p class="bkempty">（這一頁是空白的）</p>':`<p>${P.t}</p>`}
     ${[].concat(P.mn||[]).map(m=>`<p class="bkmn">${m}</p>`).join('')}${P.note?`<p class="bknote" style="--bkr:${[-2.4,1.6,-1.2,2.2,-3,0.9][pg%6]}deg;--bks:${[-3,2,-1.5,3,-2,1][pg%6]}deg">${P.note}${P.paw?BKPAW:''}<small>—— 用爪子歪歪寫上的字</small></p>`:''}
@@ -6602,7 +6603,7 @@ function formMatStep(k){if((S.inv[k]||0)>0)return null;const n=PLANTS[k].n,pl=(S
   return {pr:2,id:'gfb_'+k,t:`去種子屋買${n}種子（變身魔藥材料）`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
 function formRecOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet)}   /* 沒有 b7 的舊存檔也不會卡住 */
 function formRecT(){const nd=formNeed();   /* v0.86.54 使用者版配方頁：手寫筆記 → 所需材料（水彩圖、持有、取得方式）→ 做法 → 白貓批註（note） */
-  return `今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。<span class="fpsep"></span><b class="fph">所需材料</b><span class="fprow">${nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `<span class="fpmat"><span class="fpimg">${plantIcon(k,64)}</span><b>${PLANTS[k].n} ×1</b><small>${n>0?`持有 ×${n} ✓`:`持有 ×0・${m?m.how:''}`}</small></span>`}).join('')}</span>種子可於晨霧小鎮的四季種子屋取得。採收後，帶到魔藥實驗桌調製。<span class="fpsep"></span><b class="fph">做法</b>1. 到魔藥實驗桌，放入${nd.map(k=>PLANTS[k].n+' ×1').join('、')}<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>（第一次照著做一定會成功）</small>`}
+  return `今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。<span class="fpsep"></span><b class="fph">所需材料</b><span class="fprow">${nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `<span class="fpmat"><span class="fpimg">${plantIcon(k,64)}</span><b>${PLANTS[k].n} ×1</b><small>${n>0?`持有 ×${n} ✓`:`持有 ×0・${m?m.how:''}`}</small></span>`}).join('')}</span>種子可於晨霧小鎮的四季種子屋取得。採收後，帶到魔藥實驗桌調製。<span class="fpsep"></span><b class="fph">做法</b>1. 將兩種材料各放入 1 份<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>依照此配方調製，即可成功。</small>`}
 function formRecPop(){const nd=formNeed();
   sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。」</p><div class="frnote">做法：${nd.map(k=>PLANTS[k].n+' ×1').join('＋')}・星辰結晶・攪拌 3 下<br>配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
 function formNeed(){return (POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']}
