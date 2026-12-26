@@ -570,6 +570,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bkmn{font-size:13px;color:#7a6a58;font-style:italic;border-left:2px solid #c9b897;padding-left:8px;margin:12px 0 0;transform:rotate(-1deg)}
 .bknote{font-family:'AevHand','AevoraHand','Iansui',serif;font-size:23px;color:#6a4a8a;margin:14px 0 0 10px;transform:rotate(var(--bkr,-2deg)) skewX(var(--bks,0deg));transform-origin:left center;line-height:1.5;letter-spacing:.5px;text-shadow:.3px .4px 0 #6a4a8a55}.bkpaw{display:inline-block;width:20px;height:20px;fill:#8a6aa8;opacity:.45;margin-left:8px;vertical-align:-2px;transform:rotate(-18deg)}.bkill{display:block;margin:12px auto 4px;max-width:88%;max-height:26vh;object-fit:contain;mix-blend-mode:multiply;opacity:.95}.bknote small{display:block;font-family:inherit;font-size:14px;margin-top:4px;color:var(--soft);transform:none}
 .labhd.bkhd{position:sticky;top:-18px;z-index:5;margin:-18px -16px 6px;padding:14px 16px 8px;background:var(--ui-paper2,#f6eedd);border-radius:var(--r-sheet,20px) var(--r-sheet,20px) 0 0;box-shadow:0 6px 8px -8px rgba(58,40,27,.25)}
+.item.fmglow{border-color:#d9b778;box-shadow:0 0 0 2px #e8cf8f66,0 0 12px #f0d79a77}
 .bkskimg{display:block;margin:6px auto 10px;width:72%;max-height:38vh;object-fit:contain}.bkskimg.bkskw{width:96%}
 .bksk{display:flex;gap:10px;align-items:center;border:1px dashed #c9b897;border-radius:10px;padding:10px;margin:4px 0 8px;background:#fffdf6}.bksk span{font-size:30px;color:#9a8a70}.bksk small{color:#7a6a58;line-height:1.6}
 .bkletter{background:#f3e6c8;border-radius:4px;padding:14px;margin:12px 0;font-size:15px;line-height:1.9;box-shadow:0 2px 6px #0002;transform:rotate(.6deg)}
@@ -3262,7 +3263,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.56'};
+const BUILD={devAllowed:true,ver:'v0.86.57'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4303,7 +4304,7 @@ function brew(){
   const total=ord.reduce((s,x)=>s+x[1],0);
   // consume
   sel.forEach((k,i)=>{if(i===0&&fx('magician')&&!TRMAT[k])return;invDec(k)});
-  const B=brewResult(sel,meth);let res=B.res,id=B.id;if(id==='catform'&&!S.formBrewed){S.formBrewed=1}if(res.fail)window.__dnFail=Date.now();/* v0.72.0 回到小屋時 Donut：「不是我弄的。」 */const q=res.fail?null:qScore(vec,meth,id,sel,qCtx());
+  const B=brewResult(sel,meth);let res=B.res,id=B.id;const ffm=id==='catform'&&!S.formBrewed;if(ffm){S.formBrewed=1}if(res.fail)window.__dnFail=Date.now();/* v0.72.0 回到小屋時 Donut：「不是我弄的。」 */const q=res.fail?null:qScore(vec,meth,id,sel,qCtx());
   let stars=1,trvStar=0;
   if(!res.fail){
     stars=q.stars;
@@ -4363,7 +4364,7 @@ function brew(){
   <details class="rdet"><summary>查看五項品質分析</summary><div class="pvw res">${vecBars(vec)}${res.fail?'':qualHTML(q,B,sel,meth,'rows')}</div>${tl.filter(t=>t!==tm[0]||adv).length?`<div class="ana">${tl.filter(t=>t!==tm[0]||adv).map(t=>`<div class="q">◇ ${t}</div>`).join('')}</div>`:''}</details>
   <details class="rdet"><summary>配方詳情與研究紀錄</summary><p class="sub">配方：${sel.map(k=>ING(k).n).join('＋')}・${METHODS[meth].n}</p>${res.fail?'':prLine(id)+prKnow(id)}${U?`<p class="sub">${puIc(U)} 用途：${U.n}（在背包裡使用，或交給客人）</p>`:''}<p class="sub"><img class="uism" src="assets/ui_note.webp" alt=""> 這個配方做過 ${nt.n||1} 次。</p></details>
   ${got.length?`<p class="rgot">✓ ${got.join('、')}已收藏</p>`:''}
-  <p class="sub rcat">${catNm()}：「${cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
+  <p class="sub rcat">${catNm()}：「${ffm?'先別急著喝。到了森林門口，再變成貓吧。':cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
   <div class="resgap"></div><div class="row resbtns" style="flex-wrap:wrap">${S.labFor&&labReqHTML()?`<button class="btn" id="toCust2" style="flex:1 1 100%">帶著魔藥回到${S.labFor}身邊</button>`:''}${!S.fixed[1]&&!S.labFor?`<button class="btn" onclick="window.__close()">帶著魔藥回到小屋</button><button class="btn ghost" id="again">再做一瓶</button>`:`<button class="btn${S.labFor?' ghost':''}" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button>`}</div>`);
   $('again').onclick=()=>{sel=[];stir=0;drawLab()};{const b=$('toCust2');if(b)b.onclick=openDoor}bindRbb($('panel'));if(isNew&&(id==='catform'||id==='cloudform')&&!(S.audSeen||{})[id]){S.audSeen=Object.assign({},S.audSeen,{[id]:1});AUD.story('CH01_04',{pre:700})}else if(!res.fail)setTimeout(()=>{cer?(AUD.play('SUCCESS')||CS.sfx('glass')):AUD.play('BREW_OK')},350);
   setTimeout(()=>skGain('alc',axp,1),1500);   /* v0.86.8 先看成品，升級通知晚一點 */
@@ -6603,7 +6604,7 @@ function formMatStep(k){if((S.inv[k]||0)>0)return null;const n=PLANTS[k].n,pl=(S
   return {pr:2,id:'gfb_'+k,t:`去種子屋買${n}種子（變身魔藥材料）`,how:'到晨霧小鎮的四季種子屋買種子',b:'out',cat:''}}
 function formRecOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet)}   /* 沒有 b7 的舊存檔也不會卡住 */
 function formRecT(){const nd=formNeed();   /* v0.86.54 使用者版配方頁：手寫筆記 → 所需材料（水彩圖、持有、取得方式）→ 做法 → 白貓批註（note） */
-  return `今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。<span class="fpsep"></span><b class="fph">所需材料</b><span class="fprow">${nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `<span class="fpmat"><span class="fpimg">${plantIcon(k,64)}</span><b>${PLANTS[k].n} ×1</b><small>${n>0?`持有 ×${n} ✓`:`持有 ×0・${m?m.how:''}`}</small></span>`}).join('')}</span>種子可於晨霧小鎮的四季種子屋取得。採收後，帶到魔藥實驗桌調製。<span class="fpsep"></span><b class="fph">做法</b>1. 將兩種材料各放入 1 份<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br><small>依照此配方調製，即可成功。</small>`}
+  return `今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。<span class="fpsep"></span><b class="fph">所需材料</b><span class="fprow">${nd.map(k=>{const n=S.inv[k]||0,m=formMatStep(k);return `<span class="fpmat"><span class="fpimg">${plantIcon(k,64)}</span><b>${PLANTS[k].n} ×1</b><small>${n>0?`持有 ×${n} ✓`:`持有 ×0・${m?m.how:''}`}</small></span>`}).join('')}</span>種子可於晨霧小鎮的四季種子屋取得。採收後，帶到魔藥實驗桌調製。<span class="fpsep"></span><b class="fph">做法</b>1. 將兩種材料各放入 1 份<br>2. 技法選「星辰結晶」<br>3. 攪拌 3 下<br>4. 帶到低語森林，出發前喝下<br><small>依照此配方調製，即可成功。</small>`}
 function formRecPop(){const nd=formNeed();
   sys('獲得新配方：變身魔藥',`<div class="frcard"><div class="frtt">${potIcon('catform',30)} 變身魔藥</div><div class="frrow">${nd.map(k=>`<div class="frmat"><div class="frimg">${plantIcon(k,76)}</div><b>${PLANTS[k].n}</b><small>${(S.inv[k]||0)>0?`持有 ×${S.inv[k]}`:'尚未持有'}</small></div>`).join('<span class="frplus">＋</span>')}</div><p class="frinsc">《森林植物與魔法》多長出了一頁：「今天終於成功了。原來，換一雙眼睛看世界，連走過無數次的森林，都會變得不一樣。」</p><div class="frnote">做法：${nd.map(k=>PLANTS[k].n+' ×1').join('＋')}・星辰結晶・攪拌 3 下<br>配方已收錄至《森林植物與魔法》。<br>收集材料後，即可前往魔藥實驗桌調製。</div></div>`)}
 function formNeed(){return (POTIONS.catform&&POTIONS.catform.need)||['cat','kaku']}
@@ -6909,8 +6910,14 @@ function enterForest(start){
   aeTick();if(!aeInf()&&S.energy<runCost(start)&&!catPot()){openAE(()=>openTower());return}
   const forms=Object.entries(S.pots).filter(([k,n])=>n>0&&POTIONS[k.split(':')[0]]?.form);
   if(forms.length){
-    openSheet(`<h2>進森林之前</h2><p class="sub">要喝下變身藥嗎？變身後，也許能走到平常去不了的地方。</p><div class="list">${forms.map(([k])=>`<button class="item" data-form="${k}" style="text-align:left;color:inherit">${potIcon(k.split(':')[0],36)}<div class="t"><b>喝下${potName(k)}</b></div></button>`).join('')}<button class="item" data-form="" style="text-align:left;color:inherit"><span style="font-size:28px">🚶</span><div class="t"><b>不用，就這樣去</b></div></button></div>`);
-    $('panel').querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>beginRun(b.dataset.form,start));
+    /* v0.86.57 使用者：同一種變身藥不分星等合併成一個選項（持有 ×n・消耗 1 瓶）；主線要去第 7 關時，貓咪變身藥淡金外框引導（不強制） */
+    const grp={};forms.forEach(([k,n])=>{const id=k.split(':')[0];(grp[id]=grp[id]||[]).push([k,n])});
+    const ids=Object.keys(grp).sort((a,b)=>a==='catform'?-1:b==='catform'?1:0);
+    const lead=ids.length>1?'變身之後，也許能走到平常去不了的地方。':ids[0]==='catform'?'變成貓咪後，也許能找到之前無法進入的小路。':'變成一朵雲之後，也許能從天空看見森林的另一種模樣。';
+    const hint=S.fixed&&S.fixed[3]&&!S.secret;
+    openSheet(`<h2>進森林之前</h2><p class="sub">${lead}</p><div class="list">${ids.map(id=>{const tot=grp[id].reduce((t,x)=>t+x[1],0);return `<button class="item${id==='catform'&&hint?' fmglow':''}" data-fid="${id}" style="text-align:left;color:inherit">${potIcon(id,36)}<div class="t"><b>喝下${POTIONS[id].n}</b><small>持有 ×${tot}・消耗 1 瓶</small></div></button>`}).join('')}<button class="item" data-fid="" style="text-align:left;color:inherit"><div class="t"><b>維持人類型態</b></div></button></div>`);
+    $('panel').querySelectorAll('[data-fid]').forEach(b=>b.onclick=()=>{const id=b.dataset.fid;if(!id)return beginRun('',start);
+      const k=grp[id].slice().sort((x,y)=>(parseInt(x[0].split(':')[1])||0)-(parseInt(y[0].split(':')[1])||0))[0][0];beginRun(k,start)});   /* 先用星等最低的那瓶 */
   }else beginRun('',start);
 }
 function beginRun(formKey,start){
