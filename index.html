@@ -3263,7 +3263,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.57'};
+const BUILD={devAllowed:true,ver:'v0.86.58'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6547,10 +6547,10 @@ function goal(){
   if(S.run&&S.run.enc)return {id:'genc',t:'白貓奇遇還沒玩完，按「出門」繼續',b:'out',cat:'「玩到一半就走？我還沒玩夠。」'};
   if(S.run){const rf=S.run.form;   /* v0.86.50 試玩：打完長老後目標一直停在「探索進度 10/10」，不知道下一步 → 森林裡也指出第一章的下一步 */
     if(S.shard&&!f[3])return {id:'grun_g8',t:'回小屋，用琉璃碎片修好香水瓶',b:'out',cat:''};
-    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'下次進森林時喝下變身魔藥，去第 7 關':!S.formRec?'回小屋，閱讀《森林植物與魔法》':'回小屋調製變身魔藥',b:'out',cat:''};
-    if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'隱藏路在第 7 關：出門 → 選擇關卡',b:'out',cat:''};
+    if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'下次進森林時喝下變身魔藥':!S.formRec?'回小屋，閱讀《森林植物與魔法》':'回小屋調製變身魔藥',b:'out',cat:''};
+    if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'錯過第 7 關的小路了？可從選擇關卡回去',cat:''};
     if(S.secret&&!f[4])return {id:'grun_g11',t:'回小屋，查看牆上的項圈',b:'out',cat:''};
-    if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return {id:'grun7',t:`你已經變身了。前往低語森林第 7 關找隱藏路（現在在第 ${S.run.floor} 關）`,b:'out',cat:''};
+    if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return (S.run.floor===7?{id:'grun7s',t:'第 7 關：找找只有貓鑽得進去的小路',cat:''}:{id:'grun7',t:`以貓咪型態重新探索低語森林（第 ${S.run.floor} 關）`,cat:''});
     return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林探索進度 ${best}/${OPEN_FLOORS}`:`低語森林探索進度 ${best}/${OPEN_FLOORS}`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
@@ -6578,7 +6578,7 @@ function goal(){
   if(!f[3])return {id:'g8',t:'用琉璃碎片修好架上的香水瓶',cat:''};
   if(!S.secret){
     if(!S.formRec&&!formPot)return {id:'gfbook',t:'閱讀《森林植物與魔法》',cat:''};   /* v0.86.51 修好香水瓶 → 魔法書發光 → 翻開才拿到變身魔藥配方 */
-    if(formPot)return {id:'g10',t:'喝下變身魔藥，去森林第 7 關找隱藏路',b:'out',cat:'「第 7 關那條小路，現在應該鑽得進去了。要回去看看嗎？」'};
+    if(formPot)return {id:'g10',t:'變成貓咪，重新探索低語森林',b:'out',cat:'「做好了？那下次進森林，我們從頭走一次吧。」'};
     const need=formNeed(),fs=formStep();if(fs)return fs;
     return {id:'g9',t:`實驗桌：${need.map(k=>PLANTS[k].n).join('＋')}・星辰結晶`,b:'lab',cat:''};
   }
@@ -6864,7 +6864,7 @@ const roomIc=(mod,s)=>USE_ART&&mod==='seal'?`<span class="roomic sealic" style="
 function openTower(sel){
   S.tower=S.tower||{best:0};if((S.tower.boss||{})[OPEN_FLOORS]&&!(S.books||{}).b7)setTimeout(()=>whenFree(b7Gift),700);dgInit();const best=towerBest(),dk=S.dgDiff||'normal',D=dgRec(dk);
   const firstOpen=Array.from({length:OPEN_FLOORS},(_,i)=>i+1).find(f=>!D.clr[f]&&f<=best+1)||Math.min(best+1,OPEN_FLOORS);
-  const pick_=Math.min(sel||firstOpen,OPEN_FLOORS);
+  const pick_=Math.min(sel||(S.fixed&&S.fixed[3]&&!S.secret&&catPot()?1:firstOpen),OPEN_FLOORS);   /* v0.86.58 第一次貓咪探索：預設從第 1 關（或上次回家的那關）出發，仍可自己選 */
   const z=zoneOf(pick_),canGo=pick_<=best+1;
   const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1;const cls=D.clr[f]?'done':f<=best+1?'here':'lock';const st=starsOfFloor(f,dk);const ri=roomIc(floorDef(f).mod,32);return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===pick_?'sel':''}" data-tf="${f}">${ri}${ri?`<b class="tfn">${f}</b>`:f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
   const fd=floorDef(pick_),ch=CH[fd.mod==='boss'?'tof':fd.mod]||{};
@@ -6929,14 +6929,14 @@ function beginRun(formKey,start){
   if(S.whisper&&!form){S.run.whisper=1;S.whisper=0;setTimeout(()=>toast('耳朵裡沙沙的……森林好像在說話'),900)}
   save();
   if(form){const F=FORMS[form];openSheet(`<div class="enter formfx ${form}"><div class="formpic">${F.pic()}</div><p class="dh" style="margin-top:10px">TRANSFORM</p><h2 style="margin:0">你變成了${F.n}！</h2></div>
-    <div class="bosstalk"><span>${SPK("cat")}</span><p>${F.say()}</p></div>${F.intro?`<div class="tfintro"><p class="tfpoem">${F.intro.poem.join('<br>')}</p><ul class="tfpts">${F.intro.pts.map(x=>`<li><i>✧</i>${x}</li>`).join('')}</ul></div>`:`<p class="sub">✦ ${F.perk}</p>`}${form==='cloudform'&&S.rain&&rkN()<5&&S.rainKidDay!==S.day?'<p class="sub tfrain">☔ 今天下雨。第 7 關的岔路上，好像有誰在等一朵會飄的雲。</p>':''}<button class="btn" id="formgo" style="width:100%">${F.intro&&F.intro.go||'出發'}</button>`);$('formgo').onclick=floorIntro;if(F.sfx)setTimeout(()=>{try{AUD.play(F.sfx)}catch(e){}},250)}
+    <div class="bosstalk"><span>${SPK("cat")}</span><p>${form==='catform'&&!S.secret&&!S.formSay1?(S.formSay1=1,save(),'「你都變成貓了，不如我們從頭走一次吧？說不定之前經過的地方，還藏著沒發現的東西。」'):F.say()}</p></div>${F.intro?`<div class="tfintro"><p class="tfpoem">${F.intro.poem.join('<br>')}</p><ul class="tfpts">${F.intro.pts.map(x=>`<li><i>✧</i>${x}</li>`).join('')}</ul></div>`:`<p class="sub">✦ ${F.perk}</p>`}${form==='cloudform'&&S.rain&&rkN()<5&&S.rainKidDay!==S.day?'<p class="sub tfrain">☔ 今天下雨。第 7 關的岔路上，好像有誰在等一朵會飄的雲。</p>':''}<button class="btn" id="formgo" style="width:100%">${F.intro&&F.intro.go||'出發'}</button>`);$('formgo').onclick=floorIntro;if(F.sfx)setTimeout(()=>{try{AUD.play(F.sfx)}catch(e){}},250)}
   else floorIntro();
 }
 const nextDoors=floorIntro;
 function drawRun(){if(!S.run)return;if(S.run.enc){S.run.data=null;const e=ENC[S.run.enc];if(e.game)runCatGame(S.run.enc);else runMod(e.mod,e.p);return}if(S.run.room)playFloor();else floorIntro()}
 /* v0.70.5 使用者：冒險途中可以直接選關（通過的關卡、和下一個還沒過的關），不用一關一關往下走。
    換關不另外扣冒險力；只有第一次走到的新樓層，照原本規則在門口扣。變身狀態保留。 */
-function runPick(back){const r=S.run;if(!r||r.enc)return;dgInit();const best=towerBest(),dk=r.diff||'normal',D=dgRec(dk);
+function runPick(back){const r=S.run;if(!r||r.enc)return;if(r.form&&r.floor>OPEN_FLOORS){leaveTower();return}dgInit();const best=towerBest(),dk=r.diff||'normal',D=dgRec(dk);
   const ok=f=>D.clr[f]||f<=best+1;
   const tiles=Array.from({length:OPEN_FLOORS},(_,i)=>{const f=i+1,cls=D.clr[f]?'done':ok(f)?'here':'lock',st=starsOfFloor(f,dk),ri=roomIc(curDef(f).mod,32)||(curDef(f).sky&&USE_ART?'<img src="assets/form_cloud.webp" width="30" alt="">':'');
     return `<button class="tf ${cls} ${f%10===0?'boss':''} ${f===r.floor?'sel':''}" data-pf="${f}" ${ok(f)?'':'disabled'}>${ri}${ri?`<b class="tfn">${f}</b>`:f}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`}).join('');
@@ -6954,13 +6954,17 @@ function d1EndOn(){const o=S.onb||{},b=towerBest();return !o.d1e&&!!S.visited&&!
 function d1EndPlay(){S.onb=S.onb||{};S.onb.d1e=1;save();
   if(catState()==='home')catFace('sit_look',9000);
   const t='「今天發生了好多事呢……」<br>「明天再一起去森林吧。晚安。」';sayFull('白貓',t,t);render()}
-function leaveTower(){RULESNOW=null;
+function leaveTower(){
+  /* v0.86.58 使用者：變身中回家，變身就結束（下次要再喝一瓶）→ 先講清楚，不要默默扣掉 */
+  {const r0=S.run;if(r0&&r0.form&&!r0.enc&&r0.floor<=OPEN_FLOORS&&!window.__leaveOk){openSheet(`<h2>要回家休息嗎？</h2><p>離開森林後，變身效果將會解除。</p><p class="sub">下次探索需要重新使用一瓶變身魔藥。</p><div class="row" style="margin-top:12px"><button class="btn" id="lvstay">繼續探索</button><button class="btn ghost" id="lvgo">還是回家</button></div>`);
+    $('lvstay').onclick=()=>floorIntro();$('lvgo').onclick=()=>{window.__leaveOk=1;try{leaveTower()}finally{window.__leaveOk=0}};return}}
+  RULESNOW=null;
   const r=S.run;if(!r)return;S.run=null;S.onb=S.onb||{};
   /* v0.84.1 方案 v1：第一次打完第 3 關回家，白貓在門口說一句，頂部先給生活提示（不鎖關） */
   if(!r.enc&&!r.form&&!S.onb.f3&&towerBest()>=3&&!d1EndOn()){S.onb.f3=1;S.onb.f3due=1;S.onb.f3say=1}   /* v0.86.45 試玩：文字說牠走過來，畫面卻還在睡 → 等視窗都關了，真的讓牠走到你面前再說（見 f3Greet） */
   save();
   if(r.enc){closeSheet();render();return}
-  openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p><button class="btn" onclick="window.__close()">好</button>`);
+  openSheet(`<h2>回到小屋</h2><p>你沿著小路走出森林，回到小屋。</p><p class="sub">這趟一共得到 ${r.gold} 金幣、${r.gems||0} 魔晶石。最遠到達第 ${Math.min(towerBest(),OPEN_FLOORS)} 關。</p>${r.form&&!r.enc?`<p class="sub">${r.floor>OPEN_FLOORS?'第 10 關走完了，變身的效果也退了。':'走出森林的時候，變身的效果也退了。'}</p>`:''}<button class="btn" onclick="window.__close()">好</button>`);
 }
 /* 魔法生物奇遇 */
 const BEAST_TALK=['長老其實很怕輸，所以他打牌的時候會一直喝茶。','第 7 關牆角那個樹洞，守衛每次只睡一下下喔。','河裡的魚影不是魚，是月亮掉下來的鱗片。','以前有個人常常帶著一隻白色的貓來這裡。牠也會跟我打招呼喔。','第 9 關的寶箱有四個，第四個只有鼻子靈的才找得到。'];
@@ -7385,7 +7389,8 @@ const BOSSES={
 };
 const floorDef=f=>FLOORS[f]||{mod:'match',p:{pairs:4},t:FNAME[ftype(f)],sub:''};
 function floorIntro(){if(window.MUSIC){MUSIC.c10mus=null;/* v0.67.38 使用者：一走到第 10 關（長老的開場、規則）就換成長老對決的音樂，不要等開打才換 */const fd0=S.run&&floorDef(S.run.floor);MUSIC.fmod=fd0&&['forest_boss','forest_brew'].includes(FMUS[fd0.mod])?fd0.mod:null;setTimeout(()=>MUSIC.pick(),60)}
-  RULESNOW=null;const r=S.run;if(r&&!r.enc&&r.floor>OPEN_FLOORS){r.floor=OPEN_FLOORS;save();runPick();return}  /* v0.72.35 使用者：出現「第 11 關」→ 森林只有 10 關，走完就回到選關 */
+  RULESNOW=null;const r=S.run;if(r&&!r.enc&&r.form&&r.floor>OPEN_FLOORS){leaveTower();return}   /* v0.86.58 使用者定案：變身走完第 10 關，變身結束 */
+  if(r&&!r.enc&&r.floor>OPEN_FLOORS){r.floor=OPEN_FLOORS;save();runPick();return}  /* v0.72.35 使用者：出現「第 11 關」→ 森林只有 10 關，走完就回到選關 */
   r.data=null;r.room=null;r.boss=null;r.chal=null;const f=r.floor,fd=curDef(f),z=zoneOf(f);{const pk=dfKey(),pv=(S.dgPref||{})[pk];r.diff=pv&&DIFF[pv]?pv:(S.dgDiff||'normal')}  /* v0.72.51 進關時沿用這種關卡上次選的難度 */
   // 首次開荒：第一次走到的新樓層（不是這趟的起點）扣 1 點；牌類對決樓層免收
   r.paid=r.paid||{};
