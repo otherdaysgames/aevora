@@ -571,6 +571,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .bknote{font-family:'AevHand','AevoraHand','Iansui',serif;font-size:23px;color:#6a4a8a;margin:14px 0 0 10px;transform:rotate(var(--bkr,-2deg)) skewX(var(--bks,0deg));transform-origin:left center;line-height:1.5;letter-spacing:.5px;text-shadow:.3px .4px 0 #6a4a8a55}.bkpaw{display:inline-block;width:20px;height:20px;fill:#8a6aa8;opacity:.45;margin-left:8px;vertical-align:-2px;transform:rotate(-18deg)}.bkill{display:block;margin:12px auto 4px;max-width:88%;max-height:26vh;object-fit:contain;mix-blend-mode:multiply;opacity:.95}.bknote small{display:block;font-family:inherit;font-size:14px;margin-top:4px;color:var(--soft);transform:none}
 .labhd.bkhd{position:sticky;top:-18px;z-index:5;margin:-18px -16px 6px;padding:14px 16px 8px;background:var(--ui-paper2,#f6eedd);border-radius:var(--r-sheet,20px) var(--r-sheet,20px) 0 0;box-shadow:0 6px 8px -8px rgba(58,40,27,.25)}
 .item.fmglow{border-color:#d9b778;box-shadow:0 0 0 2px #e8cf8f66,0 0 12px #f0d79a77}
+.panel p.sub.rsn,.panel p.sub.rsn+p.sub.expl{margin:2px 0 4px}
 .bkskimg{display:block;margin:6px auto 10px;width:72%;max-height:38vh;object-fit:contain}.bkskimg.bkskw{width:96%}
 .bksk{display:flex;gap:10px;align-items:center;border:1px dashed #c9b897;border-radius:10px;padding:10px;margin:4px 0 8px;background:#fffdf6}.bksk span{font-size:30px;color:#9a8a70}.bksk small{color:#7a6a58;line-height:1.6}
 .bkletter{background:#f3e6c8;border-radius:4px;padding:14px;margin:12px 0;font-size:15px;line-height:1.9;box-shadow:0 2px 6px #0002;transform:rotate(.6deg)}
@@ -1188,7 +1189,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .sealsc.artbg .p-vine{width:18%;height:42%}.sealsc.artbg .p-vine .svz{display:block;width:100%;height:100%;border-radius:45%}.sealsc.artbg .p-vine.nudge{animation:none}.sealsc.artbg .p-vine.nudge .svz{box-shadow:0 0 0 2px #ffe08aaa,0 0 20px 8px #ffe08a77}
 .bosstalk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:14px;background:#fffaf0;color:#3f2e22;border:1px solid var(--line)}
 .bosstalk span{font-size:30px;line-height:1}.bosstalk>span{flex:none}.bosstalk span img.spk{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#f3ead8;border:1px solid #e2d3b6;display:block}.gspot img.gsi{width:70%;height:70%;object-fit:contain;pointer-events:none}.bosstalk p{margin:0}
-.bigstars{text-align:center;margin:4px 0 8px;font-size:40px;letter-spacing:6px;line-height:1}
+.bigstars{text-align:center;margin:12px 0 10px;font-size:40px;letter-spacing:6px;line-height:1.15}
 .bigstars span{color:#d6bf9a;display:inline-block}
 .bigstars span.on{color:var(--gold);text-shadow:0 0 14px #d9b778aa;animation:starin .5s backwards cubic-bezier(.3,1.7,.5,1)}
 @keyframes starin{from{transform:scale(0) rotate(-90deg);opacity:0}}
@@ -1743,7 +1744,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .bush{position:relative;border:0;background:none;padding:4px 0 16px;cursor:pointer;transition:opacity .4s,transform .2s}
 .bush:active{transform:scale(.94)}
 .bush.no{opacity:.28}
-.bush em{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;padding:1px 6px;border-radius:9px;background:#fbf6ec;color:#3f2e22;border:1px solid #c9a24f}
+.bush em{position:absolute;left:50%;bottom:auto;top:-4px;z-index:6;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;padding:1px 6px;border-radius:9px;background:#fbf6ec;color:#3f2e22;border:1px solid #c9a24f}
 .bush.t1 em{background:#ffe1d2;border-color:#e08a5a}.bush.t2 em{background:#fff3cf}.bush.t3 em{background:#e8ecef;color:#7a7f86;border-color:#c5cbd1}
 .bush.t1 svg,.bush.t2 svg,.bush.t3 svg{opacity:.6}
 .bush.got svg{filter:drop-shadow(0 0 8px #ffe9a8) brightness(1.15)}
@@ -7880,7 +7881,7 @@ function playSecret(id){
 function secDone(id,html,rw){
   const r=S.run;if(!r)return;const dup=secHad(id);const first=secMark(id);
   if(dup)rw=null;else giveReward(rw);save();refreshBar();
-  openSheet(`<div class="dh">CAT SECRET</div><h2>🐾 ${CATSEC[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}
+  openSheet(`<div class="dh">CAT SECRET</div><h2>🐾 ${CATSEC[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}
   <div class="row" style="margin-top:12px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;$('home').onclick=leaveTower;
 }
@@ -7921,6 +7922,7 @@ function sniffGame(o){
     if(USE_ART){const up=document.createElement('img');up.className='snmint';up.src=EBASE+'cat1_mint_reveal_v1.webp';b.appendChild(up);for(let k=0;k<10;k++){const q=document.createElement('i');q.className='snpt';q.style.left=(20+Math.random()*60)+'%';q.style.animationDelay=(.15+Math.random()*.7)+'s';b.appendChild(q)}}
     try{AUD.play('FL_DEW')}catch(e){}setTimeout(()=>{try{AUD.play('FL_DEW')}catch(e){}},220);
     if(tr){setTimeout(()=>{stand();tr.className='sntr yay'},700)}
+    {const sl=$('snleft');if(sl&&sl.parentNode&&sl.parentNode.tagName==='B')sl.parentNode.style.visibility='hidden'}   /* v0.86.60 找到後不再顯示剩餘次數 */
     const used=(o.used||0)+d.hist.length;setTimeout(()=>o.win(used),1900)};
 }
 /* ===== 肉球機關（第 9 關貓咪祕密）：一筆畫。從亮的石板出發，上下左右走，每塊石板剛好踩一次。不會失敗，可以重來。 ===== */
@@ -8391,7 +8393,7 @@ const floatAmt=(got,c)=>got>=c.need?3:got>=Math.ceil(c.need/2)?2:1;
 function cloudSecDone(id,html,rw){
   const r=S.run;if(!r)return;const dup=secHad(id);const first=secMark(id);
   if(dup)rw=null;else giveReward(rw);save();refreshBar();
-  openSheet(`<div class="dh">CLOUD SECRET</div><h2>☁ ${CLOUDSEC2[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}
+  openSheet(`<div class="dh">CLOUD SECRET</div><h2>☁ ${CLOUDSEC2[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}
   <div class="row" style="margin-top:12px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;$('home').onclick=leaveTower;
   /* v0.68.5 使用者：拿到雲之露、星屑要跳出來說明，不然不知道是什麼 */if(rw)setTimeout(()=>popItems(rwItems(rw),'雲裡找到的東西'),400);
@@ -8464,7 +8466,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   const sid={4:'over',8:'sky'}[f];if(sid&&!(S.formSec||{})[sid])secMark(sid);   /* v0.84.6 玩家回報：第 4、8 關改成浮雲自己的玩法後，變身紀錄一直是問號 → 過關就記進去 */
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
-  openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub">✦ 進度已保存。</p>
+  openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub rsn">✦ 進度已保存。</p>
   ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
@@ -8549,7 +8551,7 @@ function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const
   const emN=earthAdd(f);if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'貓鼻子找到的東西'),500)}
   track('room');fst('room',{floor:f,mod:'cat'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
-  openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${emN?earthLine(f):''}${newSec?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub">✦ 進度已保存。</p><div style="height:16px"></div>
+  openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${emN?earthLine(f):''}${newSec?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub rsn">✦ 進度已保存。</p>
   ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   earthEndLater();{const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
