@@ -2071,6 +2071,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 
 /* v0.74.7 貓咪第 1 關：草叢辨識度、Truffle走過去聞、找到薄荷的瞬間 */
 .sniff.withme{position:relative;padding-bottom:58px}
+/* 閱讀減負：關卡文字三件組（情境／操作／剩餘次數） */
+.lvsit{margin:6px 0 2px;font-size:15px;color:#8a7058}.lvdo{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--ui-wood,#5a3f2c)}
+.lvleft{display:flex;align-items:center;gap:8px;font-size:14px;color:#8a7058}.lvleft b{display:inline-flex;gap:4px}.lvleft .hstry{width:24px;height:24px}
+.sniff.cue .bush::before{content:'';position:absolute;inset:-4% -2% 4%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;animation:sncue 2.4s ease-in-out var(--bd,0s) infinite}
+@keyframes sncue{0%,60%,100%{opacity:0}30%{opacity:.9}}
 .bushart{max-width:86px!important;filter:saturate(1.15) contrast(1.06) drop-shadow(0 0 4px #fffbe8aa) drop-shadow(0 3px 2px #0002)}
 .bush:not(.t0):not(.t1):not(.t2):not(.t3):not(.no):not(.got) .bushart{animation:bbreath 3.2s ease-in-out var(--bd,0s) infinite;transform-origin:50% 95%}
 @keyframes bbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035,1.05)}}
@@ -3263,7 +3268,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.59'};
+const BUILD={devAllowed:true,ver:'v0.86.60'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7870,7 +7875,7 @@ const secAfter=f=>Object.keys(CATSEC).find(k=>CATSEC[k].f===f&&CATSEC[k].tease);
 function secMark(id){const r=S.run;if(SKYMAPSEC[id]&&r&&r.form==='cloudform')skyMapAdd(SKYMAPSEC[id]);if(r){r.sec=r.sec||{};r.sec[id]=true}S.formSec=S.formSec||{};const first=!S.formSec[id];S.formSec[id]=true;if(first&&!/^grove/.test(id))fst('secret',{id});return first}
 const secHad=id=>!!(S.run&&S.run.sec&&S.run.sec[id]);
 function playSecret(id){
-  if(id==='hole')sniffGame({title:'門縫下的小洞',intro:'門縫下吹出一陣風，帶著淡淡的薄荷味。是哪一叢草呢？',
+  if(id==='hole')sniffGame({title:'門縫下的小洞',intro:'風裡有薄荷的味道……',
     win:()=>secDone('hole','<p>你把鼻子湊近那叢草，葉子底下藏著一小把會發光的薄荷。白貓：「……好香。分我一點。」</p>',{inv:{catnip:1},gold:10})});
   else if(id==='chest')pawPath({title:'第四個寶箱',intro:'草叢後面露出一塊石板地，每塊石板上都有一個淺淺的肉球印。白貓：「要把每一塊都踩過一次，而且不能踩兩次。」',
     win:()=>{const nf=Object.keys(FURN).filter(k=>!FURN[k].gift&&FURN[k].drop&&!(S.furn||{})[k]);const pool=[{gems:3},{inv:{catnip:1,scale:1}},{gold:50,gems:1},{inv:{scale:2}}];if(nf.length)pool.push({furn:pick(nf)});
@@ -7895,13 +7900,16 @@ function sniffGame(o){
   const TXT=['找到了！','好近！','有點遠','沒有味道'];
   const can=c=>!d.hist.some(([i,l])=>i===c||lab(dist(c,i))!==l);
   const ME=USE_ART&&S.run&&S.run.form==='catform';
-  openSheet(`<h2>🐾 ${o.title}</h2><p class="sub">${o.intro}<br>點一叢草，貓鼻子會告訴你離味道有多近。<b>還剩 <span id="snleft">${d.left}</span> 次</b>。聞過的線索會幫你把不可能的草叢變暗。</p>
-    <div class="sniff${ME?' withme':''}" id="snfield">${Array.from({length:n},(_,i)=>`<button class="bush" data-b="${i}" style="--bd:${(i*0.37)%2.4}s">${bushSVG(i)}</button>`).join('')}${ME?'<div class="sntr" id="sntr"><img src="assets/form_cat.webp" alt=""></div>':''}</div>
+  /* 閱讀減負（使用者 12-27）：一句情境＋一句操作＋貓掌次數，完整規則在「？規則」 */
+  const paws=n=>Array.from({length:SNIFF.tries},(_,i)=>USE_ART?`<img class="hstry${i<n?'':' off'}" src="assets/ui_paw.webp" alt="">`:`<span class="hstry${i<n?'':' off'}">🐾</span>`).join('');
+  const cue=o.inFloor&&!o.used&&!((S.catf||{}).clr||{})[1];
+  openSheet(`<h2>🐾 ${o.title}</h2><p class="lvsit">${o.intro}</p><p class="lvdo">${o.goal||'找出藏著薄荷的草叢。'}</p><div class="lvleft" id="snlefts"><span>剩餘嗅聞</span><b id="snleft" role="img" aria-label="${d.left}">${paws(d.left)}</b></div>
+    <div class="sniff${ME?' withme':''}${cue?' cue':''}" id="snfield">${Array.from({length:n},(_,i)=>`<button class="bush" data-b="${i}" style="--bd:${(i*0.37)%2.4}s">${bushSVG(i)}</button>`).join('')}${ME?'<div class="sntr" id="sntr"><img src="assets/form_cat.webp" alt=""></div>':''}</div>
     <p class="sub" id="snm">白貓：「用鼻子，不要用眼睛。」</p><div class="row" id="snrow">${o.inFloor?'':'<button class="btn ghost" id="snq">算了，不找了</button>'}</div>`);
   if($('snq'))$('snq').onclick=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
   const field=$('snfield'),tr=$('sntr'),bush=i=>field.querySelector(`[data-b="${i}"]`);
   const home=()=>{if(!tr)return;tr.style.left='50%';tr.style.top=(field.clientHeight-6)+'px'};home();
-  const upd=msg=>{$('snleft').textContent=d.left;for(let i=0;i<n;i++){const b=bush(i),h=d.hist.find(x=>x[0]===i);b.className=`bush ${h?'t'+h[1]:''} ${!h&&d.hist.length&&!can(i)?'no':''}`;
+  const upd=msg=>{$('snleft').innerHTML=paws(d.left);$('snleft').setAttribute('aria-label',d.left);for(let i=0;i<n;i++){const b=bush(i),h=d.hist.find(x=>x[0]===i);b.className=`bush ${h?'t'+h[1]:''} ${!h&&d.hist.length&&!can(i)?'no':''}`;
       if(h&&!b.dataset.done){b.dataset.done=1;b.insertAdjacentHTML('beforeend',`${h[1]===1||h[1]===2?`<i class="bscent s${h[1]}" style="background-image:url(${EBASE}cat1_scent_v1.webp)"></i>`:''}<em>${TXT[h[1]]}</em>`)}}
     $('snm').innerHTML=msg};
   const walk=(i,cb)=>{if(!tr){cb();return}const b=bush(i),fr=field.getBoundingClientRect(),br=b.getBoundingClientRect();const cx=br.left-fr.left+br.width/2,side=cx<fr.width/2?1:-1;
@@ -7910,13 +7918,15 @@ function sniffGame(o){
   const ripple=(i,l)=>{const b=bush(i);if(l>2)return;const r=document.createElement('i');r.className='snrip s'+l;b.appendChild(r);setTimeout(()=>r.remove(),1600)};
   const stand=()=>{if(!tr)return;const im=tr.querySelector('img');im.src='assets/form_cat.webp';tr.className='sntr'};
   field.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.b;if(d.busy||d.left<=0||d.hist.some(x=>x[0]===i))return;d.busy=1;
+    const i=+b.dataset.b;if(d.busy||d.left<=0||d.hist.some(x=>x[0]===i))return;d.busy=1;field.classList.remove('cue');
     b.classList.add('sniffing');setTimeout(()=>b.classList.remove('sniffing'),450);
     walk(i,()=>{const l=lab(dist(i,d.t));d.hist.push([i,l]);d.left--;ripple(i,l);
       if(l===0){upd('「就是這裡！」');found(i);return}
       setTimeout(stand,700);d.busy=0;
-      if(d.left<=0){upd('味道散掉了……白貓：「風把味道吹亂了。再聞一次？」');$('snrow').insertAdjacentHTML('afterbegin','<button class="btn" id="snr">再聞一次</button>');$('snr').onclick=()=>{o.used=(o.used||0)+d.hist.length;(o.inFloor?CATG0.sniff:sniffGame)(o)};return}
+      if(d.left<=0){upd(`${catNm()}：「風把味道吹亂了。再聞一次？」`);$('snrow').insertAdjacentHTML('afterbegin','<button class="btn" id="snr">再聞一次</button>');$('snr').onclick=()=>{o.used=(o.used||0)+d.hist.length;(o.inFloor?CATG0.sniff:sniffGame)(o)};return}
       upd(['','「嗯！就在這附近！」','「有一點點味道……」','「這邊什麼都聞不到。」'][l])})});
+  /* 規則卡不再先跳出來 → 停太久沒點，才輕輕提醒怎麼玩 */
+  setTimeout(()=>{if(field.isConnected&&!d.hist.length&&!d.busy)$('snm').textContent='點一叢草，聞聞看。'},7000);
   const found=i=>{const b=bush(i);b.classList.add('got');field.classList.add('fnd');
     if(USE_ART){const up=document.createElement('img');up.className='snmint';up.src=EBASE+'cat1_mint_reveal_v1.webp';b.appendChild(up);for(let k=0;k<10;k++){const q=document.createElement('i');q.className='snpt';q.style.left=(20+Math.random()*60)+'%';q.style.animationDelay=(.15+Math.random()*.7)+'s';b.appendChild(q)}}
     try{AUD.play('FL_DEW')}catch(e){}setTimeout(()=>{try{AUD.play('FL_DEW')}catch(e){}},220);
@@ -8475,7 +8485,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
    原本的貓咪祕密（1F 門縫、4F 魚影、6F 聽懂角角菇獸、7F 樹洞、9F 第四個寶箱、10F 長老林地的緞帶）直接變成那一關，過關就記進變身圖鑑。
    新的玩法先用程式畫的暫代圖，使用者的圖到了再換。 */
 const CATFL={
-  1:{mod:'cat1',cat:1,t:'門縫下的風',sub:'石門關著，可是門縫下吹出一陣風，帶著淡淡的薄荷味。',sec:'hole'},
+  1:{mod:'cat1',cat:1,t:'門縫下的風',sub:'石門底下，吹來一陣風。',sec:'hole'},
   2:{mod:'cat2',cat:1,t:'真正的味道',sub:'一排白色的貓長得一模一樣。眼睛會被騙，可是現在的你，鼻子不會。'},
   3:{mod:'cat3',cat:1,t:'封印下的腳印',sub:'封印的房間地上積滿了灰。灰上面，有一串很小、很小的腳印。'},
   4:{mod:'cat4',cat:1,t:'河邊的魚影',sub:'青蛙在岸邊打瞌睡。荷葉底下，有一道銀色的影子在游。',sec:'fish'},
@@ -8546,10 +8556,11 @@ function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const
   const sk=(CATFL[f]||{}).sec;let newSec=false;if(sk){const had=!!(S.formSec||{})[sk];secMark(sk);newSec=!had}
   r.got=r.got||{};const dup=!!r.got['cat'+f];r.got['cat'+f]=1;
   if(dup)rw=null;else if(!first)rw={inv:{catnip:1}};
-  const emN=earthAdd(f);if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'貓鼻子找到的東西'),500)}
+  const emN=earthAdd(f);if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(first&&Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'貓鼻子找到的東西'),500)}
   track('room');fst('room',{floor:f,mod:'cat'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
-  openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${emN?earthLine(f):''}${newSec?'<p class="sub">✦ 變身圖鑑多了一頁。</p>':''}<p class="sub">✦ 進度已保存。</p><div style="height:16px"></div>
+  const loot=lootHtml(rw)+(dup?'<p class="sub">這趟已經拿過這裡的獎勵了。</p>':!first?'<p class="sub">再次造訪的小禮物。</p>':'');  /* 閱讀減負：獎勵圖片優先，不再重複「進度已保存」；拿過的素材不再另外跳大圖 */
+  openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${o.lootTop?loot+html:html+loot}${emN?earthLine(f):''}${newSec?'<p class="sub">✦ 變身圖鑑 +1</p>':''}<div style="height:16px"></div>
   ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   earthEndLater();{const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
@@ -8559,8 +8570,8 @@ function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const
 const catSay=(K,t,ms)=>{const e=K.add('skysay',`${SPK('cat')}<span>${catNm()}：${t}</span>`);if(ms)setTimeout(()=>e.classList.add('out'),ms);return e};
 
 /* ---------- 第 1 關：門縫下的風（聞聞看） ---------- */
-function roomCat1(){catQuit();CATG0.sniff({inFloor:1,title:'門縫下的風',intro:'石門關著。你的鬍鬚輕輕一動——門縫下吹出一陣風，帶著淡淡的薄荷味。是哪一叢草呢？',
-  win:n=>catDone(n<=2?3:n<=3?2:1,`<p>你把鼻子湊近那叢草，葉子底下藏著一小把會發光的薄荷。風就是從這裡，穿過石門底下吹進來的。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……好香。分我一點。」</p></div>`,{inv:{catnip:1},gold:15})})}
+function roomCat1(){catQuit();CATG0.sniff({inFloor:1,title:'門縫下的風',intro:'風裡有薄荷的味道……',
+  win:n=>catDone(n<=2?3:n<=3?2:1,`<p>葉子底下，藏著一小把會發光的薄荷。風就是從這裡，穿過石門吹進來的。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……好香。分我一點。」</p></div>`,{inv:{catnip:1},gold:15},{lootTop:1})})}
 /* ---------- 第 4 關：河邊的魚影 ---------- */
 /* v0.74.20 使用者 4F 改版：趴在河邊看魚影。核心玩法不變（魚影躲進三片一樣的荷葉，荷葉交換，跟住牠，3 輪，不會失敗）。
    場景改成接近正方形的舞台；三輪：1 慢、2 有別的魚影干擾＋變快、3 水波＋魚影潛下去一下。猜錯 Truffle 撈一下水、甩爪子；猜對小魚跳出水面。
@@ -11012,7 +11023,7 @@ const RULES_MORE={
   roof:{t:'屋頂散步',goal:'陪 Donut 在屋頂上撿星星。',how:['Donut 會自己往前走。','點一下＝跳，按久一點＝跳更高。','每收集 10 顆星星，會出現一朵雲，Donut 會趴在雲上飛一下，附近的星星會自己飛過來。吃到彩虹星星，Donut 會變成彩虹貓：加速往前衝 4 秒，不會掉下去。'],win:'星星越多，收穫越好。',lose:'踩空也沒關係，牠會自己爬上來。'},
   fly:{t:'花間追蝶',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
   lostcard:{t:'消失的命運牌',goal:'找出叼著命運牌的白貓。',how:['白貓會鑽進三個坐墊其中一個底下。','坐墊會換來換去，越換越快，眼睛要跟好。','停下來後，點你覺得白貓在的那個。'],win:'猜中就拿回命運牌。',lose:'不會失敗，猜錯可以再來一次。'},
-  cat1:{t:'門縫下的風',goal:'用貓鼻子找出藏著夜光貓薄荷的草叢。',how:['點一叢草，會聽到「好近／有點遠／沒有味道」。','聞過的線索會把不可能的草叢變暗。'],win:'找到就過關。越少次找到星星越多。',lose:'不會失敗。味道散掉可以再聞一次。'},
+  cat1:{t:'門縫下的風',goal:'用貓鼻子找出藏著夜光貓薄荷的草叢。',how:['點一叢草，你會走過去聞，草叢上會出現「好近／有點遠／沒有味道」。','「好近」＝就在旁邊一格（斜的也算）。','聞過的線索會把不可能的草叢變暗。','一次有 3 個貓掌，聞一次用掉一個。'],win:'找到就過關。2 次內找到三星，第 3 次找到兩星。',lose:'不會失敗。味道散掉可以再聞一次。'},
   cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','牠的味道寫在下面：窗邊的陽光、曬過的毯子、小魚乾。','味道完全一樣，就點牠下面的「就是牠」。'],win:'兩輪都找到就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。認錯越少星星越多。',lose:'不會失敗。'},
   cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
@@ -11064,7 +11075,7 @@ const RULES={
   sky4:{g:"幫青蛙跳到水晶旁邊",k:[["👆","拖曳荷葉"],["✨","荷葉發光"],['<img class="rimgw" src="assets/sky4_frog_face.webp" alt="">',"點青蛙＝跳"]],tip:"青蛙只會往水晶靠近的荷葉跳。",w:"青蛙抱到水晶",l:""},
   sky8:{g:"帶小蘑菇回洞裡",k:[[RIC_CLOUD,"拖著雲走"],["🍄","影子裡的蘑菇會跟著"],[RIC_HOLE,"走到洞口就回家"]],tip:"小蘑菇喜歡陰涼的地方。",w:"3 隻都回家",l:""},
   sky9:{g:"給植物需要的天氣",k:[[sk9ic("rain","rimgw"),"雨水"],[sk9ic("sun","rimgw"),"陽光"],[sk9ic("wind","rimgw"),"微風"],[sk9ic("shade","rimgw"),"雲影"]],tip:"先點植物，看看它現在的樣子。",w:"4 株都長好",l:""},
-  cat1:{g:"聞出薄荷藏在哪一叢草",k:[["👃","點一叢聞聞"],["🔥","味道越濃越近"]],tip:"聞過的線索會讓不可能的草叢變暗。",w:"找到薄荷",l:""},
+  cat1:{q:1,g:"聞出薄荷藏在哪一叢草",k:[["👃","點一叢聞聞"],["🔥","味道越濃越近"]],tip:"聞過的線索會讓不可能的草叢變暗。",w:"找到薄荷",l:""},
   cat2:{g:"找出真正的那一隻",k:[["👆","點貓＝走過去聞"],["👃","頭上出現 3 種味道"],["✅","味道一樣就點「就是牠」"]],w:"兩輪都找到",l:""},
   cat3:{g:"跟著小貓的腳印走",k:[["👀","身邊會浮出腳印"],["🐾","點小貓的那一個"],["🚫","鳥、老鼠、青蛙的不是"]],tip:"小貓的腳印：一個肉墊、四顆腳趾。",w:"走到石門底下",l:""},
   cat4:{g:"跟好荷葉下的銀色魚影",k:[["👀","看魚躲進哪片"],["👆","點牠躲的那片"]],w:"共三輪，猜中越多星星越多",l:"不會失敗"},
@@ -11098,6 +11109,7 @@ const diffOn=()=>{const r=S.run;if(!r||r.enc||r.form==='cloudform')return false;
 const diffRow=note=>{const dk=(S.run&&S.run.diff)||'normal';return `<div class="dfrow">${Object.entries(DIFF).map(([k,v])=>`<button type="button" class="dfb ${k===dk?'on':''}" data-dfk="${k}">${dfIc(k)}<b>${v.n}</b><small>${v.t}</small></button>`).join('')}</div>${note?`<p class="dfnote">${note}</p>`:''}`};
 const diffBind=(root,after)=>root.querySelectorAll('[data-dfk]').forEach(b=>b.onclick=()=>{const k=b.dataset.dfk,r=S.run;if(!r||!DIFF[k])return;const ch=r.diff!==k;r.diff=k;S.dgPref=S.dgPref||{};S.dgPref[dfKey()]=k;save();  /* v0.72.51 每種關卡各自記住難度 */root.querySelectorAll('[data-dfk]').forEach(x=>x.classList.toggle('on',x.dataset.dfk===k));if(ch&&after)after(k)});
 function rulesGate(id,start,always){if(!RULES[id]){RULESNOW=null;start();return}
+  if(RULES[id].q){RULESNOW=id;start();return}  /* 閱讀減負：q=1 的關卡不先跳規則卡，直接開始；完整規則在右上角「？規則」 */
   S.rulesSeen2=S.rulesSeen2||{};if(S.rulesSeen2[id]&&!always){RULESNOW=id;start();return}
   rulesShowing=true;openSheet(`<div class="dh">HOW TO PLAY</div><h2><img class="uism" src="assets/ui_scroll.webp" alt=""> ${RULES_MORE[id].t}</h2>${rulesHtml(id)}${always&&diffOn()?diffRow('覺得太難或太簡單，隨時可以換。'):''}<button class="btn" id="rulok" style="width:100%">知道了，開始</button>`);rulesShowing=false;diffBind($('panel'));
   $('rulok').onclick=()=>{S.rulesSeen2[id]=1;save();RULESNOW=id;start()}}
