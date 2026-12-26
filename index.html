@@ -3263,7 +3263,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.58'};
+const BUILD={devAllowed:true,ver:'v0.86.59'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6760,6 +6760,7 @@ const BOOKS={
     {t:'一本很舊的筆記，封面的布被摸得發亮。<br><br>沒有作者的名字。字跡很細，句子常常只寫到一半，像是寫的人一邊寫，一邊又蹲下去看什麼東西。',mn:'花園的邊界並不像看起來那麼固定，有些道路只是暫時被草木遮住了。'},
     {h:'森林裡的素材',t:'花園裡的植物，是等你去照顧的。<br>森林裡的素材，是等你「變成對的樣子」才肯出來的。<br><br>有些東西只有貓的鼻子聞得到，有些只有貓的爪子碰得到。<br>我試了好多年，最後只好學著蹲低一點。',mn:'有些道路，並不是為人類準備的。'},
     {fr:1,hide:()=>!!S.formRec,h:'變身魔藥',get t(){return formRecT()},note:'……這次換你當貓了。'},
+    {hide:()=>!!((S.firsts||{}).form_catform||S.formSay1||S.secret),h:'像雲一樣輕盈',t:'雲高麗總是想飛走，鈴鈴草則記得風的聲音。如果把它們放在一起，或許連自己的重量，也能暫時忘記。<br><br>只是，別讓星光碰到它們。星星太重了。'},   /* v0.86.59 浮雲變身藥線索：第一次變成貓之後才長出來；星辰結晶會讓神祕擠掉平靜，其他技法都行 */
     {hide:()=>matSeen('catnip'),h:'夜光貓薄荷',skimg:'bk7_sk_catnip_v1',t:'晚上會微微發光的薄荷。只有貓鼻子聞得到它藏在哪裡。<br><br>貓薄荷讓貓安心，月蘿蔔讓夢變長。兩樣放在一起，用月光慢慢冷萃……<br>只是火會把夢燒醒。',sk:'一隻蜷成一團的貓，頭上冒著一個圓圓的泡泡。'},
     {hide:()=>matSeen('scale'),h:'銀鱗',t:'河裡的魚影留下的鱗片，會映出彩虹，也會映出「想變成的樣子」。<br><br>和毛茸茸的貓尾香草一起用火烘一下，鱗片的光會軟下來，像一塊布。<br>可惜我做出來的大小，只適合貓戴。<br><br>有一次手邊只剩甜甜的星星番茄，布卻烤成了粉紅色，圓圓的，聞起來像剛出爐的點心。',note:'……我才不會戴那種東西。'},
     {hide:()=>matSeen('tr_dew'),h:'蘑菇露珠',t:'下雨天，蘑菇傘下接到的露水。它聽過很多森林裡的悄悄話。<br><br>加一點會「響」的東西，再讓星光把它結晶。露水就會把聽到的話，說給喝下它的人聽。'},
@@ -10267,7 +10268,7 @@ function roomSecret(){
     ${r.form==='cloudform'?`<div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡留下了幾樣東西。」</p></div>
     <div class="bosstalk"><span>${SPK("elder")}</span><p>「不過啊……她留下的東西，早就不是原來的模樣了。有些長成了樹，有些開成了花。」</p></div>
     <div class="bosstalk"><span>${SPK("elder")}</span><p>「你從天空看看吧。也許，能看見我們看不見的東西。」</p></div>`:r.form==='catform'?`<div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西。有的藏得很高，有的藏得很低。」</p></div>
-    <div class="bosstalk"><span>${SPK("elder")}</span><p>「今天剛好來了兩隻貓。高的地方交給會跳的，低的地方交給鑽得進去的。」</p></div>`:`<div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是『留給下次回來的自己』。去找找吧，<b>會發光的地方</b>。」</p></div>`}
+    <div class="bosstalk"><span>${SPK("elder")}</span><p>「今天剛好來了兩隻貓。高的地方交給會跳的，低的地方交給鑽得進去的。」</p></div>`:`<div class="bosstalk"><span>${SPK("elder")}</span><p>「呵呵。那個人走之前，在我的林地裡藏了幾樣東西，說是：『留給下次回來的人吧。』去找找吧，<b>會發光的地方</b>。」</p></div>`}
     <button class="btn storybtn" id="sgo">${r.form==='cloudform'?'飄到林地上空':r.form==='catform'?'和 '+catNm()+' 一起走進林地':'走進長老的林地'}</button>`);
     $('sgo').onclick=()=>{d.stage=1;save();roomSecret()};return}
   if(d.stage===1&&r.form==='cloudform'&&d.got.length<3){groveCloud(d,firstCards);return}
