@@ -2077,12 +2077,12 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .lvleft{display:flex;align-items:center;gap:8px;font-size:14px;color:#8a7058}.lvleft b{display:inline-flex;gap:4px}.lvleft .hstry{width:24px;height:24px}
 .sniff.cue .bush::before{content:'';position:absolute;inset:-4% -2% 4%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;animation:sncue 2.4s ease-in-out var(--bd,0s) infinite}
 /* 第 2 關：味道對照、第一次玩時貓咪輕輕發光 */
-.c2cmp{display:inline-grid;gap:4px;margin:2px auto}.c2row{display:grid;grid-template-columns:58px repeat(3,67px);align-items:center;font-size:13px}
-.c2row em{font-style:normal;font-weight:700;text-align:right;padding-right:6px;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}.c2row i{font-style:normal;display:flex;align-items:center;justify-content:center;gap:2px}.c2row small{font-size:12px;white-space:nowrap}
-.cat2~.skytipw .skytip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px}.c2row .scic{width:24px;height:24px}.cat2 .c2s.bb{width:36px!important;height:36px!important}.cat2 .c2s.bb .scic{width:30px;height:30px}
+.c2ref{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:330px;text-align:left}.c2ref em{display:block;font-style:normal;font-size:14px;color:#8a7058;margin-bottom:3px}
+.c2ics{display:flex;gap:10px}.c2ics .c2s{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#fffaf0 55%,#f1e6cc);border:1px solid #e2cf9a}.c2ics .scic{width:34px;height:34px;vertical-align:0}
+.cat2~.skytipw .skytip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:70px}.c2row .scic{width:24px;height:24px}.cat2 .c2s.bb{width:36px!important;height:36px!important}.cat2 .c2s.bb .scic{width:30px;height:30px}
 .panel:has(.c2intro:not(.out)) .lvdo,.panel:has(.c2intro:not(.out)) .skytipw{visibility:hidden}.gotit{font-size:12px!important;opacity:.8}
 .skyst.cat2 #skyme{transition:left .4s ease,top .4s ease,opacity .3s}
-.skytip .c2go{margin:0;min-height:44px;padding:4px 10px;flex:none;white-space:nowrap}
+.skytip .c2go{margin:0;min-height:46px;padding:4px 16px;flex:none;white-space:nowrap}
 .c2cue .c2cat::before{content:'';position:absolute;inset:-6% -8%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;z-index:-1;animation:sncue 2.4s ease-in-out infinite}
 @keyframes sncue{0%,60%,100%{opacity:0}30%{opacity:.9}}
 .bushart{max-width:86px!important;filter:saturate(1.15) contrast(1.06) drop-shadow(0 0 4px #fffbe8aa) drop-shadow(0 3px 2px #0002)}
@@ -3277,7 +3277,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.63'};
+const BUILD={devAllowed:true,ver:'v0.86.64'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8774,8 +8774,8 @@ const sc2art=k=>{const i=SC2ORD.indexOf(k);return `<i class="scic" style="backgr
 const sc2ic=k=>`<b class="c2s" title="${SC2[k].n}">${USE_ART?sc2art(k):SC2[k].i}</b>`;
 function roomCat2(){
   const g={round:0,miss:0,sniff:0,done:0};
-  /* 閱讀減負：味道用「圖示＋兩三個字」上下兩排對照，不用一句話唸完 */
-  const row=(n,a)=>`<span class="c2row"><em>${n}</em>${a.map(k=>`<i>${sc2ic(k)}<small>${SC2[k].s}</small></i>`).join('')}</span>`;
+  /* 使用者 12-28：下方只固定留一排「（貓名）的氣味」圖示，不寫名稱；聞到的氣味只在那隻貓頭上 */
+  const ref=on=>`<span class="c2ref"><span><em>${catTx('白貓的氣味')}</em><span class="c2ics">${SC2REAL.map(k=>`<b class="c2s" title="${SC2[k].n}">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('')}</span></span><button class="btn sm c2go" id="c2go"${on?'':' disabled style="visibility:hidden"'}>就是牠！</button></span>`;
   const round=()=>{
     const N=g.round?5:4,real=rnd(N);
     const cats=Array.from({length:N},(_,i)=>{if(i===real)return {s:shuf(SC2REAL.slice()),real:1};
@@ -8786,7 +8786,7 @@ function roomCat2(){
     const X=SP.map(q=>q[0]+(Math.random()*10-5|0)),Y=318,YS=SP.map(q=>q[1]+(Math.random()*8-4|0));
     const inner='<div class="c2floor"></div>'+cats.map((c,i)=>`<div class="c2cat" id="c2c${i}" style="left:${X[i]/SKY_W*100}%;top:${YS[i]/SKY_H*100}%;z-index:${YS[i]};--sc:${YS[i]>300?1:.94};width:${C2W[POSE[i]]}%">${USE_ART?`<img src="${catImg(POSE[i])}" alt=""${Math.random()<.5?' class="fl"':''}>`:'🐈'}<div class="c2bub" id="c2b${i}"></div></div>`).join('');
     const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'這次的氣味更相似了……':'',goal:`聞聞牠們，找出真正的${catNm()}。`,cls:'cat2'+(!g.round&&!((S.catf||{}).clr||{})[2]?' c2cue':''),inner,me:50,
-      tip:`<span class="c2cmp">${row(catNm(),SC2REAL)}</span>`});
+      tip:ref()});
     K.pos(K.me,180,390);K.st.addEventListener('pointerdown',e=>{if(e.target.closest('.c2cat'))K.st.classList.remove('c2cue')});
     const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
     if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>${catTx('每一隻都像白貓，只有氣味不一樣。')}</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋Truffle背影，當開場圖 */
@@ -8794,7 +8794,7 @@ function roomCat2(){
       const hw=C2W[POSE[i]]*SKY_W/200,cand=[1,-1].map(sd=>{const tx=Math.max(24,Math.min(SKY_W-24,X[i]+sd*(hw+16))),ty=YS[i]-12;const dmin=Math.min(999,...cats.map((o,j)=>j===i||o.gone?999:Math.hypot(X[j]-tx,(YS[j]-ty)*1.6)));return {sd,tx,ty,sc:dmin+(Math.abs(tx-180)<Math.abs(X[i]-180)?6:0)-(Math.abs(X[i]+sd*(hw+16)-180)>146?200:0)}  /* 使用者 12-28：太靠邊會被裁切 → 改站內側 */}).sort((a,b)=>b.sc-a.sc)[0];const sd=cand.sd;
       K.pos(K.me,cand.tx,cand.ty);K.me.style.setProperty('--dep',YS[i]>300?1:.92);  /* v0.74.13 使用者：看起來像在聞旁邊那隻 → 站在離別隻貓比較遠的那一側，貼著目標、臉朝牠 */  /* v0.74.11 使用者：看不出在聞哪隻 → 走到那隻旁邊、臉朝牠 */K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v3.webp';mi.classList.toggle('fl',sd<0);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
       {const b=$('c2b'+i);if(!c.seen){c.seen=1;g.sniff++;$('c2c'+i).classList.add('seen')}b.classList.remove('on');void b.offsetWidth;b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');{const w=K.st.clientWidth,cx=X[i]/SKY_W*w,h=b.offsetWidth/2+6;b.style.marginLeft=(cx+h>w?w-cx-h:cx<h?h-cx:0)+'px'}  /* 靠邊的貓：氣味泡泡往內移，不被裁切 */b.classList.add('on')}
-      K.tip(`<span class="c2cmp">${row('這隻',c.s)}${row(catNm(),SC2REAL)}</span><button class="btn sm c2go" id="c2go">就是牠！</button>`);$('c2go').onclick=()=>pickCat(i)};
+      clearTimeout(g.rf);K.tip(ref(1));$('c2go').onclick=()=>pickCat(i)};
     const pickCat=i=>{const c=cats[i];if(g.done||c.gone)return;
         if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src='assets/cat_story_happy.webp';el.style.width='19%';  /* v0.74.12 使用者：新的正面圖太大隻像緬因貓 → 換回 Donut 原本的閉眼微笑（同一套 cat_sit 畫風），和其他貓一樣大 */im.classList.remove('fl')}
           K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88;let dl=X[i]<180;if(dl&&mx-19<10)dl=false;else if(!dl&&mx+19>90)dl=true;g.dl=dl;const mx2=Math.max(dl?36:17,Math.min(dl?83:64,mx));K.me.style.left=mx2+'%';  /* 使用者 12-28：兩隻貓都要在畫面內 → 太靠邊時一起往中間走 */  /* v0.74.15 使用者：Donut 走過來會壓到 Truffle → 拉開距離，靠牆那側就換邊 */el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(10,Math.min(90,mx2+(dl?-19:19))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向Truffle */
@@ -8802,7 +8802,7 @@ function roomCat2(){
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
           K.tip(g.round?'陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
           K.later(()=>{if(g.round){try{AUD.play('CAT_MEOW_SOFT')}catch(_){}K.later(()=>{K.stop=1;finish()},1100)}else{g.round=1;g.done=0;round()}},4200)}
-        else{g.miss++;c.gone=1;c2fog(i);K.tip(`不是牠……一靠近，${c.s.includes('magic')?'有魔法粉的味道':'有一個味道不對'}。`)}};
+        else{g.miss++;c.gone=1;c2fog(i);K.tip(`不是牠……一靠近，${c.s.includes('magic')?'有魔法粉的味道':'有一個味道不對'}。`);clearTimeout(g.rf);g.rf=K.later(()=>{if(!g.done)K.tip(ref())},2200)}};
     cats.forEach((c,i)=>{$('c2c'+i).onclick=()=>sel(i)});
   };
   const finish=()=>{const st=g.miss===0?3:g.miss===1?2:1;
@@ -11036,7 +11036,7 @@ const RULES_MORE={
   fly:{t:'花間追蝶',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
   lostcard:{t:'消失的命運牌',goal:'找出叼著命運牌的白貓。',how:['白貓會鑽進三個坐墊其中一個底下。','坐墊會換來換去，越換越快，眼睛要跟好。','停下來後，點你覺得白貓在的那個。'],win:'猜中就拿回命運牌。',lose:'不會失敗，猜錯可以再來一次。'},
   cat1:{t:'門縫下的風',goal:'用貓鼻子找出藏著夜光貓薄荷的草叢。',how:['點一叢草，你會走過去聞，草叢上會出現「好近／有點遠／沒有味道」。','「好近」＝就在旁邊一格（斜的也算）。','聞過的線索會把不可能的草叢變暗。','一次有 3 個貓掌，聞一次用掉一個。'],win:'找到就過關。2 次內找到三星，第 3 次找到兩星。',lose:'不會失敗。味道散掉可以再聞一次。'},
-  cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','畫面下方會列出兩排味道：上面是這隻貓的，下面是真正的那一隻的（陽光、毯子、小魚乾）。','三種味道都一樣，就點「就是牠！」。','可以重複聞，次數不限。一共兩輪，第二輪的味道更像。'],win:'兩輪都找到就過關。沒認錯是三星，認錯 1 次是兩星。',lose:'不會失敗，也沒有時間限制。'},
+  cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','畫面下方固定顯示真正那一隻的氣味：陽光、毯子、小魚乾。','三種氣味都一樣就對了，順序不重要。找到了就點「就是牠！」。','可以重複聞，次數不限。一共兩輪，第二輪的味道更像。'],win:'兩輪都找到就過關。沒認錯是三星，認錯 1 次是兩星。',lose:'不會失敗，也沒有時間限制。'},
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。認錯越少星星越多。',lose:'不會失敗。'},
   cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
   cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲：沙沙幾下＝旁邊一圈 8 格裡躲著幾個小孩，也會出現數字。','靜悄悄（0）＝旁邊都沒有。','用聲音和數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
