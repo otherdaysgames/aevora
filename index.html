@@ -2076,6 +2076,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .lvsit{margin:6px 0 2px;font-size:15px;color:#8a7058}.lvdo{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--ui-wood,#5a3f2c)}
 .lvleft{display:flex;align-items:center;gap:8px;font-size:14px;color:#8a7058}.lvleft b{display:inline-flex;gap:4px}.lvleft .hstry{width:24px;height:24px}
 .sniff.cue .bush::before{content:'';position:absolute;inset:-4% -2% 4%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;animation:sncue 2.4s ease-in-out var(--bd,0s) infinite}
+/* 第 2 關：味道對照、第一次玩時貓咪輕輕發光 */
+.c2cmp{display:inline-grid;gap:4px;margin:2px auto}.c2row{display:grid;grid-template-columns:58px repeat(3,63px);align-items:center;font-size:13px}
+.c2row em{font-style:normal;font-weight:700;text-align:right;padding-right:6px;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}.c2row i{font-style:normal;display:flex;align-items:center;justify-content:center;gap:2px}.c2row small{font-size:12px;white-space:nowrap}
+.cat2~.skytipw .skytip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px}.skytip .c2go{margin:0;min-height:44px;padding:4px 10px;flex:none;white-space:nowrap}
+.c2cue .c2cat::before{content:'';position:absolute;inset:-6% -8%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;z-index:-1;animation:sncue 2.4s ease-in-out infinite}
 @keyframes sncue{0%,60%,100%{opacity:0}30%{opacity:.9}}
 .bushart{max-width:86px!important;filter:saturate(1.15) contrast(1.06) drop-shadow(0 0 4px #fffbe8aa) drop-shadow(0 3px 2px #0002)}
 .bush:not(.t0):not(.t1):not(.t2):not(.t3):not(.no):not(.got) .bushart{animation:bbreath 3.2s ease-in-out var(--bd,0s) infinite;transform-origin:50% 95%}
@@ -3269,7 +3274,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.61'};
+const BUILD={devAllowed:true,ver:'v0.86.62'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7405,7 +7410,7 @@ function floorIntro(){if(window.MUSIC){MUSIC.c10mus=null;/* v0.67.38 使用者�
     if(!runFree()&&!aeSpend(DGCOST.newFloor)){save();openSheet(`<h2>冒險力不夠了</h2><p>第 ${f} 關是還沒去過的新關卡，進去要 ${DGCOST.newFloor} 點冒險力。你現在有 ${S.energy} 點。</p><div class="bosstalk catsay"><span>${SPK("cat")}</span><p>${catNm()}「今天走了好遠呢。森林又不會跑掉，明天再一起來吧。」</p></div><p class="sub">・每小時自然恢復 1 點冒險力<br>・明天第一次打開遊戲時免費補滿<br>・走到哪裡都記著，下次從這裡接著走</p><div class="row" style="margin-top:12px"><button class="btn" id="home">回家休息（不扣點）</button><button class="btn ghost" id="aeb3">補充冒險力</button></div>`);$('aeb3').onclick=()=>openAE(floorIntro);$('home').onclick=leaveTower;return}
     r.paid[f]=1}
   save();
-  openSheet(`<div class="enter">${USE_ART?`<div class="bigdoor art"><div class="bdglow"></div><span>${roomIc(fd.mod,42)||(fd.sky&&USE_ART?'<img src="assets/form_cloud.webp" width="56" alt="">':fd.cat&&USE_ART?'<img src="assets/form_cat.webp" width="52" alt="">':fd.mod==='boss'?'🍄':f)}</span><img class="bdimg" src="assets/forest_door.webp" alt=""></div>`:`<div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div>`}<p class="dh" style="margin-top:12px">STAGE ${f}</p><h2 style="margin:0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))?`<p class="sub">最佳紀錄 ${starTxt(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))}</p>`:''}</div>`);
+  openSheet(`<div class="enter">${USE_ART?`<div class="bigdoor art"><div class="bdglow"></div><span>${roomIc(fd.mod,42)||(fd.sky&&USE_ART?'<img src="assets/form_cloud.webp" width="56" alt="">':fd.cat&&USE_ART?'<img src="assets/form_cat.webp" width="52" alt="">':fd.mod==='boss'?'🍄':f)}</span><img class="bdimg" src="assets/forest_door.webp" alt=""></div>`:`<div class="bigdoor"><div class="leaf l"></div><div class="leaf r"></div><span>${roomIc(fd.mod,54)||(fd.mod==='boss'?'🍄':f)}</span></div>`}<h2 style="margin:12px 0 0">第 ${f} 關・${fd.t}</h2><p class="sub">${z.n}｜${fd.sub}</p>${r.form&&FORMS[r.form]?`<p class="formbadge">${FORMS[r.form].badge}</p>`:''}${(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))?`<p class="sub">最佳紀錄 ${starTxt(fd.sky?skyStars(f):fd.cat?catStars(f):starsOfFloor(f))}</p>`:''}</div>`);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('panel').querySelector('.enter');if(e)e.classList.add('opening')}));
   setTimeout(playFloor,1500);
 }
@@ -7904,7 +7909,7 @@ function sniffGame(o){
   /* 閱讀減負（使用者 12-27）：一句情境＋一句操作＋貓掌次數，完整規則在「？規則」 */
   const paws=n=>Array.from({length:SNIFF.tries},(_,i)=>USE_ART?`<img class="hstry${i<n?'':' off'}" src="assets/ui_paw.webp" alt="">`:`<span class="hstry${i<n?'':' off'}">🐾</span>`).join('');
   const cue=o.inFloor&&!o.used&&!((S.catf||{}).clr||{})[1];
-  openSheet(`<h2>🐾 ${o.title}</h2><p class="lvsit">${o.intro}</p><p class="lvdo">${o.goal||'找出藏著薄荷的草叢。'}</p><div class="lvleft" id="snlefts"><span>剩餘嗅聞</span><b id="snleft" role="img" aria-label="${d.left}">${paws(d.left)}</b></div>
+  openSheet(`<h2>🐾 ${o.title}</h2><p class="lvsit">${o.intro}</p><p class="lvdo">${o.goal||'點擊草叢，找出薄荷。'}</p><div class="lvleft" id="snlefts"><span>剩餘嗅聞次數</span><b id="snleft" role="img" aria-label="${d.left}">${paws(d.left)}</b></div>
     <div class="sniff${ME?' withme':''}${cue?' cue':''}" id="snfield">${Array.from({length:n},(_,i)=>`<button class="bush" data-b="${i}" style="--bd:${(i*0.37)%2.4}s">${bushSVG(i)}</button>`).join('')}${ME?'<div class="sntr" id="sntr"><img src="assets/form_cat.webp" alt=""></div>':''}</div>
     <p class="sub" id="snm">白貓：「用鼻子，不要用眼睛。」</p><div class="row" id="snrow">${o.inFloor?'':'<button class="btn ghost" id="snq">算了，不找了</button>'}</div>`);
   if($('snq'))$('snq').onclick=()=>{const r=S.run;if(r&&r.floor<=OPEN_FLOORS)floorIntro();else leaveTower()};
@@ -8449,7 +8454,7 @@ const catMe=s=>USE_ART?`<img src="assets/form_cat.webp" alt="" style="width:${s}
 const skyMe=s=>USE_ART?`<img src="assets/form_cloud.webp" alt="" style="width:${s}px">`:cloudPic(s);
 const SKYDEW=()=>USE_ART?'<img src="assets/mat_clouddew.webp" alt="">':'💧';
 function skyStage(o){const FIC=o.cat?'form_cat':'form_cloud';  /* v0.73.0 貓咪篇共用同一個舞台（o.cat） */
-  openSheet(`<h2 class="flth">${USE_ART?`<img class="fltic h" src="assets/${FIC}.webp" alt="">`:o.cat?'🐾':'☁'}<span>${o.title}</span></h2><p class="sub">${o.intro}</p>
+  openSheet(`<h2 class="flth">${USE_ART?`<img class="fltic h" src="assets/${FIC}.webp" alt="">`:o.cat?'🐾':'☁'}<span>${o.title}</span></h2>${o.goal?`<p class="lvsit">${o.intro}</p><p class="lvdo">${o.goal}</p>`:`<p class="sub">${o.intro}</p>`}
   <div class="skyst ${o.cls||''}" id="skyst"${o.bg?` style="background-image:url(${o.bg})"`:''}>${o.inner||''}<div class="skyme${o.cat?' catme':''}" id="skyme">${o.cat?catMe(o.me||56):skyMe(o.me||64)}</div><div class="skyhud" id="skyhud"></div></div>
   <div class="skytipw" id="skytipw"><p class="skytip" id="skytip">${o.tip||''}</p></div>${o.below||''}${RULESNOW&&RULES[RULESNOW]?'':'<a class="rulesquit" id="skyq" href="#">暫時離開，回家休息</a>'}`);  /* v0.72.29 使用者：遊戲進行中不放「回家休息」→ 移到「？規則」裡的小字 */
   const st=$('skyst');
@@ -8488,7 +8493,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
    新的玩法先用程式畫的暫代圖，使用者的圖到了再換。 */
 const CATFL={
   1:{mod:'cat1',cat:1,t:'門縫下的風',sub:'石門底下，吹來一陣風。',sec:'hole'},
-  2:{mod:'cat2',cat:1,t:'真正的味道',sub:'一排白色的貓長得一模一樣。眼睛會被騙，可是現在的你，鼻子不會。'},
+  2:{mod:'cat2',cat:1,t:'真正的味道',sub:'眼睛會被騙，可是鼻子不會。'},
   3:{mod:'cat3',cat:1,t:'封印下的腳印',sub:'封印的房間地上積滿了灰。灰上面，有一串很小、很小的腳印。'},
   4:{mod:'cat4',cat:1,t:'河邊的魚影',sub:'青蛙在岸邊打瞌睡。荷葉底下，有一道銀色的影子在游。',sec:'fish'},
   5:{mod:'cat5',cat:1,t:'沙沙聲',sub:'菇菇守門員的小孩們在玩捉迷藏。你的耳朵轉了一下——現在的你，聽得見草叢裡最小的沙沙聲。'},
@@ -8758,7 +8763,7 @@ function roomCat9(){catQuit();
 
 /* ---------- 第 2 關：真正的味道（嗅覺分辨） ----------
    一排白色的貓。點一隻＝走過去聞，頭上會出現牠身上的三種味道。Donut 身上的味道寫在上面。找到味道完全一樣的那隻，點「就是牠」。 */
-const SC2={sun:{n:'窗邊的陽光',i:'☀️'},blk:{n:'曬過的毯子',i:'🧺'},fish:{n:'小魚乾',i:'🐟'},milk:{n:'牛奶',i:'🥛'},flower:{n:'野花',i:'🌼'},wool:{n:'毛線',i:'🧶'},magic:{n:'魔法粉',i:'✨'},mud:{n:'濕泥巴',i:'🍂'}};
+const SC2={sun:{s:'陽光',n:'窗邊的陽光',i:'☀️'},blk:{s:'毯子',n:'曬過的毯子',i:'🧺'},fish:{s:'小魚乾',n:'小魚乾',i:'🐟'},milk:{s:'牛奶',n:'牛奶',i:'🥛'},flower:{s:'野花',n:'野花',i:'🌼'},wool:{s:'毛線',n:'毛線',i:'🧶'},magic:{s:'魔法粉',n:'魔法粉',i:'✨'},mud:{s:'濕泥巴',n:'濕泥巴',i:'🍂'}};
 const SC2REAL=['sun','blk','fish'],SC2LIKE={sun:'flower',blk:'wool',fish:'milk'};
 /* v0.74.6 使用者的氣味圖示（assets/scent_v1.webp，4×2：陽光 毯子 小魚乾 野花／毛線 牛奶 魔法粉 濕泥巴） */
 const SC2ORD=['sun','blk','fish','flower','wool','milk','magic','mud'];
@@ -8766,6 +8771,8 @@ const sc2art=k=>{const i=SC2ORD.indexOf(k);return `<i class="scic" style="backgr
 const sc2ic=k=>`<b class="c2s" title="${SC2[k].n}">${USE_ART?sc2art(k):SC2[k].i}</b>`;
 function roomCat2(){
   const g={round:0,miss:0,sniff:0,done:0};
+  /* 閱讀減負：味道用「圖示＋兩三個字」上下兩排對照，不用一句話唸完 */
+  const row=(n,a)=>`<span class="c2row"><em>${n}</em>${a.map(k=>`<i>${sc2ic(k)}<small>${SC2[k].s}</small></i>`).join('')}</span>`;
   const round=()=>{
     const N=g.round?5:4,real=rnd(N);
     const cats=Array.from({length:N},(_,i)=>{if(i===real)return {s:shuf(SC2REAL.slice()),real:1};
@@ -8775,16 +8782,16 @@ function roomCat2(){
     const C2W={sit:19,sit_look:18.5,loaf:18,curl:15.5,lie_smile:16};  /* v0.74.11 使用者：大小不一 → 依每種姿勢的圖調成看起來一樣大 */
     const X=SP.map(q=>q[0]+(Math.random()*10-5|0)),Y=318,YS=SP.map(q=>q[1]+(Math.random()*8-4|0));
     const inner='<div class="c2floor"></div>'+cats.map((c,i)=>`<div class="c2cat" id="c2c${i}" style="left:${X[i]/SKY_W*100}%;top:${YS[i]/SKY_H*100}%;z-index:${YS[i]};--sc:${YS[i]>300?1:.94};width:${C2W[POSE[i]]}%">${USE_ART?`<img src="${catImg(POSE[i])}" alt=""${Math.random()<.5?' class="fl"':''}>`:'🐈'}<div class="c2bub" id="c2b${i}"></div></div>`).join('');
-    const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'又來了。這次的幻象更像了……味道只差一點點。':'林地上散坐著好多隻白貓，每一隻都長得一樣。眼睛會被騙，可是現在的你，鼻子不會。',cls:'cat2',inner,me:50,
-      tip:`<b>點一隻貓</b>走過去聞聞看。<br>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}`});
-    K.pos(K.me,180,390);
+    const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'幻象更像了……味道只差一點點。':`只有一隻，是真正的${catNm()}。`,goal:'點擊白色的貓，找出味道一樣的那隻。',cls:'cat2'+(!g.round&&!((S.catf||{}).clr||{})[2]?' c2cue':''),inner,me:50,
+      tip:`<span class="c2cmp">${row(catNm(),SC2REAL)}</span>`});
+    K.pos(K.me,180,390);K.st.addEventListener('pointerdown',e=>{if(e.target.closest('.c2cat'))K.st.classList.remove('c2cue')});
     const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
-    if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>林地裡坐著好多隻白色的貓。<br>每一隻，看起來都像${catNm()}。</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋Truffle背影，當開場圖 */
+    if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>${catTx('每一隻，看起來都像白貓。')}</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋Truffle背影，當開場圖 */
     const sel=i=>{if(g.done||cats[i].gone)return;cats.forEach((c,j)=>{$('c2c'+j).classList.toggle('sel',j===i);if(j!==i)$('c2b'+j).classList.remove('on')});const c=cats[i];  /* v0.74.9 使用者：泡泡會擋到 → 只顯示正在聞的那隻 */
       const hw=C2W[POSE[i]]*SKY_W/200,cand=[1,-1].map(sd=>{const tx=Math.max(24,Math.min(SKY_W-24,X[i]+sd*(hw+16))),ty=YS[i]-12;const dmin=Math.min(999,...cats.map((o,j)=>j===i||o.gone?999:Math.hypot(X[j]-tx,(YS[j]-ty)*1.6)));return {sd,tx,ty,sc:dmin+(Math.abs(tx-180)<Math.abs(X[i]-180)?6:0)}}).sort((a,b)=>b.sc-a.sc)[0];const sd=cand.sd;
       K.pos(K.me,cand.tx,cand.ty);K.me.style.setProperty('--dep',YS[i]>300?1:.92);  /* v0.74.13 使用者：看起來像在聞旁邊那隻 → 站在離別隻貓比較遠的那一側，貼著目標、臉朝牠 */  /* v0.74.11 使用者：看不出在聞哪隻 → 走到那隻旁邊、臉朝牠 */K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v3.webp';mi.classList.toggle('fl',sd<0);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
       {const b=$('c2b'+i);if(!c.seen){c.seen=1;g.sniff++;$('c2c'+i).classList.add('seen')}b.classList.remove('on');void b.offsetWidth;b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');b.classList.add('on')}
-      K.tip(`這隻聞起來是：${c.s.map(k=>SC2[k].n).join('、')}。<br><small>${catNm()}的味道：${SC2REAL.map(sc2ic).join(' ')}</small><br><button class="btn sm c2go" id="c2go">就是牠！</button>`);$('c2go').onclick=()=>pickCat(i)};
+      K.tip(`<span class="c2cmp">${row('這隻',c.s)}${row(catNm(),SC2REAL)}</span><button class="btn sm c2go" id="c2go">就是牠！</button>`);$('c2go').onclick=()=>pickCat(i)};
     const pickCat=i=>{const c=cats[i];if(g.done||c.gone)return;
         if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src='assets/cat_story_happy.webp';el.style.width='19%';  /* v0.74.12 使用者：新的正面圖太大隻像緬因貓 → 換回 Donut 原本的閉眼微笑（同一套 cat_sit 畫風），和其他貓一樣大 */im.classList.remove('fl')}
           K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88;let dl=X[i]<180;if(dl&&mx-19<10)dl=false;else if(!dl&&mx+19>90)dl=true;g.dl=dl;  /* v0.74.15 使用者：Donut 走過來會壓到 Truffle → 拉開距離，靠牆那側就換邊 */el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(10,Math.min(90,mx+(dl?-19:19))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向Truffle */
@@ -8792,11 +8799,11 @@ function roomCat2(){
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
           K.tip(g.round?'就是牠。窗邊的陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
           K.later(()=>{if(g.round){try{AUD.play('CAT_MEOW_SOFT')}catch(_){}K.later(()=>{K.stop=1;finish()},1100)}else{g.round=1;g.done=0;round()}},4200)}
-        else{g.miss++;c.gone=1;c2fog(i);K.tip(`不是牠……一靠近，${c.s.includes('magic')?'魔法粉的味道':'有一個味道不對'}，幻象就像霧一樣散掉了。`)}};
+        else{g.miss++;c.gone=1;c2fog(i);K.tip(`不是牠……一靠近，${c.s.includes('magic')?'有魔法粉的味道':'有一個味道不對'}。`)}};
     cats.forEach((c,i)=>{$('c2c'+i).onclick=()=>sel(i)});
   };
   const finish=()=>{const st=g.miss===0?3:g.miss===1?2:1;
-    catDone(st,`<p>幻象們一隻一隻散成了霧。剩下的那一隻，打了個呵欠，走過來用頭頂了頂你。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你剛剛一直在聞我？」</p></div><p class="sub">${g.miss?`認錯了 ${g.miss} 次（一次都沒認錯是三星）。`:'一次都沒認錯。'}</p>`,{gold:20,inv:{catnip:1}})};
+    catDone(st,`<p>幻象散成了霧。剩下的那一隻打了個呵欠，走過來，用頭頂了頂你。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你剛剛一直在聞我？」</p></div>${g.miss?`<p class="sub">認錯 ${g.miss} 次</p>`:''}`,{gold:20,inv:{catnip:1}},{lootTop:1})};
   /* 碰鼻子：之後有使用者的 cat2_nose 角色圖再換上；現在先用聞嗅圖＋Donut 往前靠 */
   function c2nose(el,dl){const K=window.__c2K;const me=$('skyme');if(!me)return;const mi=me.querySelector('img');if(mi&&USE_ART){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v3.webp';mi.classList.toggle('fl',!dl)}
     const st=$('skyst');
@@ -11026,7 +11033,7 @@ const RULES_MORE={
   fly:{t:'花間追蝶',goal:'讓白貓跟蝴蝶打招呼。',how:['點蝴蝶，白貓就會跑過去。','低的伸爪碰，高的跳起來撲。輕輕碰到就算。'],win:'碰到越多隻，收穫越好。',lose:'不會失敗。'},
   lostcard:{t:'消失的命運牌',goal:'找出叼著命運牌的白貓。',how:['白貓會鑽進三個坐墊其中一個底下。','坐墊會換來換去，越換越快，眼睛要跟好。','停下來後，點你覺得白貓在的那個。'],win:'猜中就拿回命運牌。',lose:'不會失敗，猜錯可以再來一次。'},
   cat1:{t:'門縫下的風',goal:'用貓鼻子找出藏著夜光貓薄荷的草叢。',how:['點一叢草，你會走過去聞，草叢上會出現「好近／有點遠／沒有味道」。','「好近」＝就在旁邊一格（斜的也算）。','聞過的線索會把不可能的草叢變暗。','一次有 3 個貓掌，聞一次用掉一個。'],win:'找到就過關。2 次內找到三星，第 3 次找到兩星。',lose:'不會失敗。味道散掉可以再聞一次。'},
-  cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','牠的味道寫在下面：窗邊的陽光、曬過的毯子、小魚乾。','味道完全一樣，就點牠下面的「就是牠」。'],win:'兩輪都找到就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
+  cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','畫面下方會列出兩排味道：上面是這隻貓的，下面是真正的那一隻的（陽光、毯子、小魚乾）。','三種味道都一樣，就點「就是牠！」。','可以重複聞，次數不限。一共兩輪，第二輪的味道更像。'],win:'兩輪都找到就過關。沒認錯是三星，認錯 1 次是兩星。',lose:'不會失敗，也沒有時間限制。'},
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。認錯越少星星越多。',lose:'不會失敗。'},
   cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
   cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲：沙沙幾下＝旁邊一圈 8 格裡躲著幾個小孩，也會出現數字。','靜悄悄（0）＝旁邊都沒有。','用聲音和數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
@@ -11078,7 +11085,7 @@ const RULES={
   sky8:{g:"帶小蘑菇回洞裡",k:[[RIC_CLOUD,"拖著雲走"],["🍄","影子裡的蘑菇會跟著"],[RIC_HOLE,"走到洞口就回家"]],tip:"小蘑菇喜歡陰涼的地方。",w:"3 隻都回家",l:""},
   sky9:{g:"給植物需要的天氣",k:[[sk9ic("rain","rimgw"),"雨水"],[sk9ic("sun","rimgw"),"陽光"],[sk9ic("wind","rimgw"),"微風"],[sk9ic("shade","rimgw"),"雲影"]],tip:"先點植物，看看它現在的樣子。",w:"4 株都長好",l:""},
   cat1:{q:1,g:"聞出薄荷藏在哪一叢草",k:[["👃","點一叢聞聞"],["🔥","味道越濃越近"]],tip:"聞過的線索會讓不可能的草叢變暗。",w:"找到薄荷",l:""},
-  cat2:{g:"找出真正的那一隻",k:[["👆","點貓＝走過去聞"],["👃","頭上出現 3 種味道"],["✅","味道一樣就點「就是牠」"]],w:"兩輪都找到",l:""},
+  cat2:{q:1,g:"找出真正的那一隻",k:[["👆","點貓＝走過去聞"],["👃","頭上出現 3 種味道"],["✅","味道一樣就點「就是牠」"]],w:"兩輪都找到",l:""},
   cat3:{g:"跟著小貓的腳印走",k:[["👀","身邊會浮出腳印"],["🐾","點小貓的那一個"],["🚫","鳥、老鼠、青蛙的不是"]],tip:"小貓的腳印：一個肉墊、四顆腳趾。",w:"走到石門底下",l:""},
   cat4:{g:"跟好荷葉下的銀色魚影",k:[["👀","看魚躲進哪片"],["👆","點牠躲的那片"]],w:"共三輪，猜中越多星星越多",l:"不會失敗"},
   cat5:{g:"找出 3 個躲起來的菇菇小孩",k:[["👆","點一叢草"],["👂","沙沙幾下＝旁邊幾個"],["🍄","找到就跳出來"]],tip:"「旁邊」是一圈 8 格，斜的也算。聽得越少，星星越多。",w:"3 個都找到",l:""},
