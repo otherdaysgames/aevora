@@ -2077,9 +2077,12 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .lvleft{display:flex;align-items:center;gap:8px;font-size:14px;color:#8a7058}.lvleft b{display:inline-flex;gap:4px}.lvleft .hstry{width:24px;height:24px}
 .sniff.cue .bush::before{content:'';position:absolute;inset:-4% -2% 4%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;animation:sncue 2.4s ease-in-out var(--bd,0s) infinite}
 /* 第 2 關：味道對照、第一次玩時貓咪輕輕發光 */
-.c2cmp{display:inline-grid;gap:4px;margin:2px auto}.c2row{display:grid;grid-template-columns:58px repeat(3,63px);align-items:center;font-size:13px}
+.c2cmp{display:inline-grid;gap:4px;margin:2px auto}.c2row{display:grid;grid-template-columns:58px repeat(3,67px);align-items:center;font-size:13px}
 .c2row em{font-style:normal;font-weight:700;text-align:right;padding-right:6px;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}.c2row i{font-style:normal;display:flex;align-items:center;justify-content:center;gap:2px}.c2row small{font-size:12px;white-space:nowrap}
-.cat2~.skytipw .skytip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px}.skytip .c2go{margin:0;min-height:44px;padding:4px 10px;flex:none;white-space:nowrap}
+.cat2~.skytipw .skytip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px}.c2row .scic{width:24px;height:24px}.cat2 .c2s.bb{width:36px!important;height:36px!important}.cat2 .c2s.bb .scic{width:30px;height:30px}
+.panel:has(.c2intro:not(.out)) .lvdo,.panel:has(.c2intro:not(.out)) .skytipw{visibility:hidden}.gotit{font-size:12px!important;opacity:.8}
+.skyst.cat2 #skyme{transition:left .4s ease,top .4s ease,opacity .3s}
+.skytip .c2go{margin:0;min-height:44px;padding:4px 10px;flex:none;white-space:nowrap}
 .c2cue .c2cat::before{content:'';position:absolute;inset:-6% -8%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;pointer-events:none;z-index:-1;animation:sncue 2.4s ease-in-out infinite}
 @keyframes sncue{0%,60%,100%{opacity:0}30%{opacity:.9}}
 .bushart{max-width:86px!important;filter:saturate(1.15) contrast(1.06) drop-shadow(0 0 4px #fffbe8aa) drop-shadow(0 3px 2px #0002)}
@@ -3274,7 +3277,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.62'};
+const BUILD={devAllowed:true,ver:'v0.86.63'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7545,7 +7548,7 @@ function roomDone(html,reward){RULESNOW=null;
   track('room');const f=r.floor,fd=curDef(f);fst('room',{floor:f,mod:fd.mod});
   const stars=r.boss?Math.min(...r.boss.st):starsOf(fd.mod,r.data);
   r.got=r.got||{};const dupRw=!!r.got[f];r.got[f]=1;
-  if(dupRw){reward=null;html+='<p class="sub">這趟已經拿過這一關的獎勵了（星星紀錄還是會更新）。</p>'}
+  if(dupRw){reward=null;html+='<p class="sub gotit">本次探索已領取獎勵</p>'}
   /* v0.72.2 使用者：三種形態的通關紀錄要分開（變身後第一次過某一關，也算首次通關） */
   const fk=r.form&&r.form!=='human'?r.form:null;S.formClr=S.formClr||{};const dk=r.diff||'normal',D=dgRec(dk),firstD=fk?!(S.formClr[fk]||{})[f]:!D.clr[f];if(fk)S.formClr[fk]=Object.assign({},S.formClr[fk],{[f]:1});
   if(reward){reward=Object.assign({},reward);
@@ -7891,7 +7894,7 @@ function playSecret(id){
 function secDone(id,html,rw){
   const r=S.run;if(!r)return;const dup=secHad(id);const first=secMark(id);
   if(dup)rw=null;else giveReward(rw);save();refreshBar();
-  openSheet(`<div class="dh">CAT SECRET</div><h2>🐾 ${CATSEC[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}
+  openSheet(`<div class="dh">CAT SECRET</div><h2>🐾 ${CATSEC[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub gotit">本次探索已領取獎勵</p>'}${first?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}
   <div class="row" style="margin-top:12px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;$('home').onclick=leaveTower;
 }
@@ -8408,7 +8411,7 @@ const floatAmt=(got,c)=>got>=c.need?3:got>=Math.ceil(c.need/2)?2:1;
 function cloudSecDone(id,html,rw){
   const r=S.run;if(!r)return;const dup=secHad(id);const first=secMark(id);
   if(dup)rw=null;else giveReward(rw);save();refreshBar();
-  openSheet(`<div class="dh">CLOUD SECRET</div><h2>☁ ${CLOUDSEC2[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub">這趟已經拿過這裡的東西了。</p>'}${first?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}
+  openSheet(`<div class="dh">CLOUD SECRET</div><h2>☁ ${CLOUDSEC2[id].n}</h2>${html}${rw?lootHtml(rw):'<p class="sub gotit">本次探索已領取獎勵</p>'}${first?'<p class="sub rsn">✦ 變身圖鑑多了一頁。</p>':''}
   <div class="row" style="margin-top:12px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="home">回家休息</button></div>`);
   const g=$('go');if(g)g.onclick=floorIntro;$('home').onclick=leaveTower;
   /* v0.68.5 使用者：拿到雲之露、星屑要跳出來說明，不然不知道是什麼 */if(rw)setTimeout(()=>popItems(rwItems(rw),'雲裡找到的東西'),400);
@@ -8454,7 +8457,7 @@ const catMe=s=>USE_ART?`<img src="assets/form_cat.webp" alt="" style="width:${s}
 const skyMe=s=>USE_ART?`<img src="assets/form_cloud.webp" alt="" style="width:${s}px">`:cloudPic(s);
 const SKYDEW=()=>USE_ART?'<img src="assets/mat_clouddew.webp" alt="">':'💧';
 function skyStage(o){const FIC=o.cat?'form_cat':'form_cloud';  /* v0.73.0 貓咪篇共用同一個舞台（o.cat） */
-  openSheet(`<h2 class="flth">${USE_ART?`<img class="fltic h" src="assets/${FIC}.webp" alt="">`:o.cat?'🐾':'☁'}<span>${o.title}</span></h2>${o.goal?`<p class="lvsit">${o.intro}</p><p class="lvdo">${o.goal}</p>`:`<p class="sub">${o.intro}</p>`}
+  openSheet(`<h2 class="flth">${USE_ART?`<img class="fltic h" src="assets/${FIC}.webp" alt="">`:o.cat?'🐾':'☁'}<span>${o.title}</span></h2>${o.goal?`${o.intro?`<p class="lvsit">${o.intro}</p>`:''}<p class="lvdo">${o.goal}</p>`:`<p class="sub">${o.intro}</p>`}
   <div class="skyst ${o.cls||''}" id="skyst"${o.bg?` style="background-image:url(${o.bg})"`:''}>${o.inner||''}<div class="skyme${o.cat?' catme':''}" id="skyme">${o.cat?catMe(o.me||56):skyMe(o.me||64)}</div><div class="skyhud" id="skyhud"></div></div>
   <div class="skytipw" id="skytipw"><p class="skytip" id="skytip">${o.tip||''}</p></div>${o.below||''}${RULESNOW&&RULES[RULESNOW]?'':'<a class="rulesquit" id="skyq" href="#">暫時離開，回家休息</a>'}`);  /* v0.72.29 使用者：遊戲進行中不放「回家休息」→ 移到「？規則」裡的小字 */
   const st=$('skyst');
@@ -8481,7 +8484,7 @@ function skyDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f
   const sid={4:'over',8:'sky'}[f];if(sid&&!(S.formSec||{})[sid])secMark(sid);   /* v0.84.6 玩家回報：第 4、8 關改成浮雲自己的玩法後，變身紀錄一直是問號 → 過關就記進去 */
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
   const newMap=skyMapAdd(f);save();
-  openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub">這趟已經拿過這一關的東西了。</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub rsn">✦ 進度已保存。</p>
+  openSheet(`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${SKYFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(rw)}${dup?'<p class="sub gotit">本次探索已領取獎勵</p>':!first?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':''}${newMap?skyMapLine(f):''}<p class="sub rsn">✦ 進度已保存。</p>
   ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   {const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
   $('again').onclick=()=>{r.floor=f;save();floorIntro()};
@@ -8566,7 +8569,7 @@ function catDone(stars,html,rw,o){RULESNOW=null;const r=S.run;if(!r)return;const
   const emN=earthAdd(f);if(rw)giveReward(rw,'dungeon');{const mi=Object.fromEntries(Object.entries((rw||{}).inv||{}).filter(([k])=>MATS[k]));if(first&&Object.keys(mi).length)setTimeout(()=>popItems(rwItems({inv:mi}),'貓鼻子找到的東西'),500)}
   track('room');fst('room',{floor:f,mod:'cat'+f});gainExp(4);
   r.room=null;r.data=null;r.chal=null;r.floor++;save();refreshBar();
-  const loot=lootHtml(rw)+(dup?'<p class="sub">這趟已經拿過這裡的獎勵了。</p>':!first?'<p class="sub">再次造訪的小禮物。</p>':'');  /* 閱讀減負：獎勵圖片優先，不再重複「進度已保存」；拿過的素材不再另外跳大圖 */
+  const loot=lootHtml(rw)+(dup?'<p class="sub gotit">本次探索已領取獎勵</p>':!first?'<p class="sub">再次造訪的小禮物。</p>':'');  /* 閱讀減負：獎勵圖片優先，不再重複「進度已保存」；拿過的素材不再另外跳大圖 */
   openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・${CATFL[f].t}</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${o.lootTop?loot+html:html+loot}${emN?earthLine(f):''}${newSec?'<p class="sub rsn">✦ 變身圖鑑 +1</p>':''}
   ${expLine()}<div class="row g2 stickbtns" style="margin-top:10px">${r.floor<=OPEN_FLOORS?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}<button class="btn ghost" id="again">再玩一次</button>${pickBtn}<button class="btn ghost" id="home">回家休息</button></div>`);pickBind();
   earthEndLater();{const g=$('go');if(g)g.onclick=floorIntro}$('home').onclick=leaveTower;
@@ -8782,33 +8785,33 @@ function roomCat2(){
     const C2W={sit:19,sit_look:18.5,loaf:18,curl:15.5,lie_smile:16};  /* v0.74.11 使用者：大小不一 → 依每種姿勢的圖調成看起來一樣大 */
     const X=SP.map(q=>q[0]+(Math.random()*10-5|0)),Y=318,YS=SP.map(q=>q[1]+(Math.random()*8-4|0));
     const inner='<div class="c2floor"></div>'+cats.map((c,i)=>`<div class="c2cat" id="c2c${i}" style="left:${X[i]/SKY_W*100}%;top:${YS[i]/SKY_H*100}%;z-index:${YS[i]};--sc:${YS[i]>300?1:.94};width:${C2W[POSE[i]]}%">${USE_ART?`<img src="${catImg(POSE[i])}" alt=""${Math.random()<.5?' class="fl"':''}>`:'🐈'}<div class="c2bub" id="c2b${i}"></div></div>`).join('');
-    const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'幻象更像了……味道只差一點點。':`只有一隻，是真正的${catNm()}。`,goal:'點擊白色的貓，找出味道一樣的那隻。',cls:'cat2'+(!g.round&&!((S.catf||{}).clr||{})[2]?' c2cue':''),inner,me:50,
+    const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'這次的氣味更相似了……':'',goal:`聞聞牠們，找出真正的${catNm()}。`,cls:'cat2'+(!g.round&&!((S.catf||{}).clr||{})[2]?' c2cue':''),inner,me:50,
       tip:`<span class="c2cmp">${row(catNm(),SC2REAL)}</span>`});
     K.pos(K.me,180,390);K.st.addEventListener('pointerdown',e=>{if(e.target.closest('.c2cat'))K.st.classList.remove('c2cue')});
     const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
-    if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>${catTx('每一隻，看起來都像白貓。')}</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋Truffle背影，當開場圖 */
+    if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>${catTx('每一隻都像白貓，只有氣味不一樣。')}</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋Truffle背影，當開場圖 */
     const sel=i=>{if(g.done||cats[i].gone)return;cats.forEach((c,j)=>{$('c2c'+j).classList.toggle('sel',j===i);if(j!==i)$('c2b'+j).classList.remove('on')});const c=cats[i];  /* v0.74.9 使用者：泡泡會擋到 → 只顯示正在聞的那隻 */
-      const hw=C2W[POSE[i]]*SKY_W/200,cand=[1,-1].map(sd=>{const tx=Math.max(24,Math.min(SKY_W-24,X[i]+sd*(hw+16))),ty=YS[i]-12;const dmin=Math.min(999,...cats.map((o,j)=>j===i||o.gone?999:Math.hypot(X[j]-tx,(YS[j]-ty)*1.6)));return {sd,tx,ty,sc:dmin+(Math.abs(tx-180)<Math.abs(X[i]-180)?6:0)}}).sort((a,b)=>b.sc-a.sc)[0];const sd=cand.sd;
+      const hw=C2W[POSE[i]]*SKY_W/200,cand=[1,-1].map(sd=>{const tx=Math.max(24,Math.min(SKY_W-24,X[i]+sd*(hw+16))),ty=YS[i]-12;const dmin=Math.min(999,...cats.map((o,j)=>j===i||o.gone?999:Math.hypot(X[j]-tx,(YS[j]-ty)*1.6)));return {sd,tx,ty,sc:dmin+(Math.abs(tx-180)<Math.abs(X[i]-180)?6:0)-(Math.abs(X[i]+sd*(hw+16)-180)>146?200:0)}  /* 使用者 12-28：太靠邊會被裁切 → 改站內側 */}).sort((a,b)=>b.sc-a.sc)[0];const sd=cand.sd;
       K.pos(K.me,cand.tx,cand.ty);K.me.style.setProperty('--dep',YS[i]>300?1:.92);  /* v0.74.13 使用者：看起來像在聞旁邊那隻 → 站在離別隻貓比較遠的那一側，貼著目標、臉朝牠 */  /* v0.74.11 使用者：看不出在聞哪隻 → 走到那隻旁邊、臉朝牠 */K.me.classList.remove('cklow');void K.me.offsetWidth;K.me.classList.add('cklow');if(USE_ART){const mi=K.me.querySelector('img');if(mi){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v3.webp';mi.classList.toggle('fl',sd<0);g.snT=setTimeout(()=>{mi.src='assets/form_cat.webp';mi.classList.remove('fl')},1600)}}  /* v0.74.5 使用者：走過去，低頭聞兩下 */
-      {const b=$('c2b'+i);if(!c.seen){c.seen=1;g.sniff++;$('c2c'+i).classList.add('seen')}b.classList.remove('on');void b.offsetWidth;b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');b.classList.add('on')}
+      {const b=$('c2b'+i);if(!c.seen){c.seen=1;g.sniff++;$('c2c'+i).classList.add('seen')}b.classList.remove('on');void b.offsetWidth;b.innerHTML=c.s.map((k,n)=>`<b class="c2s bb" title="${SC2[k].n}" style="animation-delay:${.45+n*.22}s">${USE_ART?sc2art(k):SC2[k].i}</b>`).join('');{const w=K.st.clientWidth,cx=X[i]/SKY_W*w,h=b.offsetWidth/2+6;b.style.marginLeft=(cx+h>w?w-cx-h:cx<h?h-cx:0)+'px'}  /* 靠邊的貓：氣味泡泡往內移，不被裁切 */b.classList.add('on')}
       K.tip(`<span class="c2cmp">${row('這隻',c.s)}${row(catNm(),SC2REAL)}</span><button class="btn sm c2go" id="c2go">就是牠！</button>`);$('c2go').onclick=()=>pickCat(i)};
     const pickCat=i=>{const c=cats[i];if(g.done||c.gone)return;
         if(c.real){g.done=1;const el=$('c2c'+i);el.classList.add('real');$('c2b'+i).classList.remove('on');const im=el.querySelector('img');if(im){im.src='assets/cat_story_happy.webp';el.style.width='19%';  /* v0.74.12 使用者：新的正面圖太大隻像緬因貓 → 換回 Donut 原本的閉眼微笑（同一套 cat_sit 畫風），和其他貓一樣大 */im.classList.remove('fl')}
-          K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88;let dl=X[i]<180;if(dl&&mx-19<10)dl=false;else if(!dl&&mx+19>90)dl=true;g.dl=dl;  /* v0.74.15 使用者：Donut 走過來會壓到 Truffle → 拉開距離，靠牆那側就換邊 */el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(10,Math.min(90,mx+(dl?-19:19))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向Truffle */
+          K.later(()=>{const mx=parseFloat(K.me.style.left)||50,my=parseFloat(K.me.style.top)||88;let dl=X[i]<180;if(dl&&mx-19<10)dl=false;else if(!dl&&mx+19>90)dl=true;g.dl=dl;const mx2=Math.max(dl?36:17,Math.min(dl?83:64,mx));K.me.style.left=mx2+'%';  /* 使用者 12-28：兩隻貓都要在畫面內 → 太靠邊時一起往中間走 */  /* v0.74.15 使用者：Donut 走過來會壓到 Truffle → 拉開距離，靠牆那側就換邊 */el.classList.add('walk');el.style.zIndex=650;el.style.left=(Math.max(10,Math.min(90,mx2+(dl?-19:19))))+'%';el.style.top=(my+3.5)+'%';if(im&&dl)im.classList.add('fl')},900);  /* 閉眼微笑，再走向Truffle */
           K.later(()=>{c2nose(el,g.dl)},2300);  /* v0.74.8 使用者：兩隻貓靠近、碰碰鼻子 */  /* 閉眼微笑，再走向Truffle */try{AUD.last['CAT_PURR']=0;AUD.play('CAT_PURR')}  /* v0.75.15 使用者：第二輪贏沒有呼嚕聲 → 呼嚕聲有 15 秒冷卻，這裡每輪都要響 */catch(_){try{CS.sfx('soft')}catch(__){}}
           cats.forEach((o,j)=>{if(j!==i&&!o.gone)c2fog(j)});
-          K.tip(g.round?'就是牠。窗邊的陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
+          K.tip(g.round?'陽光、曬過的毯子，還有一點點偷吃的小魚乾。':'找到了。這個味道，聞一下就知道。');
           K.later(()=>{if(g.round){try{AUD.play('CAT_MEOW_SOFT')}catch(_){}K.later(()=>{K.stop=1;finish()},1100)}else{g.round=1;g.done=0;round()}},4200)}
         else{g.miss++;c.gone=1;c2fog(i);K.tip(`不是牠……一靠近，${c.s.includes('magic')?'有魔法粉的味道':'有一個味道不對'}。`)}};
     cats.forEach((c,i)=>{$('c2c'+i).onclick=()=>sel(i)});
   };
   const finish=()=>{const st=g.miss===0?3:g.miss===1?2:1;
-    catDone(st,`<p>幻象散成了霧。剩下的那一隻打了個呵欠，走過來，用頭頂了頂你。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你剛剛一直在聞我？」</p></div>${g.miss?`<p class="sub">認錯 ${g.miss} 次</p>`:''}`,{gold:20,inv:{catnip:1}},{lootTop:1})};
+    catDone(st,`<p>幻象散成了霧。${catNm()}走過來，用頭頂了頂你。</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……你剛剛一直在聞我？」</p></div>${g.miss?`<p class="sub">認錯 ${g.miss} 次</p>`:''}`,{gold:20,inv:{catnip:1}},{lootTop:1})};
   /* 碰鼻子：之後有使用者的 cat2_nose 角色圖再換上；現在先用聞嗅圖＋Donut 往前靠 */
   function c2nose(el,dl){const K=window.__c2K;const me=$('skyme');if(!me)return;const mi=me.querySelector('img');if(mi&&USE_ART){clearTimeout(g.snT);mi.src=EBASE+'cat2_truffle_sniff_v3.webp';mi.classList.toggle('fl',!dl)}
     const st=$('skyst');
     if(USE_ART&&st){/* v0.74.10 使用者畫的碰鼻子圖（透明背景）：兩隻貓先淡出，換成這張 */const pic=document.createElement('img');pic.className='c2nosepic';pic.src=EBASE+'cat2_nose_touch_v2.webp';
-      const lx=(parseFloat(me.style.left)+parseFloat(el.style.left))/2,ty=Math.max(parseFloat(me.style.top)||88,parseFloat(el.style.top)||88);pic.style.left=Math.max(26,Math.min(74,lx))+'%';pic.style.top=ty+'%';if(!dl)pic.classList.add('fl');
+      const lx=(parseFloat(me.style.left)+parseFloat(el.style.left))/2,ty=Math.max(parseFloat(me.style.top)||88,parseFloat(el.style.top)||88);pic.style.left=Math.max(32,Math.min(68,lx))+'%';pic.style.top=ty+'%';if(!dl)pic.classList.add('fl');
       pic.onload=()=>{st.appendChild(pic);me.style.opacity=0;el.style.opacity=0};return}
     me.classList.add('c2nosem');el.classList.add('nose');if(st){const h=document.createElement('i');h.className='c2heart';h.textContent='♥';h.style.left=`calc((${me.style.left} + ${el.style.left}) / 2)`;h.style.top=`calc(${me.style.top} - 34px)`;st.appendChild(h);setTimeout(()=>h.remove(),1600)}
     setTimeout(()=>{me.classList.remove('c2nosem');if(mi)mi.src='assets/form_cat.webp',mi.classList.remove('fl')},1700)}
