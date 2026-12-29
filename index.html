@@ -2197,6 +2197,11 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 @keyframes c5shk{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 .c5b.rust .c5rs{opacity:1;background:radial-gradient(circle at 18% 40%,#0000 38%,#fff9 40%,#0000 44%),radial-gradient(circle at 82% 40%,#0000 38%,#fff9 40%,#0000 44%);animation:c5rsl .4s ease-out var(--rn,1)}
 @keyframes c5rsl{from{transform:scale(.8);opacity:.9}to{transform:scale(1.15);opacity:0}}
+.rex9{display:flex;align-items:center;gap:14px;margin:10px 0;padding:10px 12px;border-radius:14px;background:#fffaf0;border:1px solid var(--line)}.rex9 p{margin:0;font-size:15px;line-height:1.6;text-align:left}
+.g9{flex:none;display:grid;grid-template-columns:repeat(3,44px);gap:3px}.g9 i{position:relative;width:44px;height:44px;border-radius:9px;background:#e3edc6;display:grid;place-items:center;font-style:normal}.g9 i img{width:34px;opacity:.55}.g9 i.kid{background:#ffe9a6;box-shadow:inset 0 0 0 2px #e0b04a}.g9 i.kid img{opacity:.25}.g9 .c5kid{position:absolute;inset:3px;width:auto;height:auto}.g9 i.me{background:#fffdf6;box-shadow:inset 0 0 0 2px #c9a24f}.g9 .n{font-size:24px;color:#5a3f2c}
+.c5area{border-radius:20px;background:#fff3b855;box-shadow:inset 0 0 0 2px #ffe08acc,0 0 14px #ffe08a99;z-index:5;pointer-events:none;animation:c5ar 2.5s ease both}@keyframes c5ar{0%,100%{opacity:0}15%,65%{opacity:1}}
+.c5b.nod em{animation:c5nod .5s ease 2}@keyframes c5nod{50%{transform:translate(-50%,-72%)}}
+.c5cue .c5b::after{content:'';position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(ellipse,#ffcf4a 10%,#ffd96a99 45%,#ffe9a600 72%);opacity:0;z-index:-1;pointer-events:none;animation:sncue 2.4s ease-in-out infinite}
 .c5n{min-width:26px;justify-content:center}.c5n b{font-size:19px}
 .skyst.cat5 .skyme{transition:left .4s ease,top .4s ease}
 .skyst.cat5 .skyme.c5walk img{animation:c2step .2s ease-in-out 2}
@@ -3289,7 +3294,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.67'};
+const BUILD={devAllowed:true,ver:'v0.86.68'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6578,7 +6583,7 @@ function goal(){
     if(f[3]&&!S.secret&&!rf&&best>=OPEN_FLOORS)return {id:'grun_g9',t:formPot?'下次進森林時喝下變身魔藥':!S.formRec?'回小屋，閱讀《森林植物與魔法》':'回小屋調製變身魔藥',b:'out',cat:''};
     if(f[3]&&!S.secret&&rf&&S.run.floor>7)return {id:'grun7b',t:'錯過第 7 關的小路了？可從選擇關卡回去',cat:''};
     if(S.secret&&!f[4])return {id:'grun_g11',t:'回小屋，查看牆上的項圈',b:'out',cat:''};
-    if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return (catNext()===7?{id:'grun7s',t:'第 7 關：找找只有貓鑽得進去的小路',cat:''}:{id:'grun7',t:`以貓咪型態重新探索低語森林（第 ${catNext()} 關）`,cat:''});
+    if(f[3]&&!S.secret&&rf&&S.run.floor<=7)return (catNext()===7?{id:'grun7s',t:'第 7 關：找找只有貓鑽得進去的小路',cat:''}:{id:'grun7',t:`以貓咪型態重新探索低語森林（進度 ${catNext()-1}/${OPEN_FLOORS}）`,cat:''});
     return {id:'grun',t:S.run.floor>OPEN_FLOORS?'你還在低語森林最深處，按「出門」回到小屋':best>=OPEN_FLOORS?`低語森林探索進度 ${best}/${OPEN_FLOORS}`:`低語森林探索進度 ${best}/${OPEN_FLOORS}`,b:'out',cat:'「別發呆，森林還沒走完。」'}}
   if(!f[0])return {id:'g1',t:'點開桌上發光的魔法書',cat:'「你看桌上。那本書剛剛有發光嗎？」'};
   if(!S.brewed)return {id:'g2',t:'到「實驗桌」做出第一瓶魔藥',b:'lab',cat:'「字真的亮起來了耶。既然寫的是配方，我們去實驗桌試一瓶？」'};
@@ -8521,7 +8526,7 @@ const CATFL={
   2:{mod:'cat2',cat:1,t:'真正的味道',sub:'眼睛會被騙，可是鼻子不會。'},
   3:{mod:'cat3',cat:1,t:'封印下的腳印',sub:'灰塵上，有一串很小、很小的腳印。'},
   4:{mod:'cat4',cat:1,t:'河邊的魚影',sub:'荷葉底下，有一道銀色的影子。',sec:'fish'},
-  5:{mod:'cat5',cat:1,t:'沙沙聲',sub:'菇菇守門員的小孩們在玩捉迷藏。你的耳朵轉了一下——現在的你，聽得見草叢裡最小的沙沙聲。'},
+  5:{mod:'cat5',cat:1,t:'沙沙聲',sub:'草叢裡，傳來很小很小的沙沙聲。'},
   6:{mod:'cat6',cat:1,t:'貓咪的招呼',sub:'角角菇獸歪著頭看你。牠好像在等你，用牠聽得懂的方式說「你好」。',sec:'talk'},
   7:{mod:'cat7',cat:1,t:'牆角的樹洞',sub:'路的盡頭有一個很小的樹洞。以前的你過不去，現在的你，剛剛好。',sec:'tree'},
   8:{mod:'cat8',cat:1,t:'地底的通道',sub:'地面上，小蘑菇們跑來跑去。地底下，樹根長成了一條一條的小路。'},
@@ -8904,17 +8909,19 @@ function roomCat5(){
   const kids=new Set(shuf(Array.from({length:N*N},(_,i)=>i)).slice(0,KIDS));  /* 每次重玩都隨機 */
   const W=76,X0=28,Y0=86;
   const inner=Array.from({length:N*N},(_,i)=>`<div class="c5b" id="c5b${i}" data-i="${i}" style="left:${(X0+(i%N)*W+W/2)/SKY_W*100}%;top:${(Y0+((i/N)|0)*W+W/2)/SKY_H*100}%"><img src="assets/${imgs[(i*7+3)%6]}.webp" alt=""><em></em><i class="c5rs"></i></div>`).join('');
-  const K=catStage({bg:C5ART.bg?EBASE+C5ART.bg:null,title:'沙沙聲',intro:'菇菇守門員的小孩們躲起來了。「找到我們，就讓你過去！」你的耳朵轉了一下。',cls:'cat5',inner,me:50,
-    tip:'<b>點一叢草</b>，豎起耳朵聽。<br><small>數字＝這叢草周圍躲著幾個菇菇小孩。</small>'});
+  const K=catStage({bg:C5ART.bg?EBASE+C5ART.bg:null,title:'沙沙聲',intro:'菇菇小孩們躲起來了。',goal:'豎起耳朵，找出牠們！',cls:'cat5'+((S.catf||{clr:{}}).clr[5]?'':' c5cue'),inner,me:50});
   const g={tap:0,found:0,done:0,busy:0,open:new Set()};
   const hud=()=>{K.hud.innerHTML=`🍄 找到 <b>${g.found}</b> / ${KIDS}　<small>聽了 ${g.tap} 次</small>`};hud();
-  K.pos(K.me,180,408);
+  K.pos(K.me,180,398);
+  K.later(()=>{if(!g.tap)K.tip('點一叢草，聽聽看。')},7000);
+  /* 聽的時候，周圍那一圈（含斜角）微微發亮：不用讀規則也看得懂數字在算哪裡 */
+  const area=i=>{const x=i%N,y=(i/N)|0,a=Math.max(0,x-1),b=Math.min(N-1,x+1),c=Math.max(0,y-1),d=Math.min(N-1,y+1),e=K.add('c5area','',X0+a*W,Y0+c*W-8);e.style.width=(b-a+1)*W/SKY_W*100+'%';e.style.height=(d-c+1)*W/SKY_H*100+'%';setTimeout(()=>e.remove(),2600)};
   const mi=()=>K.me.querySelector('img');const pose=k=>{const m=mi();if(m&&USE_ART){m.src=k&&C5ART[k]?EBASE+C5ART[k]:'assets/form_cat.webp';m.style.width=(k&&C5ART[k]&&C5W[k]||50)+'px'}};
   const kidH=(j,st)=>C5ART.kids?`<b class="c5kid" style="background-image:url(${EBASE+C5ART.kids});background-position:${j*50}% 0;${st}"></b>`:`<b class="mspr" style="background-position:0 ${[0,50,75][j]}%;${st}"></b>`;
   const near=i=>{const x=i%N,y=(i/N)|0;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&a<N&&b>=0&&b<N&&kids.has(b*N+a))n++}return n};
   const rustle=(e,n)=>{if(!n)return;  /* v0.74.29 使用者：0＝保持安靜；1–3＝使用者的沙沙聲音檔 */try{AUD.play('C5_RUSTLE'+Math.min(3,n))}catch(_){try{CS.sfx('rustle'+Math.min(3,n))}catch(__){}}
     e.style.setProperty('--rn',n);const rs=e.querySelector('.c5rs');if(rs&&C5ART.rustle&&USE_ART){rs.classList.add('art');rs.style.backgroundImage=`url(${EBASE+C5ART.rustle})`;rs.style.backgroundPosition=`${(Math.min(3,n)-1)*50}% 0`}e.classList.remove('rust');void e.offsetWidth;e.classList.add('rust');setTimeout(()=>e.classList.remove('rust'),400*n+300)};
-  document.querySelectorAll('.c5b').forEach(e=>e.onclick=()=>{if(g.done||g.busy)return;const i=+e.dataset.i;if(g.open.has(i))return;g.busy=1;g.open.add(i);g.tap++;hud();
+  document.querySelectorAll('.c5b').forEach(e=>e.onclick=()=>{if(g.done||g.busy)return;const i=+e.dataset.i;if(g.open.has(i))return;g.busy=1;g.open.add(i);g.tap++;hud();K.st.classList.remove('c5cue');
     K.pos(K.me,X0+(i%N)*W+W/2,Y0+((i/N)|0)*W+W/2+44);K.me.className='skyme catme c5walk';pose('crouch');
     K.later(()=>{K.me.className='skyme catme c5tilt';pose('listen')},450);  /* 耳朵動一下、歪頭聽 */
     K.later(()=>{K.me.classList.add('c5ear')},950);  /* v0.75.8 使用者：先停半秒、耳朵轉一轉，再出現數字 */
@@ -8924,7 +8931,9 @@ function roomCat5(){
         K.tip(['「哇！被找到了！」第一個小孩笑著跳出來。','「你怎麼知道我在這裡？」第二個小孩縮了縮菇傘。','「……我躲得最好耶。」最後一個小孩不甘心地跳出來。'][g.found-1]);
         if(g.found>=KIDS){g.done=1;K.later(party,1200);return}}
       else{const n=near(i);e.classList.add('heard');K.add('c5nw',`<span class="c5n${n?'':' q'}"><b>${n}</b></span>`,X0+(i%N)*W+W/2,Y0+((i/N)|0)*W+W/2-6);rustle(e,n);
-        K.tip(n?['','輕輕一聲沙沙……周圍躲著 <b>1</b> 個小孩。','沙沙、沙沙。周圍躲著 <b>2</b> 個小孩。','沙沙沙沙！周圍躲著 <b>3</b> 個小孩！'][Math.min(3,n)]:'靜悄悄的。周圍<b>沒有</b>小孩。')}
+        /* 數字＝周圍 8 格的小孩總數，找到的也算在內 → 前後的數字永遠一致；旁邊有已經找到的，就讓牠跳一下並說清楚 */
+        area(i);const fd=[...document.querySelectorAll('.c5b.kid')].filter(k=>{const j=+k.dataset.i;return Math.abs(j%N-i%N)<2&&Math.abs(((j/N)|0)-((i/N)|0))<2});fd.forEach(k=>{k.classList.remove('nod');void k.offsetWidth;k.classList.add('nod')});
+        K.tip(n?`附近有 <b>${n}</b> 個小孩${fd.length?fd.length===n?'，已經找到了':`，${fd.length} 個已經找到了`:''}。`:'附近沒有小孩。')}
       K.later(()=>{K.me.className='skyme catme';pose(null);g.busy=0},700)},1600)});
   /* 三個小孩一起跳出來，圍著你轉圈圈 */
   /* v0.75.8 使用者：三個小孩保持直立，沿著你身邊的橢圓跑（經過後面被你擋住、經過前面擋住你），最後一起跳一下。
@@ -8944,7 +8953,7 @@ function roomCat5(){
     requestAnimationFrame(tick);
     K.tip('三個菇菇小孩一起跳出來，圍著你跑圈圈。<br>「你的耳朵怎麼這麼厲害！」')};
   const finish=()=>{const st=g.tap<=C5STAR[0]?3:g.tap<=C5STAR[1]?2:1;
-    catDone(st,`<p>三個菇菇小孩一起跳出來，圍著你轉圈圈。</p><p>菇菇小孩：「你的耳朵怎麼這麼厲害！」</p><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……那當然。我們可是貓。」</p></div><p class="sub">聽了 ${g.tap} 次（${C5STAR[0]} 次以內是三星）。</p>`,{gold:20,inv:{kaku:2}})};
+    catDone(st,`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……那當然。我們可是貓。」</p></div>`,{gold:20,inv:{kaku:2}})};
 }
 
 /* ---------- 第 6 關：用貓的方式打招呼（跟動物溝通） ----------
@@ -11068,7 +11077,7 @@ const RULES_MORE={
   cat2:{t:'真正的味道',goal:'在一排一模一樣的白色貓裡，找出真正的那一隻。',how:['點一隻貓，你會走過去聞，牠頭上會出現三種味道。','畫面下方固定顯示真正那一隻的氣味：陽光、毯子、小魚乾。','三種氣味都一樣就對了，順序不重要。找到了就點「就是牠！」。','可以重複聞，次數不限。一共兩輪，第二輪的味道更像。'],win:'兩輪都找到就過關。沒認錯是三星，認錯 1 次是兩星。',lose:'不會失敗，也沒有時間限制。'},
   cat3:{t:'封印下的腳印',goal:'跟著地上很久以前的小貓腳印，走到石門底下的縫。',how:['你身邊的格子會浮出幾個淡淡的腳印。','只有一個是小貓的（一個肉墊、四顆腳趾），其他是小鳥、老鼠、青蛙的。','點小貓的腳印就會往前走。'],win:'走到石門就過關。沒認錯是三星，認錯 1～2 次是兩星。',lose:'不會失敗。'},
   cat4:{t:'河邊的魚影',goal:'跟好荷葉下的銀色魚影。',how:['仔細看魚兒躲進哪片荷葉。','荷葉交換位置後，點選魚兒躲藏的那片。'],win:'共三輪，猜中越多，星星越多。',lose:'不會失敗。'},
-  cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲：沙沙幾下＝旁邊一圈 8 格裡躲著幾個小孩，也會出現數字。','靜悄悄（0）＝旁邊都沒有。','用聲音和數字推出小孩躲在哪裡。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
+  cat5:{t:'沙沙聲',goal:'找出 3 個躲在草叢裡的菇菇小孩。',how:['點一叢草：有小孩就找到了。','沒有的話，會聽到沙沙聲，並出現數字：周圍 8 格內的小孩數量，斜角也包含在內。','已經找到的小孩也算在數字裡，所以之前的數字不會變。','靜悄悄（0）＝周圍都沒有。'],win:'3 個都找到就過關。聽 6 次以內三星、10 次以內兩星。',lose:'不會失敗。'},
   cat6:{t:'貓咪的招呼',goal:'照著角角菇獸的動作，跟牠打招呼。',how:['角角菇獸會用身體打招呼：慢慢眨眼、輕輕搖尾巴（晃菇帽）、碰碰鼻子、翻個肚子。','看清楚牠怎麼動，再照同樣的順序點下面的按鈕。','3 輪：2 個、3 個、4 個動作。'],win:'3 輪都做對就過關，聽得懂牠說的話。做錯越少星星越多。',lose:'不會失敗。做錯牠會再示範一次。'},
   cat7:{t:'牆角的樹洞',goal:'溜過打瞌睡的菇菇守衛，鑽進樹洞。',how:['守衛<b>睡著</b>（閉眼、低頭、呼吸）時，按住「悄悄前進」往前走。','守衛<b>快醒了</b>（揉眼睛、打哈欠、菇帽晃）就先放手。','守衛<b>睜開眼睛</b>左右看時，一動也不要動。'],win:'走到樹洞就過關。沒被發現是三星。',lose:'被看到只會走回起點，可以一直再試。'},
   cat8:{t:'地底的通道',goal:'轉動地底的樹根，把入口接到小蘑菇的家。',how:['點一格樹根，它會轉 90 度。','從左邊入口接上的樹根會發光。','發光的路接到右邊的家，小蘑菇就會走回家。','轉了很多次還沒接上時，該轉的樹根會輕輕閃一下。'],win:'2 個小蘑菇都回家就過關。轉的次數越少星星越多。',lose:'不會失敗。'},
@@ -11120,7 +11129,7 @@ const RULES={
   cat2:{q:1,g:"找出真正的那一隻",k:[["👆","點貓＝走過去聞"],["👃","頭上出現 3 種味道"],["✅","味道一樣就點「就是牠」"]],w:"兩輪都找到",l:""},
   cat3:{q:1,g:"跟著小貓的腳印走",k:[["👀","身邊會浮出腳印"],["🐾","點小貓的那一個"],["🚫","鳥、老鼠、青蛙的不是"]],tip:"小貓的腳印：一個肉墊、四顆腳趾。",w:"走到石門底下",l:""},
   cat4:{q:1,g:"跟好荷葉下的銀色魚影",k:[["👀","看魚躲進哪片"],["👆","點牠躲的那片"]],w:"共三輪，猜中越多星星越多",l:"不會失敗"},
-  cat5:{g:"找出 3 個躲起來的菇菇小孩",k:[["👆","點一叢草"],["👂","沙沙幾下＝旁邊幾個"],["🍄","找到就跳出來"]],tip:"「旁邊」是一圈 8 格，斜的也算。聽得越少，星星越多。",w:"3 個都找到",l:""},
+  cat5:{g:"找出 3 個躲起來的菇菇小孩",k:[],tip:"聽得越少，星星越多。",w:"3 個都找到",l:""},
   cat6:{g:"用貓的方式跟角角菇獸打招呼",k:[["👀","看牠怎麼動"],["👆","照順序做一次"],["🔄","做錯牠會慢慢再示範"]],w:"3 輪都做對",l:""},
   cat7:{g:"偷偷鑽進樹洞",k:[["✋","睡著時按住前進"],["🥱","快醒了先停"],["👀","睜眼不要動"]],w:"走到樹洞",l:""},
   cat8:{g:"幫小蘑菇接通回家的路",k:[["👆","點樹根＝轉一下"],["✨","接上的會發光"],["🍄","接到家就回家"]],w:"2 個小蘑菇都回家",l:""},
@@ -11137,8 +11146,12 @@ const ruleIc=(i,sz)=>{const k=USE_ART&&RULE_IMG[i];if(!k)return i;const n=RULE_S
 /* v0.86.48 使用者：魔藥推理規則加一個實際範例（用現有的植物水彩圖） */
 function mindExHtml(){const row=(a,hl)=>`<div class="rexrow">${a.map((k,i)=>`<span class="rexc${hl&&hl[i]?' '+hl[i]:''}">${plantIcon(k,26)}</span>`).join('')}</div>`;
   return `<div class="rex"><b>範例</b><div class="rexl"><small>魔藥師的配方</small>${row(['kaku','cat','bell','moon'])}</div><div class="rexl"><small>你猜的配方</small>${row(['kaku','bell','star','cloud'],['on','half'])}</div><p><span class="rexdot">●</span> 角角菇放對位置　<span class="rexdot">○</span> 鈴鈴草有用到，但位置不對<br>星星番茄、雲高麗沒有用到，所以不會出現記號。</p></div>`}
+/* 使用者：「一圈 8 格，斜的也算」改用九宮格示意圖 */
+function cat5ExHtml(){const kid=j=>C5ART.kids&&USE_ART?`<b class="c5kid" style="background-image:url(${EBASE+C5ART.kids});background-position:${j*50}% 0"></b>`:'🍄';
+  const c=[0,0,kid(0),0,1,0,0,kid(1),0].map((k,i)=>`<i class="${i===4?'me':k?'kid':''}">${i===4?'<b class="n">2</b>':(USE_ART?`<img src="assets/hs2_bush${i%3+1}.webp" alt="">`:'🌿')+(k||'')}</i>`).join('');
+  return `<div class="rex9"><div class="g9" role="img" aria-label="中間的數字是 2，周圍 8 格裡有 2 個小孩，其中一個在斜角">${c}</div><p><b>數字 ＝ 周圍 8 格內的小孩數量</b><br>斜角也包含在內。</p></div>`}
 function rulesHtml(id,more){const R=RULES[id],M=RULES_MORE[id];const cost=CH[id]&&!CH[id].noFail&&!CH[id].luck;
-  return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${id==='mind'?mindExHtml():''}${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
+  return `<div class="rgoal">${ruleIc('🎯',22)} ${R.g.replace(/💎/g,USE_ART?'<img src="assets/tr_shinystone.webp" width="18" height="18" alt="" style="vertical-align:-3px">':'💎')}</div>${R.turn?`<div class="rturn">${ruleIc('🔁',20)} ${R.turn}</div>`:''}<div class="rchips">${R.k.map(([i,t,d])=>`<div class="rchip"><span>${ruleIc(i)}</span>${d?`<b>${t}</b><small>${d}</small>`:t}</div>`).join('')}</div>${id==='mind'?mindExHtml():id==='cat5'?cat5ExHtml():''}${R.tip?`<div class="rtip">💡 ${R.tip}</div>`:''}
   <div class="rwl"><span>${ruleIc('🏆',20)} ${R.w}</span>${R.l?`<span>${ruleIc('💔',20)} ${R.l}${cost?'（−1 冒險力）':''}</span>`:`<span>${ruleIc('🌼',20)} 不會失敗</span>`}</div>
   ${more&&M?`<details class="rmore"><summary>詳細規則</summary>${M.how.map(x=>'・'+x).join('<br>')}<br>・${M.win}<br>・${M.lose}</details>`:''}`}
 /* v0.72.49 使用者：選了困難卡關時要能隨時換難度（規則卡、失敗畫面、「？規則」裡都能換），不扣冒險力、不算失敗。紀錄照各難度分開記。 */
