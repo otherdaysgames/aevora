@@ -3348,7 +3348,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.78'};
+const BUILD={devAllowed:true,ver:'v0.86.79'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -9371,16 +9371,14 @@ const C10M={on:0,tok:0,n:null,m:null,iv:0,
     if(AUD.lock===tok)setTimeout(()=>{if(AUD.lock===tok){AUD.lock=0;MUSIC.pick()}},hold?10000:fade*1000+600);
     setTimeout(()=>{if(!this.on){delete AUD.buf.EARTH_ACC;delete AUD.buf.EARTH_MOTIF}},fade*6000+500)}};
 /* v0.86.76 使用者：最後一段不揭露身世，只讓兩個人更親近——兩隻貓依偎 → Donut 一句話 → 變身魔法慢慢消退 → 結算。
-   插畫先用現有的圖拼（_tmp）；使用者的正式圖來了就換 C10LEAN 的檔名。 */
-const C10LEAN={lean:'assets/cat10_lean_tmp_v1.webp',after:'assets/cat10_after_tmp_v1.webp',o:[42,58],s:[1.3,1.42]};
+   插畫＝使用者畫的正式圖（原檔 art/cat10/src/cat10_lean_user_v1.png），只把 Truffle 的圓鈴鐺換成藥水瓶吊墜。 */
+const C10LEAN={lean:'assets/cat10_lean_v1.webp',o:[50,50],s:[1,1.07]};
 function catLeanScene(onEnd){const cn=catNm(),L=C10LEAN;C10M.start();CS.play([
     {fade:'black',t:60},{fx:el=>{el.querySelector('#csskip').style.opacity=.3},bg:L.lean,origin:L.o,cam:{s:L.s[0]},to:{s:L.s[1],t:16000},parts:'motes'},
     {fade:'clear',t:2000},{wait:3200},
     {say:cn,t:'……今天跟你一起當貓，好像也不錯。'},
     {wait:3000},{sfx:'glass',float:'變身魔法，慢慢消退了。',ms:2600},
-    {fade:'white',t:2600},{bg:L.after,origin:L.o,cam:{s:L.s[1]},to:{s:L.s[0],t:9000},parts:'motes'},{wait:300},
-    {fade:'clear',t:2200},{wait:1800},
-    {fade:'black',t:1100},{wait:200}],{onEnd})}
+    {fade:'white',t:3000},{wait:700}],{onEnd})}
 function groveCatGame(d,firstCards){
   const r=S.run,cn=catNm();r.c10=r.c10||[];RULESNOW='cat10';C10M.pre();if(window.MUSIC&&MUSIC.c10mus){MUSIC.c10mus=null;setTimeout(()=>MUSIC.pick(),60)}
   const inner=GROVE_CAT.map((q,i)=>`<div class="gkspot ${q.hi?'hi':'lo'} ${d.got.includes(i)?'got':''}" id="gks${i}" data-i="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><i></i></div>`).join('')+GROVE_CAT_J.map((q,i)=>`<div class="gkjunk" data-j="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"></div>`).join('')+
