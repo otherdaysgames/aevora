@@ -2639,6 +2639,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 /* 找到東西時的小故事卡（場景上方） */
 .gkstory{position:absolute;left:4%;right:4%;top:2.5%;z-index:720;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .35s,transform .35s}
 .gkstory.on{opacity:1;pointer-events:auto;transform:none;cursor:pointer}
+.cat10 .skyhud{transition:opacity .25s}.cat10:has(.gkstory.on) .skyhud{opacity:0}
 .gkcard{display:flex;gap:10px;align-items:center;background:var(--ui-paper,#fbf6ec);border:1.5px solid var(--ui-gold,#c9a24f);border-radius:14px;padding:8px 10px;box-shadow:0 6px 18px #0004;position:relative}
 .gkpic{flex:0 0 74px;height:74px;border-radius:12px;background:radial-gradient(circle,#fff6d6,#f3e6c4);display:flex;align-items:center;justify-content:center}
 .gkpic img{max-width:66px;max-height:66px;object-fit:contain;animation:gkpop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -3347,7 +3348,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.76'};
+const BUILD={devAllowed:true,ver:'v0.86.77'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
