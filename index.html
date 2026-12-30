@@ -3314,7 +3314,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.73'};
+const BUILD={devAllowed:true,ver:'v0.86.74'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8786,7 +8786,7 @@ function roomCat7(){catQuit();
     if(g.st==='alert'&&g.hold&&t-Math.max(g.moveAt,g.awakeAt)>SNEAK.grace){caught();return}
     if(g.p>=100)win()});
   const finish=()=>{const c=g.caught;
-    catDone(c===0?3:c<=2?2:1,`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「……那幅畫裡的小屋，好像就是我們住的地方。」</p></div><div class="bosstalk catsay"><span>${SPK('cat')}</span><p>「回去再看看吧。不過，難得變成貓了，要不要再往前走走？」</p></div>`,S.secret?{gold:20,gems:1}:(S.secret=true,{gold:40,gems:3,seeds:{kaku:2}}))};
+    catDone(c===0?3:c<=2?2:1,`<div class="bosstalk catsay"><span>${SPK('cat')}</span><p>${catNm()}：「回去看看那個項圈吧。還是……難得你也是貓咪，再陪我走一段路？」</p></div>`,S.secret?{gold:20,gems:1}:(S.secret=true,{gold:40,gems:3,seeds:{kaku:2}}))};
 }
 /* ---------- 第 9 關：第四個寶箱 ---------- */
 /* ---------- 第 9 關：第四個寶箱（v0.77.3 使用者改版） ----------
