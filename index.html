@@ -375,7 +375,7 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 @keyframes gring{0%,100%{opacity:.35}50%{opacity:1}}
 .gglow{animation:ggl 1.6s ease-in-out infinite!important}
 @keyframes ggl{0%,100%{filter:drop-shadow(0 0 3px #ffe08a99) drop-shadow(0 0 4px #f6c24f44) brightness(1)}50%{filter:drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 20px #f6c24f) brightness(1.15)}}
-.gglowE{animation:gsoftb 2.4s ease-in-out infinite}.tfban{height:150px;margin:-4px -4px 12px;border-radius:16px;background:center 60%/cover no-repeat}.tfrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px}.tfrow small{color:#8a7558}.tfae{color:#b9852f;font-weight:700}.tfinfo{border:0;background:none;color:#8a7558;font:inherit;font-size:14px;padding:4px 0}.lnk{border:0;background:none;color:#8a7558;font:inherit;text-decoration:underline}.pill.aelow{color:#f3c56a;border-color:#d9a54a;box-shadow:0 0 0 1px #d9a54a66}.aeguide{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fbf3df;border:1px solid #e2c98f;text-align:left}.aeguide p{margin:0 0 8px}.aeguide .row{gap:8px}.tbglow{/* v0.86.21 不能叫 tglow：屋頂散步的白貓已經用了這個名字 */box-shadow:0 0 0 2px #f3d98f,0 0 10px #ffe3a0aa!important;animation:gsoftb 2.4s ease-in-out infinite}.gglowR{opacity:.9}
+.skyglowE{animation:skyglow 4.2s ease-in-out infinite}@keyframes skyglow{0%,100%{opacity:.18}50%{opacity:.8}}.bkpage.skypg{animation:skypg 4.2s ease-in-out infinite}@keyframes skypg{0%,100%{box-shadow:0 0 0 #cfe0ff00}50%{box-shadow:0 0 22px 3px #bcd3ffaa,inset 0 0 26px #e3eeffcc}}.gglowE{animation:gsoftb 2.4s ease-in-out infinite}.tfban{height:150px;margin:-4px -4px 12px;border-radius:16px;background:center 60%/cover no-repeat}.tfrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px}.tfrow small{color:#8a7558}.tfae{color:#b9852f;font-weight:700}.tfinfo{border:0;background:none;color:#8a7558;font:inherit;font-size:14px;padding:4px 0}.lnk{border:0;background:none;color:#8a7558;font:inherit;text-decoration:underline}.pill.aelow{color:#f3c56a;border-color:#d9a54a;box-shadow:0 0 0 1px #d9a54a66}.aeguide{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fbf3df;border:1px solid #e2c98f;text-align:left}.aeguide p{margin:0 0 8px}.aeguide .row{gap:8px}.tbglow{/* v0.86.21 不能叫 tglow：屋頂散步的白貓已經用了這個名字 */box-shadow:0 0 0 2px #f3d98f,0 0 10px #ffe3a0aa!important;animation:gsoftb 2.4s ease-in-out infinite}.gglowR{opacity:.9}
 .hot.gbob{transform-box:fill-box;transform-origin:50% 60%;animation:gbob 1.4s ease-in-out infinite}
 @keyframes gbob{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .acts .act.pulse{animation:gbob 1.4s ease-in-out infinite!important;z-index:2}
@@ -3348,7 +3348,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.79'};
+const BUILD={devAllowed:true,ver:'v0.86.80'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4058,7 +4058,7 @@ function tutCatSay(g){const k=TUTCM[g.id];if(!k)return;const b=k==='care'?`<butt
   sayFull('白貓',`${g.cat}<span class="catmenu tcm">${b}</span>`,g.cat);catMenuBind()}
 function tutCatKeep(){const g=goal();if(!TUTCM[g.id]||S.intro||$('sheet')&&$('sheet').classList.contains('show'))return;if(window.DN&&DN.busy)return;if(Date.now()-(window.__sayT||0)<4500)return;const st=$('story');if(st&&!st.classList.contains('gone')&&st.querySelector('.tcm'))return;tutCatSay(g)}
 setInterval(()=>{try{if(!S||S.intro)return;if(TUTCM[S.lastGoal]&&goal().id!==S.lastGoal&&!($('sheet')&&$('sheet').classList.contains('show'))){render();return}if(TUTCM[goal().id])tutCatKeep()}catch(e){}},1500);
-function homeGuide(){setTimeout(tutCatKeep,400);if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(!e||e.querySelector('.gglowE'))return;
+function homeGuide(){setTimeout(tutCatKeep,400);skyGlow();if(!guideOn()||window.HEDIT)return;const h=GOALHOT[goal().id];if(!h)return;const e=$('scene').querySelector(`.hot[data-h="${h}"]`);if(!e||e.querySelector('.gglowE'))return;
   // iPhone Safari 不支援 SVG 元素上的 CSS filter，所以畫一圈真的光暈在物件後面
   const svg=e.ownerSVGElement,NS='http://www.w3.org/2000/svg';if(!svg)return;let bb;try{bb=e.getBBox()}catch(x){return}if(!bb.width)return;
   if(!svg.querySelector('#gglowG')){const d=document.createElementNS(NS,'defs');d.innerHTML='<radialGradient id="gglowG"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset=".35" stop-color="#ffe38a" stop-opacity=".9"/><stop offset=".7" stop-color="#f6c24f" stop-opacity=".45"/><stop offset="1" stop-color="#f6c24f" stop-opacity="0"/></radialGradient>';svg.insertBefore(d,svg.firstChild)}
@@ -4159,6 +4159,7 @@ function hot(h){
     if(((S.tower||{}).boss||{})[10]&&sysQ.length===1){const b=$('sysOk'),ok=b.onclick,no=document.createElement('button');b.textContent='去找長老打牌';b.onclick=()=>{ok();ELHOME=true;openElderTea()};
       no.className='btn ghost';no.id='sysNo';no.textContent='先不要';b.style.minWidth=no.style.minWidth='0';b.style.marginRight='10px';no.onclick=ok;b.after(no)}return
   }else if(h==='shelf'&&(()=>{try{return goal().id==='gfbook'}catch(e){return false}})()){formRecOpen();
+  }else if(h==='shelf'&&USE_ART&&!window.__shelfStory&&skyClueOn()){skyClueOpen();
   }else if(h==='shelf'&&USE_ART&&!window.__shelfStory){openSlotPick('shelf');
   }else if(h==='shelf'){window.__shelfStory=0;
     const s=STORIES[S.read%STORIES.length];S.read++;
@@ -5714,12 +5715,12 @@ function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S
 /* v0.82.8 《白貓的祕密》：Donut 批註旁偶爾留下的小肉球印 */
 const BKPAW='<svg class="bkpaw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><ellipse cx="5.6" cy="9.6" rx="2" ry="2.5" transform="rotate(-20 5.6 9.6)"/><ellipse cx="9.6" cy="6" rx="2" ry="2.6"/><ellipse cx="14.4" cy="6" rx="2" ry="2.6"/><ellipse cx="18.4" cy="9.6" rx="2" ry="2.5" transform="rotate(20 18.4 9.6)"/></svg>';
 const bookPg=k=>BOOKS[k].pg.filter(p=>!p.hide||(typeof p.hide==='function'?p.hide():S[p.hide]));
-function readBook(k,back,pg){if(k==='b7'&&S.fixed&&S.fixed[3]&&!S.formRec){S.formRec=1;save();pg=Math.max(0,bookPg('b7').findIndex(p=>p.fr));setTimeout(formRecPop,700)}if(!(S.bookSeen||{})[k]){S.bookSeen=S.bookSeen||{};S.bookSeen[k]=1;save()}if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};
+function readBook(k,back,pg){if(k==='b7'&&S.fixed&&S.fixed[3]&&!S.formRec){S.formRec=1;save();pg=Math.max(0,bookPg('b7').findIndex(p=>p.fr));setTimeout(formRecPop,700)}if(!(S.bookSeen||{})[k]){S.bookSeen=S.bookSeen||{};S.bookSeen[k]=1;save()}if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};const skg=P.sky&&skyClueOn();if(skg){S.skyClue=2;save();document.querySelectorAll('.skyglowE').forEach(e=>e.remove())}
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
   if(P.rec&&!(S.funRec||{})[P.rec]){S.funRec=Object.assign({},S.funRec,{[P.rec]:1});save();setTimeout(()=>sys('學會了一個小魔法',`<p>你在筆記的最後一頁，記下了「<b>${FUNPOT[P.rec].n}</b>」的做法。</p><p class="sub">${FUNPOT[P.rec].hint}</p>`),400)}
   if(last&&!S.bookRead[k]){S.bookRead[k]=S.day;save()}
   openSheet(`<div class="labhd bkhd"><h2>《${b.n}》</h2><button class="btn ghost sm" id="bkback">闔上</button></div>
-  <div class="bkpage ${P.blank?'blank':''}">${pg===0?`<img src="${b.cov||`assets/furn2_${b.img}.webp`}" alt="" class="bkcov ${b.cov?'wide':''}"><small class="bktag">${b.tag||''}</small>`:''}
+  <div class="bkpage ${P.blank?'blank':''}${skg?' skypg':''}">${pg===0?`<img src="${b.cov||`assets/furn2_${b.img}.webp`}" alt="" class="bkcov ${b.cov?'wide':''}"><small class="bktag">${b.tag||''}</small>`:''}
     ${P.h?`<h3>${P.h}</h3>`:''}${P.sk&&P.skimg?`<img class="bkskimg${P.skw?' bkskw':''}" src="assets/${P.skimg}.webp" alt="${P.sk}">`:P.sk?`<div class="bksk"><span>✎</span><small>（一幅鉛筆速寫）<br>${P.sk}</small></div>`:''}${P.blank?'<p class="bkempty">（這一頁是空白的）</p>':`<p>${P.t}</p>`}
     ${[].concat(P.mn||[]).map(m=>`<p class="bkmn">${m}</p>`).join('')}${P.note?`<p class="bknote" style="--bkr:${[-2.4,1.6,-1.2,2.2,-3,0.9][pg%6]}deg;--bks:${[-3,2,-1.5,3,-2,1][pg%6]}deg">${P.note}${P.paw?BKPAW:''}<small>—— 用爪子歪歪寫上的字</small></p>`:''}
     ${P.ill?`<img class="bkill" src="assets/${P.ill}.webp" alt="" onerror="this.remove()">`:''}
@@ -6083,6 +6084,7 @@ setInterval(()=>{
   if(d1EndOn()&&!dnBlocked())d1EndPlay();
   else if((S.onb||{}).f3say&&!dnBlocked())f3Greet();
   else if(emHintOn()&&!dnBlocked()&&catState()==='home'&&dnFree()&&!DN.busy&&!DN.at)emHintSay();
+  else if(skyHintOn()&&!dnBlocked()&&catState()==='home'&&dnFree()&&!DN.busy&&!DN.at)skyHintSay();
   if(tvBack()&&!clockTvBack){clockTvBack=true;render();toast('白貓旅行回來了！');}else if(!tvBack())clockTvBack=false;
   const busy=$('sheet').classList.contains('on')||$('sys').classList.contains('on');
   if((S.t||0)>=DAYLEN){if(!busy&&!S.run)sleep(false);return}
@@ -6878,7 +6880,7 @@ const BOOKS={
     {t:'一本很舊的筆記，封面的布被摸得發亮。<br><br>沒有作者的名字。字跡很細，句子常常只寫到一半，像是寫的人一邊寫，一邊又蹲下去看什麼東西。',mn:'花園的邊界並不像看起來那麼固定，有些道路只是暫時被草木遮住了。'},
     {h:'森林裡的素材',t:'花園裡的植物，是等你去照顧的。<br>森林裡的素材，是等你「變成對的樣子」才肯出來的。<br><br>有些東西只有貓的鼻子聞得到，有些只有貓的爪子碰得到。<br>我試了好多年，最後只好學著蹲低一點。',mn:'有些道路，並不是為人類準備的。'},
     {fr:1,hide:()=>!!S.formRec,h:'變身魔藥',get t(){return formRecT()},note:'……這次換你當貓了。'},
-    {hide:()=>!!((S.firsts||{}).form_catform||S.formSay1||S.secret),h:'像雲一樣輕盈',t:'雲高麗總是想飛走，鈴鈴草則記得風的聲音。如果把它們放在一起，或許連自己的重量，也能暫時忘記。<br><br>只是，別讓星光碰到它們。星星太重了。'},   /* v0.86.59 浮雲變身藥線索：第一次變成貓之後才長出來；星辰結晶會讓神祕擠掉平靜，其他技法都行 */
+    {sky:1,hide:()=>!!((S.firsts||{}).form_catform||S.formSay1||S.secret),h:'像雲一樣輕盈',t:'雲高麗總是想飛走，鈴鈴草則記得風的聲音。如果把它們放在一起，或許連自己的重量，也能暫時忘記。<br><br>只是，別讓星光碰到它們。星星太重了。'},   /* v0.86.59 浮雲變身藥線索：第一次變成貓之後才長出來；星辰結晶會讓神祕擠掉平靜，其他技法都行 */
     {hide:()=>matSeen('catnip'),h:'夜光貓薄荷',skimg:'bk7_sk_catnip_v1',t:'晚上會微微發光的薄荷。只有貓鼻子聞得到它藏在哪裡。<br><br>貓薄荷讓貓安心，月蘿蔔讓夢變長。兩樣放在一起，用月光慢慢冷萃……<br>只是火會把夢燒醒。',sk:'一隻蜷成一團的貓，頭上冒著一個圓圓的泡泡。'},
     {hide:()=>matSeen('scale'),h:'銀鱗',t:'河裡的魚影留下的鱗片，會映出彩虹，也會映出「想變成的樣子」。<br><br>和毛茸茸的貓尾香草一起用火烘一下，鱗片的光會軟下來，像一塊布。<br>可惜我做出來的大小，只適合貓戴。<br><br>有一次手邊只剩甜甜的星星番茄，布卻烤成了粉紅色，圓圓的，聞起來像剛出爐的點心。',note:'……我才不會戴那種東西。'},
     {hide:()=>matSeen('tr_dew'),h:'蘑菇露珠',t:'下雨天，蘑菇傘下接到的露水。它聽過很多森林裡的悄悄話。<br><br>加一點會「響」的東西，再讓星光把它結晶。露水就會把聽到的話，說給喝下它的人聽。'},
@@ -7075,6 +7077,20 @@ const pickBind=back=>{const b=$('pfo');if(b)b.onclick=()=>runPick(back)};
 /* v0.86.70 使用者：第一章完成、大地記憶還沒收集完 → 隔天起白貓偶爾提一句（每 5 個遊戲日最多一次，集滿就不再說） */
 function emHintOn(){if(!ch1Done()||S.run||S.intro||!S.catUnl)return false;const n=earthN();if(n<1||n>=10)return false;if(!S.emHint){S.emHint=S.day+1;return false}return S.day>=S.emHint}
 function emHintSay(){S.emHint=S.day+5;save();dnRun(async t=>{dnFromHome();dnPose('sit_look');say('白貓','「上次變成貓的時候，我們好像還有幾個地方沒去過呢。」');await dnW(5000,t);await dnBack(t)})}
+/* v0.86.80 使用者：貓咪篇結束的隔天，Donut 在窗台望著天空，說兩句話，種下對天空的好奇。不跳任務、不說答案；書架和《森林植物與魔法》的謎語頁只有很淡的光，翻開看過就停。變過浮雲的人不會看到。 */
+const skyBeen=()=>!window.__skyTest&&!!((S.firsts||{}).form_cloudform||((S.sky||{}).clr||{})[10]);
+function skyHintOn(){if(S.run||S.intro||!S.catUnl||!window.__skyTest&&(!ch1Done()||earthN()<10)||skyBeen())return false;if(!S.skyHint){S.skyHint=S.day+1;save();return false}return S.day>=S.skyHint}
+function skyHintSay(){dnRun(async t=>{dnFromHome();
+  if(!S.catSill){const p=dnPt('sill');dnPose('sit');await dnW(300,t);await dnGoTo(t,p[0],p[1],p[2],2);S.catSill=true}
+  S.skyHint=S.day+5;save();dnPose('sit_look');await dnW(1800,t);
+  say('白貓','「地上的事情，我們好像知道了一點。」');await dnW(5200,t);
+  say('白貓','「不知道從天上看，會不會看見不\u2060一\u2060樣\u2060的\u2060東\u2060西\u2060？」');if(!S.skyClue)S.skyClue=1;save();await dnW(1200,t);skyGlow();await dnW(5600,t);dnHome();render()})}
+const skyClueOn=()=>S.skyClue===1&&!skyBeen()&&!S.run&&!S.intro;
+const skyPg=()=>bookPg('b7').findIndex(p=>p.sky);
+function skyGlow(){if(!skyClueOn()||window.HEDIT)return;const e=$('scene').querySelector('.hot[data-h="shelf"]');if(!e||e.querySelector('.gglowE,.skyglowE'))return;const svg=e.ownerSVGElement,NS='http://www.w3.org/2000/svg';let b;try{b=e.getBBox()}catch(x){return}if(!svg||!b.width)return;
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','skyglowE');g.style.pointerEvents='none';
+  g.innerHTML=`<radialGradient id="skyglowG"><stop offset="0" stop-color="#f4f9ff" stop-opacity="1"/><stop offset=".45" stop-color="#d3e4ff" stop-opacity=".7"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient><ellipse cx="${b.x+b.width*.32}" cy="${b.y+b.height*.54}" rx="${b.width*.44}" ry="${b.height*.24}" fill="url(#skyglowG)"/>`;e.appendChild(g)}
+function skyClueOpen(){S.books=S.books||{};if(!S.books.b7){S.books.b7=1;B7MAT.forEach(matSeen);save()}readBook('b7',closeSheet,Math.max(0,skyPg()))}
 function f3Greet(){S.onb.f3say=0;save();const line=`「……你身上都是森林的味道。」（${catNm()}湊過來聞了聞，在你腳邊坐下）`;
   if(!dnFree()||DN.busy||DN.at){if(catState()==='home'){catFace('sit_look',3000);say('白貓','「……你身上都是森林的味道。」')}return}   /* 動不了的時候只說話，不寫牠走過來 */
   dnRun(async t=>{dnFromHome();dnPose('sit_look');await dnW(700,t);await dnToE(t,'walk');dnPose('sit');say('白貓',line);await dnW(5000,t);await dnBack(t)})}
@@ -13284,7 +13300,7 @@ function openDev(tab){
     <div class="row">${Array.from({length:10},(_,i)=>b('fl:'+(i+1),(i+1)+'F')).join('')}</div>
     <h3>浮雲形態：直接跳到某一關</h3><div class="row">${Array.from({length:10},(_,i)=>b('cf:'+(i+1),'☁ '+(i+1)+'F')).join('')}</div>
     <h3>貓咪形態：直接跳到某一關</h3><div class="row">${Array.from({length:10},(_,i)=>b('kf:'+(i+1),'🐾 '+(i+1)+'F')).join('')}</div>  <!-- v0.72.40 使用者只想測浮雲 -->
-    <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}${b('c10','重置浮雲第10關（沒看過）')}${b('k10','重置貓咪第10關（沒看過）')}</div>
+    <div class="row">${b('sp','強制特殊房間（還沒做）','disabled')}${S.run?b('endrun','結束目前這趟冒險'):''}${b('c10','重置浮雲第10關（沒看過）')}${b('k10','重置貓咪第10關（沒看過）')}${b('skyh','看 Donut 望天空（貓咪篇隔天）')}</div>
     <h3>今日命運牌</h3><div class="row">${FATE.concat([FATE_WC]).map(c=>b('fate:'+c.k,(S.fateDay===S.day&&S.fate===c.k?'● ':'')+c.n)).join('')}</div>
     <h3>時間和天氣</h3><p class="sub">第 ${S.day} 天 ${clockTxt()}・${S.rain?'下雨':'晴天'}・現實日期 ${today()}${devOff()?`（偏移 ${devOff()} 天）`:''}</p>
     <div class="row">${b('t:0','06:00')}${b('t:360','12:00')}${b('t:720','18:00')}${b('t:1050','23:30')}${b('rain',S.rain?'停雨':'下雨')}${b('umbnow','下雨＋Donut 撐傘')}${b('rwnow','下雨＋Donut 溜去踩水（會長蘑菇）')}${b('dncur','Donut 窗簾躲貓貓')}${b('dnstool','Donut 跳菇凳')}${b('dnkaku','Donut 看角角菇獸')}${b('dnside','Donut 跳邊桌')}${b('dngift','Donut 送禮物')}${b('dngroom','Donut 地毯舔毛')}${b('dnshelf','Donut 書櫃看書')}${b('next','睡到隔天')}</div>
@@ -13346,6 +13362,7 @@ function devDo(a,btn){
     case 'fl':return devJump(+v);
     case 'cf':return devJump(+v,null,'cloudform');
     case 'kf':return devJump(+v,null,'catform');
+    case 'skyh':{if(S.run){msg('先回小屋');return re()}window.__skyTest=1;S.skyClue=0;S.skyHint=S.day;save();msg('關掉視窗回到小屋，等一下 Donut 就會去窗台');return re()}
     case 'k10':{S.catf=S.catf||{clr:{},st:{}};if(S.sceneSeen)delete S.sceneSeen.earthmem;S.mems=(S.mems||[]).filter(m=>m!==EARTHMEM);delete S.catf.clr[10];if(S.catf.mem)delete S.catf.mem[10];S.sceneSeen=Object.assign({},S.sceneSeen);delete S.sceneSeen.catpast;S.mems=(S.mems||[]).filter(m=>m!==FORM10.catform.mem);msg('貓咪第 10 關回到沒看過的狀態：下次用貓咪過第 10 關，會播《白貓的過去》');return re()}
     case 'endrun':S.run=null;return re();
     case 'fate':S.fate=v;S.fateDay=S.day;if(v==='rain')S.rain=true;msg('今日命運牌已設定');return re();
