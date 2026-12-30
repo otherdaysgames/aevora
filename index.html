@@ -3347,7 +3347,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.76'};
+const BUILD={devAllowed:true,ver:'v0.86.77'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -6709,7 +6709,7 @@ const C1M={tok:0,n:null,m:0,
   stop(){this.fade(.8);const tok=this.tok;this.tok=0;setTimeout(()=>{if(AUD.lock===tok&&tok){AUD.lock=0;MUSIC.pick()}},1400)}};
 function openEnding(){if(CS.live||openEnding.w)return;openEnding.w=1;setTimeout(()=>openEnding.w=0,1500);
   const nm=call(),len=[...(S.name||'你')].reduce((a,c)=>a+(c.charCodeAt(0)<256?.6:1),0),st=c=>()=>{const e=$('cx');if(e)e.className=c},night=S.phase>=2;
-  const F=EBASE+'ch1_collar_front_v1.webp',B=EBASE+'ch1_collar_back_v1.webp';
+  const F=EBASE+'ch1_collar_front_v1.webp',B=EBASE+'ch1_collar_back_v2.webp';
   const build=el=>{el.classList.add('ch1');el.querySelector('#cspic').insertAdjacentHTML('afterend',`<div id="cx"><img class="cxf" src="${F}" alt=""><div class="cxb"><img src="${B}" alt=""><span style="--n:${Math.max(4,len)}"><b>${nm}</b><small>歡迎回家。</small></span></div></div>`);void $('cx').offsetWidth;$('cx').className='f';C1M.start()};
   const card=go=>{const el=$('cs');el.onclick=()=>{const e=el.querySelector('.cxend');if(e)e.classList.add('all')};C1M.motif();const x=$('cx');if(x)x.remove();$('csskip').style.display='none';
     el.insertAdjacentHTML('beforeend',`<div class="cxend"><div class="k">遺忘之境・AEVORA</div><div class="m"><small>第一章</small><h2>最後的無名之人</h2><p>歡迎回家。</p></div><div class="z">完</div><div class="n"><i></i><p>第二章・似曾相識的世界</p><p>敬請期待</p></div><button id="endgo">繼續生活</button></div>`);
