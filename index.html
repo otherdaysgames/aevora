@@ -342,6 +342,11 @@ html,body,button,a,.sheet,.panel,#panel{touch-action:manipulation;-webkit-tap-hi
 .labscene .lcat.jump{height:30%;animation:lcjump .65s cubic-bezier(.3,.1,.5,1) both}.labscene .lcat.jump img{transform:scaleX(-1)}
 @keyframes lcjump{0%{transform:translate(140px,10px)}45%{transform:translate(60px,-60px)}100%{transform:translate(0,0)}}
 .labscene .lcat.stand{height:50%}.labscene .lcat.land{animation:lcland .35s ease-out,lcbr 3.2s ease-in-out .4s infinite}@keyframes lcland{0%{transform:scale(1.08,.88)}100%{transform:none}}@keyframes lcbr{50%{transform:scaleY(1.025)}}.labscene .lcat.land{transform-origin:50% 100%}
+/* v0.86.81 Donut 在鍋子旁邊說話：頭上的小泡泡（不擋鍋子的點擊） */
+.labc .askcat{position:absolute;left:10px;top:8px;margin:0;font-size:12.5px;color:#fbf6ec;background:#0006;border:1px solid #fff4;border-radius:12px;padding:5px 11px;z-index:4;display:flex;align-items:center;gap:4px}.labc .askcat img{width:15px;height:15px}
+.lbub{position:absolute;right:5%;bottom:65%;z-index:5;width:max-content;max-width:62%;background:#fffaf0;border:1px solid #d9b778;border-radius:14px;padding:5px 12px;font-size:14.5px;line-height:1.4;color:#3f2e22;text-align:center;text-wrap:balance;box-shadow:0 3px 10px #2a1d1640;pointer-events:none}
+.lbub.in{animation:dnbubin .25s ease-out}.lbub.out{opacity:0;transition:opacity .4s}.lbub.hi{bottom:72%}
+.lbub:after,.lbub:before{content:'';position:absolute;right:var(--tr,40px);border:7px solid transparent;border-bottom:0}.lbub:after{bottom:-7px;border-top-color:#fffaf0}.lbub:before{bottom:-8.5px;margin-right:-1px;border-width:8px 8px 0;border-top-color:#d9b778}
 .labscene.art::before{display:none}.labscene.art .fo{opacity:.42;filter:blur(2.6px)}.labscene.art .fm{opacity:.68;filter:blur(.8px) saturate(.7)}.labscene.art .fc{opacity:.75;filter:blur(.6px)}.labscene.art .fglow{opacity:.34;filter:blur(13px)}.labscene.art .fbed{opacity:.55;filter:blur(2.2px)}
 
 /* v0.36 實驗桌：手機一頁看完，材料橫向滑動 */
@@ -3348,7 +3353,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.79'};
+const BUILD={devAllowed:true,ver:'v0.86.81'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4233,8 +4238,30 @@ function labCatShow(anim){const sc=$('lsc');if(!sc||!USE_ART||sc.querySelector('
   if(anim)setTimeout(()=>{d.classList.remove('jump');d.classList.add('land');const i=d.querySelector('img');if(i)i.src='assets/cat_sit_look.webp'},650)}
 /* v0.82.9 使用者：魔藥煉得好（預估 3★）時，Donut 站起來看鍋子（側面站立圖，親密度 Lv6+，會呼嚕） */
 function labCatStand(){try{if(!USE_ART||catState()!=='home'||catLv()<DNSTAND_LV)return false;const B=brewResult(sel,meth);if(!B||B.res.fail)return false;const q=qScore(brewVec(sel,meth),meth,B.id,sel,qCtx());if(!q||q.stars<3)return false;
-  const sc=$('lsc');if(!sc)return false;let d=sc.querySelector('.lcat');const up=()=>{const e=sc.querySelector('.lcat');if(!e)return;e.classList.remove('jump');e.classList.add('land','stand');const i=e.querySelector('img');if(i)i.src='assets/cat_stand_side.webp';dnStandPurr()};
+  const sc=$('lsc');if(!sc)return false;let d=sc.querySelector('.lcat');const up=()=>{const e=sc.querySelector('.lcat');if(!e)return;e.classList.remove('jump');e.classList.add('land','stand');{const b=sc.querySelector('.lbub');if(b)b.classList.add('hi')}const i=e.querySelector('img');if(i)i.src='assets/cat_stand_side.webp';dnStandPurr()};
   if(d)up();else{labCat=1;labCatShow(true);setTimeout(up,700)}return true}catch(e){return false}}
+/* v0.86.81 使用者：Donut 陪玩家研究魔藥。系統框負責精確數值，Donut 只在關鍵時刻說一句（頭上小泡泡，不加彈窗）。
+   每一鍋同一種反應最多一次，兩句之間至少隔 3.5 秒（「可以了」例外）；Donut 不在家就不說 */
+const LABLN={empty:'先看看客人想要什麼吧。',bad:'嗯……聞起來好像不太對。',main:'味道開始對了。',ok:'這個應該可以了，攪拌吧。',fresh:'咦？這個味道以前沒聞過。',great:'哼，還挺厲害的嘛。'};
+const LT={said:{},last:0,idle:0,great:0,t:'',u:0,tm:0,im:0,om:0};
+function labTalkReset(){LT.said={};clearTimeout(LT.tm)}
+function labBub(anim){const sc=$('lsc');if(!sc)return;sc.querySelectorAll('.lbub').forEach(e=>e.remove());const left=LT.u-Date.now(),c=sc.querySelector('.lcat');if(left<=0||!c)return;
+  const e=document.createElement('div');e.className='lbub'+(anim?' in':'')+(c.classList.contains('stand')?' hi':'');e.textContent=LT.t;sc.appendChild(e);
+  /* 小尾巴對準牠的頭（圖片左側約四分之一） */
+  const b=e.getBoundingClientRect(),k=c.getBoundingClientRect();if(k.width)e.style.setProperty('--tr',Math.max(14,Math.min(b.width-28,b.right-(k.left+k.width*.28)-7))+'px');
+  clearTimeout(LT.om);LT.om=setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),400)},left)}
+function labSay(t,ms){const sc=$('lsc');if(!sc||!sc.querySelector('.lcat')||catState()!=='home')return false;LT.t=t;LT.last=Date.now();LT.u=LT.last+(ms||Math.min(7000,2400+t.length*120));labBub(true);return true}
+/* 目前鍋子對客人來說是哪一種狀態（和下面的綠色判定框同一套判斷） */
+function labMood(){if(!sel.length||!S.labFor)return '';const c=custOf(S.labFor),v=brewVec(sel,meth),g=c&&reqNeed(c,v);if(!g)return '';
+  if(!g.nM&&!g.nS)return brewResult(sel,meth).res.fail?'':'ok';if(!g.nM)return 'main';
+  return g.sb&&ordV(v)[0]===g.sb&&sel.length<maxSlots()?'':'bad'}   /* 先放了副屬性的材料，不急著說不對 */
+function labTalk(){clearTimeout(LT.tm);clearTimeout(LT.im);
+  if(!sel.length){labTalkReset();if(!LT.idle&&!(S.brewed<2&&!tutMary())&&(S.labFor||S.fixed[1]&&doorList().length))LT.im=setTimeout(()=>{if($('lsc')&&!sel.length&&!labBusy&&!LT.idle&&labSay(LABLN.empty))LT.idle=1},5000);return}
+  const go=()=>{if(!$('lsc')||labBusy||stir)return;let k=labMood(),t=LABLN[k];if(k!=='ok'&&!(k&&!LT.said[k])){const h=labHid(1),b=senseOn(3)?labBetter():'';if(h&&!LT.said.hid){k='hid';t=h}else if(b&&!LT.said.tech&&sel.length>1){k='tech';t=`這些材料……用${b}好像會比較好。`}}const wait=Math.max(3500-(Date.now()-LT.last),LT.u-Date.now());if(!k||LT.said[k])return;if(k!=='ok'&&wait>0){LT.tm=setTimeout(go,wait);return}if(labSay(t))LT.said[k]=1};LT.tm=setTimeout(go,450)}
+/* 攪拌第三下：新配方一定說；高品質每次進實驗桌的第一瓶會說，之後偶爾才說。回傳要多等多久讓玩家看完 */
+function labTalkBrew(){clearTimeout(LT.tm);LT.brew='';const B=brewResult(sel,meth);if(B.res.fail||B.res.fun)return 0;let k='';
+  if(!knownPot(B.id))k='fresh';else{const q=qScore(B.vec,meth,B.id,sel,qCtx());if(q&&q.stars>=3&&(!LT.great||Math.random()<.35))k='great'}
+  if(!k||!labSay(LABLN[k],5000))return 0;LT.brew=k;if(k==='great')LT.great=1;return 1300}
 /* v0.82.17 使用者：點窗戶 → 看看窗外（不加新按鈕） */
 function openWinView(){const night=S.phase>=2,bg=night?ART.bg.night:S.rain?ART.bg.rain:ART.bg.day,t=S.t||0;
   const when=night||t>=840?'夜晚':t<90?'清晨':t<360?'早上':t<660?'午後':'傍晚',wx=S.rain?'下著小雨':night?'晴朗的夜空':'晴天';
@@ -4252,7 +4279,7 @@ function labStirFx(n){try{const sc=$('lsc');if(!sc)return;const rd=matchMedia('(
   CS.sfx(n>=3?'splash':'plip');if(rd)return;const r=document.createElement('i');r.className='lripple';sc.appendChild(r);setTimeout(()=>r.remove(),950);
   for(let i=0;i<(n>=3?7:3);i++){const p=document.createElement('i');p.className='lspark';p.textContent='✦';p.style.left=(38+Math.random()*24)+'%';p.style.top=(36+Math.random()*14)+'%';p.style.animationDelay=(i*.07)+'s';sc.appendChild(p);setTimeout(()=>p.remove(),1300)}
   if(n>=3){const f=document.createElement('i');f.className='lflash';sc.appendChild(f);setTimeout(()=>f.remove(),1150)}}catch(e){}}
-function openLab(){labCat=0;labMeth1=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>{catAuto('lab');try{if(!labCat&&USE_ART&&S.catUnl&&!tvAct()&&catState()==='home'){labCat=1;labCatShow(true)}}catch(e){}},700)}   /* v0.82.13 使用者：平常進實驗桌 Donut 都會跳上來（旁白一天一次） */
+function openLab(){labCat=0;LT.idle=LT.great=LT.u=LT.last=0;labMeth1=0;drawLab.sx=0;sel=[];meth='moon';stir=0;labBusy=false;S.newBtn.lab=false;drawLab();setTimeout(()=>{catAuto('lab');try{if(!labCat&&USE_ART&&!tvAct()&&catState()==='home'){labCat=1;labCatShow(true)}}catch(e){}},700)}   /* v0.82.13 使用者：平常進實驗桌 Donut 都會跳上來（旁白一天一次） */
 /* 第一位客人：在實驗桌上直接一步一步提示（不用記） */
 function marySteps(){const has=k=>sel.includes(k),ok1=has('moon'),ok2=has('cloud'),ok3=meth==='moon';
   const st=(d,t)=>`<li class="${d?'done':''}">${d?'✓':'○'} ${t}</li>`;
@@ -4266,14 +4293,14 @@ function drawLab(){
   ${!tutMary()&&S.brewed<2?`<p class="sub labtip">${ready?`選擇調製技法，<b>點鍋子攪拌 3 下</b>就會煉成。`:`${catNm()}：「試著放一些材料進去吧。魔法嘛……總要試了才知道。」`}</p>`:''}
   <div class="stirhint go ${stir?'on':''}" id="stirh">${ready?(stir?stirTxt(stir):S.brewed<1&&!labMeth1?'👇 選一種調製技法':'👆 點鍋子攪拌 3 下'):`👇 點下面的材料丟進鍋子（最多 ${maxSlots()} 份）`}</div>
   <div class="labscene m-${meth} ${USE_ART?'art':''}" id="lsc"><i class="shelfl"></i><i class="shelfr"></i>
-    <span class="potn">材料 ${sel.length} / ${maxSlots()}</span>${ready?'<button class="labclr" id="clr">倒掉</button>':''}
+    <span class="potn">材料 ${sel.length} / ${maxSlots()}</span>${ready?'<button class="labclr" id="clr">倒掉</button>':''}${catState()==='home'?`<button class="askcat" id="askcat">${USE_ART?'<img src="assets/ui_paw.webp" alt="">':'🐱'}問問 ${catNm()}</button>`:''}
     <div class="tfx t-${meth}">${techFx(meth)}</div>
     <button class="kettle ${justAdded?'splash':''} ${sel.some(isRare)?'rare':''}" id="pot" aria-label="攪拌鍋子" ${ready?'':'disabled'}>${cauldronSVG(pv?attrCol(pv):mixCol(sel),sel)}</button>
   </div>
   ${sel.length?`<div class="potin">${sel.map((k,i)=>`<button class="pchip" data-rm="${i}">${plantIcon(k,20)}${ING(k).n}<i>✕</i></button>`).join('')}</div>`:''}
   <div class="fires ${S.labUp?'f4':''}">${Object.entries(METHODS).filter(([k,m])=>!m.lab||(m.lab===1?S.labUp:S.revUnl)).map(([k,m])=>`<button data-m="${k}" class="fire ${meth===k&&!(S.brewed<1&&!labMeth1)?'on':''}"><span>${USE_ART&&METHOD_IMG[k]?`<img class="techic" src="${METHOD_IMG[k]}" alt="">`:m.i}</span>${m.n}<small>${skLv('alc')<2&&METHSIMPLE[k]?METHSIMPLE[k]:fxTxt(m.fx)}</small></button>`).join('')}</div>
   <div class="pvw rad${sel.length&&aL>=2?'':' empty'}">${qPreview()}${pv&&ordV(pv).length?vecBars(aL>=2?pv:Object.fromEntries(Object.entries(pv).map(([a,n])=>[a,n]))).replace(/<em>\d+<\/em>/g,aL>=2?'$&':'<em></em>'):''}<div class="radr"><small>魔藥能量觀測</small><b>${pv&&ordV(pv).length?`主要能量：${ATTR[ordV(pv)[0]]}${ordV(pv)[1]?'＋'+ATTR[ordV(pv)[1]]:''}`:'鍋子還是空的'}</b><small>${aL>=2?'數字＝每種屬性的強度':'魔藥學 Lv2 會顯示數字'}</small>${pv&&ordV(pv).length?`<small class="radg">${guessTxt(pv)}</small>`:''}</div></div>${reqGap(pv)}
-  ${tutPvHTML(pv)}${catLabHint()}${catSenseHTML()}
+  ${tutPvHTML(pv)}
   <div class="jarhd"><b>材料背包</b><small>← 左右滑動 →</small></div>
   <div class="jars" id="jars">${[...Object.entries(PLANTS),...extraIng().map(k=>[k,ING(k)]),...Object.entries(MATS).filter(([k])=>(S.inv[k]||0)>0),...Object.entries(TRMAT).filter(([k])=>invN(k)>0)].map(([k,p])=>{const left=invN(k)-cnt(k);return `<button class="jar ${MATS[k]?'mat':''} ${TRMAT[k]?'trj':''} ${PLANTS[k]||MATS[k]||TRMAT[k]?'':'mut'}" data-p="${k}" ${left<=0||full?'disabled':''}><span class="n">${left}</span>${MATS[k]?'<i class="jtag">稀有</i>':TRMAT[k]?'<i class="jtag">寶物</i>':PLANTS[k]?'':'<i class="jtag">變異</i>'}${plantIcon(k,56)}<b>${p.n}</b><span class="jrows">${ingAttrRows(k,aL>=2)}</span></button>`}).join('')}</div>
   ${sel.length?'':labUpHTML()}</div>`);
@@ -4284,12 +4311,12 @@ function drawLab(){
   {const ac=$('askcat');if(ac)ac.onclick=catAsk}
   $('panel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(labBusy)return;sel.splice(+b.dataset.rm,1);stir=0;drawLab()});
   {const c=$('clr');if(c)c.onclick=e=>{e.stopPropagation();if(labBusy)return;sel=[];stir=0;drawLab()}}
-  if(labCat)labCatShow(false);labGuide();$('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
+  if(labCat)labCatShow(false);labBub(false);labTalk();labGuide();$('tonote').onclick=()=>openNote(drawLab);skBind(drawLab);labReqBind();
   const lu=$('labup');if(lu)lu.onclick=()=>buyUp('lab',drawLab);
   potDrag($('pot'));
   $('pot').onclick=()=>{if(labBusy||!sel.length||potDrag.moved){potDrag.moved=false;return}stir++;const pt=$('pot');pt.classList.remove('stir','splash');void pt.offsetWidth;pt.classList.add('stir');labStirFx(stir);
     $('stirh').classList.add('on');$('stirh').innerHTML=stir>=3?'咕嘟……咕嘟……✨':stirTxt(stir);
-    if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');const st=labCatStand();setTimeout(()=>{labBusy=false;stir=0;brew()},(matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)+(st?2800:0))}};
+    if(stir>=3){labBusy=true;$('lsc').classList.add('brewing');const tk=labTalkBrew(),st=labCatStand();setTimeout(()=>{labBusy=false;stir=0;brew()},(matchMedia('(prefers-reduced-motion:reduce)').matches?200:1000)+(st?2800:tk))}};
 }
 /* ===== v0.38 魔藥品質：加權評分（試玩版，所有數字都在 QUAL，開發者模式可以調） ===== */
 const QUAL={
@@ -4450,7 +4477,7 @@ function brew(){
   <details class="rdet"><summary>查看五項品質分析</summary><div class="pvw res">${vecBars(vec)}${res.fail?'':qualHTML(q,B,sel,meth,'rows')}</div>${tl.filter(t=>t!==tm[0]||adv).length?`<div class="ana">${tl.filter(t=>t!==tm[0]||adv).map(t=>`<div class="q">◇ ${t}</div>`).join('')}</div>`:''}</details>
   <details class="rdet"><summary>配方詳情與研究紀錄</summary><p class="sub">配方：${sel.map(k=>ING(k).n).join('＋')}・${METHODS[meth].n}</p>${res.fail?'':prLine(id)+prKnow(id)}${U?`<p class="sub">${puIc(U)} 用途：${U.n}（在背包裡使用，或交給客人）</p>`:''}<p class="sub"><img class="uism" src="assets/ui_note.webp" alt=""> 這個配方做過 ${nt.n||1} 次。</p></details>
   ${got.length?`<p class="rgot">✓ ${got.join('、')}已收藏</p>`:''}
-  <p class="sub rcat">${catNm()}：「${ffm?'先別急著喝。到了森林門口，再變成貓吧。':cer?pick(['……這個味道，我第一次聞到。記下來。','新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick(['不錯嘛。','這個味道，好像在哪裡聞過。','繼續。'])}」</p>
+  <p class="sub rcat">${catNm()}：「${ffm?'先別急著喝。到了森林門口，再變成貓吧。':cer?pick([...(LT.brew==='fresh'?[]:['……這個味道，我第一次聞到。記下來。']),'新的？哼，算你運氣好。','等等，讓我再聞一次……嗯，是新的。']):!res.fail&&stars<3?pick(['好像還能再改良一點呢。','差一點點……味道還不夠純。','這瓶還可以更好，我聞得出來。']):res.fail?pick(['……我假裝沒看到。','至少顏色很漂亮。','失敗也是一種配方。']):pick([...(LT.brew==='great'?[]:['不錯嘛。']),'這個味道，好像在哪裡聞過。','繼續。'])}」</p>
   <div class="resgap"></div><div class="row resbtns" style="flex-wrap:wrap">${S.labFor&&labReqHTML()?`<button class="btn" id="toCust2" style="flex:1 1 100%">帶著魔藥回到${S.labFor}身邊</button>`:''}${!S.fixed[1]&&!S.labFor?`<button class="btn" onclick="window.__close()">帶著魔藥回到小屋</button><button class="btn ghost" id="again">再做一瓶</button>`:`<button class="btn${S.labFor?' ghost':''}" id="again">再做一瓶</button><button class="btn ghost" onclick="window.__close()">回到小屋</button>`}</div>`);
   $('again').onclick=()=>{sel=[];stir=0;drawLab()};{const b=$('toCust2');if(b)b.onclick=openDoor}bindRbb($('panel'));if(isNew&&(id==='catform'||id==='cloudform')&&!(S.audSeen||{})[id]){S.audSeen=Object.assign({},S.audSeen,{[id]:1});AUD.story('CH01_04',{pre:700})}else if(!res.fail)setTimeout(()=>{cer?(AUD.play('SUCCESS')||CS.sfx('glass')):AUD.play('BREW_OK')},350);
   setTimeout(()=>skGain('alc',axp,1),1500);   /* v0.86.8 先看成品，升級通知晚一點 */
@@ -8235,18 +8262,20 @@ function radar(v,num){const R=42,cx=60,cy=54,mx=Math.max(8,...AO.map(a=>v[a]||0)
   <polygon points="${poly}" fill="${attrCol(v)}" fill-opacity=".55" stroke="${attrCol(v)}" stroke-width="1.6"/>
   ${AO.map((a,i)=>{const [x,y]=pt(i,R+9);return `<text x="${x}" y="${y+3}" text-anchor="middle" class="rl" fill="${ACOL[a]}">${ATTR[a]}${num&&v[a]?' '+v[a]:''}</text>`}).join('')}</svg>`}
 /* v0.64.1 帶著客人需求進實驗桌：直接告訴玩家主／副屬性現在排第幾、被誰並列或超過、還差幾點（只是提示，不改規則） */
+function reqNeed(c,v){const rq=custReq(c);if(!rq||!rq[0])return null;const [m,sb]=rq,I=a=>AO.indexOf(a),N=a=>v[a]||0;
+  const need=(a,ex)=>Math.max(0,...AO.filter(o=>o!==a&&!ex.includes(o)).map(o=>N(o)-N(a)+(I(o)<I(a)?1:0)));  // 同分時排在前面的屬性會贏
+  return {m,sb,nM:need(m,[]),nS:sb?need(sb,[m]):0}}
 function reqGap(v){if(!S.labFor||!v)return '';const c=custOf(S.labFor);if(!c)return '';const rq=custReq(c);if(!rq||!rq[0])return '';
   const [m,sb]=rq,I=a=>AO.indexOf(a),N=a=>v[a]||0;
-  const need=(a,ex)=>Math.max(0,...AO.filter(o=>o!==a&&!ex.includes(o)).map(o=>N(o)-N(a)+(I(o)<I(a)?1:0)));  // 同分時排在前面的屬性會贏
+  const {nM,nS}=reqNeed(c,v);
   const rivals=(a,ex)=>AO.filter(o=>o!==a&&!ex.includes(o)&&(N(o)>N(a)||(N(o)===N(a)&&N(a)>0&&I(o)<I(a))));
   const nm=a=>ATTR[a],lst=a=>a.map(nm).join('、');
   const tip=a=>{const ks=Object.keys(PLANTS).filter(k=>(ingV(k)[a]||0)>=3);const have=ks.filter(k=>(S.inv[k]||0)>0);const k=(have[0]||ks[0]);return k?`${sel.length>=maxSlots()?'拿掉一份材料，換成':'加一份'}<b>${PL(k).n}</b>（${nm(a)} +${ingV(k)[a]}）`:''};
   const mfx=(METHODS[meth]||{}).fx||{};
   const out=[];let ok=true;
-  const nM=need(m,[]);
   if(!nM)out.push(`<span class="ok">✓ ${nm(m)}是最強的</span>`);
   else{ok=false;const r=rivals(m,[]);out.push(`<span class="no">✗ ${nm(m)}要變最強：被${lst(r)}${r.every(o=>N(o)===N(m))?'追平':'超過'}，還差 <b>${nM}</b> 點</span>`);}
-  if(sb){const nS=need(sb,[m]);
+  if(sb){
     if(!nS)out.push(`<span class="ok">✓ ${nm(sb)}${nM?'夠多了':'是第二強'}</span>`);
     else{ok=false;const r=rivals(sb,[m]),tie=r.every(o=>N(o)===N(sb));
       out.push(`<span class="no">✗ ${nm(sb)}要排第二：${tie?`和${lst(r)}一樣多，同分時會被${nm(r[0])}搶走`:`被${lst(r)}超過`}，還差 <b>${nS}</b> 點</span>`);}}
@@ -12799,7 +12828,7 @@ const CATLV={need:[0,6,15,28,45,66,92,124,162,206],   /* 能力值到 need[i] �
     wisdom:{how:'記憶、解謎類奇遇',t:['','愛打瞌睡','會看圖的貓','小小學者','解謎能手','書本的朋友','古文字讀者','智慧之貓','賢者的弟子','謎題之王','傳說的賢者'],
       u:['','會陪你玩記憶遊戲',['魔藥推理時，會偷偷告訴你一種沒用到的植物',1],'能讀懂簡單的古老文字','會提醒你森林裡的機關','能讀懂魔法書的空白頁','破解古老文字','提供深層謎題的線索','找出被遺忘的字','解開塔的謎題','傳說的賢者']},
     magic:{how:'做料理、煉藥、魔法植物',t:['','聞到一點魔法','魔法的鼻子','實驗桌的助手','感應者','魔力之眼','月光的貓','星辰的貓','魔法的化身','古老的魔力','傳說的魔法貓'],
-      u:['','會好奇地看你煉藥','感應特殊材料',['建議製作技法：煉藥時小聲提醒哪個手法比較好',1],'感應植物變異',['分析主副屬性：在實驗桌點「問問 Donut」',1],'感應特殊環境',['隱藏配方線索：接近沒發現的隱藏配方時，會有特別的反應',1],'辨識特殊素材','感應特殊異變','失落的魔法記憶']},
+      u:['','陪你煉藥：隨時可以問牠方向','感應特殊材料',['建議製作技法：煉藥時小聲提醒哪個手法比較好',1],'感應植物變異',['分辨味道：在實驗桌問牠，會說出哪種屬性太多或太少',1],'感應特殊環境',['隱藏配方線索：接近沒發現的隱藏配方時，會有特別的反應',1],'辨識特殊素材','感應特殊異變','失落的魔法記憶']},
     social:{how:'旅行、認識新朋友',t:['','怕生','會打招呼','小鎮的熟面孔','朋友不少','受歡迎的貓','動物們的朋友','遠方有朋友','派對的主角','大家的貓','傳說的交際家'],
       u:['','在小鎮會跟人打招呼',['旅行時會結交動物朋友',1],'麵包店的人記得牠','可以和朋友一起旅行','朋友會帶新朋友來','開啟朋友的特別故事','帶新朋友回小屋','可以辦一場貓咪聚會','大家都認識牠','傳說的交際家']}
   }};
@@ -12995,9 +13024,11 @@ function catAuto(ctx){if(!S.catUnl||tvAct())return;if(ctx==='home')frTick();S.ca
   if(!L||Math.random()>(ctx==='home'?1:.5))return;if(ctx==='lab'){labCat=1;labCatShow(true)}S.catAutoD={[key]:1,...Object.fromEntries(Object.entries(S.catAutoD).slice(-12))};catBubble(L[0],{pose:L[1]})}
 const DSI_ART={'☀️':'ui_sun','🌱':'garden_sprout','🐾':'ui_paw','🔔':'ui_door','🏘️':'ui_map','✉️':'ui_letter','✨':'ui_fate'};
 function catBubble(t,o){o=o||{};const e=document.createElement('div');e.className='catbub';e.innerHTML=`${o.ic?`<b class="cbic">${o.ic}</b>`:USE_ART?`<img src="${catImg(o.pose||'sit')}" alt="">`:'🐱'}<span>${t}</span>`;document.body.appendChild(e);e.onclick=()=>e.remove();setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400)}
-function catLabHint(){if(cstLv('magic')<3||!sel.length)return '';const sc=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl)).map(m=>{const b=brewResult(sel,m);if(b.res.fail)return [m,0];return [m,qScore(b.vec,m,b.id,sel,qCtx()).score]}).sort((a,b)=>b[1]-a[1]);
-  return sc[0]&&sc[0][0]!==meth?`<p class="sub cathint">🐱 ${catNm()}小聲說：「這些材料……用${METHODS[sc[0][0]].n}好像會比較好。」</p>`:''}
-/* Donut 魔法感知（user 2026-12-13）：Lv3 技法、Lv5 主副屬性分析（點按詢問）、Lv7 隱藏配方線索。
+/* 這一鍋改用哪種技法會更好（有客人時，只建議仍然符合需求的技法）；沒有更好的就回傳空 */
+function labBetter(){if(!sel.length)return '';const c=S.labFor&&custOf(S.labFor),fit=m=>{const g=c&&reqNeed(c,brewVec(sel,m));return !g||(!g.nM&&!g.nS)},sc=m=>{const b=brewResult(sel,m);return b.res.fail||!fit(m)?0:qScore(b.vec,m,b.id,sel,qCtx()).score};
+  const a=Object.keys(METHODS).filter(m=>!METHODS[m].lab||(METHODS[m].lab===1?S.labUp:S.revUnl)).map(m=>[m,sc(m)]).sort((x,y)=>y[1]-x[1])[0];return a&&a[0]!==meth&&a[1]>sc(meth)?METHODS[a[0]].n:''}
+/* v0.86.81 使用者：陪伴沒有等級門檻，「問問」從第一瓶就能按、不限次數；能力隨魔法感知成長（Lv1 方向與鼓勵、Lv3 技法、Lv5 哪種屬性太多太少、Lv7 隱藏配方線索、Lv9 之後再加）。
+   Donut 魔法感知（user 2026-12-13）：Lv3 技法、Lv5 主副屬性分析（點按詢問）、Lv7 隱藏配方線索。
    預留：Lv2 特殊材料、Lv4 植物變異、Lv6 特殊環境、Lv8 特殊素材、Lv9 特殊異變、Lv10 失落的記憶（built:0）。提示不花資源、不影響品質。 */
 const CATSENSE={2:{k:'rare',built:0},3:{k:'tech',built:1},4:{k:'mutant',built:0},5:{k:'ask',built:1},6:{k:'env',built:0},7:{k:'hidden',built:1,chance:.6},8:{k:'souv',built:0},9:{k:'variant',built:0},10:{k:'memory',built:0}};
 const senseOn=l=>CATSENSE[l]&&CATSENSE[l].built&&cstLv('magic')>=l;
@@ -13009,18 +13040,35 @@ function hidNear(){if(!sel.length)return null;const use={};sel.forEach(k=>use[k]
     if(ms.some(m=>h.test(m,use)))return k;
     if(sel.length<maxSlots()&&ings.some(i=>{const u=Object.assign({},use);u[i]=(u[i]||0)+1;return ms.some(m=>h.test(m,u))}))return k}
   return null}
-function catSenseHTML(){if(!S.catUnl)return '';let h='';
-  if(senseOn(7)){const k=hidNear();if(k){const seed=[...sel.join(',')+meth+S.day].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);if(Math.abs(seed)%100<CATSENSE[7].chance*100)h+=`<p class="sub cathint hidclue">✨ ${catNm()}忽然抬起頭，鼻子動了動：「${HIDCLUE[k]}」</p>`}}
-  if(senseOn(5)&&sel.length)h+=`<button class="btn ghost sm askcat" id="askcat">🐱 問問 ${catNm()}</button>`;
-  return h}
-function catAsk(){const B=brewResult(sel,meth);let t;
-  if(B.res.fail||!B.top)t='還湊不成魔藥……先讓同一種味道多一點吧。';
-  else{const q=qScore(B.vec,meth,B.id,sel,qCtx()),r=q.raw,A=a=>ATTR[a];
-    if(r.str<.75)t=`${A(q.main)}的味道太淡了，再多一點會不會更好？`;
-    else if(r.har<.75){const d=q.sh[0]-q.ideal[0];t=d>0?(q.sec?`${A(q.sec)}好像少了一點，多一點點會更順。`:'只有一種味道，好像有點孤單。'):`${A(q.main)}和${A(q.sec)}快打成平手了，讓${A(q.main)}多一點吧。`}
-    else if(r.pur<.75){const ex=ordV(B.vec).slice(q.T.r.length);t=`有一點${ex.length?A(ex[0]):'別的'}的雜味跑進來了。`}
-    else t=pick(['這個方向很好，我聞不出哪裡要改。','嗯……聞起來剛剛好。','我覺得可以了。'])}
-  catBubble(t,{pose:'look'})}
+/* 隱藏配方線索：主動說只有一部分機會，主動問就一定說 */
+function labHid(auto){if(!senseOn(7))return '';const k=hidNear();if(!k)return '';if(auto){const seed=[...sel.join(',')+meth+S.day].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);if(Math.abs(seed)%100>=CATSENSE[7].chance*100)return ''}return HIDCLUE[k]}
+/* Lv5：哪一種味道太多或太少（數字留給系統框） */
+function labNose(k){const A=a=>ATTR[a],c=S.labFor&&custOf(S.labFor),v=brewVec(sel,meth),g=c&&reqNeed(c,v);
+  if(g&&k!=='ok'){const want=g.nM?g.m:g.sb,ex=ordV(v).filter(a=>a!==g.m&&a!==g.sb)[0],over=ordV(v)[0];
+    if(g.nM&&over===g.sb)return `${A(g.sb)}太搶味了，${A(g.m)}應該要更濃。`;
+    if(ex&&(v[ex]||0)>=(v[want]||0))return `${A(ex)}的味道太多了，把${A(want)}蓋住了。`;return `${A(want)}太少了，我幾乎聞不到。`}
+  const B=brewResult(sel,meth);if(B.res.fail||!B.top)return '';const q=qScore(B.vec,meth,B.id,sel,qCtx()),r=q.raw;
+  if(r.str<.75)return `${A(q.main)}的味道太淡了，再多一點會不會更好？`;
+  if(r.har<.75){const d=q.sh[0]-q.ideal[0];return d>0?(q.sec?`${A(q.sec)}好像少了一點，多一點點會更順。`:'只有一種味道，好像有點孤單。'):`${A(q.main)}和${A(q.sec)}快打成平手了，讓${A(q.main)}多一點吧。`}
+  if(r.pur<.75){const ex=ordV(B.vec).slice(q.T.r.length);return `有一點${ex.length?A(ex[0]):'別的'}的雜味跑進來了。`}return ''}
+/* 問問 Donut：第一次問先說最有用的，再問就換下一句 */
+function askLines(){const c=S.labFor&&custOf(S.labFor),rq=c&&custReq(c),a=[];
+  if(!sel.length){if(tutMary())return ['照著上面的步驟來就好，我在旁邊看著。','慢慢來，鍋子又不會跑掉。'];
+    if(rq&&rq[0]){const ks=Object.keys(PLANTS).filter(k=>(ingV(k)[rq[0]]||0)>=3),k=ks.find(k=>invN(k)>0)||ks[0];if(k)a.push(`${ATTR[rq[0]]}的話……我記得${PL(k).n}有那個味道。`)}
+    else a.push(c||S.fixed[1]&&doorList().length?LABLN.empty:'先挑一種你喜歡的放進去，我幫你聞。');
+    a.push('同一種多放一點，味道會更濃。','慢慢來，鍋子又不會跑掉。');return a}
+  const k=labMood(),bt=senseOn(3)?labBetter():'',ns=senseOn(5)?labNose(k):'',hd=labHid(),fail=brewResult(sel,meth).res.fail;
+  if(k==='ok')a.push('嗯，就是這個味道。');
+  if(ns)a.push(ns);
+  if(bt)a.push(k==='ok'?`用${bt}的話，味道還會更好。`:`這些材料……用${bt}好像會比較好。`);
+  if(k==='bad')a.push(sel.length>=maxSlots()?'嗯……拿掉一種，換別的試試？':'不太對……要不要加點別的？');
+  else if(k==='main')a.push('方向對了，還差一點點別的味道。');
+  else if(!k&&rq&&rq[0]&&!fail)a.push('有客人要的味道了，不過還不是最濃的那個。');
+  else if(!k)a.push(fail?'味道有點亂，讓同一種多一點吧。':knownPot(brewResult(sel,meth).id)?'這個味道我記得，可以攪拌。':'攪拌看看？我也想知道會變成什麼。');
+  if(hd)a.push(hd);a.push(pick(['慢慢來，鍋子又不會跑掉。','失敗了也沒關係，我會假裝沒看到。',...(S.brewed>4?['你比上次熟練了一點。']:[])]));return a}
+function catAsk(){if(labBusy||stir)return;const g=sel.join()+'|'+meth+'|'+S.labFor;if(LT.ag!==g){LT.ag=g;LT.an=0}const L=askLines(),t=L[LT.an++%L.length];
+  if(USE_ART&&!labCat){labCat=1;labCatShow(false)}LT.idle=1;clearTimeout(LT.im);clearTimeout(LT.tm);const k=labMood();if(k)LT.said[k]=1;   /* 問過就不再自己重複說一次 */
+  if(!labSay(t))catBubble(t,{pose:'look'})}
 function catAway(){const t=today();if(S.lastSeen&&S.lastSeen!==t&&S.catUnl&&cstLv('bond')>=5){const d=(new Date(t)-new Date(S.lastSeen))/864e5;
     if(d>=2){const k=randPlant();S.inv[k]=(S.inv[k]||0)+2;S.paw=(S.paw||0)+3;setTimeout(()=>catBubble(`好久不見。${catNm()}把一份小禮物推到你腳邊：${PLANTS[k].n} ×2、🐾 3。`,{pose:'gift'}),1500);setTimeout(()=>popItems(rwItems({inv:{[k]:2},paw:3}),`${catNm()}的小禮物`),3200)}}
   S.lastSeen=t;if(S.catUnl)setTimeout(frTick,2600)}
