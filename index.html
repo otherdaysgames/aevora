@@ -1504,6 +1504,17 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .smcloud img{width:100%;display:block}
 .smcloud:empty{height:90px;border-radius:50%;background:radial-gradient(ellipse,#ffffffcc,#fff0 70%)}
 @keyframes smcloud{to{transform:translateX(-175%)}}
+.emfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}.emfx i{position:absolute;display:block}
+.emfx .ep{width:34px;height:34px;margin:-17px;transform:rotate(var(--r));opacity:0;transition:opacity 1.3s;filter:drop-shadow(0 0 5px #ffd76a) drop-shadow(0 0 2px #b8862f)}.emfx .ep svg{width:100%;fill:#ffeeb0}
+.emfx.p .ep{opacity:.95;transition-delay:calc(var(--i)*.32s)}.emfx.l .ep{transition-delay:0s}
+.emfx.d .ep{opacity:.4;transition:opacity 3s}.emfx.g .ep{opacity:0;transition:opacity 2.6s;transition-delay:calc(var(--i)*.08s)}
+.emfx .el{width:50px;margin:-24px -25px;opacity:0}.emfx img{width:100%;display:block;filter:sepia(.75) saturate(2.1) hue-rotate(-18deg) brightness(.98) drop-shadow(0 2px 2px #3a281855)}
+.emfx.l .el{animation:emel 4.6s cubic-bezier(.3,.1,.4,1) calc(var(--i)*.55s) both}@keyframes emel{0%{opacity:0;transform:translate(var(--x),-46vh) rotate(calc(var(--e) - 200deg))}12%{opacity:1}35%{transform:translate(calc(var(--x)*-.35),-30vh) rotate(calc(var(--e) - 120deg))}65%{transform:translate(calc(var(--x)*.4),-13vh) rotate(calc(var(--e) - 50deg))}100%{opacity:1;transform:rotate(var(--e))}}
+.emfx.g .el{opacity:0;animation:emelo 3s ease both}@keyframes emelo{from{opacity:1;transform:rotate(var(--e))}to{opacity:0;transform:translate(26px,-10px) rotate(calc(var(--e) + 40deg))}}
+.emfx .ew{left:-14%;width:32px;opacity:0}.emfx.l .ew{animation:emew 11s linear calc(var(--i)*3.4s) infinite}.emfx.g .ew{animation:none}@keyframes emew{0%{opacity:0;transform:none}8%{opacity:.9}50%{transform:translate(62vw,9vh) rotate(240deg)}92%{opacity:.9}100%{opacity:0;transform:translate(128vw,3vh) rotate(500deg)}}
+.cscard.earth>*{position:relative;z-index:1}.cscard.earth::before{content:'';position:absolute;left:50%;top:44%;width:min(74vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23e8cf8f' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='46' stroke-width='.8'/%3E%3Cpath d='M50 12C26 28 22 56 50 80C78 56 74 28 50 12ZM50 22V92M50 38L37 30M50 38L63 30M50 51L32 42M50 51L68 42M50 64L36 56M50 64L64 56'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.2;filter:drop-shadow(0 0 6px #e8cf8f)}
+.cscard.earth::after{content:'';position:absolute;inset:0;background-image:radial-gradient(3px 3px at 18% 74%,#ffe29a,transparent),radial-gradient(2px 2px at 78% 66%,#ffe9b8,transparent),radial-gradient(3px 3px at 64% 24%,#ffd87a,transparent),radial-gradient(1.5px 1.5px at 30% 30%,#ffe9b8,transparent),radial-gradient(2.5px 2.5px at 88% 38%,#ffd87a,transparent),radial-gradient(3px 3px at 44% 86%,#ffe29a,transparent),radial-gradient(1.5px 1.5px at 10% 48%,#ffe9b8,transparent);animation:emmote 7s ease-in-out infinite alternate}@keyframes emmote{from{opacity:.35;transform:translateY(8px)}to{opacity:.95;transform:translateY(-14px)}}
+.cscard.earth p{padding:9px 26px;border-radius:999px;color:#f6dfa8;font-size:15px;letter-spacing:.12em;animation:emgo 2.6s ease-in-out infinite}@keyframes emgo{0%,100%{box-shadow:0 0 0 1px #d9b77855,0 0 6px #ffd76a11;opacity:.75}50%{box-shadow:0 0 0 1px #d9b778bb,0 0 20px 3px #ffd76a55;opacity:1}}
 .cscard.glass{background:radial-gradient(ellipse at 50% 45%,rgba(30,36,70,.35),rgba(10,12,28,.72));gap:8px}
 .cscard.glass::before{content:'';position:absolute;left:50%;top:50%;width:min(80%,330px);height:min(56%,380px);transform:translate(-50%,-50%);border-radius:24px;background:linear-gradient(160deg,rgba(230,240,255,.26),rgba(190,200,245,.1) 55%,rgba(235,225,255,.2));border:1px solid rgba(225,238,255,.6);box-shadow:0 0 40px rgba(190,215,255,.35),inset 0 0 30px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cscard.glass>*{position:relative}
@@ -2617,6 +2628,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .gktx p.in{animation:gkin .45s ease}
 @keyframes gkin{from{opacity:0;translate:0 4px}}
 .gktx p em{font-style:normal;color:#b98a3a;font-weight:bold;margin-right:2px}
+.gktx p.gkc{min-height:0;margin-top:4px;opacity:0;transition:opacity .8s}.gktx p.gkc.in{opacity:1}.gkbk details{border-bottom:1px solid #e2cf9a99;padding:6px 0;text-align:left}.gkbk summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.gkbk summary::-webkit-details-marker{display:none}.gkbk summary img{width:44px;height:44px;object-fit:contain;flex:none}.gkbk summary b{flex:1;font-size:15px}.gkbk summary::after{content:'▾';color:#b98a3a}.gkbk details[open] summary::after{content:'▴'}.gkbk details p{margin:6px 2px;font-size:15px;line-height:1.6}
 .gkrw{display:block;font-size:12px;opacity:.75;margin-top:2px}
 .gknx{position:absolute;right:10px;bottom:4px;font-style:normal;font-size:11px;color:#c9a24f;animation:gknx 1.2s ease-in-out infinite}
 .gkstory.wait .gknx{visibility:hidden}
@@ -3314,7 +3326,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.74'};
+const BUILD={devAllowed:true,ver:'v0.86.76'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4435,7 +4447,7 @@ function openBook(){setTimeout(()=>bindRbb($('panel')),0);setTimeout(()=>{try{dn
   ${Object.entries(HIDDEN).map(([k,h])=>S.found[k]?`<div class="item pbk" data-pbig="${k}">${potIcon(k,40)}<div class="t"><b>${h.n} <span class="stars">${prStars(k)}</span>${perfStamps(k)}</b><small>隱藏配方・${h.d}</small>${prBar(k)}${prKnow(k)}</div></div>`:`<div class="item">${potIcon('none',40)}<div class="t"><b>？？？</b><small>隱藏配方</small></div></div>`).join('')}</div>
   <h2 style="margin-top:16px;font-size:20px">魔藥系譜</h2><p class="sub">標著「進階」的是中後期配方：只用基本植物很難做到三星，需要變異植物、稀有材料或旅行寶物。<br>同一系的魔藥，配上不同的第二屬性，會變成不同的東西。已發現 ${Object.keys(S.famFound||{}).length} / 30</p>
   <div class="famg">${AO.map(t=>`<div class="famr"><b style="color:${ACOL[t]}">${ATTR[t]}系</b>${Object.entries(FAMILY[t]).map(([s,n])=>(S.famFound||{})['f_'+t+'_'+s]?`<span>${potBottle(ACOL[t],ACOL[s],22)}${n}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}<i class="fst">${prStars('f_'+t+'_'+s,1)}</i></span>`:`<span class="no">？＋${ATTR[s]}${QADV['f_'+t+'_'+s]?'<em class="advt">進階</em>':''}</span>`).join('')}</div>`).join('')}</div>
-  ${S.mems.length||Object.keys(S.hints).length||note9On()?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
+  ${S.mems.length||Object.keys(S.hints).length||note9On()||gkHas().length?`<h2 style="margin-top:16px;font-size:20px">夢與記憶</h2><div class="list">${note9On()?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__note9()"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>神祕紙條</b><small>第 9 關寶箱底下找到的。點一下打開。</small></div></button>`:''}${gkHas().length?`<button class="item" style="text-align:left;color:inherit;width:100%" onclick="window.__gkbook()"><span style="font-size:24px"><img src="${gkImg('ribbon')}" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>林地裡的小東西</b><small>第 10 關和${catNm()}一起找到的。點一下打開。</small></div></button>`:''}${Object.keys(S.hints).filter(k=>!S.found[k]).map(k=>`<div class="item"><span style="font-size:24px"><img src="assets/ui_scroll.webp" alt="" style="width:32px;height:32px;object-fit:contain"></span><div class="t"><b>隱藏配方的線索</b><small>「${HINTS[k]}」</small></div></div>`).join('')}${S.mems.map((m,i)=>`<div class="item"><span style="font-size:24px">✦</span><div class="t"><b>記憶碎片 ${i+1}</b><small>${m}</small></div></div>`).join('')}</div>`:''}
   ${funBookHTML()}
   <p style="margin-top:12px"><button class="btn ghost" id="tnote"><img class="uism" src="assets/ui_note.webp" alt=""> 實驗筆記</button> <button class="btn ghost" id="fbook"><img class="uism" src="assets/ui_formbook.webp" alt=""> 變身圖鑑</button> <button class="btn ghost" onclick="window.__close()">闔上書</button></p>`);
   $('fbook').onclick=openFormBook;$('tnote').onclick=()=>openNote(openBook);
@@ -5959,7 +5971,7 @@ function openJournal(){
   const rare=j.rare?RARE[j.rare]:null;
   openSheet(`<div class="diary jr"><div class="dh">DAILY JOURNAL · DAY ${String(S.day).padStart(2,'0')}</div><h3>今日魔法手札</h3>
   ${catOpen()?`<div class="jcat">🐾 白貓奇遇：今天還剩 <b>${encLeft()} / ${CATCFG.encDaily}</b> 次<br>${tvPrepLine().replace('🐾 ','🎒 ')}</div>`:''}
-  ${earthN()||skyMapN()?`<div class="jcat">🌿 低語森林的探索<br>${[`人類 <b>${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關`,earthN()?`貓咪・大地記憶 <b>${earthN()} / 10</b>`:'',skyMapN()?`浮雲・天空記憶 <b>${skyMapN()} / 10</b>`:''].filter(Boolean).join('<br>')}</div>`:''}${note9On()?`<button class="c9got" onclick="window.__note9()"><img src="assets/ui_scroll.webp" alt=""><b>神祕紙條</b></button>`:''}
+  ${earthN()||skyMapN()?`<div class="jcat">🌿 低語森林的探索<br>${[`人類 <b>${Math.min(towerBest(),OPEN_FLOORS)} / ${OPEN_FLOORS}</b> 關`,earthN()?`貓咪・大地記憶 <b>${earthN()} / 10</b>`:'',skyMapN()?`浮雲・天空記憶 <b>${skyMapN()} / 10</b>`:''].filter(Boolean).join('<br>')}</div>`:''}${note9On()?`<button class="c9got" onclick="window.__note9()"><img src="assets/ui_scroll.webp" alt=""><b>神祕紙條</b></button>`:''}${gkBtn()}
   ${j.tasks.map((x,i)=>{const t=TASKS[x.k],ok=x.p>=t.need;return `<div class="jt ${ok?'ok':''}"><i>${ok?'✓':''}</i><div class="t">${t.t}${t.need>1&&!ok?`<small>（${x.p}/${t.need}）</small>`:''}</div>${x.c?`<em class="paid">+${gI(t.g)} ✓</em>`:`<em>+${gI(t.g)}</em>`}</div>`}).join('')}
   <div class="jsum"><span>今日進度 <b>${jDone()} / ${j.tasks.length}</b></span><span>已獲得金幣 <b>${gI(got)}</b></span></div>
   <p class="sub" style="color:#6b5a8a;margin:6px 0 0">每完成一項，金幣會自動放進錢包。任選完成 ${jGoal()} 項，就能拿到今日小禮物。沒做完也沒關係。</p>
@@ -6959,7 +6971,7 @@ function openTower(sel){
 const FORMS={
   catform:{n:'一隻灰色小貓 Truffle',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cat.webp" alt="">貓咪形態':'🐱 貓咪形態'},pic:()=>USE_ART?'<img src="assets/form_cat.webp" alt="">':'🐱',say:()=>`「${S.name||'你'}……變成跟我一樣了。灰灰圓圓的……還挺可愛的。尾巴不要一直甩啦。」`,
     perk:'貓鼻子、貓耳朵、小小的身體。這一趟，森林會換一種走法：用聞的、用聽的、跟著腳印走，也跟森林裡的動物打招呼。變成貓咪的這一趟，不扣冒險力。',
-    room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`🐱 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
+    room:()=>{const k=randPlant();return {inv:{[k]:1},txt:`${USE_ART?'<img class="uism" src="assets/ui_paw.webp" alt="">':'🐾'} 貓鼻子在草叢裡聞到了 ${PLANTS[k].n}。`}}},
   cloudform:{n:'一朵小雲',get badge(){return USE_ART?'<img class="rfi" src="assets/form_cloud.webp" alt="">浮雲形態':'☁ 浮雲形態'},pic:()=>USE_ART?'<img src="assets/form_cloud.webp" alt="">':'<span class="cloudme">☁</span>',say:()=>'「你飄起來了！……不要飄太高，我追不到。」',
     perk:'浮雲看得見整座森林。每一關都有只有天空才看得見的事，不會失敗，也沒有時間限制。下雨天，也許會遇到誰。變成浮雲的這一趟，不扣冒險力。',
     /* v0.72.7 使用者：變身畫面不列關卡玩法，改成進入魔法世界的文字 */
@@ -7602,7 +7614,7 @@ function roomDone(html,reward){RULESNOW=null;
   /* v0.72.2 使用者：三種形態的通關紀錄要分開（變身後第一次過某一關，也算首次通關） */
   const fk=r.form&&r.form!=='human'?r.form:null;S.formClr=S.formClr||{};const dk=r.diff||'normal',D=dgRec(dk),firstD=fk?!(S.formClr[fk]||{})[f]:!D.clr[f];if(fk)S.formClr[fk]=Object.assign({},S.formClr[fk],{[f]:1});
   if(reward){reward=Object.assign({},reward);
-    if(firstD){if(reward.gold)reward.gold=Math.round(reward.gold*DIFF[dk].mult);if(dk==='hard')reward.gems=(reward.gems||0)+HARD_FIRST_GEM;html+=`<p class="sub">✦ ${DIFF[dk].n}・首次通關獎勵${DIFF[dk].mult>1?`（金幣 ×${DIFF[dk].mult}）`:''}</p>`}
+    if(firstD){if(reward.gold)reward.gold=Math.round(reward.gold*DIFF[dk].mult);if(dk==='hard')reward.gems=(reward.gems||0)+HARD_FIRST_GEM;html+=`<p class="sub">✦ ${DIFF[dk].n}・首次通關獎勵${DIFF[dk].mult>1&&reward.gold?`（金幣 ×${DIFF[dk].mult}）`:''}</p>`}
     else{reward.gold=econCap(Math.round((reward.gold||0)*REPEAT.gold*DIFF[dk].mult));reward.gems=REPEAT.gems||0;if(!reward.gold)delete reward.gold;if(!reward.gems)delete reward.gems;html+=r.form==='cloudform'?'<p class="sub">再來玩的小禮物（第一次的獎勵只給一次）。</p>':'<p class="sub">重複挑戰獎勵（首次通關的大獎只給一次）</p>'}}
   if(fx('star')&&S.starDay!==S.day&&reward&&reward.gold&&!r.form){S.starDay=S.day;const sg=reward.gold;reward.gold*=2;setTimeout(goalRefresh,50);html+=`<p class="sub">✦ 星之引路人：這一關的金幣加倍（多 ${sg} 金幣）</p>`}
   if(S.talent==='explore'&&reward){const n=Math.min(2,trank()),k=randPlant();reward.inv=Object.assign({},reward.inv);reward.inv[k]=(reward.inv[k]||0)+n;if(trank()>=3&&Math.random()<.5)reward.gems=(reward.gems||0)+1;html+=`<p class="sub">✦ 天賦・探索：你在路邊多撿到 ${PLANTS[k].n} ×${n}${trank()>=3?'，眼睛很尖':''}。</p>`}
@@ -7633,6 +7645,11 @@ function roomDone(html,reward){RULESNOW=null;
   if(qe){openSheet(`<div class="c10end"><div class="dh">低語森林・浮雲篇</div><h2>天空記得</h2>${qe.first?'<p class="c10gem">✧ 一段自然的記憶已被尋回 ✧</p><p class="c10poem">有些事情，大地忘記了。<br>但天空一直記得。</p>':''}<p class="sub">低語森林・浮雲篇已完成</p></div>${html}${lootHtml(reward)}${bonus}
     <div class="resbtns"><div class="row"><button class="btn" id="home">帶著記憶回家</button><button class="btn ghost" id="again">再來一次</button>${pickBtn}</div></div>`);pickBind();resTop();
     $('again').onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()};$('home').onclick=leaveTower;return}
+  if(r.form==='catform'&&f===OPEN_FLOORS){/* v0.86.76 使用者：第 10 關結算跟前九關一致；兩顆等寬按鈕，回家休息是主按鈕 */
+    openSheet(`<div class="dh">CAT・STAGE ${f}</div><h2>第 ${f} 關・兩隻貓的林地</h2><p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${lootHtml(reward)}${html}${bonus}
+    <div class="row g2 stickbtns" style="margin-top:10px"><button class="btn ghost" id="pfo">選擇關卡</button><button class="btn" id="home">回家休息</button></div>`);
+    {const b=$('panel').querySelector('.runform');if(b)b.remove()}  /* 變身已經消退 */
+    resTop();$('home').onclick=leaveTower;$('pfo').onclick=()=>{leaveTower();openTower()};return}
   const agH=nextOpen?aeGuideHTML(r.floor):'',s3=Math.max(stars,D.stars[f]||0)>=3;   /* v0.86.36 使用者：三星就不強調再挑戰（收進選擇關卡）；冒險力不夠時只留補充／回小屋 */
   const cl=r.form==='cloudform';  /* v0.72.31 使用者：浮雲篇的結算畫面統一（CLOUD・STAGE、關卡名、再玩一次） */
   openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>${agH}
@@ -7691,7 +7708,7 @@ const CS={live:false,
     const fin=()=>{clearInterval(iv);el.textContent=txt;this.typing=null;done()};
     const iv=setInterval(()=>{i++;el.textContent=txt.slice(0,i);if(i>=txt.length)fin()},R?1:45);this.typing={done:fin}},
   end(){if(!this.live)return;this.live=false;try{this.o.onStop&&this.o.onStop()}catch(e){}clearTimeout(this.tm);this.typing=null;this.waitTap=null;const el=$('cs');el.classList.add('bye');
-    setTimeout(()=>{el.className='';el.innerHTML=''},500);const f=this.o.onEnd;this.o={};f&&f()},
+    setTimeout(()=>{if(this.live)return;el.className='';el.innerHTML=''},500);  /* 後面馬上接下一段劇情時，不要把新的一段清掉 */const f=this.o.onEnd;this.o={};f&&f()},
   ac:null,
   sfx(k){try{if(window.MUSIC&&(MUSIC.set.mute||MUSIC.set.sfx===false))return;const A=(window.MUSIC&&MUSIC.ctx&&MUSIC.ctx())||this.ac||(this.ac=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
     const tone=(f,st,dur,vol,type)=>{const o=A.createOscillator(),g=A.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol,t+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t+st+dur);o.connect(g);g.connect(A.destination);o.start(t+st);o.stop(t+st+dur+.05)};
@@ -7856,23 +7873,25 @@ function bossClear(){
   const shard=!S.shard;
   /* v0.70.3 浮雲第 10 關：安靜的結尾，不用長老的「好判斷」，也不顯示星星 */
   const c10=r.form==='cloudform'&&f===OPEN_FLOORS,c10first=c10&&!((S.sky||{}).clr||{})[f];
-  let html=c10?'':r.form==='catform'?'<p>長老彎下腰，看著兩隻貓：「鼻子很靈，腳步很輕。……跟以前那隻一模一樣。」</p>':`<p>${b.win.replace('${name}',call())}</p>`;
+  let html=c10?'':r.form==='catform'?'':`<p>${b.win.replace('${name}',call())}</p>`;
   let rw=first?{gold:60,gems:3}:{gold:40,gems:2,seeds:{kaku:2}};
   if(b.stages.some(x=>ECON.cardGames.includes(x.mod))){rw=Object.assign({},rw);delete rw.gold;rw.inv=Object.assign({},rw.inv,{[randPlant()]:first?3:2})}  // 牌類對決不給金幣
   if(shard){S.shard=true;html+='<p>他從菌褶裡拿出一片閃著藍光的琉璃碎片：「這是很久以前，一位住在山坡小屋的人留下的。你應該知道要拿它去哪裡。」</p>'+`<p><span style="color:var(--gold)">${catNm()}</span>「這片的顏色跟小屋那只瓶子很像。帶回去比比看？」</p>`}
   if(first){fst('boss',{id:b.n,floor:f});S.tower.boss=Object.assign({},S.tower.boss,{[f]:true});S.pets=Object.assign({},S.pets,{tribeast:true});
     html+=(USE_ART?'<img class="beastart" src="assets/kaku_beast.webp" alt="三角菇獸">':'')+'<p>一隻頭上長著三隻小角的菇獸，從長老身後跑出來，一路跟著你。</p><p class="sub">✦ 首次通關：三角菇獸成為你的夥伴，會住進小屋。</p>'}
-  else if(!c10)html+='<p>「常來玩。」</p>';
+  else if(!c10&&r.form!=='catform')html+='<p>「常來玩。」</p>';
   if(c10){const N=r.c10||[];if(c10first)html=`<div class="c10m">${GROVEC_IT.map(q=>`<div><b>${q.n}｜${q.m}</b><small>${q.q}</small></div>`).join('')}</div>`+html;
     html+=N.map(n=>`<p class="sub">${n.t}${n.rw?`<br>✦ 得到 ${n.rw}`:''}</p>`).join('');r.c10=[];
     S.sky=S.sky||{clr:{},st:{}};S.sky.clr[f]=1;r.c10end={first:c10first}}
   if(r.form==='catform'&&f===OPEN_FLOORS){S.catf=S.catf||{clr:{},st:{}};S.ksDay=S.ksDay||{};if(!S.ksDay.ribbon)S.ksDay.ribbon=S.day;S.catf.clr[f]=1;S.catf.st[f]=3;if(earthAdd(f))html+=earthLine(f)}
   if(r.form==='cloudform'&&skyMapAdd(f))html+=skyMapLine(f);  /* v0.69.10 浮雲第 10 關也給一片天空記憶 */
-  gainExp(20);
+  const K10=r.form==='catform'&&f===OPEN_FLOORS;if(!K10)gainExp(20);  /* 貓咪第 10 關：結尾演出時不跳任何通知，經驗值留到結算才給 */
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
   const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px"><img src="assets/loot_eldercards.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px"><img src="assets/loot_shard.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">'+(USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🍄')+'</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
   const giveB7=first&&f===OPEN_FLOORS&&!r.form&&!(S.books||{}).b7;
-  const show=()=>{try{C10M.stop(1.6,r.form==='catform'&&earthN()>=10&&!(S.sceneSeen||{}).earthmem)}catch(e){}roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);if(giveB7)setTimeout(()=>whenFree(b7Gift),1400);if(r.form==='catform')earthEndLater()};
+  const show0=()=>{if(K10)gainExp(20);try{C10M.stop(1.6,r.form==='catform'&&earthN()>=10&&!(S.sceneSeen||{}).earthmem)}catch(e){}roomDone(html+(extra?`<div class="loots">${extra}</div>`:''),rw);if(giveB7)setTimeout(()=>whenFree(b7Gift),1400);if(r.form==='catform')earthEndLater()};
+  /* v0.86.76 使用者定案的順序：長老的鈴鐺 → 《白貓的過去》 → 《大地記得》（集滿 10 件的那一次）→ 兩隻貓依偎 → 變身消退 → 結算 */
+  const show=()=>{if(!K10){show0();return}if(!earthDue()){catLeanScene(show0);return}try{C10M.stop(1.2,true)}catch(e){}earthMark();earthMemScene(()=>catLeanScene(show0))};
   const F10=f===OPEN_FLOORS&&r&&FORM10[r.form];let fs=null;
   if(F10&&(!(S.sceneSeen||{})[F10.k]||c10first)){fs=()=>{S.sceneSeen=Object.assign({},S.sceneSeen,{[F10.k]:1});if(!S.mems.includes(F10.mem))S.mems.push(F10.mem);save();formScene10(r.form,show)}}
   if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();try{C10M.stop(1.2)}catch(e){}elderScene(fs||show);return}
@@ -8605,19 +8624,30 @@ const EARTHMEM='（大地記得）森林記得每一個走過的腳印。即使�
 function earthMemScene(onEnd){
   try{AUD.init();AUD.last.EARTH_REM=0;AUD.story('EARTH_REM',{pre:900})}catch(e){}
   const stop=()=>{try{AUD.endStory()}catch(e){}};
+  const X=c=>()=>{const e=document.querySelector('#cs .emfx');if(e)e.classList.add(c)};
   CS.play([
-    {bg:'assets/cat5_forest_bg_v1.webp',origin:[50,70],cam:{s:1.25},to:{s:1.04,t:40000},parts:'motes',sfx:'wind'},
+    {bg:'assets/cat5_forest_bg_v1.webp',origin:[50,70],cam:{s:1.25},to:{s:1.04,t:40000},parts:'motes',sfx:'wind',fx:el=>el.querySelector('#csparts').insertAdjacentHTML('afterend',EMFX())},
     {fade:'clear',t:1800},{wait:800},
-    {narr:'森林記得每一個走過的腳印。'},
-    {narr:'即使有些腳印，早已被落葉覆蓋。'},
-    {narr:'即使有些名字，已經沒有人再提起。'},
+    {narr:'森林記得每一個走過的腳印。',fx:X('p')},
+    {narr:'即使有些腳印，早已被落葉覆蓋。',fx:X('l'),sfx:'wind'},
+    {narr:'即使有些名字，已經沒有人再提起。',fx:X('d')},
     {sfx:'wind',narr:'大地仍然記得，<br>曾經有誰，在這裡等待著誰。'},
-    {wait:1200},
+    {fx:X('g'),wait:3600},{fade:'black',t:2400},{wait:500},{fade:'clear',t:60,fx:el=>{const c=el.querySelector('#cscard');c.classList.add('earth','on')}},
     {sfx:'glass',card:{en:'低語森林 · 貓咪的記憶',t:'大地記得',sub:'曾經有誰，<br>在這裡等待著誰。',end:'大地記憶 10 / 10',line:'將記憶珍藏'}},
     {fade:'black',t:1400},{wait:600}],{onEnd,onStop:stop})}
+/* v0.86.76 使用者：草地上淡金色的貓咪腳印逐一浮現 → 落葉緩緩飄過、蓋住腳印 → 腳印慢慢消失。用現有的背景，不另外畫 */
+function EMFX(){const P=[[16,93],[27,88],[31,80],[43,76],[47,68],[59,65],[63,57],[71,31],[64,25],[66,17],[56,12],[52,5]];
+  const paw=(x,y,i)=>{const q=P[i+1]||P[i],o=P[i+1]?P[i]:P[i-1],an=Math.atan2((q[1]-o[1])*2,q[0]-o[0])*180/Math.PI+90;
+    return `<i class="ep" style="left:${x}%;top:${y}%;--r:${an|0}deg;--i:${i}"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="4.8" ry="4"/><ellipse cx="5.8" cy="10" rx="2" ry="2.5"/><ellipse cx="9.7" cy="6.4" rx="2" ry="2.6"/><ellipse cx="14.3" cy="6.4" rx="2" ry="2.6"/><ellipse cx="18.2" cy="10" rx="2" ry="2.5"/></svg></i>`};
+  const L=[1,3,4,6,8,10],F=[[-18,40],[50,62],[92,20]];
+  return `<div class="emfx">${P.map((q,i)=>paw(q[0],q[1],i)).join('')}${L.map((k,j)=>`<i class="el" style="left:${P[k][0]}%;top:${P[k][1]}%;--i:${j};--x:${j%2?120:-130}px;--e:${(j*67)%360}deg"><img src="assets/fi_leaf.webp" alt=""></i>`).join('')}${F.map((q,j)=>`<i class="ew" style="top:${q[1]}%;--i:${j}"><img src="assets/fi_leaf.webp" alt=""></i>`).join('')}</div>`}
 /* 收集滿 10 件後，第一次看到結算畫面時自動播一次 */
-function earthEndLater(){if(earthN()<10||(S.sceneSeen||{}).earthmem)return;S.sceneSeen=Object.assign({},S.sceneSeen,{earthmem:1});S.mems=S.mems||[];if(!S.mems.includes(EARTHMEM))S.mems.push(EARTHMEM);save();
-  const go=()=>{if($('sys').classList.contains('on')||CS.live)return setTimeout(go,500);earthMemScene(()=>{})};setTimeout(go,1800)}
+const earthDue=()=>earthN()>=10&&!(S.sceneSeen||{}).earthmem;
+function earthMark(){S.sceneSeen=Object.assign({},S.sceneSeen,{earthmem:1});S.mems=S.mems||[];if(!S.mems.includes(EARTHMEM))S.mems.push(EARTHMEM);save()}
+/* v0.86.76 使用者：首次集滿 10/10 → 永久紀念品《大地記得》明信片（舊存檔已經集滿的，下次結算或打開大地記憶時補送） */
+function earthCard(){if(earthN()<10||(S.cards||{}).earth_remembers)return;const go=()=>{if($('sys').classList.contains('on')||CS.live||document.getElementById('pcpop')||document.querySelector('.ipop'))return setTimeout(go,500);if((S.cards||{}).earth_remembers)return;S.cards=S.cards||{};S.cards.earth_remembers={n:1,first:today()};save();try{CS.sfx('glass')}catch(e){}pcPop('earth_remembers')};setTimeout(go,1500)}
+function earthEndLater(){if(!earthDue()){earthCard();return}earthMark();
+  const go=()=>{if($('sys').classList.contains('on')||CS.live)return setTimeout(go,500);earthMemScene(earthCard)};setTimeout(go,1800)}
 function catDone(stars,html,rw){RULESNOW=null;const r=S.run;if(!r)return;const f=r.floor;
   S.catf=S.catf||{clr:{},st:{}};const first=!S.catf.clr[f];S.catf.clr[f]=1;if(stars>(S.catf.st[f]||0))S.catf.st[f]=stars;
   S.formClr=S.formClr||{};S.formClr.catform=Object.assign({},S.formClr.catform,{[f]:1});
@@ -9244,14 +9274,24 @@ const GROVE_CAT_J=[{x:190,y:250,t:'只是一片普通的落葉。'},{x:168,y:120
 /* 物品圖：先借現有的圖，使用者畫好 cat10_item_*_v1.webp 之後換上（美術清單：貓咪篇_第10關_結尾_美術清單_v1.0.md） */
 const GKIT={jar:{n:'裝著夜光貓薄荷與銀鱗的玻璃罐',img:'tr_bottle.webp'},ribbon:{n:'纏著白色貓毛的舊緞帶',img:'tr_ribbon.webp'},note:{n:'輸了三十二局的紙條',img:'cat9_note_v1.webp'},tea:{n:'長老的蘑菇茶葉',img:'fi_leaf.webp'}};
 /* v0.81.3 使用者修過的結尾插畫：Donut 比較不蓬、Truffle 大一點（從手機截圖裁出來） */
-const CAT10CG={src:null};{const f='cat10_end_cg_v2.webp',im=new Image();im.onload=()=>{CAT10CG.src=im.src};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f}  /* 結尾插畫（使用者之後畫） */
+const CAT10CG={src:null};{const f='cat10_end_cg_v3.webp',im=new Image();im.onload=()=>{CAT10CG.src=im.src};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f}  /* 結尾插畫（使用者之後畫） */
 const GKART={};['jar','ribbon','note','tea'].forEach(k=>{const f='cat10_item_'+k+'_v1.webp',im=new Image();im.onload=()=>{GKART[k]=im.src};im.onerror=()=>{if(!im.dataset.f){im.dataset.f=1;im.src='https://otherdaysgames.github.io/aevora/assets/'+f}};im.src='assets/'+f});
 const gkImg=k=>GKART[k]||('assets/'+GKIT[k].img);
-function gkLines(id,cn,extra){const C=t=>({s:'cat',t}),N=t=>({t});
+/* v0.86.76 使用者：每件物品只留一小段（一張卡，點一下就繼續），完整故事收進手札慢慢讀 */
+function gkShort(id,cn,o){o=o||{};
+  if(id==='jar')return {t:'罐子裡，貓薄荷在微微發光，旁邊還躺著幾片銀色的魚鱗。'};
+  if(id==='note')return {t:`「輸了三十二局。下次回來，一定贏回來。」${o.seed?'<br>紙條裡，還夾著幾顆種子。':''}`,c:'……這個人，真的很不會打牌。'};
+  if(id==='tea')return {t:`是蘑菇茶葉。聞起來，跟長老身上的味道一模一樣。${o.extra?'<br>樹洞裡，還有一副舊撲克牌。':''}`};
+  return {t:`${cn}走過來，低頭聞了很久。`,c:'……這是我的味道。',fx:1}}
+/* 手札裡的完整版（原本林地裡逐句出現的文字） */
+function gkLines(id,cn){const C=t=>({s:'cat',t}),N=t=>({t});
   if(id==='jar')return [N('你跳上高高的岩石，在青苔中間找到一個小小的玻璃罐。'),N('罐子裡，貓薄荷在微微發光，旁邊還躺著幾片銀色的魚鱗。'),N('你的鼻子動了動。是石門縫下那股涼涼的味道，還有河邊魚兒留下的光。')];
   if(id==='note')return [N(`${cn}把鼻子伸進老樹根底下，叼出一張摺得小小的紙條。`),N('紙條上寫著：「輸了三十二局。下次回來，一定贏回來。」'),N('署名的地方被茶漬暈開了，只看得出第一個字的一筆。'),C('……這個人，真的很不會打牌。')];
-  if(id==='tea')return [N(`${cn}鑽進低矮的樹洞，只剩一條尾巴在外面晃呀晃。`),N('過了一會兒，牠倒退著出來，嘴裡叼著一小包用葉子包好的東西。'),N('是蘑菇茶葉。聞起來，跟長老身上的味道一模一樣。'),...(extra?[N('樹洞深處，還有一個舊舊的木盒，裡面是一副被摸得很光滑的撲克牌。')]:[]),C('老頭子藏東西的地方，一直都沒變。')];
-  return [N('你從樹枝上取下一條褪色的緞帶。'),N(`${cn}原本還在草叢裡東聞西聞，忽然停了下來。`),{t:'牠走過來，低頭聞了很久。',fx:'sniff'},{s:'cat',t:'……這是我的味道。',fx:'dip'}]}
+  if(id==='tea')return [N(`${cn}鑽進低矮的樹洞，只剩一條尾巴在外面晃呀晃。`),N('過了一會兒，牠倒退著出來，嘴裡叼著一小包用葉子包好的東西。'),N('是蘑菇茶葉。聞起來，跟長老身上的味道一模一樣。'),C('老頭子藏東西的地方，一直都沒變。')];
+  return [N('你從樹枝上取下一條褪色的緞帶。'),N(`${cn}原本還在草叢裡東聞西聞，忽然停了下來。`),N('牠走過來，低頭聞了很久。'),C('……這是我的味道。')]}
+const gkHas=()=>['ribbon','jar','note','tea'].filter(k=>(S.gkSeen||{})[k]||((S.catf||{}).clr||{})[10]);
+window.__gkbook=()=>{const cn=catNm();sys('林地裡的小東西',`<div class="gkbk">${gkHas().map(k=>`<details><summary><img src="${gkImg(k)}" alt=""><b>${GKIT[k].n}</b></summary>${gkLines(k,cn).map(x=>`<p>${x.s?`${cn}：「${x.t}」`:x.t}</p>`).join('')}</details>`).join('')}</div>`)};
+const gkBtn=()=>gkHas().length?`<button class="c9got" onclick="window.__gkbook()"><img src="${gkImg('ribbon')}" alt=""><b>林地裡的小東西</b></button>`:'';
 /* 音樂稍微變小（緞帶那一段），之後慢慢回來 */
 /* v0.78.0 使用者音樂：找到緞帶 → 森林音樂慢慢淡出；「這是我的味道」之後留白約 2 秒，只剩森林環境聲，再從遠處傳來四個很輕的笛聲 Do Re Sol Mi */
 /* v0.80.13 使用者：林地裡背景音樂（B3）不停、不重播；緞帶時只是稍微變小，笛聲 Do Re Sol Mi 疊在上面，吹完再慢慢回來 */
@@ -9264,7 +9304,7 @@ function gkFlute(){C10A.bgm(.12,.6);C10A.one('MOTIF4_RIBBON',.4).then(n=>{const 
    點對話不會重播；白貓甩尾巴時讓餘韻自己散掉。整段用同一個 lock，背景音樂不會插進來。 */
 const C10M={on:0,tok:0,n:null,m:null,iv:0,
   /* v0.81.13 使用者（iPhone）：長老對話時音樂沒出來 → 進林地就先下載、解碼好，對話一開就立刻淡入（不再晚 4 秒、也更大聲一點） */
-  pre(){try{if(AUD.init()){AUD.get('EARTH_ACC');AUD.get('EARTH_MOTIF')}}catch(e){}},
+  pre(){try{if(AUD.init()){AUD.get('EARTH_ACC');AUD.get('EARTH_MOTIF');AUD.get('MOTIF4_FOREST')}}catch(e){}},
   start(){if(this.on)return;try{if(!AUD.init())return}catch(e){return}this.on=1;const tok=this.tok=AUD.lock=(AUD.lock|0)+1;AUD.stopBgm(1.5);MUSIC.stopSynth&&MUSIC.stopSynth();
     AUD.get('EARTH_ACC').then(B=>{if(!this.on||this.tok!==tok||!B||this.m)return;const a=AUD.ac(),t=a.currentTime+.25,n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_ACC.g,t+1.4);this.n=n});
     clearInterval(this.iv);this.iv=setInterval(()=>{if(!S.run&&!(typeof CS!=='undefined'&&CS.live))this.stop(1)},1500)},
@@ -9272,10 +9312,24 @@ const C10M={on:0,tok:0,n:null,m:null,iv:0,
   motif(){if(!this.on)this.start();if(this.m)return;const tok=this.tok;this.m=1;
     AUD.get('EARTH_MOTIF').then(B=>{if(!this.on||this.tok!==tok||!B){this.m=null;return}const a=AUD.ac(),n=AUD.src(B,AUD.cg.story,0),t=a.currentTime+.2;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_MOTIF.g,t+1.2);this.m=n;
       this.fade(this.n,.9);this.n=null})},
+  /* v0.86.76 使用者：Donut 低頭聞鈴鐺 → 伴奏退到很小聲，輕輕響一次 Do Re Sol Mi（長笛，跟第一章其他地方聽到的一樣），不加任何解說；吹完伴奏再慢慢回來 */
+  solo(){const n=this.n,G=(v,tc)=>{if(!n||this.n!==n)return;try{const a=AUD.ac(),t=a.currentTime,g=n.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(AUD.lib.EARTH_ACC.g*v,t,tc)}catch(e){}};
+    G(.12,.5);C10A.one('MOTIF4_FOREST',.7).then(m=>setTimeout(()=>G(1,2),(((m&&m.dur)||11)+.5)*1000))},
   /* hold：後面馬上接《大地記得》結尾劇情，先不把背景音樂放回來（最多等 10 秒） */
   stop(fade,hold){if(!this.on)return;this.on=0;clearInterval(this.iv);fade=fade==null?1:fade;this.fade(this.n,fade);if(this.m&&this.m!==1)this.fade(this.m,fade);this.n=this.m=null;const tok=this.tok;
     if(AUD.lock===tok)setTimeout(()=>{if(AUD.lock===tok){AUD.lock=0;MUSIC.pick()}},hold?10000:fade*1000+600);
     setTimeout(()=>{if(!this.on){delete AUD.buf.EARTH_ACC;delete AUD.buf.EARTH_MOTIF}},fade*6000+500)}};
+/* v0.86.76 使用者：最後一段不揭露身世，只讓兩個人更親近——兩隻貓依偎 → Donut 一句話 → 變身魔法慢慢消退 → 結算。
+   插畫先用現有的圖拼（_tmp）；使用者的正式圖來了就換 C10LEAN 的檔名。 */
+const C10LEAN={lean:'assets/cat10_lean_tmp_v1.webp',after:'assets/cat10_after_tmp_v1.webp',o:[42,58],s:[1.3,1.42]};
+function catLeanScene(onEnd){const cn=catNm(),L=C10LEAN;C10M.start();CS.play([
+    {fade:'black',t:60},{fx:el=>{el.querySelector('#csskip').style.opacity=.3},bg:L.lean,origin:L.o,cam:{s:L.s[0]},to:{s:L.s[1],t:16000},parts:'motes'},
+    {fade:'clear',t:2000},{wait:3200},
+    {say:cn,t:'……今天跟你一起當貓，好像也不錯。'},
+    {wait:3000},{sfx:'glass',float:'變身魔法，慢慢消退了。',ms:2600},
+    {fade:'white',t:2600},{bg:L.after,origin:L.o,cam:{s:L.s[1]},to:{s:L.s[0],t:9000},parts:'motes'},{wait:300},
+    {fade:'clear',t:2200},{wait:1800},
+    {fade:'black',t:1100},{wait:200}],{onEnd})}
 function groveCatGame(d,firstCards){
   const r=S.run,cn=catNm();r.c10=r.c10||[];RULESNOW='cat10';C10M.pre();if(window.MUSIC&&MUSIC.c10mus){MUSIC.c10mus=null;setTimeout(()=>MUSIC.pick(),60)}
   const inner=GROVE_CAT.map((q,i)=>`<div class="gkspot ${q.hi?'hi':'lo'} ${d.got.includes(i)?'got':''}" id="gks${i}" data-i="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"><i></i></div>`).join('')+GROVE_CAT_J.map((q,i)=>`<div class="gkjunk" data-j="${i}" style="left:${q.x/SKY_W*100}%;top:${q.y/SKY_H*100}%"></div>`).join('')+
@@ -9292,14 +9346,11 @@ function groveCatGame(d,firstCards){
   const meHome=async()=>{await M.run(K,me,...MH);M.face(me,1);M.pose(me,CATPZ.t.idle)};
   const dnHome=async()=>{await M.trot(K,dn,...DH);M.face(dn,1);M.pose(dn,CATPZ.d.idle)};
   /* 物品的小故事：畫面上方一張小卡，點一下出下一句（動畫做完才出現） */
-  const story=(q,rwTxt,extra)=>new Promise(done=>{const it=GKIT[q.id],L=gkLines(q.id,cn,extra);let i=0;
-    stb.innerHTML=`<div class="gkcard"><div class="gkpic"><img src="${gkImg(q.id)}" alt=""></div><div class="gktx"><b>${it.n}</b><p id="gkln"></p>${rwTxt?`<small class="gkrw">✦ 得到 ${rwTxt}</small>`:''}<i class="gknx">▼</i></div></div>`;
-    stb.classList.add('on');const ln=$('gkln');
-    const show=async()=>{const x=L[i];ln.classList.remove('in');void ln.offsetWidth;ln.innerHTML=x.s?`<em>${cn}</em>「${x.t}」`:x.t;ln.classList.add('in');
-      if(x.fx==='sniff'){gkFade();stb.classList.add('wait');await M.trot(K,dn,MH[0]+56,MH[1]);M.face(dn,-1);M.pose(dn,CATPZ.d.low);dn.classList.add('mvsniff');stb.classList.remove('wait')}
-      if(x.fx==='dip'){dn.classList.remove('mvsniff');gkFlute()}};
-    show();
-    stb.onclick=()=>{if(stb.classList.contains('wait'))return;if(++i<L.length){show();return}stb.classList.remove('on');stb.onclick=null;done()}});
+  const story=(q,rwTxt,o)=>new Promise(done=>{const it=GKIT[q.id],x=gkShort(q.id,cn,o);S.gkSeen=Object.assign({},S.gkSeen,{[q.id]:1});save();
+    stb.innerHTML=`<div class="gkcard"><div class="gkpic"><img src="${gkImg(q.id)}" alt=""></div><div class="gktx"><b>${it.n}</b><p class="in">${x.t}</p>${x.c?`<p class="gkc${x.fx?'':' in'}" id="gkc"><em>${cn}</em>「${x.c}」</p>`:''}${rwTxt?`<small class="gkrw">✦ 得到 ${rwTxt}</small>`:''}<i class="gknx">▼</i></div></div>`;
+    stb.classList.add('on');
+    if(x.fx)(async()=>{/* 緞帶：Donut 走過來聞很久 → 台詞自己浮出來 → 笛聲 */gkFade();stb.classList.add('wait');await M.trot(K,dn,MH[0]+56,MH[1]);M.face(dn,-1);M.pose(dn,CATPZ.d.low);dn.classList.add('mvsniff');await M.wait(K,1500);dn.classList.remove('mvsniff');$('gkc').classList.add('in');gkFlute();await M.wait(K,700);stb.classList.remove('wait')})();
+    stb.onclick=()=>{if(stb.classList.contains('wait'))return;stb.classList.remove('on');stb.onclick=null;done()}});
   document.querySelectorAll('.gkspot').forEach(e=>e.onclick=async()=>{if(g.done||g.busy)return;const i=+e.dataset.i,q=GROVE_CAT[i];if(d.got.includes(i))return;
     busy(1);
     try{
@@ -9308,10 +9359,11 @@ function groveCatGame(d,firstCards){
       K.tip(`${cn}努力踮起短短的腳，還是差了一點點。`);await dnHome();busy(0);return}
     if(!q.hi&&g.w==='me'){g.miss++;await M.run(K,me,q.ax,q.ay);M.pose(me,CATPZ.t.look);await M.wait(K,700);
       K.tip(`你低下頭看了看，這個地方似乎更適合${cn}。`);await meHome();busy(0);return}
-    let rwTxt='',extra=false;
+    let rwTxt='',extra=false,seed=false;
     const claim=()=>{d.got.push(i);e.classList.add('got');if(q.id==='ribbon')C10A.bgm(.45,1.2);else try{AUD.sfx('FL_DEW')}catch(_){}  /* v0.80.13 一般物品＝一般發現音效；四音只留給緞帶 */
       if(q.k==='cat'){const dup=secHad('grovecat');secMark('grovecat');if(!dup){giveReward({gems:2});rwTxt='魔晶石 ×2'}}
-      else{const had=!!(S.collect||{}).elderCards;const x=groveFind(q.k,firstCards,true,true);rwTxt=x.rw||'';if(q.k===1&&!had&&(S.collect||{}).elderCards){extra=true;rwTxt=['長老的舊撲克牌',rwTxt].filter(Boolean).join('、')}}
+      else{const had=!!(S.collect||{}).elderCards;const x=groveFind(q.k,firstCards,true,true);rwTxt=x.rw||'';seed=x.seed;if(q.k===1&&!had&&(S.collect||{}).elderCards){extra=true;rwTxt=['長老的舊撲克牌',rwTxt].filter(Boolean).join('、')}}
+      if(q.id==='tea'&&!(S.souv||{})[ELDER_TEA]){S.souv=S.souv||{};S.souv[ELDER_TEA]=1;if(!rwTxt.includes(ELDER_TEA))rwTxt=[ELDER_TEA,rwTxt].filter(Boolean).join('、')}
       hud();save()};
     /* 回到地面之後，兩隻貓互相看一眼（回眸只在這裡） */
     const meet=async()=>{M.face(me,1);M.pose(me,CATPZ.t.turn);M.face(dn,-1);M.pose(dn,CATPZ.d.lookup);M.cls(me,'mvears',600);await M.wait(K,1000);M.pose(me,CATPZ.t.idle);M.pose(dn,CATPZ.d.idle)};
@@ -9323,7 +9375,7 @@ function groveCatGame(d,firstCards){
     else{/* Donut：小跑 → 聞 → 鑽進去 → 從洞口探頭 → 叼著東西小跑回來 → 抬頭看你 */
       await M.trot(K,dn,q.ax,q.ay);await M.dive(K,dn,q.x,q.y+18);claim();M.carry(dn,gkImg(q.id));await dnHome()}
     await meet();M.drop(me);M.drop(dn);
-    await story(q,rwTxt,extra);
+    await story(q,rwTxt,{extra,seed});
     if(q.id==='ribbon'){M.pose(dn,CATPZ.d.idle);M.face(dn,-1);dn.classList.add('gksit');K.tip(`${cn}在你旁邊坐了下來，安靜地看著那條緞帶。`);await M.wait(K,3400);dn.classList.remove('gksit');await dnHome()}
     if(d.got.length<4){K.tip('還有發光的地方。');busy(0);return}K.tip('');
     g.done=1;K.st.classList.add('glow');K.tip(`${cn}：「……走吧。老頭子在等。」`);
@@ -9334,13 +9386,13 @@ function groveCatGame(d,firstCards){
    「白貓」中間放一個看不見的連接字元，避免被換成玩家幫貓取的名字（這裡說的是以前那隻貓）。 */
 function catElderTalk(d){const cn=catNm(),W='\u2060';
   const L=[{n:`長老看著${cn}，伸手摸了摸牠的頭。`},{e:'呵呵……鼻子還是那麼靈啊。'},{e:`以前有個人，每次來找我打牌，都會帶著一隻白${W}貓。`},{e:'那隻貓從來不肯好好坐著，總愛在我的茶杯旁邊打轉。'},
-    {n:'長老從口袋裡拿出一枚舊鈴鐺。',bell:1,fx:'hush'},{e:'這個放在我這裡很久了。'},{n:`${cn}聞了聞鈴鐺，沒有說話。`},{e:'……常來玩啊。茶一直都有。'}];
+    {n:'長老從口袋裡拿出一枚舊鈴鐺。',bell:1,fx:'hush'},{e:'這個放在我這裡很久了。……該還給你了。'},{n:`${cn}聞了聞鈴鐺，沒有說話。`,fx:'motif'},{e:'……常來玩啊。茶一直都有。'}];
   openSheet(`<h2>蘑菇長老</h2>${elderPic()}<div id="cetk">${L.map((x,i)=>x.n?`<p class="cenarr stp" data-i="${i}">${x.n}${x.bell?`<span class="cebell">${earthPic(10)}</span>`:''}</p>`:`<div class="bosstalk stp" data-i="${i}"><span>${SPK('elder')}</span><p>「${x.e}」</p></div>`).join('')}</div>
   <button class="btn storybtn" id="cego">繼續</button>`);
   /* 音樂：回到長老身邊＝慢鋼琴 Memories6；拿出鈴鐺時換成《大地記得》（只用四音的鋼琴曲，v0.78.4 使用者選 C），不放鈴鐺聲（《不再響起的鈴鐺》） */
   C10M.start();const hush=()=>{};  /* v0.80.13 改成《大地記得》伴奏一路鋪著（拿出鈴鐺也不換歌、不放鈴聲） */
   const rel=()=>{try{MUSIC.c10mus=null}catch(e){}};
-  const it=[...document.querySelectorAll('#cetk .stp')];let k=0;const nx=()=>{if(L[k].fx==='hush')hush();it[k].classList.add('on');try{it[k].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}k++;if(k>=it.length)$('cego').textContent='嗯'};nx();
+  const it=[...document.querySelectorAll('#cetk .stp')];let k=0;const nx=()=>{if(L[k].fx==='hush')hush();if(L[k].fx==='motif')C10M.solo();it[k].classList.add('on');try{it[k].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}k++;if(k>=it.length)$('cego').textContent='嗯'};nx();
   $('cego').onclick=()=>{if(k<it.length){nx();return}const fin=()=>{rel();d.ctalk=1;save();roomDone('',null)};
     if(CAT10CG.src&&!d.cg){d.cg=1;openSheet(`<div class="cecg"><img src="${CAT10CG.src}" alt=""></div><p class="sub" style="text-align:center">點一下繼續</p>`);$('panel').querySelector('.cecg').onclick=fin;return}fin()}}
 
@@ -10510,15 +10562,16 @@ const groveFindQ=(k,fc)=>groveFind(k,fc,1);
 function groveFind(k,firstCards,quiet,cloud){
   const r=S.run,dup=secHad('grove'+k);secMark('grove'+k);
   let t='',rw=null;
-  if(k===1){if(firstCards){S.collect=Object.assign({},S.collect,{elderCards:true});t='一個舊舊的木盒，裡面是一副被摸得很光滑的撲克牌。<br>✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。'}else{t='一小包長老愛喝的蘑菇茶葉。';rw={gold:15}}}
-  if(k===2){const fs=S.formSec||{};if(!fs.clue){S.formSec=Object.assign({},fs,{clue:true});t='一張夾在樹根裡的紙條：「輸了三十二局。下次回來，一定贏回來。」<br>署名的地方被茶漬暈開了，只看得出第一個字的一筆。'}else{t='樹洞裡有幾顆亮晶晶的種子。';rw={seeds:{[randPlant()]:2}}}}
+  if(k===1){if(firstCards){S.collect=Object.assign({},S.collect,{elderCards:true});t='一個舊舊的木盒，裡面是一副被摸得很光滑的撲克牌。<br>✦ 得到收藏品「長老的舊撲克牌」，會放在小屋的櫃子上。'}else{t='一小包長老愛喝的蘑菇茶葉。';rw={souv:ELDER_TEA}}}
+  if(k===2){const fs=S.formSec||{};if(!fs.clue){S.formSec=Object.assign({},fs,{clue:true});t='一張夾在樹根裡的紙條：「輸了三十二局。下次回來，一定贏回來。」<br>署名的地方被茶漬暈開了，只看得出第一個字的一筆。'}else{t='一張舊紙條，裡面夾著幾顆亮晶晶的種子。';rw={seeds:{[randPlant()]:2}}}}
   if(k===3){t='一個玻璃小罐，裡面裝著發光的薄荷和幾片銀色的鱗。';rw={inv:{catnip:1,scale:1}}}
-  if(rw&&!dup)giveReward(rw);
-  if(cloud)return {k,t,rw:rw&&!dup?rewardTxtX(rw):''};  /* 浮雲版：不跳視窗，留到結算一起看 */
+  if(rw&&!dup){if(rw.souv){S.souv=S.souv||{};S.souv[rw.souv]=(S.souv[rw.souv]||0)+1}else giveReward(rw)}  /* v0.86.76 使用者：茶葉不再變成金幣，是真的收藏品（旅行寶物集） */
+  if(cloud)return {k,t,seed:!!(rw&&!dup&&rw.seeds),rw:rw&&!dup?rewardTxtX(rw):''};  /* 浮雲版：不跳視窗，留到結算一起看 */
   sysN(['','第一個發光的地方','第二個發光的地方','第三個發光的地方'][k],t,rw&&!dup?rewardTxtX(rw):'','✦ 得到');
   if(!quiet)roomSecret();
 }
-const rewardTxtX=rw=>[rw.gold?`${rw.gold} 金幣`:'',rw.gems?`${rw.gems} 魔晶石`:'',...Object.entries(rw.inv||{}).map(([k,n])=>`${ING(k).n} ×${n}`),...Object.entries(rw.seeds||{}).map(([k,n])=>`${PLANTS[k].n}種子 ×${n}`)].filter(Boolean).join('、');
+const ELDER_TEA='長老的蘑菇茶葉';
+const rewardTxtX=rw=>[rw.souv||'',rw.gold?`${rw.gold} 金幣`:'',rw.gems?`${rw.gems} 魔晶石`:'',...Object.entries(rw.inv||{}).map(([k,n])=>`${ING(k).n} ×${n}`),...Object.entries(rw.seeds||{}).map(([k,n])=>`${PLANTS[k].n}種子 ×${n}`)].filter(Boolean).join('、');
 /* 找長老打牌：通關後隨時可以，不扣冒險力；每天第一次贏有小禮物 */
 function elderGreet(){
   const r=S.elderReply;
@@ -10578,7 +10631,7 @@ function skyGalHTML(o){o=o||{};const m=(S.sky||{}).map||{},seen=(S.sky||{}).seen
     if(!o.fin&&!seen[i]){const d=(.5+k++*.5).toFixed(2);return im('skyp new',pos+`;animation-delay:${d}s`)+`<i class="skyfog go" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`}
     return im('skyp',pos)}).join('');
   return `<div class="skypano gal${o.fin?' fin':''}" ${o.view?'':'data-skyv="1"'} role="button" aria-label="放大欣賞天空記憶">${im('skyp0')}${parts}${o.fin?`<img class="skyfinimg" src="assets/${SKYPANO}" alt="">${skySpark(22)}`:''}</div>`}
-function openBeads(back,tab){tab=tab||MEMTAB;MEMTAB=tab;earthMigrate();
+function openBeads(back,tab){tab=tab||MEMTAB;MEMTAB=tab;earthMigrate();if(tab==='earth'&&(S.sceneSeen||{}).earthmem)earthCard();
   const nb=Object.keys(S.catMems||{}).length,ns=skyMapN(),ne=earthN(),cnt={bead:nb,sky:ns,earth:ne};
   const T=MEMTABS.find(t=>t[0]===tab);let body='';
   const hd=`<div class="memhd"><b>${T[1]}</b><span>${cnt[tab]} <small>/ 10</small></span><p>${T[3]}</p></div>`;
@@ -11529,6 +11582,8 @@ const RFX={
 CGEV.moonday={i:USE_ART?`<i class="fic rfsic" style="${RFSP(0,2)}"></i>`:'🌙',n:'離月亮最近的那一天',t:'一場散步裡乘著雲飛了三次。Donut 坐在最高的鐘樓上，小手剛好碰到月亮。（限定明信片「離月亮最近的那一天」）'};
 POSTCARDS.roof_moon={r:'roof',rn:'屋頂散步',place:'鐘樓頂端',n:'離月亮最近的那一天',type:'fantasy',mood:'浪漫、得意',rare:'special',souv:'一點點月光',img:'assets/pc_roof_moon.webp',ar:'3/2',hint:'屋頂散步的隱藏成就',
   get t(){return `今天的月亮，好像伸手就摸得到了。<br><br>……我有碰到喔。<br><br>— ${catNm()} 🐾`},ph:{}};
+POSTCARDS.earth_remembers={r:'earth',rn:'低語森林',place:'長老的林地',n:'大地記得',type:'secret',mood:'溫暖、想念',rare:'special',img:'assets/pc_earth_remembers_v1.webp',ar:'4/5',hint:'集滿 10 件大地記憶的那一天',
+  t:'大地仍然記得，<br>曾經有誰，<br>在這裡等待著誰。',ph:{}};
 /* v0.84.5 節日明信片（使用者 2026-12-22）：期間內打開遊戲，回憶寶箱裡會多一份禮物，拆開就是明信片。每張只寄一次。
    要加新的節日（例如聖誕節）：POSTCARDS 加一張（r:'season'、type:'event'），HOLPC 加一筆就好。
    from／to＝可以收到的第一天／最後一天 [月,日]；day(年)＝節日當天 [月,日]，當天白貓說 say，其他天說 HOLSAY（台灣冬至：閏年和閏年隔年是 12/21，其他年 12/22） */
@@ -12931,7 +12986,7 @@ const TRMAT={
   tr_star:{n:'微光星屑',i:'⭐',img:'assets/tr_star.webp',c:'#f3e2a8',at:{vigor:2,myst:2},d:'摸起來暖暖的星星碎片。'},
   tr_moon:{n:'月色水珠',i:'🌙',img:'assets/tr_moon.webp',c:'#d8e4f0',at:{dream:3,calm:2},d:'聽說和月蘿蔔一起放在月光下，會長成珍珠。'},
   tr_spore:{n:'發光的蘑菇孢子',i:'🍄',img:'assets/tr_spore.webp',c:'#c9b8ec',at:{myst:3,dream:2},d:'一閃一閃的孢子。'}};
-const TRIMG={'藍色的小鈕扣':'assets/tr_bluebutton.webp','呱呱的圓石子':'assets/tr_frogpebble.webp','麵包店的小緞帶':'assets/tr_bakeryribbon.webp','神祕漂流瓶':'assets/tr_bottle.webp','花瓣書籤':'assets/tr_petal.webp','野花書籤':'assets/tr_wildbm.webp','一片小雛菊':'assets/tr_daisy.webp','麵包店的小紙袋':'assets/tr_bag.webp','迷你奶油麵包吊飾':'assets/tr_crois.webp','屋頂上的小瓦片':'assets/tr_tile.webp','小貝殼':'assets/tr_shell.webp','蘑菇小帽':'assets/tr_mcap.webp','一根漂亮的羽毛':'assets/tr_feather.webp','蝶光粉末':'assets/tr_dust.webp','海玻璃':'assets/tr_seaglass.webp','幸運四葉草':'assets/tr_clover.webp','蘑菇露珠':'assets/tr_dew.webp','紫藤花瓣':'assets/tr_wist.webp','微光星屑':'assets/tr_star.webp','發光的蘑菇孢子':'assets/tr_spore.webp','蕨葉標本':'assets/tr_fern.webp','古董鈕扣':'assets/tr_button.webp','被曬暖的圓石':'assets/tr_warmstone.webp','圓潤鵝卵石':'assets/tr_pebble.webp','市集的緞帶':'assets/tr_ribbon.webp','小小銅鐘片':'assets/tr_bellchip.webp','風吹來的羽毛':'assets/tr_windfeather.webp','海鷗羽毛':'assets/tr_gullfeather.webp','葉子做的小船':'assets/tr_leafboat.webp','琉璃碎光片':'assets/tr_glass.webp','蘑菇花冠':'assets/tr_crown.webp','會唱歌的橡實':'assets/tr_acorn.webp','生鏽的小鑰匙':'assets/tr_key.webp','褪色的地圖碎片':'assets/tr_mapbit.webp','不知道是誰的鈕扣':'assets/tr_oddbutton.webp','荷葉徽章':'assets/tr_lilybadge.webp','奶油的小紙袋':'assets/tr_butterbag.webp','栗栗的亮石頭':'assets/tr_shinystone.webp','松鼠的橡果':'assets/tr_squirrelnut.webp','罕見的粉色貝殼':'assets/tr_pinkshell.webp','遺失的小鈴鐺':'assets/tr_lostbell.webp'};
+const TRIMG={'長老的蘑菇茶葉':'assets/cat10_item_tea_v1.webp','藍色的小鈕扣':'assets/tr_bluebutton.webp','呱呱的圓石子':'assets/tr_frogpebble.webp','麵包店的小緞帶':'assets/tr_bakeryribbon.webp','神祕漂流瓶':'assets/tr_bottle.webp','花瓣書籤':'assets/tr_petal.webp','野花書籤':'assets/tr_wildbm.webp','一片小雛菊':'assets/tr_daisy.webp','麵包店的小紙袋':'assets/tr_bag.webp','迷你奶油麵包吊飾':'assets/tr_crois.webp','屋頂上的小瓦片':'assets/tr_tile.webp','小貝殼':'assets/tr_shell.webp','蘑菇小帽':'assets/tr_mcap.webp','一根漂亮的羽毛':'assets/tr_feather.webp','蝶光粉末':'assets/tr_dust.webp','海玻璃':'assets/tr_seaglass.webp','幸運四葉草':'assets/tr_clover.webp','蘑菇露珠':'assets/tr_dew.webp','紫藤花瓣':'assets/tr_wist.webp','微光星屑':'assets/tr_star.webp','發光的蘑菇孢子':'assets/tr_spore.webp','蕨葉標本':'assets/tr_fern.webp','古董鈕扣':'assets/tr_button.webp','被曬暖的圓石':'assets/tr_warmstone.webp','圓潤鵝卵石':'assets/tr_pebble.webp','市集的緞帶':'assets/tr_ribbon.webp','小小銅鐘片':'assets/tr_bellchip.webp','風吹來的羽毛':'assets/tr_windfeather.webp','海鷗羽毛':'assets/tr_gullfeather.webp','葉子做的小船':'assets/tr_leafboat.webp','琉璃碎光片':'assets/tr_glass.webp','蘑菇花冠':'assets/tr_crown.webp','會唱歌的橡實':'assets/tr_acorn.webp','生鏽的小鑰匙':'assets/tr_key.webp','褪色的地圖碎片':'assets/tr_mapbit.webp','不知道是誰的鈕扣':'assets/tr_oddbutton.webp','荷葉徽章':'assets/tr_lilybadge.webp','奶油的小紙袋':'assets/tr_butterbag.webp','栗栗的亮石頭':'assets/tr_shinystone.webp','松鼠的橡果':'assets/tr_squirrelnut.webp','罕見的粉色貝殼':'assets/tr_pinkshell.webp','遺失的小鈴鐺':'assets/tr_lostbell.webp'};
 /* v0.82.32 寶物圖用同一個檔名換新圖時，手機的離線快取會先給舊圖（縮圖舊、點開才新）→ 加版本號，換圖時把 TRV 改掉 */
 var TRV='?v=8232';
 const trIc=(n,sz)=>{const k=TRMK[n],im=TRIMG[n]||(k&&TRMAT[k].img);return USE_ART&&im?`<img src="${im}${TRV}" width="${sz}" height="${sz}" alt="" style="object-fit:contain;vertical-align:middle">`:TREASURE[n].i};
@@ -12996,9 +13051,9 @@ const TREASURE=Object.fromEntries(`花瓣書籤|🌸|c|col;野花書籤|🌼|c|c
 蘑菇露珠|💧|c|pot;紫藤花瓣|🪻|c|pot;蝶光粉末|✨|r|pot;彩虹露珠|🌈|r|pot;微光星屑|⭐|r|pot;月色水珠|🌙|r|pot;發光的蘑菇孢子|🍄|r|pot;
 琉璃碎光片|💎|r|furn;海玻璃|🫧|r|furn;蘑菇花冠|👑|r|col;罕見的粉色貝殼|🐚|s|furn;神祕漂流瓶|🍾|s|story;會唱歌的橡實|🌰|s|story;
 生鏽的小鑰匙|🗝️|q|story;褪色的地圖碎片|🗺️|q|story;不知道是誰的鈕扣|🔘|q|story;遺失的小鈴鐺|🔔|q|story;
-荷葉徽章|🐸|f|col;奶油的小紙袋|🐶|f|col;栗栗的亮石頭|🐿️|f|col;幸運四葉草|🍀|f|col;松鼠的橡果|🌰|f|toy;呱呱的圓石子|🪨|f|col;麵包店的小緞帶|🎀|f|col;藍色的小鈕扣|🔘|f|col`.split(';').map(x=>{const [n,i,r,u]=x.trim().split('|');return [n,{i,r,u}]}));
-const TRDESC={col:'收在寶物集裡，偶爾拿出來看看。',furn:'之後可以做成小屋的擺設。',pot:'帶著一點點魔力，之後可以拿來研究魔藥。',toy:'之後可以做成貓咪的玩具。',story:'好像藏著什麼故事……'};
-const TRSAY={'呱呱的圓石子':'呱呱說是獎品。不是因為我贏。','麵包店的小緞帶':'聞起來還有一點麵包香。','藍色的小鈕扣':'用一片像魚的葉子換來的。栗栗說牠虧大了。','遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰一直在找它。','生鏽的小鑰匙':'不知道能打開哪一扇門。','神祕漂流瓶':'瓶子裡的紙條，畫著一片很藍的海。','會唱歌的橡實':'放在耳邊，會聽到很小很小的歌聲。'};
+荷葉徽章|🐸|f|col;奶油的小紙袋|🐶|f|col;栗栗的亮石頭|🐿️|f|col;幸運四葉草|🍀|f|col;松鼠的橡果|🌰|f|toy;呱呱的圓石子|🪨|f|col;麵包店的小緞帶|🎀|f|col;藍色的小鈕扣|🔘|f|col;長老的蘑菇茶葉|🍵|q|keep`.split(';').map(x=>{const [n,i,r,u]=x.trim().split('|');return [n,{i,r,u}]}));
+const TRDESC={col:'收在寶物集裡，偶爾拿出來看看。',furn:'之後可以做成小屋的擺設。',pot:'帶著一點點魔力，之後可以拿來研究魔藥。',toy:'之後可以做成貓咪的玩具。',story:'好像藏著什麼故事……',keep:'收在寶物集裡，偶爾拿出來看看。'};
+const TRSAY={'長老的蘑菇茶葉':'老頭子藏東西的地方，一直都沒變。','呱呱的圓石子':'呱呱說是獎品。不是因為我贏。','麵包店的小緞帶':'聞起來還有一點麵包香。','藍色的小鈕扣':'用一片像魚的葉子換來的。栗栗說牠虧大了。','遺失的小鈴鐺':'奶油說是在門口撿到的。好像有誰一直在找它。','生鏽的小鑰匙':'不知道能打開哪一扇門。','神祕漂流瓶':'瓶子裡的紙條，畫著一片很藍的海。','會唱歌的橡實':'放在耳邊，會聽到很小很小的歌聲。'};
 function openTreasure(back){const all=Object.keys(TREASURE).sort((x,y)=>(S.souv[y]?1:0)-(S.souv[x]?1:0)),got=all.filter(n=>S.souv[n]);
   openSheet(`<div class="tvhead"><div class="dh">AEVORA · TREASURES</div><h2>${catNm()}的旅行寶物集</h2><p class="sub">找到的寶物 <b>${got.length} / ${all.length}</b></p></div>
   <div class="trg">${all.map(n=>{const T=TREASURE[n],h=S.souv[n];return h?`<button class="trc r-${T.r}" data-tr="${n}"><span>${trIc(n,48)}${(S.mcIt||{})['t:'+n]?'':'<i class="mcnew">✦</i>'}</span><b>${n}</b><small>${TRRARE[T.r]}${h>1?` ×${h}`:''}</small></button>`:`<div class="trc none"><span>？</span><b>未知寶物</b><small>尚未發現</small></div>`}).join('')}</div>
