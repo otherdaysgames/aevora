@@ -2399,7 +2399,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c7bk{background:#0d0705;opacity:0;transition:opacity .9s;pointer-events:none}.c7rm.dark .c7bk{opacity:1}.c7rm.dark.in .c7bk{opacity:0;transition-duration:1.4s}
 .c7rb{background:center/cover;visibility:hidden}.c7rm.in .c7rb,.c7rm.in .c7pv.on{visibility:visible}
 .c7rp{position:absolute;translate:-50% -50%;padding:0;border:0;background:none;border-radius:6px;cursor:pointer}
-.c7en{position:absolute;inset:0;z-index:955;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .7s;pointer-events:none}.c7en.on{opacity:1}.c7en img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:62% 50%;animation:c7en 4s ease-out both}@keyframes c7en{to{transform:scale(1.09)}}.c7rm.ask .c7rp{animation:c7rp 2.8s ease-in-out infinite}@keyframes c7rp{0%,100%{box-shadow:0 0 8px 2px #ffe6a033}50%{box-shadow:0 0 22px 8px #ffe6a0b0,inset 0 0 22px #ffe6a055}}
+.c7en{position:absolute;inset:0;z-index:955;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .7s;pointer-events:none}.c7en.on{opacity:1}.c7en img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:62% 50%;animation:c7en 4s ease-out both}@keyframes c7en{to{transform:scale(1.09)}}.c7fg{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}.c7rm.ask .c7fg{display:block}.c7fg .g{animation:c7fg 1.8s ease-in-out infinite}@keyframes c7fg{0%,100%{opacity:.3}50%{opacity:1}}.c7fg .s{transform-box:fill-box;transform-origin:50% 50%;animation:c7fs 1.8s ease-in-out infinite}.c7fg .s2{animation-delay:-.7s}@keyframes c7fs{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
 .c7pv{overflow:hidden;visibility:hidden;cursor:pointer;background:#1a0f0800;transition:background .9s}.c7pv.on{background:#1a0f08cc}
 .c7pf{position:absolute;left:1.5%;right:1.5%;top:50%;translate:0 -50%;transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(var(--fs));transition:transform 1.1s cubic-bezier(.4,0,.2,1)}.c7pv.on .c7pf{transform:none}
 .c7pf img{width:100%;display:block;filter:drop-shadow(0 8px 14px #0008);transition:transform 1.3s cubic-bezier(.4,0,.2,1)}
@@ -2463,6 +2463,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .c8t.lit .c8r img{filter:sepia(.6) saturate(1.8) brightness(1.45) drop-shadow(0 0 2px #fff3c0) drop-shadow(0 0 6px #ffd76a)}
 .c8r img{transition:filter .6s;filter:brightness(1.15) saturate(1.1) drop-shadow(0 0 1.2px #2e1d0f) drop-shadow(0 2px 2px #1d120899)}
 .c8t.hint .c8r{animation:c8hint 1.6s ease-in-out}
+.cat8.c8cue .c8t:not(.empty) .c8r{animation:c8cue 2s ease-in-out infinite}@keyframes c8cue{50%{box-shadow:inset 0 0 0 2px #ffe08acc,0 0 10px 1px #ffd76a99}}
 @keyframes c8hint{25%,75%{box-shadow:inset 0 0 0 2px #ffe9a0,0 0 12px #ffe28a}50%{box-shadow:inset 0 0 0 1px #4a352066}}
 .c8in{width:44px;height:34px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#2a1c10cc,#2a1c1000);z-index:9;pointer-events:none}
 .c8home{transform:translate(-50%,-62%);z-index:11;text-align:center;font-size:26px;pointer-events:none}
@@ -3313,7 +3314,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.72'};
+const BUILD={devAllowed:true,ver:'v0.86.73'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8706,6 +8707,9 @@ function roomCat4(){
    玩法不變：按住前進，守衛醒著就停。守衛三個狀態看得出來：熟睡（可以走）→ 快醒了（準備停）→ 睜眼（不能動）。
    被發現 → 你舔舔爪子裝沒事，自己走回起點（不瞬間移動）。不會失敗、不扣冒險力。C7ART＝使用者之後的美術（null＝先用現有圖）。 */
 const C7ART={bg:'cat7_forest_bg_v1.webp',tree:'cat7_treehole_v1.webp',sneak:'cat7_truffle_sneak_v1.webp',freeze:'cat7_truffle_freeze_v1.webp',innocent:'cat7_truffle_innocent_v1.webp',enter:'cat7_truffle_enter_v1.webp',gsleep:'cat7_guard_sleep_v1.webp',gdrowsy:'cat7_guard_drowsy_v1.webp',galert:'cat7_guard_alert_v1.webp'};  /* v0.75.18 使用者素材表（art/cat7/src/cat7_sheet_src.png） */
+/* 畫框點擊引導：光只在畫框外緣（遮罩挖掉畫框內側），點下去（.ask 拿掉）立即消失 */
+const C7FG=(()=>{const P='383,264 768,227 784,552 396,576',st=(x,y,k,c)=>`<g transform="translate(${x} ${y})"><path class="s ${c}" d="M0-${k}Q${k*.12}-${k*.12} ${k} 0Q${k*.12} ${k*.12} 0 ${k}Q-${k*.12} ${k*.12}-${k} 0Q-${k*.12}-${k*.12} 0-${k}Z" fill="#fffbe0" stroke="#ffc94d" stroke-width="2.5"/></g>`;
+  return `<svg class="c7fg" viewBox="0 0 1080 1296" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="c7fb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="15"/></filter><filter id="c7fc" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter><mask id="c7fm" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1296"><path fill="#fff" d="M0 0H1080V1296H0Z"/><polygon points="${P}" fill="#000"/></mask></defs><g class="g"><g mask="url(#c7fm)" fill="none" stroke-linejoin="round"><polygon points="${P}" stroke="#ffb52e" stroke-width="56" filter="url(#c7fb)"/><polygon points="${P}" stroke="#ffe27a" stroke-width="20" filter="url(#c7fc)"/><polygon points="${P}" stroke="#fff6c9" stroke-width="6"/></g></g>${st(770,228,30,'s1')}${st(394,574,24,'s2')}</svg>`})();
 const C7ROOM={enter:'cat7_enter_scene_v1.webp',bg:'cat7_room_v3.webp',paint:'cat7_oldpaint_v3.webp',hit:[54,31.1,36,24.2,-5.7],view:[[1,50,50,1700],[2,70,60,1500],[2.6,80,71,1500],[2.3,58,64,0]]};  /* 三張都是使用者的圖（art/cat7/src）；畫作特寫去背成畫框形狀 */
 const C7W={sneak:116,freeze:94,innocent:70,enter:74};
 const C7TREE='<svg viewBox="0 0 150 300"><defs><linearGradient id="c7bk" x1="0" x2="1"><stop offset="0" stop-color="#6e5238"/><stop offset=".55" stop-color="#8a6a48"/><stop offset="1" stop-color="#5a432d"/></linearGradient><radialGradient id="c7ho" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#1c140c"/><stop offset=".75" stop-color="#2e2216"/><stop offset="1" stop-color="#4a3826"/></radialGradient></defs>'
@@ -8760,7 +8764,7 @@ function roomCat7(){catQuit();
     K.later(room,6400)};
   /* v0.86.70 使用者：鑽進樹洞後，畫面漸暗 → 隱藏房間 → 玩家自己點牆上的舊畫 → 放大看：小屋、戴著舊項圈的白貓、看不清臉的人、被刮掉的字 → 結算。
      hit＝牆上那幅畫在房間圖裡的位置（中心 x y、寬、高、傾斜），點下去畫從那裡飛到面前；view＝鏡頭（倍率、畫作上的中心 x y %、停留毫秒）。 */
-  const room=()=>{K.tip('');K.hud.style.display='none';const Q=C7ROOM.hit,v=K.add('c7rm',`<div class="c7rb" style="background-image:url(${EBASE+C7ROOM.bg})"><button class="c7rp" aria-label="看牆上的舊畫" style="left:${Q[0]}%;top:${Q[1]}%;width:${Q[2]}%;height:${Q[3]}%;rotate:${Q[4]}deg"></button></div><div class="c7pv"><div class="c7pf" style="--fx:${(Q[0]-50)/.97}%;--fy:${(Q[1]-50)*1.602}%;--fs:${Q[2]/97};--fr:${Q[4]}deg"><img src="${EBASE+C7ROOM.paint}" alt=""></div><small>點一下繼續</small></div><i class="c7bk"></i>`);
+  const room=()=>{K.tip('');K.hud.style.display='none';const Q=C7ROOM.hit,v=K.add('c7rm',`<div class="c7rb" style="background-image:url(${EBASE+C7ROOM.bg})">${C7FG}<button class="c7rp" aria-label="看牆上的舊畫" style="left:${Q[0]}%;top:${Q[1]}%;width:${Q[2]}%;height:${Q[3]}%;rotate:${Q[4]}deg"></button></div><div class="c7pv"><div class="c7pf" style="--fx:${(Q[0]-50)/.97}%;--fy:${(Q[1]-50)*1.602}%;--fs:${Q[2]/97};--fr:${Q[4]}deg"><img src="${EBASE+C7ROOM.paint}" alt=""></div><small>點一下繼續</small></div><i class="c7bk"></i>`);
     ['pointerdown','touchstart'].forEach(t=>v.addEventListener(t,e=>e.stopPropagation()));  /* 舞台還留著「按住前進」的觸控（會擋掉點擊），這一層自己接 */
     const pv=v.querySelector('.c7pv'),im=pv.querySelector('img'),V=C7ROOM.view;let i=-1,busy=0;
     requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('dark')));
@@ -9120,6 +9124,7 @@ function roomCat8(){
       `<div class="c8kid lost" id="c8k">${USE_ART?kidImg('lost'):'🍄'}<i class="c8q">?</i></div>`;
     const K=catStage({title:'地底的通道',goal:g.r?'又一個小蘑菇迷路了……':'小蘑菇迷路了……',cls:'cat8',bg:P('bg'),inner,me:70,
       tip:'轉動樹根，接通回家的路。'});
+    if(!g.r&&!((S.catf||{}).clr||{})[8])K.st.classList.add('c8cue');  /* 第一次玩：所有樹根一起微微發光，轉第一下就停（不提示該轉哪一格） */
     const kid=$('c8k');K.pos(kid,EX,CY(ent)+14);K.st.__c8={path,need:i=>kind[i]&&C8R(C8B[kind[i]],rot[i])!==want[i]};  /* 測試用 */
     const TIMG=EBASE+'cat6_truffle_idle_v2.webp';const ti=()=>K.me.querySelector('img');if(ti()&&USE_ART){ti().src=TIMG;ti().style.width='67px'}
     K.pos(K.me,(N===3?40:34)+(ent===N-1?74:0),Math.min(424,Y0+N*S8+72));
@@ -9136,7 +9141,7 @@ function roomCat8(){
       const so=$('c8so');if(so){so.style.setProperty('--d',(k*140)+'ms');so.classList.toggle('lit',f.ok)}return f};
     g.lastLit=paint().lit.length;
     const hint=()=>{const c=path.find(c=>cur(c)!==want[c]);if(c==null)return;const e=$('c8t'+c);e.classList.remove('hint');void e.offsetWidth;e.classList.add('hint');try{CS.sfx('soft')}catch(_){}};
-    document.querySelectorAll('.c8t').forEach(e=>e.onclick=()=>{if(g.done)return;const i=+e.dataset.i;if(!kind[i])return;rot[i]=rot[i]+1;g.tap++;e.firstChild.style.transform=`rotate(${rot[i]*90}deg)`;try{CS.sfx('c7step')}catch(_){}hud();
+    document.querySelectorAll('.c8t').forEach(e=>e.onclick=()=>{if(g.done)return;const i=+e.dataset.i;if(!kind[i])return;rot[i]=rot[i]+1;g.tap++;K.st.classList.remove('c8cue');e.firstChild.style.transform=`rotate(${rot[i]*90}deg)`;try{CS.sfx('c7step')}catch(_){}hud();
       const f=paint();
       const react=c=>{K.me.classList.remove('perk','tilt');void K.me.offsetWidth;K.me.classList.add(c)};  /* v0.76.4 你的反應：接上一段 → 耳朵動一下；接錯斷掉 → 歪頭 */
       if(f.lit.length<g.lastLit)react('tilt');g.lastLit=f.lit.length;
@@ -11182,8 +11187,8 @@ const RULES={
   cat5:{g:"找出 3 個躲起來的菇菇小孩",k:[],tip:"聽得越少，星星越多。",w:"3 個都找到",l:""},
   cat6:{q:1,g:"用貓的方式跟角角菇獸打招呼",k:[["👀","看牠怎麼動"],["👆","照順序做一次"],["🔄","做錯牠會慢慢再示範"]],w:"3 輪都做對",l:""},
   cat7:{q:1,g:"偷偷鑽進樹洞",k:[["✋","睡著時按住前進"],["🥱","快醒了先停"],["👀","睜眼不要動"]],w:"走到樹洞",l:""},
-  cat8:{g:"幫小蘑菇接通回家的路",k:[["👆","點樹根＝轉一下"],["✨","接上的會發光"],["🍄","接到家就回家"]],w:"2 個小蘑菇都回家",l:""},
-  cat9:{g:"每塊石板踩一次",k:[["🐾","只能走旁邊"],["🚫","不能重複踩"]],w:"全部踩完",l:""},
+  cat8:{q:1,g:"幫小蘑菇接通回家的路",k:[["👆","點樹根＝轉一下"],["✨","接上的會發光"],["🍄","接到家就回家"]],w:"2 個小蘑菇都回家",l:""},
+  cat9:{q:1,g:"每塊石板踩一次",k:[["🐾","只能走旁邊"],["🚫","不能重複踩"]],w:"全部踩完",l:""},
   cat10:{g:"兩隻貓一起找出 4 個發光的地方",k:[["🌳","高處＝你"],["🕳️","低處＝Donut"],["👆","先選誰，再點"]],w:"4 個都找到",l:""},
   sky6:{g:"把種子吹到發光的土上",k:[["👆","滑一下＝一陣風"],["🌱","發光的土會發芽"],["🌊","掉進水窪會飄回來"]],tip:"風往你滑的方向吹，滑越長風越大。",w:"3 顆種子都發芽",l:""}
 };
