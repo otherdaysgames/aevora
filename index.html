@@ -3386,7 +3386,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.88.0'};
+const BUILD={devAllowed:true,ver:'v0.88.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7133,7 +7133,7 @@ function beginRun(formKey,start,at){
   if(S.whisper&&!form){S.run.whisper=1;S.whisper=0;setTimeout(()=>toast('耳朵裡沙沙的……森林好像在說話'),900)}
   save();
   if(form==='cloudform'){/* v0.87.0 使用者：第一次＝全螢幕飛行，直接接到第 1 關；之後快速出發。都不再出現米色說明卡 */
-    at=at||'forest';if(!(S.sky||{})[at==='home'?'fly':'flyF']){skyFly(S.run.floor,at);return}
+    at=at||'forest';if(!(S.sky||{})[at==='home'?'fly2':'flyF']){skyFly(S.run.floor,at);return}
     const rk=S.rain&&rkN()<5&&S.rainKidDay!==S.day;skyQuick(()=>{floorIntro();if(rk)setTimeout(()=>toast('☔ 今天下雨。第 7 關的岔路上，好像有誰在等一朵會飄的雲。'),2600)});return}
   if(form){const F=FORMS[form];openSheet(`<div class="enter formfx ${form}"><div class="formpic">${F.pic()}</div><p class="dh" style="margin-top:10px">TRANSFORM</p><h2 style="margin:0">你變成了${F.n}！</h2></div>
     <div class="bosstalk"><span>${SPK("cat")}</span><p>${form==='catform'&&!S.secret&&!S.formSay1?(S.formSay1=1,save(),'「你都變成貓了，不如我們從頭走一次吧？說不定之前經過的地方，還藏著沒發現的東西。」'):F.say()}</p></div>${F.intro?`<div class="tfintro"><p class="tfpoem">${F.intro.poem.join('<br>')}</p><ul class="tfpts">${F.intro.pts.map(x=>`<li><i>✧</i>${x}</li>`).join('')}</ul></div>`:`<p class="sub">✦ ${F.perk}</p>`}<button class="btn" id="formgo" style="width:100%">${F.intro&&F.intro.go||'出發'}</button>`);$('formgo').onclick=floorIntro;if(F.sfx)setTimeout(()=>{try{AUD.play(F.sfx)}catch(e){}},250)}
@@ -7175,7 +7175,7 @@ function skyFly(floor,at){const night=S.phase>=2,AS='assets/',fo=at==='forest',r
   const bgm=v=>{try{C10A.bgm(v,v?1.6:.5)}catch(e){}};
   let mus=null;const flute=()=>{if(g.mus)return;g.mus=1;window.__m4t=Date.now();C10A.one('MOTIF4_FLY',0).then(n=>{mus=n;if(n)n.end=Date.now()+n.dur*1000})};
   /* 第 1 關先在底下準備好，飛行的最後一格和它完全重疊 */
-  const under=()=>{if(g.und)return;g.und=1;S.sky=S.sky||{clr:{},st:{}};S.sky[fo?'flyF':'fly']=1;save();if(floor===1&&!S.run.enc)floorIntro.quick=1;try{floorIntro()}catch(e){floorIntro.quick=0;console.error(e)}};
+  const under=()=>{if(g.und)return;g.und=1;S.sky=S.sky||{clr:{},st:{}};S.sky[fo?'flyF':'fly2']=1;save();if(floor===1&&!S.run.enc)floorIntro.quick=1;try{floorIntro()}catch(e){floorIntro.quick=0;console.error(e)}};
   const end=()=>{if(g.done)return;g.done=1;removeEventListener('pointerup',up);removeEventListener('pointercancel',up);flWind.off();F.classList.add('bye');setTimeout(()=>F.remove(),700);
     const rest=mus&&mus.end?Math.max(0,mus.end-Date.now()-2500):0;const iv=setInterval(()=>bgm(0),400);setTimeout(()=>{clearInterval(iv);bgm(1)},rest)};
   q('.flskip').onclick=()=>{under();if(mus)try{mus.s.stop();mus.end=0}catch(e){}end()};
@@ -13596,7 +13596,7 @@ function devDo(a,btn){
     case 'next':save();closeSheet();wake(true,0);return;
     case 'd+1':try{localStorage.setItem('aevora-devoff',devOff()+1)}catch(e){}msg('現實日期 +1 天（白貓奇遇、長老禮物等每日內容會換）');return re();
     case 'd0':try{localStorage.removeItem('aevora-devoff')}catch(e){}return re();
-    case 'cflyf':case 'cfly':{const at=k==='cflyf'?'forest':'home';S.run=null;if(S.sky){delete S.sky.fly;delete S.sky.flyF}const k=Object.keys(S.pots).find(k=>/^cloudform/.test(k)&&S.pots[k]>0)||'cloudform:3';S.pots[k]=(S.pots[k]||0)+1;save();closeSheet();setTimeout(()=>beginRun(k,1,at),300);return}
+    case 'cflyf':case 'cfly':{const at=k==='cflyf'?'forest':'home';S.run=null;if(S.sky){delete S.sky.fly2;delete S.sky.flyF}const k=Object.keys(S.pots).find(k=>/^cloudform/.test(k)&&S.pots[k]>0)||'cloudform:3';S.pots[k]=(S.pots[k]||0)+1;save();closeSheet();setTimeout(()=>beginRun(k,1,at),300);return}
     case 'c10':{S.sky=S.sky||{clr:{},st:{}};if(S.sky.clr)delete S.sky.clr[10];if(S.sky.map)delete S.sky.map[10];S.sceneSeen=Object.assign({},S.sceneSeen);delete S.sceneSeen.skymem;S.mems=(S.mems||[]).filter(m=>m!==FORM10.cloudform.mem);if(S.formSec)S.formSec.clue=false;msg('浮雲第 10 關回到沒看過的狀態：下次用浮雲過第 10 關，會播完整結尾和《天空記得》');return re()}
     case 'enc':{const d=daily();d.done=[];d.n=0;d.extra=0;msg('今天的奇遇重來');return re()}
     case 'tvback':S.travel.active.end=now()-1;msg('白貓旅行馬上回來，回小屋就會看到');return re();
