@@ -3353,7 +3353,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.82'};
+const BUILD={devAllowed:true,ver:'v0.86.83'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -5742,7 +5742,7 @@ function bookKeep(id){S.bookKeep=S.bookKeep||{};if(S.bookKeep[id])return false;S
 /* v0.82.8 《白貓的祕密》：Donut 批註旁偶爾留下的小肉球印 */
 const BKPAW='<svg class="bkpaw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.4"/><ellipse cx="5.6" cy="9.6" rx="2" ry="2.5" transform="rotate(-20 5.6 9.6)"/><ellipse cx="9.6" cy="6" rx="2" ry="2.6"/><ellipse cx="14.4" cy="6" rx="2" ry="2.6"/><ellipse cx="18.4" cy="9.6" rx="2" ry="2.5" transform="rotate(20 18.4 9.6)"/></svg>';
 const bookPg=k=>BOOKS[k].pg.filter(p=>!p.hide||(typeof p.hide==='function'?p.hide():S[p.hide]));
-function readBook(k,back,pg){if(k==='b7'&&S.fixed&&S.fixed[3]&&!S.formRec){S.formRec=1;save();pg=Math.max(0,bookPg('b7').findIndex(p=>p.fr));setTimeout(formRecPop,700)}if(!(S.bookSeen||{})[k]){S.bookSeen=S.bookSeen||{};S.bookSeen[k]=1;save()}if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};const skg=P.sky&&skyClueOn();if(skg){S.skyClue=2;save();document.querySelectorAll('.skyglowE').forEach(e=>e.remove())}
+function readBook(k,back,pg){if(k==='b7'&&S.fixed&&S.fixed[3]&&!S.formRec&&!(skyClueOn()&&pg===skyPg())){S.formRec=1;save();pg=Math.max(0,bookPg('b7').findIndex(p=>p.fr));setTimeout(formRecPop,700)}if(!(S.bookSeen||{})[k]){S.bookSeen=S.bookSeen||{};S.bookSeen[k]=1;save()}if(window.MUSIC){MUSIC.hint='read';setTimeout(()=>MUSIC.pick(),60)}const b=BOOKS[k],PG=bookPg(k);pg=pg||0;const P=PG[pg],N=PG.length,last=pg===N-1;S.bookRead=S.bookRead||{};const skg=P.sky&&skyClueOn();if(skg){S.skyClue=2;save();document.querySelectorAll('.skyglowE').forEach(e=>e.remove())}
   const kp=P.keep&&BOOKKEEP[P.keep],had=kp&&(S.bookKeep||{})[P.keep];
   if(P.rec&&!(S.funRec||{})[P.rec]){S.funRec=Object.assign({},S.funRec,{[P.rec]:1});save();setTimeout(()=>sys('學會了一個小魔法',`<p>你在筆記的最後一頁，記下了「<b>${FUNPOT[P.rec].n}</b>」的做法。</p><p class="sub">${FUNPOT[P.rec].hint}</p>`),400)}
   if(last&&!S.bookRead[k]){S.bookRead[k]=S.day;save()}
@@ -7107,11 +7107,13 @@ function emHintSay(){S.emHint=S.day+5;save();dnRun(async t=>{dnFromHome();dnPose
 /* v0.86.80 使用者：貓咪篇結束的隔天，Donut 在窗台望著天空，說兩句話，種下對天空的好奇。不跳任務、不說答案；書架和《森林植物與魔法》的謎語頁只有很淡的光，翻開看過就停。變過浮雲的人不會看到。 */
 const skyBeen=()=>!window.__skyTest&&!!((S.firsts||{}).form_cloudform||((S.sky||{}).clr||{})[10]);
 function skyHintOn(){if(S.run||S.intro||!S.catUnl||!window.__skyTest&&(!ch1Done()||earthN()<10)||skyBeen())return false;if(!S.skyHint){S.skyHint=S.day+1;save();return false}return S.day>=S.skyHint}
+/* v0.86.83 劇情用的短句：不受「日常短話 60 秒冷卻」限制（不然剛說過早安，第一句就會被吃掉） */
+function sayStory(t){window.__stLine=1;try{say('白貓',t)}finally{window.__stLine=0}}
 function skyHintSay(){dnRun(async t=>{dnFromHome();
   if(!S.catSill){const p=dnPt('sill');dnPose('sit');await dnW(300,t);await dnGoTo(t,p[0],p[1],p[2],2);S.catSill=true}
   S.skyHint=S.day+5;save();dnPose('sit_look');await dnW(1800,t);
-  say('白貓','「地上的事情，我們好像知道了一點。」');await dnW(5200,t);
-  say('白貓','「不知道從天上看，會不會看見不\u2060一\u2060樣\u2060的\u2060東\u2060西\u2060？」');if(!S.skyClue)S.skyClue=1;save();await dnW(1200,t);skyGlow();await dnW(5600,t);dnHome();render()})}
+  sayStory('「地上的事情，我們好像知道了一點。」');await dnW(5200,t);
+  sayStory('「不知道從天上看，會不會看見不\u2060一\u2060樣\u2060的\u2060東\u2060西\u2060？」');if(!S.skyClue)S.skyClue=1;save();await dnW(1200,t);skyGlow();await dnW(5600,t);dnHome();render()})}
 const skyClueOn=()=>S.skyClue===1&&!skyBeen()&&!S.run&&!S.intro;
 const skyPg=()=>bookPg('b7').findIndex(p=>p.sky);
 function skyGlow(){if(!skyClueOn()||window.HEDIT)return;const e=$('scene').querySelector('.hot[data-h="shelf"]');if(!e||e.querySelector('.gglowE,.skyglowE'))return;const svg=e.ownerSVGElement,NS='http://www.w3.org/2000/svg';let b;try{b=e.getBBox()}catch(x){return}if(!svg||!b.width)return;
@@ -9405,14 +9407,14 @@ const C10M={on:0,tok:0,n:null,m:null,iv:0,
     AUD.get('EARTH_ACC').then(B=>{if(!this.on||this.tok!==tok||!B||this.m)return;const a=AUD.ac(),t=a.currentTime+.25,n=AUD.src(B,AUD.cg.story,0);n.s.loop=true;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_ACC.g,t+1.4);this.n=n});
     clearInterval(this.iv);this.iv=setInterval(()=>{if(!S.run&&!(typeof CS!=='undefined'&&CS.live))this.stop(1)},1500)},
   fade(n,tc){if(!n)return;try{const a=AUD.ac(),t=a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.setTargetAtTime(0,t,tc);setTimeout(()=>AUD.kill(n),tc*6000)}catch(e){}},
-  motif(){if(!this.on)this.start();if(this.m)return;const tok=this.tok;this.m=1;
+  motif(){if(!this.on)this.start();if(this.m)return;const tok=this.tok;this.m=1;if(this.fl){this.fade(this.fl,.5);this.fl=null}   /* v0.86.83 點很快時，鈴鐺那段長笛還沒吹完 → 先淡出，不跟這裡的第一句疊在一起 */
     AUD.get('EARTH_MOTIF').then(B=>{if(!this.on||this.tok!==tok||!B){this.m=null;return}const a=AUD.ac(),n=AUD.src(B,AUD.cg.story,0),t=a.currentTime+.2;n.s.start(t);n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(AUD.lib.EARTH_MOTIF.g,t+1.2);this.m=n;
       this.fade(this.n,.9);this.n=null})},
   /* v0.86.76 使用者：Donut 低頭聞鈴鐺 → 伴奏退到很小聲，輕輕響一次 Do Re Sol Mi（長笛，跟第一章其他地方聽到的一樣），不加任何解說；吹完伴奏再慢慢回來 */
   solo(){const n=this.n,G=(v,tc)=>{if(!n||this.n!==n)return;try{const a=AUD.ac(),t=a.currentTime,g=n.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.setTargetAtTime(AUD.lib.EARTH_ACC.g*v,t,tc)}catch(e){}};
-    G(.12,.5);C10A.one('MOTIF4_FOREST',.7).then(m=>setTimeout(()=>G(1,2),(((m&&m.dur)||11)+.5)*1000))},
+    G(.12,.5);C10A.one('MOTIF4_FOREST',.7).then(m=>{this.fl=m;return m}).then(m=>setTimeout(()=>G(1,2),(((m&&m.dur)||11)+.5)*1000))},
   /* hold：後面馬上接《大地記得》結尾劇情，先不把背景音樂放回來（最多等 10 秒） */
-  stop(fade,hold){if(!this.on)return;this.on=0;clearInterval(this.iv);fade=fade==null?1:fade;this.fade(this.n,fade);if(this.m&&this.m!==1)this.fade(this.m,fade);this.n=this.m=null;const tok=this.tok;
+  stop(fade,hold){if(!this.on)return;this.on=0;clearInterval(this.iv);fade=fade==null?1:fade;this.fade(this.n,fade);if(this.m&&this.m!==1)this.fade(this.m,fade);if(this.fl)this.fade(this.fl,fade);this.n=this.m=this.fl=null;const tok=this.tok;
     if(AUD.lock===tok)setTimeout(()=>{if(AUD.lock===tok){AUD.lock=0;MUSIC.pick()}},hold?10000:fade*1000+600);
     setTimeout(()=>{if(!this.on){delete AUD.buf.EARTH_ACC;delete AUD.buf.EARTH_MOTIF}},fade*6000+500)}};
 /* v0.86.76 使用者：最後一段不揭露身世，只讓兩個人更親近——兩隻貓依偎 → Donut 一句話 → 變身魔法慢慢消退 → 結算。
@@ -11706,7 +11708,7 @@ function holidayCheck(){
 }
 function holidaySay(){const g=gq().find(g=>g.k==='card'),again=()=>setTimeout(holidaySay,1500);if(!g){HOLR.on=0;return}
   /* 等畫面空下來（命運牌、手札、小鎮都關了）才說；森林走到一半回小屋也要說 */
-  if(S.intro||(S.run&&S.run.enc)||rwBlk()||townIsOpen()||document.hidden)return again();
+  if(S.intro||(S.run&&S.run.enc)||rwBlk()||townIsOpen()||document.hidden||DN.busy)return again();   /* v0.86.83 牠正在說劇情的話（望天空、還沒去過的地方）時先等一下，不要蓋掉 */
   const st=catState();if(st==='away'||st==='back'){toast(`寶箱裡好像多了${HOLN()}張卡片`);return}
   if(!dnBubOk())return again();
   const h=HOLPC[g.id],d=new Date(),[m,dd]=h.day(d.getFullYear()),run=S.run;
@@ -12455,7 +12457,7 @@ function dnBubHide(){const e=$('dnbub');if(e&&e.classList.contains('on')){e.clas
 /* 同一句短話 8 分鐘內不重複（長的提示句不算，免得玩家找不到提示） */
 /* v0.72.2 日常短話：共用冷卻 60 秒（DNCD，可調）；長的提示句（教學、還沒開放的功能）不受限制 */
 const DNSAID={},DNCD=60000;
-function dnSay(t,o){o=o||{};if(!t)return false;const plain=t.replace(/<[^>]*>/g,''),key=plain.trim(),now=Date.now(),daily=key.length<=16&&!o.force;
+function dnSay(t,o){o=o||{};if(!t)return false;const plain=t.replace(/<[^>]*>/g,''),key=plain.trim(),now=Date.now(),daily=key.length<=16&&!o.force&&!window.__stLine;
   if($('rwnote')||now<RWS){if(daily)return false;setTimeout(()=>{if(dnBubOk()&&!dnBlocked())dnSay(t,o)},Math.max(800,Math.max(rwNote.u||0,RWS)-now+800));return true}   /* 卡片先看完，重要的話晚點再說 */
   if(daily&&((DNSAID[key]&&now-DNSAID[key]<48e4)||now-(DN.said||0)<DNCD))return false;DNSAID[key]=now;if(daily)DN.said=now;
   const p=dnBubPos();if(!p)return false;let e=$('dnbub');if(!e){e=document.createElement('div');e.id='dnbub';$('app').appendChild(e)}
