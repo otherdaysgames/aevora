@@ -1658,7 +1658,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 
 .goal{background:#fbf0d8;border-color:#d9b778}
 .goal span{color:#9a6a2a}
-.goal.lite{display:block;width:max-content;max-width:calc(100% - 24px);margin:0 auto 4px;padding:3px 14px;font-size:12.5px;border-radius:999px;background:#fbf0d899;border-color:#d9b77866;color:#8a6a48;letter-spacing:.5px}.goal.lite span{margin-right:6px;font-weight:400}
+.goal.lite{display:block;width:max-content;max-width:calc(100% - 24px);margin:0 auto 4px;padding:3px 14px;font-size:12.5px;border-radius:999px;background:#fbf0d899;border-color:#d9b77866;color:#8a6a48;letter-spacing:.5px}.goal.lite{transition:opacity .8s}.gohush .goal.lite{opacity:0;pointer-events:none}.goal.lite span{margin-right:6px;font-weight:400}
 .bub{color:#F7F1E8}
 /* v0.65.36 夢境泡泡改成米色卡片（跟收穫卡同風格） */
 .bub.lt{width:31%;aspect-ratio:auto;min-height:128px;border-radius:16px;border:1.5px solid #e3cfa6;background:#fbf6ec;color:#4a3524;box-shadow:0 2px 8px #8a6a4022;padding:10px 4px 8px;justify-content:flex-start;gap:6px}
@@ -3356,7 +3356,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.86.85'};
+const BUILD={devAllowed:true,ver:'v0.86.86'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -4054,7 +4054,7 @@ window.addEventListener('resize',()=>{clearTimeout(sceneFit.t);sceneFit.t=setTim
 setInterval(()=>{try{if(window.__sayCat&&S&&!S.intro&&catState()!==window.__sayCat)render()}catch(e){}},2000);
 try{new ResizeObserver(()=>{clearTimeout(sceneFit.t);sceneFit.t=setTimeout(sceneFit,60)}).observe(document.getElementById('scene'))}catch(e){}
 /* 新手引導：下一步要點的地方會輕輕發光（第一章期間） */
-const guideOn=()=>{try{const g=goal();return g.id!=='g12'&&g.id!=='g12e'&&!g.life}catch(e){return false}};
+const guideOn=()=>{try{const g=goal();return g.id!=='g12'&&!g.life}catch(e){return false}};
 const GOALHOT={g1:'book',gfbook:'shelf',g3:'plant',g5:'cards',g8:'bottle',g11:'collar'};
 /* v0.86.17 使用者：新手不用一直點白貓。餵食／摸摸這兩步，訊息框直接放「照顧」或「摸摸」按鈕（會發光），白貓身上不再有大光圈 */
 var TUTCM={gfeed:'care',gpet:'pet'};
@@ -6708,7 +6708,6 @@ function goal(){
   const all=Object.keys(POTIONS).length+Object.keys(HIDDEN).length;
   if(S.dewTut===1){const m=DEW_USE.find(k=>(S.inv[k]||0)<1),st=m&&matStep(m);if(st)return Object.assign({},st,{id:'gdew_'+st.id,t:'做晨露魔藥：'+st.t});
     return {id:'gdew',t:'到實驗桌做一瓶晨露魔藥（角角菇＋鈴鈴草，冒險力 +1）',b:'lab',cat:'「下次出門前，記得帶瓶晨露魔藥。」'}}
-  {const n=earthN();if(n>=1&&n<10&&S.catUnl)return {id:'g12e',lite:1,t:`貓咪探索・大地記憶 ${n}/10`,cat:'「第一章結束了。不過，這裡的生活還很長。」'}}   /* v0.86.85 還沒走完的貓咪探索，留一個輕輕的小標籤 */
   return {id:'g12',lite:1,t:`魔藥研究手札　${Object.keys(S.found).length} / ${all}`,cat:'「第一章結束了。不過，這裡的生活還很長。」'};
 }
 /* 變身藥缺料：只給一個現在就能做的動作（買種子 → 種下 → 等成熟 → 採收） */
@@ -6769,7 +6768,7 @@ function openEnding(){if(CS.live||openEnding.w)return;openEnding.w=1;setTimeout(
     {wait:500},{fx:()=>C1M.motif(),wait:2600},
     {fade:'deep',t:3200},{hold:card}];
   const done=()=>{C1M.stop();const first=!!S.endExp;if(S.endExp){delete S.endExp;gainExp(15)}if(!S.dewTut)S.dewDue=1;save();render();
-    if(first){window.__endAt=Date.now();const n=earthN();if(n>=1&&n<10)S.emHint=S.day;else if(n>=10&&!skyBeen())S.skyHint=S.earthDay===S.day?S.day+1:S.day;save()}};
+    if(first){window.__endAt=Date.now();goalHush(9000);const n=earthN();if(n>=1&&n<10)S.emHint=S.day;else if(n>=10&&!skyBeen())S.skyHint=S.earthDay===S.day?S.day+1:S.day;save()}};
   /* v0.86.85 使用者：按下「繼續生活」回到小屋後，讓還沒完成的探索依照進度自然出現（不跳視窗、不列任務）：
      大地記憶 1–9 → Donut 過一會兒就說「上次變成貓的時候……」；已經集滿、而且不是同一天剛看完《大地記得》→ Donut 望向天空。晨露魔藥的教學改到下次打開實驗桌時才出現，不打斷結尾的餘韻 */
   assetGate([F,B],null,()=>CS.play(steps,{skipTo:steps.length-1,onEnd:done}));
@@ -7115,15 +7114,17 @@ const pickBtn='<button class="btn ghost" id="pfo">選擇關卡</button>';
 const pickBind=back=>{const b=$('pfo');if(b)b.onclick=()=>runPick(back)};
 /* v0.86.42 使用者：第一次走完四關、冒險力不夠走下一關而回到小屋 → 第一天的情感收尾（只一次）。台詞照使用者原文 */
 /* v0.86.70 使用者：第一章完成、大地記憶還沒收集完 → 隔天起白貓偶爾提一句（每 5 個遊戲日最多一次，集滿就不再說） */
+/* v0.86.86 使用者：Donut 說這幾句話時，上方不出現任何進度數字（數字只留在手札、收藏、結算） */
+function goalHush(ms){document.body.classList.add('gohush');clearTimeout(goalHush.t);goalHush.t=setTimeout(()=>document.body.classList.remove('gohush'),ms)}
 const endCalm=ms=>Date.now()-(window.__endAt||0)<ms;   /* 剛按下「繼續生活」：先安靜幾秒 */
 function emHintOn(){if(endCalm(4500))return false;if(!ch1Done()||S.run||S.intro||!S.catUnl)return false;const n=earthN();if(n<1||n>=10)return false;if(!S.emHint){S.emHint=S.day+1;return false}return S.day>=S.emHint}
-function emHintSay(){S.emHint=S.day+5;save();dnRun(async t=>{dnFromHome();dnPose('sit_look');say('白貓','「上次變成貓的時候，我們好像還有幾個地方沒去過呢。」');await dnW(5000,t);await dnBack(t)})}
+function emHintSay(){goalHush(7000);S.emHint=S.day+5;save();dnRun(async t=>{dnFromHome();dnPose('sit_look');say('白貓','「上次變成貓的時候，我們好像還有幾個地方沒去過呢。」');await dnW(5000,t);await dnBack(t)})}
 /* v0.86.80 使用者：貓咪篇結束的隔天，Donut 在窗台望著天空，說兩句話，種下對天空的好奇。不跳任務、不說答案；書架和《森林植物與魔法》的謎語頁只有很淡的光，翻開看過就停。變過浮雲的人不會看到。 */
 const skyBeen=()=>!window.__skyTest&&!!((S.firsts||{}).form_cloudform||((S.sky||{}).clr||{})[10]);
 function skyHintOn(){if(endCalm(4500))return false;if(S.run||S.intro||!S.catUnl||!window.__skyTest&&(!ch1Done()||earthN()<10)||skyBeen())return false;if(!S.skyHint){S.skyHint=S.day+1;save();return false}return S.day>=S.skyHint}
 /* v0.86.83 劇情用的短句：不受「日常短話 60 秒冷卻」限制（不然剛說過早安，第一句就會被吃掉） */
 function sayStory(t){window.__stLine=1;try{say('白貓',t)}finally{window.__stLine=0}}
-function skyHintSay(){dnRun(async t=>{dnFromHome();
+function skyHintSay(){goalHush(18000);dnRun(async t=>{dnFromHome();
   if(!S.catSill){const p=dnPt('sill');dnPose('sit');await dnW(300,t);await dnGoTo(t,p[0],p[1],p[2],2);S.catSill=true}
   S.skyHint=S.day+5;save();dnPose('sit_look');await dnW(1800,t);
   sayStory('「地上的事情，我們好像知道了一點。」');await dnW(5200,t);
