@@ -2707,7 +2707,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .skystone.near{box-shadow:0 0 0 3px #fff7,0 2px 2px #0005}
 .skystone.ok{box-shadow:0 0 8px 3px #fffbe0,0 2px 2px #0004}
 .skysymn{transform:translate(-50%,-50%);z-index:4;font-size:13px;color:#fff;text-shadow:0 1px 3px #2d4a22,0 0 6px #2d4a22;white-space:nowrap;animation:skytip .5s ease}
-.sky1 .skyme{opacity:.78}
+.sky1 .skyme{opacity:.78}.sky1 .skyme:has(.rider){opacity:.92}
 /* 2F 光影 */
 .skycat{transform:translate(-50%,-100%);width:74px;filter:drop-shadow(0 1px 1px #0003);transition:opacity .5s,transform .5s}
 .skycat img{width:100%;display:block}
@@ -2864,6 +2864,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 #skyfly .fld{right:9%;width:36%;max-width:190px;margin-top:-34%;opacity:0;filter:drop-shadow(0 8px 6px #3a241566)}
 #skyfly .fle,#skyfly .flm,#skyfly .flf{left:0;top:0;transform-origin:0 0;max-width:none;visibility:hidden;will-change:transform}#skyfly .flm{width:100%}
 #skyfly.out .fle,#skyfly.out .flm{visibility:visible}#skyfly.see .flf{visibility:visible}
+.rider{display:block;position:relative;width:100%;aspect-ratio:804/473}#skyfly .rider img,.rider img{position:absolute;left:-12.3%;top:-43.8%;width:124.6%;height:auto;max-width:none;transition:opacity .16s,transform .2s}.rider .rs{opacity:0}.rider.sd .rs{opacity:1}.rider.sd .rf{opacity:0}.rider.lf .rs{transform:scaleX(-1)}
 #skyfly .flo{left:0;top:0;transform-origin:0 0;max-width:none;visibility:hidden;will-change:transform}#skyfly.fo.in .flo{visibility:visible}#skyfly .flhop{left:0;top:0;width:200px;opacity:0;clip-path:inset(0 0 13% 0);transform-origin:50% 50%;will-change:transform}#skyfly.top .flf{visibility:visible}#skyfly.fo.night .flr,#skyfly.fo.night:not(.see) .flf,#skyfly.night .flcn{filter:brightness(.6) saturate(.8) hue-rotate(12deg)}#skyfly .flcn{inset:0;pointer-events:none}#skyfly .flcn img{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 50%;will-change:transform}
 #skyfly .flfog{inset:0;visibility:hidden;pointer-events:none;background:linear-gradient(#f3f6f0 9%,#f3f6f0d9 15%,#f3f6f000 31%,#f3f6f000 70%,#f3f6f0d9 86%,#f3f6f0 92%)}#skyfly.see .flfog{visibility:visible}
 #skyfly .flws img,#skyfly .flbk img{position:absolute;left:0;top:0;transform-origin:50% 50%;opacity:0;will-change:transform}#skyfly .flws img{width:78%}#skyfly .flbk img{width:92%}#skyfly .flws{visibility:hidden}#skyfly.out .flws{visibility:visible}
@@ -3386,7 +3387,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.88.2'};
+const BUILD={devAllowed:true,ver:'v0.88.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7151,7 +7152,7 @@ const flWind={n:null,on(){try{const st=MUSIC.set;if(st.sfx===false||st.mute||thi
 const flEase=k=>k<=0?0:k>=1?1:k*k*(3-2*k);
 function skyFly(floor,at){const night=S.phase>=2,AS='assets/',fo=at==='forest',room=fo?AS+'cat7_forest_bg_v1.webp':ART.bg&&ART.bg[night?'night':S.rain?'rain':'day']||AS+'cottage_bg2_day.webp',map=AS+(night?'sky_fly_map_night_v4.webp':'sky_fly_map_v4.webp'),home=AS+(night?'sky_fly_home_night_v2.webp':'sky_fly_home_v2.webp'),cat=catState()==='home';
   const c1=AS+'fx_cloud_v1.webp',c2=AS+'fx_cloud2_v1.webp',jump=AS+'catmv_donut_trot3_v1.webp',tops=[1,2].map(i=>AS+`sky_fly_treetop${i}_v1.webp`),dn=ART.cat.sit_look||ART.cat.sit;
-  assetGate([room,...(fo?tops:[map,home]),...(cat?[jump,RIDE.src,ART.cat.sit]:[]),AS+'sky1_forest_v2.webp',c1,c2,AS+'form_cloud.webp',dn],null,()=>{
+  assetGate([room,...(fo?tops:[map,home]),...(cat?[jump,RIDE.f,RIDE.s,ART.cat.sit]:[]),AS+'sky1_forest_v2.webp',c1,c2,AS+'form_cloud.webp',dn],null,()=>{
   let F=$('skyfly');if(F)F.remove();F=document.createElement('div');F.id='skyfly';if(night)F.classList.add('night');if(fo)F.classList.add('fo');
   const flo=cat&&fo?`<img class="flo" alt="" src="${ART.cat.sit}">`:'';
   F.innerHTML=`<div class="flsky"></div>${fo?`<img class="flf" alt="" src="${AS}sky1_forest_v2.webp"><div class="flr"><img alt="" src="${room}"></div>${flo}<div class="flcn">${[0,1,2,3,4,5,6,7].map(i=>`<img alt="" src="${tops[i%2]}">`).join('')}</div>`:`<img class="flm" alt="" src="${map}"><img class="fle" alt="" src="${home}">${flo}<div class="flr"><img alt="" src="${room}"><i class="flglow"></i></div>${cat?`<img class="fld" alt="" src="${ART.cat.sit}">`:''}<img class="flf" alt="" src="${AS}sky1_forest_v2.webp">`}<i class="flfog"></i>
@@ -7171,7 +7172,7 @@ function skyFly(floor,at){const night=S.phase>=2,AS='assets/',fo=at==='forest',r
   const say=(x,ms)=>{if(!E.say||g.done)return;E.say.textContent=x;E.say.classList.add('on');if(ms)setTimeout(()=>E.say.classList.remove('on'),ms)};
   const dnAt=(x,y,hh)=>{/* 森林版：Donut 坐在地上，腳在 (x,y)，身高 hh */const o=E.o;if(!o)return;const k=hh/124;o.style.width='120px';T(o,x-60*k,y-122*k,k)};
   /* Donut 跳上來 → 雲往下沉一下，之後一直趴在雲上 */
-  const board=()=>{if(g.ride||!cat)return;g.ride=1;g.dip=0;const im=q('.flme img');im.src=RIDE.src;im.style.marginTop=(-RIDE.up*100)+'%';[E.d,E.o,E.hop].forEach(e=>{if(e)e.style.visibility='hidden'})};
+  const board=()=>{if(g.ride||!cat)return;g.ride=1;g.dip=0;const im=q('.flme img');im.insertAdjacentHTML('afterend',rideMe());im.remove();[E.d,E.o,E.hop].forEach(e=>{if(e)e.style.visibility='hidden'})};
   const bgm=v=>{try{C10A.bgm(v,v?1.6:.5)}catch(e){}};
   let mus=null;const flute=()=>{if(g.mus)return;g.mus=1;window.__m4t=Date.now();C10A.one('MOTIF4_FLY',0).then(n=>{mus=n;if(n)n.end=Date.now()+n.dur*1000})};
   /* 第 1 關先在底下準備好，飛行的最後一格和它完全重疊 */
@@ -7189,7 +7190,7 @@ function skyFly(floor,at){const night=S.phase>=2,AS='assets/',fo=at==='forest',r
   const frame=n=>{if(!F.isConnected)return;const dt=Math.min(50,n-last)/1000;last=n;g.t+=dt;z+=dt;const w=W(),h=H(),G=geo();t=g.t;bgmT-=dt;if(bgmT<0&&!g.done){bgmT=.5;bgm(0)}
     const k=Math.min(1,dt*(g.hold?6:2.4));
     if(g.ph==='room'){g.x+=(Math.max(.12,Math.min(.88,g.tx))-g.x)*k;g.y+=(Math.max(.14,Math.min(.82,g.ty))-g.y)*k}
-    if(g.ph==='up'||g.ph==='view'){if(!g.hold){g.tx+=(.5-g.tx)*dt*.5;g.ty+=(.62-g.ty)*dt*.7}g.x+=(Math.max(.14,Math.min(.86,g.tx))-g.x)*k;g.y+=(Math.max(.2,Math.min(.8,g.ty))-g.y)*k}
+    if(g.ph==='up'||g.ph==='view'){if(!g.hold){g.tx+=(.5-g.tx)*dt*.5;g.ty+=(.62-g.ty)*dt*.7}g.x+=(Math.max(g.ride?.22:.14,Math.min(g.ride?.78:.86,g.tx))-g.x)*k;g.y+=(Math.max(.2,Math.min(.8,g.ty))-g.y)*k}
     let ms=1,mo=1,bob=Math.sin(z*1.7)*7;
     /* ① 白霧 ② 變成浮雲 ③ Donut 抬頭 */
     if(g.ph==='mist'){mo=0;const lift=flEase((t-1)/3.2);if(fo){T(E.r,0,lift*h*.03+Math.sin(z*1.3)*4*lift,1);dnAt(w*.33,h*.8+lift*h*.03+Math.sin(z*1.3)*4*lift,h*.12);if(E.o)O(E.o,t>=1?1:0)}else T(E.r,0,lift*h*.035+Math.sin(z*1.3)*4*lift,1+.04*(1-lift));O(E.mist,t<1?t:t<2.1?1-(t-1)*.62:.32+flEase((t-2.1)/1.1)*.68);F.classList.toggle('in',t>=1);if(E.d)O(E.d,t>=1?1:0);
@@ -7222,6 +7223,7 @@ function skyFly(floor,at){const night=S.phase>=2,AS='assets/',fo=at==='forest',r
       else{/* ⑦ 直接落進第 1 關的畫面 */const st=$('skyst'),me=$('skyme');if(!st||!me){end();return}const r=st.getBoundingClientRect(),m=me.getBoundingClientRect(),f=g.fr,b=F.getBoundingClientRect();x=f[0]+(r.left-b.left-f[0])*L;y=f[1]+(r.top-b.top-f[1])*L;S1=f[2]+(r.width/fw-f[2])*L;
         g.x=f[3]+((m.left+m.width/2-b.left)/w-f[3])*L;g.y=f[4]+((m.top+m.height/2-b.top)/h-f[4])*L;ms=.86+(m.width/E.me.offsetWidth-.86)*L;bob*=1-L;E.f.style.borderRadius=(L*18/S1)+'px';O(q('.flsky'),1-flEase((L-.25)/.6));O(q('.flfog'),1-flEase(L/.45));if(t>1.75){T(E.f,x,y,S1);T(E.me,g.x*w-E.me.offsetWidth/2,g.y*h-E.me.offsetHeight/2,ms);end();return}}
       T(E.f,x,y,S1)}
+    if(g.ride)rideTurn(E.me,g,g.x*w,g.y*h,dt,/^(thru|up|bank|view)$/.test(g.ph)||g.ph==='land'&&t<1.1);
     if(g.ride)ms*=1+.55*flEase(g.dip/.8)*(g.ph==='land'?1-flEase(t/1.7):1);
     if(g.ride&&g.dip<1.2){g.dip+=dt;bob+=20*Math.sin(Math.min(1,g.dip/1.2)*Math.PI*2.4)*Math.exp(-g.dip*3.2)}
     T(E.me,g.x*w-E.me.offsetWidth/2,g.y*h-E.me.offsetHeight/2+bob,ms);O(E.me,g.ph==='bank'?.0+Math.max(0,1-t*2.5):g.ph==='view'?flEase((t-.5)/1):g.ph==='up'&&g.a>.9?1-(g.a-.9)*4:mo);
@@ -7229,7 +7231,7 @@ function skyFly(floor,at){const night=S.phase>=2,AS='assets/',fo=at==='forest',r
   {const G=geo();E.ri.style.cssText=`width:${G.rw}px;height:${G.rh}px;left:${G.rx}px;top:${G.ry}px`;if(E.gl)E.gl.style.cssText=`left:${G.wx}px;top:${G.wy-G.h*.035}px;width:${G.wr*2.5}px`;if(E.d)E.d.style.top=(G.h*.86)+'px'}
   requestAnimationFrame(frame)})}
 /* 第二次以後：一陣白霧，小雲往上一飄就出發（約 1.6 秒） */
-function skyQuick(go){const F=document.createElement('div');F.id='skyfly';F.className='quick';F.innerHTML='<div class="flsky"></div><img class="qc a" alt="" src="assets/fx_cloud_v1.webp"><img class="qc b" alt="" src="assets/fx_cloud2_v1.webp"><img class="qm" alt="" src="'+(rideOn()?RIDE.src:'assets/form_cloud.webp')+'">';document.body.appendChild(F);try{AUD.play('TF_CLOUD')}catch(e){}setTimeout(go,1250);setTimeout(()=>F.classList.add('bye'),1550);setTimeout(()=>F.remove(),2300)}
+function skyQuick(go){const F=document.createElement('div');F.id='skyfly';F.className='quick';F.innerHTML='<div class="flsky"></div><img class="qc a" alt="" src="assets/fx_cloud_v1.webp"><img class="qc b" alt="" src="assets/fx_cloud2_v1.webp">'+(rideOn()?'<div class="qm">'+rideMe(0,'sd')+'</div>':'<img class="qm" alt="" src="assets/form_cloud.webp">');document.body.appendChild(F);try{AUD.play('TF_CLOUD')}catch(e){}setTimeout(go,1250);setTimeout(()=>F.classList.add('bye'),1550);setTimeout(()=>F.remove(),2300)}
 function drawRun(){if(!S.run)return;if(S.run.enc){S.run.data=null;const e=ENC[S.run.enc];if(e.game)runCatGame(S.run.enc);else runMod(e.mod,e.p);return}if(S.run.room)playFloor();else floorIntro()}
 /* v0.70.5 使用者：冒險途中可以直接選關（通過的關卡、和下一個還沒過的關），不用一關一關往下走。
    換關不另外扣冒險力；只有第一次走到的新樓層，照原本規則在門口扣。變身狀態保留。 */
@@ -8769,8 +8771,11 @@ const skyMapLine=f=>(skyMapN()>=10&&!(S.sky||{}).full)?skyFullCeremony():`<div c
 const skyStars=f=>((S.sky||{}).st||{})[f]||0;
 const SKY_W=360,SKY_H=432;
 const catMe=s=>USE_ART?`<img src="assets/form_cat.webp" alt="" style="width:${s}px">`:`<span style="font-size:${s*.7|0}px">🐱</span>`;
-/* v0.88.0 使用者定案：浮雲篇由玩家帶著 Donut 旅行，牠趴在雲上。使用者畫的正面圖；換圖只要改檔名（雲的寬度＝圖寬，RIDE.up＝雲上方多出來的高度／圖寬） */
-const RIDE={src:'assets/form_cloud_donut_v1.webp',up:0.258},rideOn=()=>USE_ART&&catState()==='home',rideMe=s=>`<img src="${RIDE.src}" alt="" style="width:${s}px;display:block;margin-top:${(-RIDE.up*s).toFixed(1)}px">`;
+/* v0.88.0 使用者定案：浮雲篇由玩家帶著 Donut 旅行，牠趴在雲上。使用者畫的正面和側面兩張，已對齊成同一個畫布，雲一樣大 */
+const RIDE={f:'assets/form_cloud_donut_front_v2.webp',s:'assets/form_cloud_donut_side_v2.webp'},rideOn=()=>USE_ART&&catState()==='home',rideMe=(w,c)=>`<span class="rider ${c||''}"${w?` style="width:${w}px"`:''}><img class="rf" src="${RIDE.f}" alt=""><img class="rs" src="${RIDE.s}" alt=""></span>`;
+/* v0.88.2 停著＝正面圖；移動＝側面圖，往左飛就翻面。o 記狀態；keep＝不回正面（飛行中） */
+const rideTurn=(box,o,x,y,dt,keep)=>{const r=box&&box.querySelector('.rider');if(!r||!dt)return;if(o.rx==null){o.rx=x;o.ry=y}const vx=(x-o.rx)/dt,vy=(y-o.ry)/dt,q=Math.min(1,dt*10);o.rx=x;o.ry=y;o.vx=(o.vx||0)+(vx-(o.vx||0))*q;o.vy=(o.vy||0)+(vy-(o.vy||0))*q;
+  if(Math.abs(o.vx)>18)o.lf=o.vx<0;if(keep||Math.hypot(o.vx,o.vy)>18)o.sd=.45;else o.sd=Math.max(0,(o.sd||0)-dt);r.classList.toggle('sd',o.sd>0);r.classList.toggle('lf',!!o.lf)};
 const skyMe=s=>USE_ART?`<img src="assets/form_cloud.webp" alt="" style="width:${s}px">`:cloudPic(s);
 const SKYDEW=()=>USE_ART?'<img src="assets/mat_clouddew.webp" alt="">':'💧';
 function skyStage(o){const FIC=o.cat?'form_cat':'form_cloud';  /* v0.73.0 貓咪篇共用同一個舞台（o.cat） */
@@ -9901,8 +9906,8 @@ function roomSky1(){
   const ln=$('sky1ln'),BG=K.st.querySelector('.gcbg'),GND=[ln];if(BG)GND.push(BG);
   K.loop(dt=>{g.t+=dt;if(g.lock>0)g.lock=Math.max(0,g.lock-dt);
     if(!g.lock){g.x+=Math.max(-160,Math.min(160,(g.tx-g.x)*4))*dt;g.y+=Math.max(-160,Math.min(160,(g.ty-g.y)*4))*dt}
-    g.x=Math.max(20,Math.min(SKY_W-20,g.x));g.y=Math.max(24,Math.min(SKY_H-20,g.y));
-    K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);
+    g.x=Math.max(34,Math.min(SKY_W-34,g.x));g.y=Math.max(36,Math.min(SKY_H-24,g.y));
+    K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);rideTurn(K.me,g,g.x,g.y,dt);
     /* v0.70.6 靠近對的位置：手指停下來時，雲會被輕輕吸過去；畫面四周微微聚焦 */
     let best=0;SYM.forEach(s=>{if(s.ok)return;const D=Math.hypot(g.x-s.v[0],g.y-s.v[1]);best=Math.max(best,1-D/110);
       if(!g.lock&&!g.done&&D<38&&Math.hypot(g.tx-g.x,g.ty-g.y)<6){g.tx+=(s.v[0]-g.tx)*Math.min(1,dt*3);g.ty+=(s.v[1]-g.ty)*Math.min(1,dt*3)}});
