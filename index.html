@@ -3383,7 +3383,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.87.2'};
+const BUILD={devAllowed:true,ver:'v0.87.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -11817,8 +11817,8 @@ POSTCARDS.christmas_star={r:'season',rn:'節日',place:'小屋的窗邊',n:'聖�
   t:'今晚，哪裡也不用趕著去。<br>願你有個柔軟的角落，好好休息。<br>願你的手心，捧著小小的光。',ph:{}};
 /* v0.87.1 新年（使用者 2027-01-01 的圖）：圖上寫著 2027，所以只在 2027 年 1 月寄（HOLPC 的 yr） */
 POSTCARDS.newyear2027={r:'season',rn:'節日',place:'台北',n:'新年・第一束煙火',type:'event',mood:'期待、明亮',rare:'special',img:'assets/pc_newyear2027_v1.webp',ar:'4/3',hint:'一年的第一個夜晚，有誰抬頭看著天空',
-  /* 文字是使用者寫的，照原文；署名跟著玩家取的貓名 */
-  get t(){return `把今晚的星光收藏起來，<br>當作新一年的好運魔法。<br><br>Happy New Year 2027<br>With love, ${catNm()} 🐾`},ph:{}};
+  /* 文字是使用者寫的，照原文；署名固定是 Donut（和圖上的簽名一樣），中間的 span 是為了不讓 catTx 換成玩家取的貓名 */
+  t:'把今晚的星光收藏起來，<br>當作新一年的好運魔法。<br><br>Happy New Year 2027<br>With love, D<span>onut</span> 🐾',ph:{}};
 const HOLN=()=>['一','兩','三','四'][gq().filter(g=>g.k==='card').length-1]||'好幾';
 const HOLSAY=()=>`「寶箱裡好像多了${HOLN()}張卡片。不是我放的。」`;
 const HOLPC={solstice:{from:[12,1],to:[12,31],day:y=>[12,y%4<2?21:22],say:()=>`「今天夜晚最長。……寶箱裡好像多了${HOLN()}張卡片。不是我放的。」`},
