@@ -3383,7 +3383,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.87.3'};
+const BUILD={devAllowed:true,ver:'v0.87.4'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7193,9 +7193,9 @@ function skyFly(floor){const night=S.phase>=2,AS='assets/',room=ART.bg&&ART.bg[n
       wy.forEach((y,i)=>{wy[i]+=dt*(.03+g.v*(.5+i*.09));if(wy[i]>1.15){wy[i]=-.35;E.ws[i]._x=Math.random()}const X=E.ws[i]._x??(E.ws[i]._x=(i*.37+.05)%1);T(E.ws[i],(X*1.3-.45)*w+g.px*(1.4+i*.3),wy[i]*h,.45+i*.13);O(E.ws[i],Math.min(1,a*6)*(.42+.09*i))})}
     /* ⑥ 雲霧散開，俯瞰森林（可以繼續飄） */
     if(g.ph==='bank'){bank(1);O(E.mist,1);if(t>.9){E.m.remove();E.e.remove();q('.flws').remove();if(floor!==1){end();return}F.classList.add('see');to('view');try{CS.sfx('soft')}catch(e){}}}
-    if(g.ph==='view'||g.ph==='land'){const fh=Math.max(h,w*1.2),fw=fh/1.2,L=g.ph==='land'?flEase(t/1.7):0,s=Math.max(.86-.06*flEase(g.ph==='view'?t/4.6:1),w*1.06/fw);g.px+=((.5-g.x)*w*.22-g.px)*Math.min(1,dt*2);E.f.style.width=fw+'px';
+    if(g.ph==='view'||g.ph==='land'){const fh=Math.max(h,w*1.2),fw=fh/1.2,L=g.ph==='land'?flEase(t/1.7):0,s=Math.max(.86-.06*flEase(g.ph==='view'?t/2.8:1),w*1.06/fw);g.px+=((.5-g.x)*w*.22-g.px)*Math.min(1,dt*2);E.f.style.width=fw+'px';
       let x=w/2-fw*s/2+Math.max(-(fw*s-w)/2,Math.min((fw*s-w)/2,g.px)),y=(h-fh*s)/2,S1=s;
-      if(g.ph==='view'){const o=flEase(t/2.6);bank(1-o,1);O(E.mist,1-flEase(t/1.8));flWind.set(.35*(1-o));ms=.86;if(t>5.2&&(!g.hold||t>9)){const r=$('skyst');if(!r||S.run.room!=='sky1'){end();return}g.hold=false;g.fr=[x,y,s,g.x,g.y];to('land');F.classList.add('land')}}
+      if(g.ph==='view'){const o=flEase(t/2.6);bank(1-o,1);O(E.mist,1-flEase(t/1.8));flWind.set(.35*(1-o));ms=.86;if(t>3&&(!g.hold||t>4.2)){/* v0.87.4 使用者：進第 1 關前俯瞰森林的畫面有點久 → 5.2 秒改 3 秒（還拖著雲時最多 4.2 秒，原本 9 秒） */const r=$('skyst');if(!r||S.run.room!=='sky1'){end();return}g.hold=false;g.fr=[x,y,s,g.x,g.y];to('land');F.classList.add('land')}}
       else{/* ⑦ 直接落進第 1 關的畫面 */const st=$('skyst'),me=$('skyme');if(!st||!me){end();return}const r=st.getBoundingClientRect(),m=me.getBoundingClientRect(),f=g.fr,b=F.getBoundingClientRect();x=f[0]+(r.left-b.left-f[0])*L;y=f[1]+(r.top-b.top-f[1])*L;S1=f[2]+(r.width/fw-f[2])*L;
         g.x=f[3]+((m.left+m.width/2-b.left)/w-f[3])*L;g.y=f[4]+((m.top+m.height/2-b.top)/h-f[4])*L;ms=.86+(m.width/E.me.offsetWidth-.86)*L;bob*=1-L;E.f.style.borderRadius=(L*18/S1)+'px';O(q('.flsky'),1-flEase((L-.25)/.6));O(q('.flfog'),1-flEase(L/.45));if(t>1.75){T(E.f,x,y,S1);T(E.me,g.x*w-E.me.offsetWidth/2,g.y*h-E.me.offsetHeight/2,ms);end();return}}
       T(E.f,x,y,S1)}
