@@ -3396,7 +3396,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.91.0'};
+const BUILD={devAllowed:true,ver:'v0.91.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7921,7 +7921,7 @@ function roomDone(html,reward){RULESNOW=null;
     resTop();$('home').onclick=leaveTower;$('pfo').onclick=()=>{leaveTower();openTower()};return}
   const agH=nextOpen?aeGuideHTML(r.floor):'',s3=Math.max(stars,D.stars[f]||0)>=3;   /* v0.86.36 使用者：三星就不強調再挑戰（收進選擇關卡）；冒險力不夠時只留補充／回小屋 */
   const cl=r.form==='cloudform';  /* v0.72.31 使用者：浮雲篇的結算畫面統一（CLOUD・STAGE、關卡名、再玩一次） */
-  openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${html}${lootHtml(reward)}${bonus}<p class="sub">✦ 進度已保存。${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:`前往第 ${r.floor} 關不用冒險力。`):''}</p>${agH}
+  openSheet(`${cl?`<div class="dh">CLOUD・STAGE ${f}</div><h2>第 ${f} 關・${(SKYFL[f]||{}).t||(f===7?'斷掉的橋':'過關！')}</h2>`:`<h2>第 ${f} 關・過關！</h2>`}<p class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.15+i*.2}s">★</span>`).join('')}</p>${cl?lootHtml(reward)+html:html+lootHtml(reward)}${bonus}<p class="sub">${cl?'':'✦ 進度已保存。'}${r.floor<=OPEN_FLOORS?(r.floor>towerBest()&&!runFree()?`第 ${r.floor} 關還沒去過，進去要 ${DGCOST.newFloor} 點冒險力。`:cl?'':`前往第 ${r.floor} 關不用冒險力。`):''}</p>${agH}
   <div class="resbtns">${secB?`<div class="row">${secB}</div>`:''}<div class="row${cl?' g2':''}" style="margin-top:${secB?6:0}px">${agH&&S.energy<aeNeed(r.floor)?aeGuideBtns():`${nextOpen?`<button class="btn" id="go">前往第 ${r.floor} 關</button>`:''}${cl||(!s3&&!agH)?`<button class="btn ghost" id="again">${cl?'再玩一次':'再挑戰一次'}</button>`:''}${agH?aeGuideBtns().replace('class="btn" id="aegHome"','class="btn ghost" id="aegHome"'):pickBtn+'<button class="btn ghost" id="home">回家休息</button>'}`}</div></div>`);  /* v0.68.6 使用者：過關畫面下面的字被擋住 → 按鈕固定在底部，內容可以往上滑 */
   resTop();aeGuideBind();const g=$('go');if(g)g.onclick=floorIntro;const sb=$('sec');if(sb)sb.onclick=()=>r.form==='cloudform'?playCloudSecret(sk):playSecret(sk);
   {const ag=$('again');if(ag)ag.onclick=()=>{r.floor=f;if(r.pick)delete r.pick[f];save();floorIntro()}}
@@ -8975,7 +8975,7 @@ function roomCat4(){
   /* 伸掌拍水：水花從掌心濺開 */
   const drops=(x,y,n)=>{for(let i=0;i<n;i++){const a=(-160+140*i/(n-1))*Math.PI/180,d=26+Math.random()*30,e=K.add('c4drop','',x,y);e.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');e.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');e.style.setProperty('--ds',(.6+Math.random()*.7).toFixed(2));setTimeout(()=>e.remove(),900)}};
   const place=()=>pads.forEach((e,i)=>{const [x,y]=C4SLOT[pos[i]];K.pos(e,x,y)});
-  const hud=()=>{K.hud.innerHTML=`🐟 第 <b>${g.round+1}</b> / ${C4R.length} 輪`};
+  const hud=()=>{};  /* v0.91.1 探索時不顯示完成進度數字 */
   const look=(x,ms)=>{K.me.style.setProperty('--lk',(Math.max(-1,Math.min(1,(x-180)/100))*16).toFixed(1)+'deg');K.me.style.setProperty('--lt',(ms||400)+'ms')};  /* 頭跟著魚影轉；荷葉交換時只看「正在動的那片」，不會洩漏答案 */
   const ear=()=>{if(!K.alive())return;K.me.classList.remove('c4ear');void K.me.offsetWidth;K.me.classList.add('c4ear');K.later(ear,2600+Math.random()*2400)};K.later(ear,1800);
   const decoy=()=>{const d=K.add('c4dec',C4FISH('#8fa6ae'));const y=150+Math.random()*120,l2r=Math.random()<.5;K.pos(d,l2r?-30:390,y);d.style.setProperty('--fl',l2r?1:-1);requestAnimationFrame(()=>{d.style.transition='left 2.6s linear,top 2.6s ease-in-out';K.pos(d,l2r?390:-30,y+(Math.random()*60-30))});setTimeout(()=>d.remove(),2800)};
@@ -9123,7 +9123,7 @@ function roomCat9(){catQuit();
   const K=catStage({title:'第四個寶箱',goal:'大鍋後面，藏著一間小石室。',cls:'cat9',bg:A('bg'),inner,me:46,
     tip:C9TIP,below:'<div class="row c9btns"><button class="btn ghost" id="c9u">退一步</button><button class="btn ghost" id="c9r">從頭來</button></div>'});
   const mi=()=>K.me.querySelector('img');if(mi()&&USE_ART){mi().src=EBASE+'cat3_truffle_walk_v1.webp';mi().style.width='46px'}
-  const hud=()=>{K.hud.innerHTML=`🐾 踩過 <b>${d.path.length}</b> / ${sol.length}`};
+  const hud=()=>{};  /* v0.91.1 探索時不顯示完成進度數字 */
   const go=(i,instant)=>{K.pos(K.me,cx(i),cy(i)+18)};
   K.pos(K.me,180,428);K.later(()=>go(sol[0]),350);
   const draw=()=>{const last=d.path[d.path.length-1];
@@ -9182,7 +9182,7 @@ function roomCat2(){
     const K=catStage({bg:EBASE+'cat2_forest_bg_v1.webp',title:'真正的味道',intro:g.round?'這次的氣味更相似了……':'',goal:`聞聞牠們，找出真正的${catNm()}。`,cls:'cat2'+(!g.round&&!((S.catf||{}).clr||{})[2]?' c2cue':''),inner,me:50,
       tip:ref()});
     K.pos(K.me,180,390);K.st.addEventListener('pointerdown',e=>{if(e.target.closest('.c2cat'))K.st.classList.remove('c2cue')});
-    const hud=()=>{K.hud.innerHTML=`🐾 第 <b>${g.round+1}</b> / 2 輪`};hud();
+    const hud=()=>{};  /* v0.91.1 探索時不顯示完成進度數字 */
     if(!g.round&&!g.intro){g.intro=1;const iv=document.createElement('div');iv.className='c2intro';iv.innerHTML=`<img src="${EBASE}cat2_intro_v1.webp" alt=""><p>${catTx('每一隻都像白貓，只有氣味不一樣。')}</p><small>點一下開始</small>`;K.st.appendChild(iv);iv.onclick=()=>{iv.classList.add('out');setTimeout(()=>iv.remove(),700)}}  /* v0.74.5 使用者畫的 5 隻白貓＋Truffle背影，當開場圖 */
     const sel=i=>{if(g.done||cats[i].gone)return;cats.forEach((c,j)=>{$('c2c'+j).classList.toggle('sel',j===i);if(j!==i)$('c2b'+j).classList.remove('on')});const c=cats[i];  /* v0.74.9 使用者：泡泡會擋到 → 只顯示正在聞的那隻 */
       const hw=C2W[POSE[i]]*SKY_W/200,cand=[1,-1].map(sd=>{const tx=Math.max(24,Math.min(SKY_W-24,X[i]+sd*(hw+16))),ty=YS[i]-12;const dmin=Math.min(999,...cats.map((o,j)=>j===i||o.gone?999:Math.hypot(X[j]-tx,(YS[j]-ty)*1.6)));return {sd,tx,ty,sc:dmin+(Math.abs(tx-180)<Math.abs(X[i]-180)?6:0)-(Math.abs(X[i]+sd*(hw+16)-180)>146?200:0)}  /* 使用者 12-28：太靠邊會被裁切 → 改站內側 */}).sort((a,b)=>b.sc-a.sc)[0];const sd=cand.sd;
@@ -9239,7 +9239,7 @@ function roomCat3(){
   const g={k:0,miss:0,done:0,wrong:new Set()};
   const xy=i=>({x:X0+(i%C)*W+W/2,y:((i/C)|0)*H+H/2});
   const adj=i=>{const x=i%C,y=(i/C)|0,a=[];if(y>1)a.push(i-C);if(y<R-1)a.push(i+C);if(x>0)a.push(i-1);if(x<C-1)a.push(i+1);return a};
-  const hud=()=>{K.hud.innerHTML=`${USE_ART?'<img class="hstry" src="assets/ui_paw.webp" alt="">':'🐾'} <b>${g.k}</b> / ${path.length-1}`};
+  const hud=()=>{};  /* v0.91.1 探索時不顯示完成進度數字 */
   const show=()=>{document.querySelectorAll('.c3t').forEach(e=>{if(!e.classList.contains('trail')){e.innerHTML='';e.className='c3t'}});
     const cur=path[g.k],nxt=path[g.k+1],vis=path.slice(0,g.k+1);
     const others=shuf(adj(cur).filter(i=>i!==nxt&&!vis.includes(i)&&!g.wrong.has(i))).slice(0,g.k<2?1:2);
@@ -9274,7 +9274,7 @@ function roomCat5(){
   const inner=Array.from({length:N*N},(_,i)=>`<div class="c5b" id="c5b${i}" data-i="${i}" style="left:${(X0+(i%N)*W+W/2)/SKY_W*100}%;top:${(Y0+((i/N)|0)*W+W/2)/SKY_H*100}%"><img src="assets/${imgs[(i*7+3)%6]}.webp" alt=""><em></em><i class="c5rs"></i></div>`).join('');
   const K=catStage({bg:C5ART.bg?EBASE+C5ART.bg:null,title:'沙沙聲',intro:'菇菇小孩們躲起來了。',goal:'豎起耳朵，找出牠們！',cls:'cat5'+((S.catf||{clr:{}}).clr[5]?'':' c5cue'),inner,me:50});
   const g={tap:0,found:0,done:0,busy:0,open:new Set()};
-  const hud=()=>{K.hud.innerHTML=`🍄 找到 <b>${g.found}</b> / ${KIDS}　<small>聽了 ${g.tap} 次</small>`};hud();
+  const hud=()=>{K.hud.innerHTML=`聽了 <b>${g.tap}</b> 次`};hud();
   K.pos(K.me,180,398);
   K.later(()=>{if(!g.tap)K.tip('點一叢草，聽聽看。')},7000);
   /* 聽的時候，周圍那一圈（含斜角）微微發亮：不用讀規則也看得懂數字在算哪裡 */
@@ -9350,7 +9350,7 @@ function roomCat6(){
   if(ti()&&USE_ART){ti().src=TIMG;ti().style.width=C6TW.idle+'px'}
   const place=()=>{const gap=KX[g.r]-TX[g.r];K.me.style.setProperty('--nx',Math.max(0,gap-C6NOSE.t)+'px');ke.style.setProperty('--nx',-Math.max(0,gap-C6NOSE.k)+'px');K.pos(ke,KX[g.r],GY+8);K.pos($('c6gk'),KX[g.r],GY);K.pos(K.me,TX[g.r],GY+8);K.pos($('c6gt'),TX[g.r],GY);K.pos(kb,KX[g.r],GY-150);K.pos($('c6h'),(KX[g.r]+TX[g.r])/2,GY-120)};
   place();
-  const hud=()=>{K.hud.innerHTML=`💬 第 <b>${g.r+1}</b> / 3 輪`};
+  const hud=()=>{};  /* v0.91.1 探索時不顯示完成進度數字 */
   const kpose=k=>{const ok=k&&C6ART.k[k]&&USE_ART;ki.src=ok?EBASE+C6ART.k[k]:KIMG;const w=C6KW[ok?k:'idle']||100;ki.style.width=w+'%';ki.style.marginLeft=((100-w)/2)+'%'};
   const tpose=k=>{const m=ti();if(!m||!USE_ART)return;K.me.querySelectorAll('.c6tl').forEach(e=>e.remove());const ok=k&&C6ART.t[k];m.src=ok?EBASE+C6ART.t[k]:TIMG;m.style.width=(C6TW[ok?k:'idle']||92)+'px';
     if(k==='tail'&&C6WAG){m.src=EBASE+C6WAG.body;const tl=document.createElement('img');tl.className='c6tl';tl.alt='';tl.src=EBASE+C6WAG.tail;m.before(tl)}};  /* v0.75.11 使用者：搖尾巴要真的搖 → 尾巴切成獨立一層，從尾巴根部擺動 */
@@ -9439,7 +9439,7 @@ function roomCat8(){
     const kid=$('c8k');K.pos(kid,EX,CY(ent)+14);K.st.__c8={path,need:i=>kind[i]&&C8R(C8B[kind[i]],rot[i])!==want[i]};  /* 測試用 */
     const TIMG=EBASE+'cat6_truffle_idle_v2.webp';const ti=()=>K.me.querySelector('img');if(ti()&&USE_ART){ti().src=TIMG;ti().style.width='67px'}
     K.pos(K.me,(N===3?40:34)+(ent===N-1?74:0),Math.min(424,Y0+N*S8+72));
-    const hud=()=>{K.hud.innerHTML=`🍄 第 <b>${g.r+1}</b> / 2 個　<small>轉了 ${g.tap} 次</small>`};hud();
+    const hud=()=>{K.hud.innerHTML=`轉了 <b>${g.tap}</b> 次`};hud();
     const cur=i=>kind[i]?C8R(C8B[kind[i]],rot[i]):0;
     const flow=()=>{const lit=[];let c=ent*N,from=8;const seen=new Set();
       while(c>=0&&!seen.has(c)){const m=cur(c);if(!(m&from))break;seen.add(c);lit.push(c);const o=[1,2,4,8].find(b=>b!==from&&(m&b));if(!o)break;const x=c%N,y=(c/N)|0;
@@ -9617,7 +9617,7 @@ function groveCatGame(d,firstCards){
   const dn=$('gkd'),me=K.me,stb=$('gkst');const DH=[214,420],MH=[150,420],M=CATMV;
   M.at(K,me,...MH);M.at(K,dn,...DH);M.pose(dn,CATPZ.d.idle);
   const busy=v=>{g.busy=v;K.st.classList.toggle('mvbusy',!!v);document.querySelectorAll('.gkw').forEach(b=>b.disabled=!!v)};
-  const hud=()=>{K.hud.innerHTML=`✦ 已找到 <b>${d.got.length}</b> / 4`};hud();
+  const hud=()=>{};  /* v0.91.1 探索時不顯示完成進度數字 */
   const bar=[...document.querySelectorAll('.gkw')];bar.forEach(b=>b.onclick=()=>{g.w=b.dataset.w;bar.forEach(x=>x.classList.toggle('on',x===b))});
   document.querySelectorAll('.gkjunk').forEach(e=>e.onclick=()=>{if(!g.busy)K.tip(GROVE_CAT_J[+e.dataset.j].t)});
   const meHome=async()=>{await M.run(K,me,...MH);M.face(me,1);M.pose(me,CATPZ.t.idle)};
