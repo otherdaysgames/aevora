@@ -1537,7 +1537,7 @@ background:radial-gradient(circle at 18% 22%,#fff 0,transparent 40%),radial-grad
 .s10p>img,.s10p>svg,.s10rot,.s10rot>img{position:absolute;inset:0;width:100%;height:100%}.s10p img{object-fit:cover}
 .s10sun{position:absolute;inset:0;background:radial-gradient(ellipse 34% 30% at 52% 60%,#fff6c877,#fff6c800);mix-blend-mode:screen;opacity:0;transition:opacity 2s .8s}.s10p.on .s10sun{opacity:1}
 .s10sg{position:absolute;left:50%;top:50%;width:30%;transform-origin:50% 0;transform:translateX(-50%) skewX(-20deg) scaleY(.84);opacity:0;filter:blur(2px);mix-blend-mode:multiply;transition:opacity 2.4s 1.1s,transform 5s .8s}.s10sg svg{width:100%;display:block;transform:scaleY(-1)}.s10p.on .s10sg{opacity:.68;transform:translateX(-50%) skewX(4deg) scaleY(.84)}
-.s10glow{position:absolute;inset:0;background:radial-gradient(ellipse 30% 26% at 66% 76%,#ffe9a866,#ffe9a800);mix-blend-mode:screen;opacity:0;transition:opacity 3s 2s}.s10p.on .s10glow{opacity:1}#s10b{left:38%;top:33%;-webkit-mask-image:radial-gradient(ellipse 54% 36% at 56% 63%,#000 40%,#0000 100%);mask-image:radial-gradient(ellipse 54% 36% at 56% 63%,#000 40%,#0000 100%)}#s10c{top:54%;scale:1.25}
+.s10glow{position:absolute;inset:0;background:radial-gradient(ellipse 30% 26% at 66% 76%,#ffe9a866,#ffe9a800);mix-blend-mode:screen;opacity:0;transition:opacity 3s 2s}.s10p.on .s10glow{opacity:1}#s10b{left:47%;top:38%;scale:.84;-webkit-mask-image:radial-gradient(ellipse 50% 40% at 55% 59%,#000 60%,#0000 98%);mask-image:radial-gradient(ellipse 50% 40% at 55% 59%,#000 60%,#0000 98%)}#s10c{top:54%;scale:1.25}
 .s10rot{transform:rotate(180deg)}.s10pd{position:absolute;left:50%;top:56.5%;width:54%;aspect-ratio:1.36;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden}.s10pd canvas{width:100%;height:100%;display:block;opacity:.97}
 .s10hi{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}.s10hi.on{opacity:1}
 .smcloud{position:absolute;top:7%;left:100%;width:62%;pointer-events:none;opacity:.92;animation:smcloud 26s linear forwards;filter:drop-shadow(0 6px 10px #0003)}
@@ -3435,7 +3435,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.96.0'};
+const BUILD={devAllowed:true,ver:'v0.97.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7221,7 +7221,7 @@ function skyHome(cb,story){if($('skyfly')||!USE_ART){cb();return}const night=S.p
   const end=()=>{if(done)return;done=1;flWind.off();cb();F.classList.add('bye');setTimeout(()=>F.remove(),700)};q('.flskip').onclick=end;
   flWind.on();flWind.set(.6);setTimeout(end,story?60000:12000);   /* 手機卡住也一定會到家 */
   {const w=F.clientWidth,h=F.clientHeight,G=flGeo(w,h);R.querySelector('img').style.cssText=`width:${G.rw}px;height:${G.rh}px;left:${G.rx}px;top:${G.ry}px`;if(D)D.style.top=h*.86+'px'}
-  const DN=story?9.6:3.7,RO=q('.flrd'),say=q('.flsay');if(RO)S10.draw(RO.getContext('2d'),1,0,0,0,S10.road().o.length);
+  const DN=story?9.6:3.7,RO=q('.flrd'),say=q('.flsay');if(RO)S10.gl=1,S10.draw(RO.getContext('2d'),1,0,0,0,S10.road().o.length);
   /* 台詞停在畫面上，點一下才繼續（8 秒沒點也會自己走） */
   const line=(x,f)=>{let ok=0;const go=()=>{if(ok)return;ok=1;say.classList.remove('on');F.removeEventListener('click',tap);setTimeout(f,450)},tap=e=>{if(e.target.className!=='flskip')go()};say.textContent=x;say.classList.add('on');setTimeout(()=>F.addEventListener('click',tap),1200);setTimeout(go,8000)};
   let hold=0;
@@ -7233,7 +7233,7 @@ function skyHome(cb,story){if($('skyfly')||!USE_ART){cb();return}const night=S.p
     else{const u=t-DN,e=flEase(u/1.8);if(!s1){s1=1;[M,L,E,RO].forEach(e=>e&&e.remove());R.style.opacity=1;flWind.set(0)}
       O(mist,1-flEase((u-.05)/.8));x=G.wx+(w*.5-G.wx)*e;y=G.wy-h*.035+(h*.6-G.wy+h*.035)*e;k=.42+.58*e;const f=flEase((u-1.9)/.8);O(me,1-f);
       if(story){/* 飄到窗台上才變回來，Donut 就坐在倒影裡那隻貓的位置 */const sy=G.wy-h*.035+G.wr*1.16;x=G.wx+G.wr*.12;y=G.wy-h*.035+(sy-34-G.wy+h*.035)*e;k=.42+.3*e;O(D,f);if(!g.sill){g.sill=1;D.classList.add('sill');D.src=ART.cat.sit_look||ART.cat.sit;D.style.cssText=`left:${G.wx+G.wr*.1}px;top:${sy+3}px;height:${G.wr*1.08}px`}
-        if(u>4&&!g.back){g.back=1;hold=1;D.src=ART.cat.sit;setTimeout(()=>line('「……這次，我們一起回來了。」',()=>{hold=0;end()}),900)}}
+        if(u>4&&!g.back){g.back=1;hold=1;D.src=ART.cat.sit;setTimeout(()=>line('「跟你一起回家的感覺，真好。」',()=>{hold=0;end()}),900)}}
       else O(D,f);if(u>1.9&&!g.snd){g.snd=1;try{CS.sfx('soft')}catch(e){}}if(u>3.3&&!story){end();return}}
     T(me,x-me.offsetWidth/2,y-me.offsetHeight/2+Math.sin(g.z*1.9)*6,k);if(cat&&!story)rideTurn(me,g,x,y,dt,true);requestAnimationFrame(frame)};
   requestAnimationFrame(frame)})}
@@ -8186,7 +8186,7 @@ function formScene10(form,onEnd,replay){const cn=catNm(),CT='assets/';
    老雲的回憶（原文不動，Donut 聽到歌聲就不動了）→ 安靜四秒 → 「我好像等過唱這首歌的人。」
    → 路牌的影子 → 舊石板路 → 水窪裡窗邊的白貓（朦朧，不確定是誰）→ 鏡頭拉高：路往回亮到我們家，再亮到遠方的塔（不寫塔名）→ 「天空記得」。
    旋律只在老雲那裡完整響一次；路牌、石板、水窪只有風聲、石頭聲、水滴聲，光亮到家門口時才補一個音。全部用現有美術。 */
-const S10={R:null,
+const S10={R:null,gl:1,
   /* 高空圖上的路：小屋門口 → 路牌 → 花園 → 水窪 → 森林 → 塔（單位＝圖的像素） */
   P:[[437,906],[468,924],[512,931],[560,923],[606,915],[640,892],[612,872],[566,852],[578,828],[612,806],[642,782],[674,752],[690,715],[668,674],[690,632],[734,598],[746,562],[712,530],[690,498],[716,468],[750,446],[768,420],[752,392],[757,358]],I:{sign:5,gar:9,pud:12},
   road(){if(this.R)return this.R;const P=this.P,o=[],at=[];let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;let left=0;
@@ -8195,11 +8195,11 @@ const S10={R:null,
     at.push(o.length);return this.R={o,at}},
   /* from～to＝亮到第幾顆（from > to 表示往回亮）；lit＝最前面那一段的亮度 */
   draw(c,k,ox,oy,a,b,hot,mn){hot=hot||0;mn=mn||2;/* mn＝拉很遠時石頭和光的最小大小，路才看得見 */const {o}=this.road(),lo=Math.max(0,Math.floor(Math.min(a,b))),hi=Math.min(o.length,Math.ceil(Math.max(a,b)));
-    c.globalCompositeOperation='lighter';for(let i=lo;i<hi;i+=2){const q=o[i],d=Math.abs(i-b),r=Math.max(q.s*k*2.4,mn*3.6)+q.s*k*5*hot*Math.max(0,1-d/14),x=q.x*k+ox,y=q.y*k+oy;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,226,150,${(.17+.13*hot*Math.max(0,1-d/14)).toFixed(3)})`);g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
-    c.globalCompositeOperation='source-over';for(let i=lo;i<hi;i++){const q=o[i];c.globalAlpha=q.a;c.fillStyle=q.c;c.beginPath();c.ellipse(q.x*k+ox,q.y*k+oy,Math.max(q.s*k*.72,mn*.8),Math.max(q.s*k*.44,mn*.6),0,0,7);c.fill()}c.globalAlpha=1}};
+    c.globalCompositeOperation='lighter';for(let i=lo;i<hi;i+=2){const q=o[i],d=Math.abs(i-b),r=Math.max(q.s*k*2.4,mn*3.6)+q.s*k*5*hot*Math.max(0,1-d/14),x=q.x*k+ox,y=q.y*k+oy;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,226,150,${(this.gl*(.17+.13*hot*Math.max(0,1-d/14))).toFixed(3)})`);g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+    c.globalCompositeOperation='source-over';for(let i=lo;i<hi;i++){const q=o[i];c.globalAlpha=q.a*(.5+.5*this.gl);c.fillStyle=q.c;c.beginPath();c.ellipse(q.x*k+ox,q.y*k+oy,Math.max(q.s*k*.72,mn*.8),Math.max(q.s*k*.44,mn*.6),0,0,7);c.fill()}c.globalAlpha=1}};
 /* 浮雲已經看過路牌、石板路、水窪這三個線索，才看得懂這條路 */
 const s10Ready=()=>USE_ART&&[2,5,7].every(f=>((S.sky||{}).map||{})[f]);
-const S10IMG=['sky10_ride_listen_v1','sky10_ride_miss_v1','sky10_reflcat_v1','bg_cg_hide','sky5_garden_v1','sky5_oldroad_v2','sky7_puddle_v1','sky7_reflect_v2','sky_fly_high_v1'].map(x=>'assets/'+x+'.webp');
+const S10IMG=['sky10_ride_listen_v1','sky10_ride_miss_v1','sky10_reflcat_v1','bg_cg_hide','sky10_garden_v1','sky10_road_v1','sky7_puddle_v1','sky7_reflect_v2','sky_fly_high_v1'].map(x=>'assets/'+x+'.webp');
 const s10Snd=(k,v)=>{try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a=MUSIC.ctx();if(!a)return;const t=a.currentTime,vol=v*(st.sfxVol??1);
   const tone=(f,d,g0,ty)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(g0*vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)};
   if(k==='stone'){tone(150+Math.random()*40,.16,.5,'triangle');tone(420+Math.random()*90,.07,.14,'triangle')}
@@ -8207,7 +8207,7 @@ const s10Snd=(k,v)=>{try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;co
 /* 結尾的畫面層：放在老雲場景上面、字的下面 */
 function s10Layer(el){const big=Math.max(el.clientWidth*1.35,el.clientHeight*.9);
   $('csnarr').insertAdjacentHTML('beforebegin',`<div class="s10w" id="s10w"><div class="s10p" id="s10a" style="width:${big}px;height:${big*1.2}px"><img src="assets/bg_cg_hide.webp" alt=""><i class="s10sun"></i><div class="s10sg">${SIGN_SH}</div></div>
-    <div class="s10p" id="s10b" style="width:${big}px;height:${big*1.2}px"><img src="assets/sky5_garden_v1.webp" alt=""><svg viewBox="0 0 360 432" preserveAspectRatio="none"><defs><filter id="s10rb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><mask id="s10rm" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="432"><path id="s10rp" d="${SK5ROAD}" fill="none" stroke="#fff" stroke-width="92" filter="url(#s10rb)"/></mask></defs><image href="assets/sky5_oldroad_v2.webp" width="360" height="432" preserveAspectRatio="none" mask="url(#s10rm)"/></svg><i class="s10glow"></i></div>
+    <div class="s10p" id="s10b" style="width:${big}px;height:${big*1.2}px"><img src="assets/sky10_garden_v1.webp" alt=""><svg viewBox="0 0 360 432" preserveAspectRatio="none"><defs><filter id="s10rb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><mask id="s10rm" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="432"><path id="s10rp" d="${SK5ROAD}" fill="none" stroke="#fff" stroke-width="92" filter="url(#s10rb)"/></mask></defs><image href="assets/sky10_road_v1.webp" width="360" height="432" preserveAspectRatio="none" mask="url(#s10rm)"/></svg><i class="s10glow"></i></div>
     <div class="s10p" id="s10c" style="width:${big}px;height:${big*1.2}px"><div class="s10rot"><img src="assets/sky7_puddle_v1.webp" alt=""><div class="s10pd"><canvas id="s10pc" width="465" height="342"></canvas></div></div></div>
     <canvas class="s10hi" id="s10hi"></canvas><div class="s10mist"></div></div>`);
   const w=$('s10w');void w.offsetWidth;w.classList.add('on');return w}
@@ -8226,7 +8226,7 @@ function s10Steps(cn){const at=ms=>f=>setTimeout(()=>{if(s10Live())f()},ms),pud=
     /* 三個地方縮成小小的圓，放回地圖上的位置 */
     const th=[['sign',640,892],['gar',612,806],['pud',690,715]].map(([k,x,y])=>{const q=document.createElement('canvas');q.width=q.height=220;const g=q.getContext('2d'),I=s=>{const e=document.querySelector(s);return e&&e.naturalWidth?e:null};
       if(k==='sign'){const e=I('#s10a img');if(e)g.drawImage(e,150,420,430,430,0,0,220,220);g.save();g.translate(110,70);g.globalAlpha=.62;g.fillStyle='#34402b';const s=.86;g.scale(s,-s);g.translate(-60,-150);['M56 150L57 60L54 8L60 3L66 9L65 62L67 150Z','M104 20L40 15L22 29L39 45L60 46L103 43L100 36L105 31Z','M14 64L79 59L100 72L82 88L17 90L20 82L13 77Z'].forEach(p=>g.fill(new Path2D(p)));g.restore()}
-      if(k==='gar'){const e=I('#s10b img'),r=new Image();if(e)g.drawImage(e,255,650,420,420,0,0,220,220);r.onload=()=>{g.globalCompositeOperation='source-atop';g.drawImage(r,255,650,420,420,0,0,220,220)};r.src='assets/sky5_oldroad_v2.webp'}
+      if(k==='gar'){const e=I('#s10b img'),r=new Image();if(e)g.drawImage(e,330,560,460,460,0,0,220,220);r.onload=()=>{g.globalCompositeOperation='source-atop';g.drawImage(r,330,560,460,460,0,0,220,220)};r.src='assets/sky10_road_v1.webp'}
       if(k==='pud'){const e=I('#s10c img');g.save();g.translate(220,220);g.rotate(Math.PI);if(e)g.drawImage(e,130,290,640,640,0,0,220,220);g.drawImage($('s10pc'),26,53,168,124);g.restore()}
       g.globalCompositeOperation='destination-in';const m=g.createRadialGradient(110,110,62,110,110,108);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');g.fillStyle=m;g.fillRect(0,0,220,220);return {q,x,y}});
     cv.classList.add('on');s10Show('');const mix=(a,b,u)=>a+(b-a)*u,k0=W/300,k1=W/330,kF=Math.max(H*1.005/1536,W/1024),cFx=Math.max(W/2/kF,Math.min(1024-W/2/kF,580));let hit=0,tw=0,fin=0;
@@ -8235,12 +8235,12 @@ function s10Steps(cn){const at=ms=>f=>setTimeout(()=>{if(s10Live())f()},ms),pud=
       /* 塔在霧裡，路亮到那裡時才散開；只看得到輪廓 */
       const r1=flEase((t-1.1)/3),r2=flEase((t-4.7)/2.5),r3=flEase((t-10.2)/4.6),mist=1-flEase((t-13)/2.4);
       if(mist>0&&u2>0){const X=757*z+ox,Y=348*z+oy,R=120*z,g=c.createRadialGradient(X,Y,R*.1,X,Y,R);g.addColorStop(0,`rgba(226,234,250,${.95*mist})`);g.addColorStop(1,'rgba(226,234,250,0)');c.fillStyle=g;c.fillRect(X-R,Y-R,R*2,R*2)}
-      if(r3>0&&r3<1)S10.draw(c,z,ox,oy,iP,mix(iP,N,r3),1,D);else if(r3>=1)S10.draw(c,z,ox,oy,iP,N,0,D);
+      S10.gl=1-.7*flEase((t-15.4)/2.8);if(r3>0&&r3<1)S10.draw(c,z,ox,oy,iP,mix(iP,N,r3),1,D);else if(r3>=1)S10.draw(c,z,ox,oy,iP,N,0,D);
       if(r1>0)S10.draw(c,z,ox,oy,iS,mix(iS,iP,r1),r1<1?1:0,D);if(r2>0)S10.draw(c,z,ox,oy,iS,mix(iS,0,r2),r2<1?1:0,D);
       if(r2>=1){const X=437*z+ox,Y=884*z+oy,R=(34+3*Math.sin(t*2))*z*Math.min(1,(t-7.2)*1.2),g=c.createRadialGradient(X,Y,0,X,Y,Math.max(1,R));g.addColorStop(0,'rgba(255,216,130,.3)');g.addColorStop(1,'rgba(255,214,120,0)');c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(X-R,Y-R,R*2,R*2);c.globalCompositeOperation='source-over';if(!hit){hit=1;s10Snd('home',.3)}}
       if(t>14.2){const v=flEase((t-14.2)/1.4),X=757*z+ox,Y=338*z+oy,R=(58+5*Math.sin(t*1.6))*z,g=c.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(255,226,150,${.75*v})`);g.addColorStop(1,'rgba(255,226,150,0)');c.fillStyle=g;c.fillRect(X-R,Y-R,R*2,R*2);c.globalAlpha=v;c.globalCompositeOperation='multiply';c.drawImage(im,742,318,38,34,742*z+ox,318*z+oy,38*z,34*z);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-      th.forEach((q,i)=>{const a=flEase((t-.1-i*.1)/.9),R=mix(46*D,5*D,u2)*(2-a),f=(1-flEase((u2-.45)/.4))*a;if(f>0){c.globalAlpha=f;c.drawImage(q.q,q.x*z+ox-R,q.y*z+oy-R,R*2,R*2);c.globalAlpha=1}});
-      if(t>17.4&&!fin){fin=1;done()}})};
+      th.forEach((q,i)=>{const a=flEase((t-.1-i*.1)/.9),R=mix(46*D,17*D,u2)*(2-a),f=(1-flEase((t-15.4)/2.6))*a;if(f>0){c.globalAlpha=f;c.drawImage(q.q,q.x*z+ox-R,q.y*z+oy-R,R*2,R*2);c.globalAlpha=1}});
+      if(t>19&&!fin){fin=1;S10.gl=1;done()}})};
   return [
     {fx:el=>s10Layer(el),wait:1500},
     /* 3 路牌 */{fx:()=>{s10Show('s10a');CS.sfx('wind')},wait:5600},
@@ -8296,8 +8296,8 @@ function skyMemPlay(onEnd,RD,ROAD,cn,replay){const CT='assets/',A={n:null,iv:0,t
     {card:1},
     {fade:'black',t:1400},{wait:600}];
   const ci=ST.findIndex(x=>x.card);
-  ST[ci]={fx:el=>{clearInterval(A.iv);clearInterval(A.look);A.after=null;A.late=1;A.song=1;hush();bgOut(1.2);const hi=$('s10hi');if($('s10w')&&!(hi&&hi.classList.contains('on')))$('s10w').remove();const q=$('s10r');if(q)q.style.opacity=0;if(ROAD){S.sky=S.sky||{clr:{},st:{}};if(RD&&!replay&&!S.sky.road)S.sky.road=1;save()}
-      $('cscard')&&$('cscard').classList.add('glass');try{AUD.story('DEMO_C',{pre:200})}catch(e){}},sfx:'glass',card:ROAD?{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些路，不是消失了。<br>只是很久沒有人走過。',end:`天空記憶　${skyMapN()} / 10`,line:'將記憶珍藏'}:{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些歌聲消失了，<br>卻從未真正離開天空。',end:'記憶碎片 · 低語森林第 10 關',line:'將記憶珍藏'}};
+  ST[ci]={fx:el=>{clearInterval(A.iv);clearInterval(A.look);A.after=null;A.late=1;A.song=1;hush();bgOut(1.2);const hi=$('s10hi');if($('s10w')&&!(hi&&hi.classList.contains('on')))$('s10w').remove();const q=$('s10r');if(q)q.style.opacity=0;if(ROAD){S.sky=S.sky||{clr:{},st:{}};if(RD&&!replay&&!S.sky.road){S.sky.road=1;S.sky.rv=1}save()}
+      $('cscard')&&$('cscard').classList.add('glass');try{AUD.story('DEMO_C',{pre:200})}catch(e){}},sfx:'glass',card:ROAD?{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些路，不是消失了。<br>只是很久沒有人走過。',end:'',line:'將記憶珍藏'}:{en:'低語森林 · 浮雲的記憶',t:'天空記得',sub:'有些歌聲消失了，<br>卻從未真正離開天空。',end:'記憶碎片 · 低語森林第 10 關',line:'將記憶珍藏'}};
   CS.play(ST,{skipTo:ci,onEnd,onStop:stop});
 }
 const FORM10={catform:{k:'catpast',mem:'（白貓的過去）長老低頭看著白貓：「原來，你還在等她啊。」白貓甩了甩尾巴：「……我只是喜歡那扇窗戶。」'},
@@ -8339,6 +8339,7 @@ function bossClear(){
   /* v0.86.76 使用者定案的順序：長老的鈴鐺 → 《白貓的過去》 → 《大地記得》（集滿 10 件的那一次）→ 兩隻貓依偎 → 變身消退 → 結算 */
   const show=()=>{if(!K10){show0();return}if(!earthDue()){catLeanScene(show0);return}try{C10M.stop(1.2,true)}catch(e){}earthMark();earthMemScene(()=>catLeanScene(show0))};
   const F10=f===OPEN_FLOORS&&r&&FORM10[r.form];let fs=null;
+  if(c10&&S.sky&&S.sky.road===2&&!S.sky.rv)S.sky.road=0;   /* v0.97.0 看過 v0.95 結尾的人，再通關時看一次修改後的版本 */
   if(F10&&(!(S.sceneSeen||{})[F10.k]||c10first||c10&&s10Ready()&&rideOn()&&!(S.sky||{}).road)){fs=()=>{S.sceneSeen=Object.assign({},S.sceneSeen,{[F10.k]:1});if(!S.mems.includes(F10.mem))S.mems.push(F10.mem);save();formScene10(r.form,show)}}
   if(first&&f===OPEN_FLOORS&&CAT_MEMS[f]){S.catMems=Object.assign({},S.catMems,{[f]:true});S.towerClue=1;S.sceneSeen=Object.assign({},S.sceneSeen,{elder:1});save();try{C10M.stop(1.2)}catch(e){}elderScene(fs||show);return}
   if(fs){fs();return}
