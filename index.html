@@ -3058,8 +3058,20 @@ img.rkpic{height:auto}
 .skygust.flow{background:linear-gradient(90deg,#fff0 0,#fffffff2 45%,#e9f6ffcc 62%,#fff0 100%) 0 0/55% 100% no-repeat;border-radius:9px;box-shadow:0 0 3px #ffffff88;animation:sk6flow .9s ease-out forwards}
 @keyframes sk6flow{0%{opacity:0;background-position:-60% 0}25%{opacity:.95}100%{opacity:0;background-position:160% 0}}
 .sky6 .skyme.puff{animation:sk6blow .7s ease}
-@keyframes sk6blow{0%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,-50%) rotate(var(--lean,0deg)) scale(1.17,1.09)}65%{transform:translate(-50%,-50%) rotate(calc(var(--lean,0deg)*.6)) scale(1.06,1.02)}100%{transform:translate(-50%,-50%)}}
-.sky6 .sk6seed{width:28px}
+@keyframes sk6blow{0%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,-50%) rotate(var(--lean,0deg)) scale(1.3,1.2)}65%{transform:translate(-50%,-50%) rotate(calc(var(--lean,0deg)*.6)) scale(1.1,1.05)}100%{transform:translate(-50%,-50%)}}
+.sky6 .sk6seed{width:42px}
+/* v0.93.0 第 6 關：草和花是獨立的兩片，從根部跟著風彎；浮雲按住時吸氣、放開時鼓起來 */
+.sky6 .sk6grass{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;transform-origin:50% 90%;will-change:transform}
+.sky6 .sky6dande{transform-origin:50% 100%}
+.sky6 .skyme.hold .rider,.sky6 .skyme.hold>img{transform:scale(1.1,1.14)}.sky6 .skyme .rider,.sky6 .skyme>img{transition:transform .28s ease-out}
+/* 第 7 關：斷橋對岸的水窪 */
+.sky7p .pdl{position:absolute;left:50%;top:56.5%;width:54%;aspect-ratio:1.36;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:2;pointer-events:none}
+.pdl>*{position:absolute}.pdl .pdlw{left:50%;top:50%;width:60%;transform:translate(-50%,-50%) scaleY(.88);opacity:0;animation:pdw 5s ease-in-out infinite}
+.pdk{inset:0;opacity:0;background:radial-gradient(ellipse at 50% 50%,#ffd98acc 0 20%,#f2b76a66 34%,#1f3a4466 50%,#1f3a4400 69%)}
+@keyframes pdw{50%{transform:translate(-49.2%,-50.6%) scaleY(.91) skewX(2deg)}}
+.pdg{inset:0;border-radius:50%;background:radial-gradient(ellipse at 52% 46%,#fffef4 0 22%,#fff7d4e6 42%,#fff3c488 62%,#fff3c400 78%)}
+.sky7p .pdrip{position:absolute;width:13%;aspect-ratio:1.7;border:2px solid #fffffff0;border-radius:50%;opacity:0;pointer-events:none;z-index:3;animation:pdrip 1.9s ease-out}
+@keyframes pdrip{0%{transform:translate(-50%,-50%) scale(.1);opacity:.95}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
 .sky6 .skyseed{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fffdf2) drop-shadow(0 0 5px #fff6d0) drop-shadow(0 0 1px #8a8466aa)}
 .skytrail.wind{width:5px;height:5px;background:#fffef6;box-shadow:0 0 6px #fff4c0;animation-duration:.9s}
 .sky6 .skyspot.a6::before{width:96px;height:40px;background:radial-gradient(ellipse,#fff1b499,#ffe08a44 45%,#ffe08a00 72%);animation:sk6breath 3.4s ease-in-out infinite}
@@ -3398,7 +3410,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.92.0'};
+const BUILD={devAllowed:true,ver:'v0.93.0'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7404,6 +7416,18 @@ function roomCreature(){
     z.addEventListener('pointermove',e=>{if(!lastRub||e.buttons===0&&e.pointerType==='mouse')return;const d=Math.hypot(e.clientX-lastRub[0],e.clientY-lastRub[1]);if(d>70){lastRub=[e.clientX,e.clientY];hit(e.clientX,e.clientY)}});
     addEventListener('pointerup',()=>lastRub=null,{once:true});z.style.touchAction='none'};
 }
+/* v0.93.0 第 7 關：斷橋對岸的水窪。陽光太亮看不清楚，用雲的影子蓋住水面，才看得見倒影裡亮著燈的圓窗（Donut 在小屋的那扇）。
+   使用者：不解釋、沒有台詞。水滴只滴三個音，第四個音留到第 10 關。 */
+function skyPuddle(o){const A='assets/sky7_';
+  const K=skyStage({title:'橋的另一邊',intro:'對岸的草地上，有一個小水窪。',goal:'水面太亮了。拖曳浮雲，用影子遮住陽光。',bg:A+'puddle_v1.webp',cls:'sky7p',me:66,
+    inner:`<div class="pdl"><i class="pdk" id="pdk"></i><img class="pdlw" id="pdlw" src="${A}window_v1.webp" alt=""><i class="pdg" id="pdg"></i></div><div class="sk8shade" id="pds" style="position:absolute;width:170px;height:104px;z-index:1"></div>`});
+  const g={x:78,y:70,tx:78,ty:70,v:0,t:0,n:0,ok:0},C={x:180,y:244};
+  K.drag((t,p)=>{if(t==='up')return;g.tx=Math.max(20,Math.min(340,p.x));g.ty=Math.max(36,Math.min(330,p.y-26))});
+  K.loop(dt=>{g.t+=dt;const k=Math.min(1,dt*5);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);const sx=g.x+4,sy=g.y+92;K.pos($('pds'),sx,sy);
+    const on=Math.hypot(sx-C.x,(sy-C.y)*1.1)<64;g.v=Math.max(0,Math.min(1,g.v+(on?dt/3.4:-dt/1.6)));
+    $('pdg').style.opacity=(1-g.v).toFixed(2);const w=$('pdlw');w.style.opacity=(g.v*.96).toFixed(2);$('pdk').style.opacity=g.v.toFixed(2);w.style.filter=`blur(${((1-g.v)*6).toFixed(1)}px)`;
+    if(on&&g.n<3&&g.v>[.25,.55,.85][g.n]){const q=g.n++;groveNote([523.25,587.33,783.99][q],.06);const r=K.add('pdrip','',C.x+[-38,34,-6][q],C.y+[12,-10,24][q]);setTimeout(()=>r.remove(),1900)}
+    if(g.v>=1&&!g.ok){g.ok=1;K.end();K.later(()=>skyNext(K,'',()=>{S.sky=S.sky||{clr:{},st:{}};S.sky.pud=1;save();o.win()}),2200)}})}
 /* 策略選擇 */
 function roomChoice(){
   const r=S.run;const sec=r.form&&!r.secretDone;
@@ -7414,11 +7438,13 @@ function roomChoice(){
   <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/fate_back.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'✨'}</span><div class="t"><b>發光的小路</b><small>或許，命運在那裡藏了一份禮物。</small></div></button>
   ${rkShow(r)?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span class="rkic">${rkPic(rkN()?'calm':'cry',40)}</span><div class="t"><b>${rkN()?'那朵小雨雲又飄來了':'岔路邊有一朵小小的雨雲在哭'}</b><small>${rkN()?'它好像想起了什麼':'只有雲聽得懂它說話'}</small></div></button>`:''}
   ${sec?(r.form==='cloudform'?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span class="brgic">${SKY_BRIDGE}</span><div class="t"><b>風中的斷橋</b><small>只有雲飄得過去，但橋下的風很亂。</small></div></button>`:`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`):''}</div>${r.form==='cloudform'&&!S.rain&&rkN()<5?'<p class="sub" style="color:#5f86a0">☁ 岔路邊的草濕濕的，好像有一朵小雲在這裡哭過。……下雨天，也許會再遇到它。</p>':''}<p class="sub encfoot">每一條路，都有自己的故事。</p>`);  /* v0.69.0 使用者沒發現雨雲小孩：晴天變成浮雲時給一句線索 */
+  if(r.form==='cloudform'&&sec){preImg(['sky7_puddle_v1','sky7_window_v1']);if(!(S.sky||{}).pud)$('safe').parentNode.prepend($('secret'))}  /* v0.93.0 還沒看過水窪的人，斷橋放在第一個 */
   $('safe').onclick=()=>{const a=randPlant(),rare=Math.random()<.25?pick(['catnip','scale']):null;const inv={[a]:2};if(rare)inv[rare]=1;roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>'+(rare?(rare==='catnip'?'<p class="sub">✦ 草叢深處，有一小叢在發光的薄荷。</p>':'<p class="sub">✦ 小溪底下，有一片銀色的鱗片在閃。</p>'):''),{gold:15,inv})};
   $('glow').onclick=roomChest;
   const rk=$('rainkid');if(rk)rk.onclick=()=>rkMeet(r);
   const s=$('secret');if(s)s.onclick=()=>{if(r.form==='catform'&&!r.sneakOK){sneakGame({quit:roomChoice,win:()=>{r.sneakOK=true;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     if(r.form==='cloudform'&&r.floatGot==null){floatGame({title:'斷掉的橋',scene:'bridge',intro:'斷橋下的風很亂，另一邊好像在發光。',goal:'按住上升，放開下降，避開荊棘。',lv:'hard',quit:roomChoice,win:got=>{r.floatGot=got;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
+    if(r.form==='cloudform'&&!r.pudOK){skyPuddle({win:()=>{r.pudOK=1;save();roomChoice();const b=$('secret');if(b)b.click()}});return}
     let catBonus=null;if(r.form==='catform'){const dup=secHad('tree');secMark('tree');if(!dup)catBonus=1}
     const rd=roomDone;const roomDone_=(h,rw)=>{if(catBonus){rw=Object.assign({},rw);rw.inv=Object.assign({},rw.inv,catBonus===1?{catnip:1}:catBonus);h+=catBonus===1?'<p class="sub formperk">🐾 樹洞的角落長著一小叢會發光的薄荷。</p>':`<p class="sub formperk">${RIC_CLOUD} 斷橋下的亂流裡，閃著好多星屑。</p>`}rd(h,rw);if(catBonus&&catBonus!==1)setTimeout(()=>popItems(rwItems({inv:catBonus}),'發現稀有素材'),400)};
     if(r.form==='cloudform'){const dup=secHad('bridge');secMark('bridge');if(!dup&&r.floatGot!=null)catBonus={stardust:floatAmt(r.floatGot,FLOAT.hard)}}
@@ -9837,8 +9863,8 @@ const SKY_SPR2='<svg viewBox="0 0 56 48" width="52" height="45"><defs><filter id
 function roomSky6(){
   const A6=fx6ok(),GROUND=370,HEAD={x:A6?56:50,y:282},POND=[166,232];/* v0.71.9 使用者畫的第6關素材（全部載入才換圖） */
   const SPOT=[{x:116},{x:270},{x:332}],BREEZE=[0,-14,8];
-  const inner=(A6?`<img class="sky6pud" src="${fx6('pud')}" alt="" style="left:${(POND[0]+POND[1])/2/SKY_W*100}%;width:${(POND[1]-POND[0]+40)/SKY_W*100}%;top:${(GROUND+2)/SKY_H*100}%">`:`<div class="skypond" style="left:${POND[0]/SKY_W*100}%;width:${(POND[1]-POND[0])/SKY_W*100}%;top:${(GROUND-10)/SKY_H*100}%"></div>`)+SPOT.map(s=>`<div class="skyspot${A6?' a6':''}" style="left:${s.x/SKY_W*100}%;top:${GROUND/SKY_H*100}%"><img src="${A6?fx6('soilg'):'assets/garden_seed.webp'}" alt=""></div>`).join('')+`<div class="skykaku"><img src="assets/kaku_beast.webp" alt=""></div>`+(A6?`<div class="sky6dande" style="left:${HEAD.x/SKY_W*100}%;top:${GROUND/SKY_H*100}%"><img id="sk6d" src="${fx6('d_full')}" alt=""></div>`:`<div class="skydande" style="left:${HEAD.x/SKY_W*100}%;top:${(HEAD.y+88)/SKY_H*100}%">${SKY_DANDE}</div>`);
-  const K=skyStage({cls:'sky6',title:'風帶來的種子',intro:'蒲公英的種子，想去發光的土上。',goal:'在畫面上滑一下，用風送種子過去。',bg:'assets/bg_cg_fly.webp',inner,me:58,tip:''});
+  const inner=(A6?`<img class="sk6grass" id="sk6gl" src="assets/sky6_grass_l_v1.webp" alt=""><img class="sk6grass" id="sk6gr" src="assets/sky6_grass_r_v1.webp" alt=""><img class="sky6pud" src="${fx6('pud')}" alt="" style="left:${(POND[0]+POND[1])/2/SKY_W*100}%;width:${(POND[1]-POND[0]+40)/SKY_W*100}%;top:${(GROUND+2)/SKY_H*100}%">`:`<div class="skypond" style="left:${POND[0]/SKY_W*100}%;width:${(POND[1]-POND[0])/SKY_W*100}%;top:${(GROUND-10)/SKY_H*100}%"></div>`)+SPOT.map(s=>`<div class="skyspot${A6?' a6':''}" style="left:${s.x/SKY_W*100}%;top:${GROUND/SKY_H*100}%"><img src="${A6?fx6('soilg'):'assets/garden_seed.webp'}" alt=""></div>`).join('')+`<div class="skykaku"><img src="assets/kaku_beast.webp" alt=""></div>`+(A6?`<div class="sky6dande" style="left:${HEAD.x/SKY_W*100}%;top:${GROUND/SKY_H*100}%"><img id="sk6d" src="${fx6('d_full')}" alt=""></div>`:`<div class="skydande" style="left:${HEAD.x/SKY_W*100}%;top:${(HEAD.y+88)/SKY_H*100}%">${SKY_DANDE}</div>`);
+  const K=skyStage({cls:'sky6',title:'風帶來的種子',intro:'蒲公英的種子，想去發光的土上。',goal:'在畫面上滑一下，用風送種子過去。',bg:A6?'assets/sky6_meadow_v1.webp':'assets/bg_cg_fly.webp',inner,me:58,tip:''});
   const spots=[...K.st.querySelectorAll('.skyspot')];
   /* v0.72.28 角角菇獸會對你的動作有反應：第一次吹風抬頭、種子飄過帽子晃、掉進水窪嚇一跳、發芽拍手、三顆都長好就蹲在旁邊照顧（沒有新圖時用程式動畫） */
   const KK=K.st.querySelector('.skykaku'),kaku=(c,ms)=>{if(!KK)return;KK.classList.remove('look','wob','wow','clap','hop','tend');void KK.offsetWidth;KK.classList.add(c);
@@ -9852,7 +9878,7 @@ function roomSky6(){
   const newSeed=()=>{const el=K.add('skyseed',A6?`<img class="sk6seed" src="${fx6('seed'+(1+g.n%3))}" alt="">`:SKY_SEED);g.seed={x:HEAD.x,y:HEAD.y-2,vx:0,vy:0,on:1,el};K.pos(el,HEAD.x,HEAD.y-2);hud()};
   newSeed();
   let s0=null;
-  K.drag((t,p)=>{if(g.done)return;if(t==='down'){s0={x:p.x,y:p.y,t:performance.now()};face('blow1');return}if(t!=='up'||!s0)return;
+  K.drag((t,p)=>{if(g.done)return;if(t==='down'){s0={x:p.x,y:p.y,t:performance.now()};face('blow1');K.me.classList.add('hold');return}if(t==='move'&&s0){g.pull=Math.max(-1,Math.min(1,(p.x-s0.x)/130));return}if(t!=='up'||!s0)return;K.me.classList.remove('hold');g.pull=0;
     const dx=p.x-s0.x,dy=p.y-s0.y,len=Math.hypot(dx,dy);const a=s0;s0=null;if(len<16){face('blow3');return}
     face('blow2');clearTimeout(g.fT);g.fT=setTimeout(()=>face('blow3'),650);
     g.gust++;hud();try{CS.sfx('wind')}catch(e){}
@@ -9863,13 +9889,17 @@ function roomSky6(){
     /* v0.72.41 使用者：這關的主角是風 → 短滑＝細細的風紋、長滑＝更長更明顯的流動風紋 */
     {const nL=pw<.45?2:pw<.8?3:5;for(let j=0;j<nL;j++){const o=(j-(nL-1)/2)*(7+pw*6),f=.55+.45*Math.cos((j-(nL-1)/2)/nL*2.2);const gl=K.add('skygust flow','',(a.x+p.x)/2-uy*o,(a.y+p.y)/2+ux*o);gl.style.width=(L*f*(.7+pw*.5))/SKY_W*100+'%';gl.style.height=(1+pw*1.6).toFixed(1)+'px';gl.style.animationDelay=(j*.05)+'s';gl.style.animationDuration=(.7+pw*.5)+'s';gl.style.transform=`translate(-50%,-50%) rotate(${ang}rad)`;setTimeout(()=>gl.remove(),1500)}}
     K.me.style.setProperty('--lean',(Math.max(-1,Math.min(1,ux))*9).toFixed(1)+'deg');
-    const wl=K.add('skywlab',pw<.45?'微風':pw<.8?'一陣風':'強風',p.x,p.y-14);setTimeout(()=>wl.remove(),900);
+    g.bv=(g.bv||0)+ux*(40+pw*70);  /* v0.93.0 草和花往風的方向彎；風的文字只留上方的「微風 →」 */
     K.me.classList.remove('puff');void K.me.offsetWidth;K.me.classList.add('puff');
     const s=g.seed;if(!s)return;const k=Math.max(30,Math.min(len,170)*.72)/len;
     if(s.on){s.on=0;if(A6&&$('sk6d'))$('sk6d').src=fx6('d_blown');if(g.n===0&&g.gust===1)K.tip('種子飛起來了！')}
     s.vx+=dx*k;s.vy+=dy*k;s.spin=(s.spin||0)+(dx>=0?1:-1)*(240+pw*520);g.trB=.7+pw*.6});  /* 種子受風：旋轉＋一小段飄行軌跡 */
-  K.loop(dt=>{g.t+=dt;K.pos(K.me,66+Math.sin(g.t*.8)*6,72+Math.sin(g.t*1.6)*3);const s=g.seed;if(!s||g.done)return;
-    if(s.on){K.pos(s.el,HEAD.x+Math.sin(g.t*2)*1.5,HEAD.y-2);return}
+  const GL=$('sk6gl'),GR=$('sk6gr'),DD=K.st.querySelector('.sky6dande');
+  const sway=dt=>{if(!GL)return;const rest=(g.done?0:(BREEZE[g.n]||0)*.16)+(g.pull||0)*5;g.b=g.b||0;g.bv=(g.bv||0)+((rest-g.b)*26-(g.bv||0)*3.4)*dt;g.b=Math.max(-13,Math.min(13,g.b+g.bv*dt));
+    const w=q=>(g.b+Math.sin(g.t*1.3+q)*.7+Math.sin(g.t*4.6+q*2)*Math.abs(g.b)*.1);GL.style.transform=`skewX(${(-w(0)).toFixed(2)}deg)`;GR.style.transform=`skewX(${(-w(1.1)).toFixed(2)}deg)`;
+    g.dr=w(.5)*.8;if(DD)DD.style.transform=`translate(-50%,-100%) rotate(${g.dr.toFixed(2)}deg)`;K.st.querySelectorAll('.s6g2 img').forEach(e=>{e.style.transformOrigin='50% 100%';e.style.transform=`rotate(${(g.b*.9).toFixed(2)}deg)`})};
+  K.loop(dt=>{g.t+=dt;sway(dt);K.pos(K.me,66+Math.sin(g.t*.8)*6,72+Math.sin(g.t*1.6)*3);const s=g.seed;if(!s||g.done)return;
+    if(s.on){{const a=(g.dr||0)*Math.PI/180;K.pos(s.el,HEAD.x+Math.sin(g.t*2)*1.5+Math.sin(a)*88,HEAD.y-2+(1-Math.cos(a))*88)}return}
     const b=BREEZE[g.n]||0;
     s.vx+=(b-s.vx)*.55*dt;s.vy+=24*dt;if(s.vy>30)s.vy=Math.max(30,s.vy-90*dt);
     /* 種子接近對的土壤時，會被輕輕吸過去 */
@@ -9888,7 +9918,7 @@ function roomSky6(){
         for(let m=0;m<6;m++){const e=K.add('s6mote','',q.x+(m-2.5)*8,GROUND-10);e.style.animationDelay=(m*.08)+'s';setTimeout(()=>e.remove(),1600)}}
       try{CS.sfx('soft')}catch(e){}if(g.n===1)kaku('clap',1700);else if(g.n===2)kaku('hop',1700);  /* v0.72.41 開心的圖維持久一點 */  /* v0.72.30 使用者：第一顆拍手、第二顆跳一下、第三顆蹲下照顧 */
       const L=['種子鑽進了鬆軟的土裡。一下子，就冒出了小小的芽。','第二顆也找到家了。角角菇獸開心地繞著新芽轉圈。','最後一顆。風停了，草地上多了三株小小的蒲公英新芽。'];K.tip(L[g.n-1]);
-      if(g.n<3){K.later(()=>{newSeed();if(BREEZE[g.n])K.tip(`起風了，往<b>${BREEZE[g.n]<0?'左':'右'}邊</b>吹。`)},1100)}
+      if(g.n<3){K.later(newSeed,1100)}
       else{g.done=1;K.end();hud();K.later(()=>kaku('tend'),1900);const t3=g.first?12:8,t2=g.first?18:13,st=g.gust<=t3?3:g.gust<=t2?2:1;
         K.later(()=>skyNext(K,'你吹風的時候，臉會鼓起來。……很好笑。我是說，很厲害。',()=>skyDone(st,`<p>三顆種子都找到了自己的地方。明年春天，這裡會有一小片蒲公英。</p>${st<3?`<p class="sub">吹了 ${g.gust} 陣風。</p>`:''}`,{inv:{bell:2},gold:20})),4400)}  /* v0.72.41 新芽舒展完 → 角角菇獸蹲下照顧約 2.5 秒 → 結算 */
       return}
@@ -10070,15 +10100,15 @@ const sk5Snd={n:null,start(){try{const st=MUSIC.set;if(st.sfx===false||st.mute||
   const src=a.createBufferSource();src.buffer=b;src.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.6;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.09*(st.sfxVol??1),a.currentTime+.3);src.connect(f);f.connect(g);g.connect(a.destination);src.start();this.n={src,g,a}}catch(e){}},
   stop(){const n=this.n;if(!n)return;this.n=null;try{n.g.gain.linearRampToValueAtTime(0,n.a.currentTime+.3);n.src.stop(n.a.currentTime+.35)}catch(e){}}};
 function sk5Pop(){try{const st=MUSIC.set;if(st.sfx===false||st.mute)return;const a=MUSIC.ctx();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(260,t+.12);g.gain.setValueAtTime(.22*(st.sfxVol??1),t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.18)}catch(e){}}
-/* v0.92.0 第 5 關的舊路：石板從泥土裡慢慢浮出來，沿著花園缺口一直走到畫面外。圖＝sky5_oldroad_v1.webp（用貓咪第 3 關的石板路材質做的），遮罩沿著路線推進 */
+/* v0.92.0 第 5 關的舊路：石板從泥土裡慢慢浮出來，沿著花園缺口一直走到畫面外。圖＝sky5_oldroad_v2.webp（用貓咪第 3 關的石板路材質做的），遮罩沿著路線推進 */
 const SK5ROAD='M262,196 C284,236 268,262 262,290 C256,330 206,338 180,362 C160,382 164,410 148,452';
-{const im=new Image();im.src='assets/sky5_oldroad_v1.webp'}
-function sk5Road(K,end){const e=document.createElement('div');e.className='sk5road';e.innerHTML=`<svg viewBox="0 0 360 432" preserveAspectRatio="none"><defs><filter id="sk5rb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><mask id="sk5rm" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="432"><path id="sk5rp" d="${SK5ROAD}" fill="none" stroke="#fff" stroke-width="92" filter="url(#sk5rb)"/></mask></defs><image href="assets/sky5_oldroad_v1.webp" width="360" height="432" preserveAspectRatio="none" mask="url(#sk5rm)"/></svg>`;
+const preImg=a=>a.forEach(k=>{new Image().src=`assets/${k}.webp`});preImg(['sky5_oldroad_v2']);
+function sk5Road(K,end){const e=document.createElement('div');e.className='sk5road';e.innerHTML=`<svg viewBox="0 0 360 432" preserveAspectRatio="none"><defs><filter id="sk5rb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><mask id="sk5rm" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="432"><path id="sk5rp" d="${SK5ROAD}" fill="none" stroke="#fff" stroke-width="92" filter="url(#sk5rb)"/></mask></defs><image href="assets/sky5_oldroad_v2.webp" width="360" height="432" preserveAspectRatio="none" mask="url(#sk5rm)"/></svg>`;
   const gr=K.st.querySelector('.skygrid');gr.parentNode.insertBefore(e,gr);const bg=K.st.querySelector('.gcbg');if(bg)bg.after(e);
   const p=$('sk5rp'),L=p.getTotalLength(),T=5200;p.style.strokeDasharray=`${L} ${L+200}`;p.style.strokeDashoffset=L;K.st.classList.add('sk5rd');
   let n=0;const t0=performance.now()+1300,f=now=>{if(!K.alive())return;const u=Math.max(0,Math.min(1,(now-t0)/T)),v=u*u*(3-2*u);p.style.strokeDashoffset=L*(1-v);if(v*6>n&&n<6){n++;try{CS.sfx('soft')}catch(_){}}
     if(u<1)requestAnimationFrame(f);else{const im=e.querySelector('image');im.removeAttribute('mask');K.later(end,700)}};requestAnimationFrame(f)}
-function roomSky5(){
+function roomSky5(){preImg(['sky6_meadow_v1','sky6_grass_l_v1','sky6_grass_r_v1']);
   const N=5,X0=50,Y0=83,CS_=52,CAP=16,RAIN1=.5;
   const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)cells.push({r,c,want:SKY5PAT[r][c]==='#',x:X0+c*CS_+CS_/2,y:Y0+r*CS_+CS_/2,w:0,st:0});
   const inner=`<div class="skygrid" style="left:${X0/SKY_W*100}%;top:${Y0/SKY_H*100}%;width:${N*CS_/SKY_W*100}%;height:${N*CS_/SKY_H*100}%">${cells.map((q,i)=>`<i id="sk5c${i}" class="${q.want?'my':''}"><b class="soil"></b><b class="th"></b><b class="sp2"></b><b class="mu"></b></i>`).join('')}</div><svg class="sk5deco" viewBox="0 0 360 432" preserveAspectRatio="none">${SK5DECO}</svg>${skyBgImg('sky5_garden_v1.webp')}<svg class="sk5line" id="sk5line" viewBox="0 0 360 432" preserveAspectRatio="none"></svg><div class="sk5streak" id="sk5rs"></div><div class="skyguard"><img id="sk5g" src="assets/guard_sleep.webp" alt=""></div><div class="skyshade" id="sk5sh"></div><div class="skyaim" id="sk5aim"></div>`;
@@ -11533,6 +11563,7 @@ const RULES_MORE={
   sky2:{t:'影子不會說謊',goal:'找出真正的貓。',how:['左右拖曳，把雲移到貓咪上面，陽光會從那裡照下來。','真的貓有影子，影子會跟著光走；幻象沒有影子，或影子不會動。','點你覺得是真的那一隻。'],win:'兩輪都找到真的貓就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   sky5:{t:'蘑菇們在等雨',goal:'讓蘑菇長成一個圖案。',how:['拖著雲移動，雲的影子底下看得到泥土裡淡淡的白色菌絲。','按住「下雨」，雨會落在影子中間那一格。','有菌絲的格子會長出蘑菇；沒有的會變成小水窪。'],win:'蘑菇排出圖案就過關。水窪越少星星越多。',lose:'不會失敗。雨用完可以再聚一朵雨雲。'},
   sky4:{t:'青蛙想要的東西',goal:'用風推動荷葉，替青蛙鋪一條路到水晶旁邊。',how:['用手指拖曳荷葉，浮雲會用風推著它走。在空的水面上滑一下，也會吹出一陣風。','荷葉進到青蛙跳得到的地方，會發出金綠色的光；點青蛙就會跳過去。','青蛙腳下的那片荷葉不會被推走。'],win:'青蛙抱到水晶就過關，一定是三星。',lose:'不會失敗，也沒有時間限制。'},
+  sky7p:{t:'橋的另一邊',goal:'看清楚水窪裡的倒影。',how:['拖著雲飄，用雲的影子遮住水面上的陽光。','影子要在水面上停一下子。'],win:'看清楚倒影就可以繼續。',lose:'不會失敗，也沒有時間限制。'},
   sky8:{t:'蘑菇洞的祕密',goal:'用雲的影子，把迷路的小蘑菇帶回洞裡。',how:['拖著雲飄，雲的影子蓋住的小蘑菇會跟著走。','走到洞口，小蘑菇就會鑽回家。'],win:'3 隻小蘑菇都回家就過關。',lose:'不會失敗，也沒有時間限制。'},
   sky9:{t:'植物喜歡的天氣',goal:'看懂每株植物的樣子，給它需要的天氣。',how:['點植物看它的樣子。','選雨水、陽光、微風或雲影，再點植物。'],win:'4 株植物都得到對的天氣就過關。一次就給對越多，星星越多。',lose:'不會失敗，也不扣冒險力。'},
   sky10:{t:'雲端下的林地',goal:'撥開雲霧，從天上找出發光的東西。',how:['在畫面上滑動，雲霧就會散開，撥開的地方會一直保持清楚。','有的東西一撥開就看得到；有的要等陽光慢慢照下來；被雲壓濕的，在旁邊來回滑一滑，吹一陣風。','看到東西發光了，點一下它。'],win:'三樣都找到就完成。',lose:'不會失敗，也沒有時間限制。'},
@@ -11570,6 +11601,7 @@ const RULES={
   sky2:{q:1,g:"找出真正的貓",k:[["👆","左右拖曳浮雲"],["👀","觀察地上的影子"],["✅","點真正的那一隻"]],tip:"第二輪：真的影子會跟著光轉，假的不會。",w:"兩輪都找到真的",l:""},
   sky5:{q:1,g:"讓蘑菇長成一個圖案",k:[["👆","拖著雲移動"],["👀","影子下看得到菌絲"],["✋","按住下雨"]],tip:"沒有菌絲的地方，雨會變成水窪。",w:"蘑菇排出圖案",l:""},
   sky4:{q:1,g:"幫青蛙跳到水晶旁邊",k:[["👆","拖曳荷葉"],["✨","荷葉發光"],['<img class="rimgw" src="assets/sky4_frog_face.webp" alt="">',"點青蛙＝跳"]],tip:"青蛙只會往水晶靠近的荷葉跳。",w:"青蛙抱到水晶",l:""},
+  sky7p:{q:1,g:"看清楚水窪裡的倒影",k:[[RIC_CLOUD,"拖著雲飄"],["👀","用影子遮住陽光"]],w:"看清楚倒影",l:""},
   sky8:{q:1,g:"帶小蘑菇回洞裡",k:[[RIC_CLOUD,"拖著雲走"],["🍄","影子裡的蘑菇會跟著"],[RIC_HOLE,"走到洞口就回家"]],tip:"小蘑菇喜歡陰涼的地方。",w:"3 隻都回家",l:""},
   sky9:{q:1,g:"給植物需要的天氣",k:[[sk9ic("rain","rimgw"),"雨水"],[sk9ic("sun","rimgw"),"陽光"],[sk9ic("wind","rimgw"),"微風"],[sk9ic("shade","rimgw"),"雲影"]],tip:"先點植物，看看它現在的樣子。",w:"4 株都長好",l:""},
   cat1:{q:1,g:"聞出薄荷藏在哪一叢草",k:[["👃","點一叢聞聞"],["🔥","味道越濃越近"]],tip:"聞過的線索會讓不可能的草叢變暗。",w:"找到薄荷",l:""},
@@ -11622,7 +11654,7 @@ window.__rulesQ=()=>{const id=RULESNOW;if(!id||!RULES[id])return;const d=documen
 const rulesQBtn=()=>RULESNOW&&RULES[RULESNOW]&&!rulesShowing?`<button class="rulesq" onclick="window.__rulesQ()">？規則</button>`:'';
 runCatGame=(f=>k=>rulesGate(ENC[k].game,()=>f(k)))(runCatGame);
 const CATG0={sniff:sniffGame,paw:pawPath,pad:padGame,sneak:sneakGame};  /* v0.73.0 貓咪篇關卡直接用原版（規則卡由關卡自己出） */
-sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);
+sniffGame=rulesWrap('sniff',sniffGame);pawPath=rulesWrap('paw',pawPath);padGame=rulesWrap('pad',padGame);sneakGame=rulesWrap('sneak',sneakGame);floatGame=rulesWrap('float',floatGame);skyPuddle=rulesWrap('sky7p',skyPuddle);
 
 /* ---------- 02 蘑菇捉迷藏 ----------
    白貓躲在草叢或蘑菇後面。線索一關比一關少：耳朵 → 尾巴 → 只有草叢在動。
