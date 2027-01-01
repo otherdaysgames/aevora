@@ -3435,7 +3435,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.97.0'};
+const BUILD={devAllowed:true,ver:'v0.97.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8330,7 +8330,7 @@ function bossClear(){
   if(c10){const N=r.c10||[];const nr=N.map(n=>n.rw).filter(Boolean);if(nr.length)html+=`<p class="sub">✦ 林地裡找到 ${nr.join('、')}</p>`;r.c10=[];
     S.sky=S.sky||{clr:{},st:{}};S.sky.clr[f]=1;r.c10end={first:c10first}}
   if(r.form==='catform'&&f===OPEN_FLOORS){S.catf=S.catf||{clr:{},st:{}};S.ksDay=S.ksDay||{};if(!S.ksDay.ribbon)S.ksDay.ribbon=S.day;S.catf.clr[f]=1;S.catf.st[f]=3;if(earthAdd(f))html+=earthLine(f)}
-  if(r.form==='cloudform'&&skyMapAdd(f))html+=skyMapLine();  /* v0.69.10 浮雲第 10 關也給一片天空記憶 */
+  if(r.form==='cloudform'&&skyMapAdd(f))html+=skyMapLine(1);  /* v0.97.1 結尾不放進度數字，只留收藏館入口；v0.69.10 浮雲第 10 關也給一片天空記憶 */
   const K10=r.form==='catform'&&f===OPEN_FLOORS;if(!K10)gainExp(20);  /* 貓咪第 10 關：結尾演出時不跳任何通知，經驗值留到結算才給 */
   const ecards=(S.collect||{}).elderCards&&!S.ecShown;if(ecards)S.ecShown=true;
   const extra=(ecards?'<div class="loot" style="animation-delay:.3s"><span style="font-size:28px"><img src="assets/loot_eldercards.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>長老的舊撲克牌</small></div>':'')+(shard?'<div class="loot" style="animation-delay:.4s"><span style="font-size:28px"><img src="assets/loot_shard.webp" alt="" style="width:36px;height:36px;object-fit:contain"></span><b>1</b><small>琉璃碎片</small></div>':'')+(first?'<div class="loot" style="animation-delay:.5s"><span style="font-size:28px">'+(USE_ART?'<img src="assets/kaku_beast.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'🍄')+'</span><b>1</b><small>三角菇獸</small></div>':'')+(first&&CAT_MEMS[f]?'<div class="loot" style="animation-delay:.6s"><span class="bead sm"></span><b>1</b><small>記憶琉璃珠</small></div>':'');
@@ -8964,7 +8964,7 @@ const skyPanoHTML=(hi,all)=>{const m=(S.sky||{}).map||{},im=(c,st)=>`<img class=
 const skyMapHTML=hi=>skyPanoHTML(hi);
 /* v0.72.17 使用者：第一次拼滿 10/10 → 碎片慢慢靠攏、接縫淡去、整張森林出現，配主旋律前四音 Do Re Sol Mi，一句「原來，森林一直都記得。」。之後重玩不再播。 */
 /* v0.94.0 使用者：浮雲篇結算文字太多 → 結算只留一顆小標籤，點了才打開收藏館；全景、每一關的話、三樣東西的意思都收在收藏館「天空記憶」 */
-const skyMapLine=()=>`<button class="skychip" onclick="window.__skyMem()">${RIC_CLOUD} 天空記憶 ${skyMapN()} / 10<i>›</i></button>`;
+const skyMapLine=end=>`<button class="skychip" onclick="window.__skyMem()">${RIC_CLOUD} 天空記憶${end?'':` ${skyMapN()} / 10`}<i>›</i></button>`;
 window.__skyMem=()=>{const p=$('panel'),kids=[...p.childNodes],cls=p.className,y=p.scrollTop;openBeads(()=>{p.className=cls;p.replaceChildren(...kids);p.scrollTop=y},'sky')};
 /* 每一關從天空看見的事（過關後收進收藏館） */
 const SKYSAW={1:'地上的石頭，從天上看，是月亮、星星和葉子。',2:'有些東西可以模仿模樣，卻無法留下真正存在過的痕跡。',3:'地上的路被封住了，天空卻從來沒有門。',4:'青蛙們坐著荷葉，終於見到了彼此。',5:'只有從天上，才看得出蘑菇田的形狀。',6:'種子乘著風，去找新的地方。',7:'已經不在那裡的窗戶，還在水裡留著影子。',8:'到處亂跑的小調皮，其實只是怕熱、想回家。',9:'雨、陽光、風跟雲，都不是為了自己。'};
