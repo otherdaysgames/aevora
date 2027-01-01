@@ -2674,10 +2674,10 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 
 /* 1F 俯瞰 */
 .skyforest{inset:0;width:100%;height:100%}
-.skylines{inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.skylines{inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .skysym{animation:skytip .6s ease}
 .skyrune{display:block;width:100%;aspect-ratio:1;background:url(assets/seal_art.webp) no-repeat;background-size:900% auto}
-.skyglyph{transform:translate(-50%,-50%);z-index:5;width:40px;filter:drop-shadow(0 0 8px #fff6c0);animation:skyglyph .7s ease-out}
+.skyglyph{transform:translate(-50%,-50%);z-index:5;width:30px;filter:drop-shadow(0 0 8px #fff6c0);animation:skyglyph .7s ease-out}
 .skyglyph b{font-size:20px;line-height:1}
 @keyframes skyglyph{from{opacity:0;transform:translate(-50%,-30%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .skysay{left:4%;right:4%;bottom:3%;z-index:700;display:flex;align-items:center;gap:6px;background:rgba(251,246,236,.93);border:1px solid var(--ui-gold-soft,#e2cf9a);border-radius:12px;padding:5px 9px;font-size:13px;color:var(--ui-wood,#5a3f2c);pointer-events:none;animation:skytip .4s ease;transition:opacity .5s}
@@ -2885,7 +2885,7 @@ background:radial-gradient(120% 90% at 30% 20%,#fffaf0 0,#f6ead2 60%,#ecdbb9 100
 .s1lit{width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:40;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(#fffbe0,color-mix(in srgb,var(--gc) 55%,#fff6c8) 34%,#fff0 68%);animation:s1lit 1.9s ease-out both}@keyframes s1lit{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}35%{opacity:.95}100%{opacity:.5;transform:translate(-50%,-50%) scale(1)}}
 .skyreveal.s1rv{background:rgba(251,246,236,.7);animation-duration:1.8s}.s1rv .srcards .skyrune{opacity:0}
 .s1rv .srdoor{width:94%;transition:filter 1.2s}.s1rv .srdoor.lit{filter:drop-shadow(0 0 14px #ffe9a8) brightness(1.06)}
-.srln{transform:translate(-50%,-50%);z-index:660;pointer-events:none;transition:left 1.15s ease-in-out,top 1.15s ease-in-out,width 1.15s ease-in-out;filter:drop-shadow(0 0 4px #ffe08a) drop-shadow(0 0 2px #fff)}.srln svg{display:block;width:100%;overflow:visible}.srln polyline{fill:none;stroke:#fff6cf;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:stroke-width .6s}.srln.hit polyline{stroke:#fffbe0;stroke-width:6}.srln.twin{animation:s1tw .7s ease both}.srln.twin svg{transform:scaleX(-1)}@keyframes s1tw{from{opacity:0}}
+.srln{transform:translate(-50%,-50%);z-index:660;pointer-events:none;transition:left 1.15s ease-in-out,top 1.15s ease-in-out,width 1.15s ease-in-out;filter:drop-shadow(0 0 4px #ffe08a) drop-shadow(0 0 2px #fff)}.srln svg{display:block;width:100%;overflow:visible}.srln path{fill:none;stroke:#fff6cf;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:stroke-width .6s}.srln.hit path{stroke:#fffbe0;stroke-width:6}.srln.twin{animation:s1tw .7s ease both}.srln.twin svg{transform:scaleX(-1)}@keyframes s1tw{from{opacity:0}}
 .skynextr{margin-top:6px;animation:skytip .5s ease}
 .sk9p{width:70px;height:92px;transform:translate(-50%,-100%);z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sk9p .sk9img{position:absolute;left:50%;bottom:8px;width:66px;transform:translateX(-50%);transform-origin:50% 100%;transition:transform 1.6s cubic-bezier(.3,1.4,.5,1),filter 1.6s;filter:drop-shadow(0 2px 2px #0004)}
@@ -3389,7 +3389,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.88.9'};
+const BUILD={devAllowed:true,ver:'v0.88.10'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -9881,15 +9881,17 @@ function roomSky6(){
    地上的石頭散落一地；每組石頭都有一個「看得出形狀的位置」（V）。浮雲越靠近那個位置，石頭就越對齊，到了就拼成符號。
    視差：每顆石頭位置 = 原本的點 + (雲 − V) × 深度 d。三個符號＝入口石門上的印記（第 1 關人類版的翻牌）。 */
 const SKY1SYM=[
-  {n:'月之印',c:[92,120],v:[262,330],col:'#9fb3c8',pts:(()=>{const p=[];for(let i=0;i<9;i++){const a=(70+i*27.5)*Math.PI/180;p.push([Math.cos(a)*34,-Math.sin(a)*34])}for(let i=0;i<4;i++){const a=(110+i*46)*Math.PI/180;p.push([10+Math.cos(a)*24,-Math.sin(a)*24])}return p})()},
-  {n:'星之印',c:[267,157],v:[92,318],col:'#d9c27a',pts:(()=>{const p=[];for(let i=0;i<5;i++){const a=(-90+i*72)*Math.PI/180,b=(-54+i*72)*Math.PI/180;p.push([Math.cos(a)*38,Math.sin(a)*38],[Math.cos(b)*15,Math.sin(b)*15])}return p})()},
-  {n:'葉之印',c:[174,291],v:[184,96],col:'#9cc28a',pts:[[0,-40],[0,-26],[0,-12],[0,2],[0,16],[0,30],[-14,-26],[14,-26],[-22,-6],[22,-6],[-20,14],[20,14],[-8,32],[8,32]]}];
-/* v0.70.6 找到符號時連起來的線（點的順序） */
-const SKY1LN=[[[0,1,2,3,4,5,6,7,8,12,11,10,9,0]],[[0,1,2,3,4,5,6,7,8,9,0]],[[0,6,8,10,12,13,11,9,7,0],[0,1,2,3,4,5]]];
+  {n:'月之印',c:[92,120],v:[262,330],col:'#9fb3c8',pts:[[25,-34],[9,-37],[-8,-32],[-22,-22],[-31,-8],[-32,8],[-24,23],[-10,33],[6,36],[22,31],[36,21],[-12,-8],[-8,9],[4,21]]},
+  {n:'星之印',c:[267,157],v:[92,318],col:'#d9c27a',pts:[[0,-46],[6,-29],[13,-13],[29,-6],[46,0],[29,6],[13,13],[6,29],[0,46],[-6,29],[-13,13],[-29,6],[-46,0],[-29,-6],[-13,-13],[-6,-29]]},
+  {n:'葉之印',c:[174,291],v:[184,96],col:'#9cc28a',pts:[[-31,37],[-21,21],[-10,8],[-11,-37],[-20,-17],[-1,-18],[34,-35],[9,-22],[25,-10],[-34,-8],[-26,9],[30,12],[10,5],[12,18]]}];
+/* v0.88.10 使用者：石門上的月、星、葉要和正式的三大印記完全一致 → 照月之石、星之石、葉之石（四葉小枝）描出來的線；森林裡的石頭也排成同樣的形狀 */
+const SKY1PATH=['M25.6-34C5-43-34.500-28-34.500 0C-34.500 24-15 38 3 38C18 38 31 30 36 21C18 33-13 23-13-3C-13-19 6-34 25.600-34Z',
+  'M0-46L11-11L45 0L11 11L0 46L-11 11L-45 0L-11-11Z',
+  'M-30 36C-24.500 24-18.500 17.500-10.400 8.200C-6.600 3.800-2.200.5 1.800-2.400M-11-35.600C-19.800-25.300-19.800-9.900-8.200.5C-.5-9.900-1.100-25.300-11-35.600ZM33-33.500C12-31.400 2.700-21 1.800-2.400C19.800-1.600 30.200-13.200 33-33.500ZM-33-7.400C-31.900 5.500-27 12.600-18.400 14.900C-14.900 5.500-20.400-2.700-33-7.400ZM28.600 11.300C15.400 2.200 4.400 3.300-4.700 10.500C4.400 19.300 16.500 19.300 28.600 11.300ZM-18.400 14.900L-18.200 17.600M-8.200.5L-8.500 6.100M-4.700 10.500L-12.700 11'];
 /* v0.70.8 使用者：符文石已經畫過了 → 用 seal_art.webp 上排的符文石（0 葉、3 星；月＝水晶裡的月亮 4） */
 const SKY1RUNE=[4,3,0],skyRune=i=>i===0&&FXI.moon&&FXI.moon.naturalWidth?`<i class="skyrune moon" style="background-image:url(${FXI.moon.src})"></i>`:`<i class="skyrune" style="background-position:${SKY1RUNE[i]*12.5}% 0"></i>`;/* v0.71.8 月之印＝使用者畫的月之石 */
 const SKY1CAT=['「咦……這個形狀，好像在哪裡見過。」','「等等，那扇石門上……是不是也有這個？」','「原來不是石門上的圖案藏在森林裡……是有人把森林畫在了石門上。」'];
-const SKY1TIP={'月之印':'你停下來的那一刻，石頭排成了一彎月亮。','星之印':'石頭慢慢對齊，變成一顆星星。……從地上走過的時候，根本看不出來。','葉之印':'石頭沿著一條線排開，長出了葉脈。是一片葉子。'};
+const SKY1TIP={'月之印':'你停下來的那一刻，石頭排成了一彎月亮。','星之印':'石頭慢慢對齊，變成一顆星星。……從地上走過的時候，根本看不出來。','葉之印':'石頭沿著一條線排開，長出了四片葉子。'};
 const SKY1BG=(()=>{let r=0x2a7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;let t='';
   for(let i=0;i<70;i++){const x=rnd()*380-10,y=rnd()*450-10,R=18+rnd()*22,c=['#5f8a4c','#6d9a56','#4f7a43','#79a45e'][i%4];
     if(SKY1SYM.some(s=>Math.hypot(s.c[0]-x,s.c[1]-y)<R+44))continue;t+=`<circle cx="${x|0}" cy="${y|0}" r="${R|0}" fill="${c}"/><circle cx="${(x-R*.3)|0}" cy="${(y-R*.3)|0}" r="${(R*.55)|0}" fill="#ffffff14"/>`}
@@ -9899,11 +9901,11 @@ function skySay(K,t){const o=K.st.querySelector('.skysay');if(o)o.remove();const
 /* v0.70.7 通關揭露：人類看見的石門，和浮雲看見的森林，慢慢疊在一起，三個印記剛好對上 */
 /* v0.87.0 使用者：找到第三個印記 → 畫面停幾秒 → 三個印記依序亮起 → 浮現人類篇見過的石門 → 玩家按「繼續」才給獎勵 */
 /* v0.88.0 使用者：月、星、葉依序亮起 → 和人類篇的石門圖案重疊 → Donut 說出那句話（原句不改，移到疊上去的那一刻才說）→ 繼續 */
-const SKY1DOOR=[[.414,.493,10.6,1],[.5,.399,14.4,0],[.436,.66,15,1]];   /* 印記在石門圖上的位置、大小（舞台寬 %）、左右是否成對 */
-const sky1Glyph=i=>`<svg viewBox="-50 -50 100 100">${SKY1LN[i].map(L=>`<polyline points="${L.map(k=>SKY1SYM[i].pts[k].join(',')).join(' ')}"/>`).join('')}</svg>`;
+const SKY1DOOR=[[.59,.493,10,1],[.5,.399,14.4,0],[.436,.66,15,1]];   /* 印記在石門圖上的位置、大小（舞台寬 %）、左右是否成對 */
+const sky1Glyph=i=>`<svg viewBox="-50 -50 100 100"><path d="${SKY1PATH[i]}"/></svg>`;
 function sky1Reveal(K,end){const note=(i,v)=>groveNote([523.25,659.25,783.99][i],v||.05);
   SKY1SYM.forEach((m,i)=>K.later(()=>{const e=K.add('s1lit','',m.c[0],m.c[1]);e.style.setProperty('--gc',m.col);note(i)},i*900));
-  K.later(()=>{K.tip('&nbsp;');try{CS.sfx('soft')}catch(e){}const d=K.add('skyreveal s1rv','<div class="srdoor"></div>'),dr=d.firstChild;
+  K.later(()=>{K.tip('&nbsp;');K.st.querySelectorAll('.skysymn').forEach(e=>{e.style.transition='opacity .5s';e.style.animation='none';e.style.opacity=0});try{CS.sfx('soft')}catch(e){}const d=K.add('skyreveal s1rv','<div class="srdoor"></div>'),dr=d.firstChild;
     const L=SKY1SYM.map((m,i)=>{const l=K.add('srln',sky1Glyph(i),m.c[0],m.c[1]);l.style.width='27.8%';return l});
     SKY1SYM.forEach((m,i)=>K.later(()=>{const c=dr.getBoundingClientRect(),st=K.st.getBoundingClientRect(),[fx,fy,w,two]=SKY1DOOR[i],at=(e,x)=>K.pos(e,(c.left+c.width*x-st.left)/st.width*SKY_W,(c.top+c.height*fy-st.top)/st.height*SKY_H);
       at(L[i],fx);L[i].style.width=w+'%';K.later(()=>{L[i].classList.add('hit');note(i,.06);if(two){const b=K.add('srln hit twin',sky1Glyph(i));at(b,1-fx);b.style.width=w+'%'}},1150)},1300+i*750))},2900);
@@ -9941,9 +9943,9 @@ function roomSky1(){
       if(!s.ok&&!g.done&&Math.hypot(dx,dy)<16){s.ok=1;g.found++;hud();g.lock=1.1;g.tx=g.x;g.ty=g.y;try{CS.sfx('glass')}catch(e){}
         /* v0.70.6 找到的那一刻：石頭先輕輕震一下 → 線慢慢連起來 → 中間浮出光紋 → 名字和一小段音 */
         s.st.forEach(o=>o.el.classList.add('ok','shake'));
-        const P=s.pts.map(q=>[s.c[0]+q[0],s.c[1]+q[1]]),si=SKY1SYM.indexOf(SKY1SYM.find(x=>x.n===s.n));
+        const si=SKY1SYM.indexOf(SKY1SYM.find(x=>x.n===s.n));
         K.later(()=>{s.st.forEach(o=>o.el.classList.remove('shake'));
-          ln.insertAdjacentHTML('beforeend',`<g class="skysym"><circle class="skyglow" cx="${s.c[0]}" cy="${s.c[1]}" r="50" fill="url(#skyg)"/>${SKY1LN[si].map(L=>`<polyline class="skydraw" points="${L.map(i=>P[i].join(',')).join(' ')}" fill="none" stroke="#fffbe6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" pathLength="100"/>`).join('')}<circle cx="${s.c[0]}" cy="${s.c[1]}" r="54" fill="none" stroke="${s.col}" stroke-width="2" stroke-dasharray="4 5" class="skyring"/></g>`);
+          ln.insertAdjacentHTML('beforeend',`<g class="skysym"><circle class="skyglow" cx="${s.c[0]}" cy="${s.c[1]}" r="50" fill="url(#skyg)"/><path class="skydraw" transform="translate(${s.c[0]} ${s.c[1]})" d="${SKY1PATH[si]}" fill="none" stroke="#fffdf0" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" pathLength="100"/><circle cx="${s.c[0]}" cy="${s.c[1]}" r="54" fill="none" stroke="${s.col}" stroke-width="2" stroke-dasharray="4 5" class="skyring"/></g>`);
           [0,1,2].forEach(j=>groveNote([523.25,659.25,783.99][(si+j)%3]*(j?1:1),j*.18))},380);
         K.later(()=>GND.push(K.add('skysymn',s.n,s.c[0],s.c[1]+64)),1100);
         K.tip(SKY1TIP[s.n]);  /* v0.70.7 照實際找到的符號說，不照順序 */
