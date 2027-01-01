@@ -3066,10 +3066,8 @@ img.rkpic{height:auto}
 .sky6 .skyme.hold .rider,.sky6 .skyme.hold>img{transform:scale(1.1,1.14)}.sky6 .skyme .rider,.sky6 .skyme>img{transition:transform .28s ease-out}
 /* 第 7 關：斷橋對岸的水窪 */
 .sky7p .pdl{position:absolute;left:50%;top:56.5%;width:54%;aspect-ratio:1.36;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:2;pointer-events:none}
-.pdl>*{position:absolute}.pdl .pdlw{left:50%;top:50%;width:60%;transform:translate(-50%,-50%) scaleY(.88);opacity:0;animation:pdw 5s ease-in-out infinite}
-.pdk{inset:0;opacity:0;background:radial-gradient(ellipse at 50% 50%,#ffd98acc 0 20%,#f2b76a66 34%,#1f3a4466 50%,#1f3a4400 69%)}
-@keyframes pdw{50%{transform:translate(-49.2%,-50.6%) scaleY(.91) skewX(2deg)}}
-.pdg{inset:0;border-radius:50%;background:radial-gradient(ellipse at 52% 46%,#fffef4 0 22%,#fff7d4e6 42%,#fff3c488 62%,#fff3c400 78%)}
+.pdl>*{position:absolute}.pdl canvas{left:2%;top:2%;width:96%;height:96%}
+.pdg{inset:0;border-radius:50%;background:radial-gradient(ellipse at 52% 46%,#fffef6 0 30%,#fffaddf7 52%,#fff3c8e0 63%,#fff3c400 71%)}
 .sky7p .pdrip{position:absolute;width:13%;aspect-ratio:1.7;border:2px solid #fffffff0;border-radius:50%;opacity:0;pointer-events:none;z-index:3;animation:pdrip 1.9s ease-out}
 @keyframes pdrip{0%{transform:translate(-50%,-50%) scale(.1);opacity:.95}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
 .sky6 .skyseed{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fffdf2) drop-shadow(0 0 5px #fff6d0) drop-shadow(0 0 1px #8a8466aa)}
@@ -3410,7 +3408,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.93.0'};
+const BUILD={devAllowed:true,ver:'v0.93.1'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -7417,17 +7415,27 @@ function roomCreature(){
     addEventListener('pointerup',()=>lastRub=null,{once:true});z.style.touchAction='none'};
 }
 /* v0.93.0 第 7 關：斷橋對岸的水窪。陽光太亮看不清楚，用雲的影子蓋住水面，才看得見倒影裡亮著燈的圓窗（Donut 在小屋的那扇）。
-   使用者：不解釋、沒有台詞。水滴只滴三個音，第四個音留到第 10 關。 */
+   水滴只滴三個音，第四個音留到第 10 關。
+   v0.93.1 使用者四點：①不用文字教 → 影子碰到的地方反光就消失，一開始影子就搭在水窪邊；卡住 14 秒才給一句 ②倒影帶著小屋的紅蘑菇屋頂 ③上下顛倒、一列一列隨水波晃 ④看清楚之後先安靜 3 秒，再由 Donut 說話，按「繼續」才往下。
+   使用者改定：Donut 說兩句（原文照用），讓玩家把路牌、舊路、窗戶連成同一個謎團 */
 function skyPuddle(o){const A='assets/sky7_';
-  const K=skyStage({title:'橋的另一邊',intro:'對岸的草地上，有一個小水窪。',goal:'水面太亮了。拖曳浮雲，用影子遮住陽光。',bg:A+'puddle_v1.webp',cls:'sky7p',me:66,
-    inner:`<div class="pdl"><i class="pdk" id="pdk"></i><img class="pdlw" id="pdlw" src="${A}window_v1.webp" alt=""><i class="pdg" id="pdg"></i></div><div class="sk8shade" id="pds" style="position:absolute;width:170px;height:104px;z-index:1"></div>`});
-  const g={x:78,y:70,tx:78,ty:70,v:0,t:0,n:0,ok:0},C={x:180,y:244};
-  K.drag((t,p)=>{if(t==='up')return;g.tx=Math.max(20,Math.min(340,p.x));g.ty=Math.max(36,Math.min(330,p.y-26))});
-  K.loop(dt=>{g.t+=dt;const k=Math.min(1,dt*5);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);const sx=g.x+4,sy=g.y+92;K.pos($('pds'),sx,sy);
-    const on=Math.hypot(sx-C.x,(sy-C.y)*1.1)<64;g.v=Math.max(0,Math.min(1,g.v+(on?dt/3.4:-dt/1.6)));
-    $('pdg').style.opacity=(1-g.v).toFixed(2);const w=$('pdlw');w.style.opacity=(g.v*.96).toFixed(2);$('pdk').style.opacity=g.v.toFixed(2);w.style.filter=`blur(${((1-g.v)*6).toFixed(1)}px)`;
-    if(on&&g.n<3&&g.v>[.25,.55,.85][g.n]){const q=g.n++;groveNote([523.25,587.33,783.99][q],.06);const r=K.add('pdrip','',C.x+[-38,34,-6][q],C.y+[12,-10,24][q]);setTimeout(()=>r.remove(),1900)}
-    if(g.v>=1&&!g.ok){g.ok=1;K.end();K.later(()=>skyNext(K,'',()=>{S.sky=S.sky||{clr:{},st:{}};S.sky.pud=1;save();o.win()}),2200)}})}
+  const K=skyStage({title:'橋的另一邊',intro:'對岸的草地上，有一個小水窪。',goal:'水面反著光，看不清楚。',bg:A+'puddle_v1.webp',cls:'sky7p',me:66,
+    inner:`<div class="pdl"><canvas id="pdlc" width="310" height="228"></canvas><i class="pdg" id="pdg"></i></div><div class="sk8shade" id="pds" style="position:absolute;width:170px;height:104px;z-index:1"></div>`});
+  const g={x:100,y:84,tx:100,ty:84,v:0,t:0,n:0,ok:0,mv:0,am:1,idle:0},C={x:180,y:244},PW=194.4,PH=143,im=new Image();im.src=A+'reflect_v2.webp';
+  const cv=$('pdlc'),cx=cv.getContext('2d'),gl=$('pdg');
+  const water=()=>{if(!im.naturalWidth)return;const W=cv.width,H=cv.height,S=im.naturalHeight/H;cx.clearRect(0,0,W,H);
+    for(let y=0;y<H;y+=2){const u=y/H,d=(Math.sin(y*.16-g.t*1.9)*1.5+Math.sin(y*.3+g.t*2.7)*.5+Math.sin(y*.07+g.t)*1.6)*g.am*(.7+u*.6),sy=Math.max(0,Math.min(H-3,y+Math.sin(y*.21+g.t*1.6)*1.5*g.am));
+      cx.drawImage(im,0,sy*S,im.naturalWidth,2*S,d,y,W,2.4)}
+    cx.globalCompositeOperation='source-atop';for(let i=0;i<7;i++){const y=(i*37+g.t*5)%H,x=W*(.5+.3*Math.sin(i*2.4+g.t*.25)),w=36+22*Math.sin(i*1.7+g.t*.6),a=.16+.1*Math.sin(g.t*1.1+i*2);cx.fillStyle=`rgba(222,242,240,${a.toFixed(3)})`;cx.beginPath();cx.ellipse(x,y,w,1.5,0,0,7);cx.fill()}cx.globalCompositeOperation='source-over'};
+  K.drag((t,p)=>{if(t==='up')return;g.mv=1;g.tx=Math.max(20,Math.min(340,p.x));g.ty=Math.max(36,Math.min(330,p.y-26))});
+  K.loop(dt=>{g.t+=dt;if(!g.mv){g.tx=100+Math.sin(g.t*.9)*12;g.ty=86+Math.sin(g.t*.9)*7}const k=Math.min(1,dt*5);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;K.pos(K.me,g.x,g.y+Math.sin(g.t*2)*2);const sx=g.x+4,sy=g.y+92;K.pos($('pds'),sx,sy);
+    const on=Math.hypot(sx-C.x,(sy-C.y)*1.1)<60;g.v=Math.max(0,Math.min(1,g.v+(on?dt/3.6:-dt/1.6)));g.am=Math.max(1,g.am-dt*1.3);
+    const m=`radial-gradient(ellipse 27% 23% at ${((sx-C.x+PW/2)/PW*100*1).toFixed(1)}% ${((sy-C.y+PH/2)/PH*100).toFixed(1)}%,#0000 35%,#000 100%)`;
+    gl.style.webkitMaskImage=m.replace('27% 23%','44% 37%');gl.style.maskImage=gl.style.webkitMaskImage;gl.style.opacity=(1-g.v).toFixed(2);cv.style.opacity=(.3+.66*g.v).toFixed(2);cv.style.filter=g.v<.98?`blur(${((1-g.v)*5).toFixed(1)}px)`:'';water();
+    if(!g.ok&&!on){g.idle+=dt;if(g.idle>14&&!g.tip){g.tip=1;K.tip('影子落下的地方，好像看得比較清楚。')}}
+    if(on&&g.n<3&&g.v>[.25,.55,.85][g.n]){const q=g.n++;groveNote([523.25,587.33,783.99][q],.06);g.am=3.4;const r=K.add('pdrip','',C.x+[-38,34,-6][q],C.y+[12,-10,24][q]);setTimeout(()=>r.remove(),1900)}
+    if(g.v>=1&&!g.ok){g.ok=1;K.end();K.tip('&nbsp;');K.later(()=>skyNext(K,'那不是我們小屋的窗戶嗎？',()=>{K.stop=0;const b=$('skynext');if(b)b.parentNode.remove();
+      skyNext(K,'之前也是……明明已經不在那裡了，卻還留下影子。',()=>{S.sky=S.sky||{clr:{},st:{}};S.sky.pud=1;save();o.win()})}),3000)}})}
 /* 策略選擇 */
 function roomChoice(){
   const r=S.run;const sec=r.form&&!r.secretDone;
@@ -7438,7 +7446,7 @@ function roomChoice(){
   <button class="item" id="glow" style="text-align:left;color:inherit"><span style="font-size:28px">${USE_ART?'<img src="assets/fate_back.webp" alt="" style="width:40px;height:40px;object-fit:contain">':'✨'}</span><div class="t"><b>發光的小路</b><small>或許，命運在那裡藏了一份禮物。</small></div></button>
   ${rkShow(r)?`<button class="item" id="rainkid" style="text-align:left;color:inherit;border-color:#8fb4c8"><span class="rkic">${rkPic(rkN()?'calm':'cry',40)}</span><div class="t"><b>${rkN()?'那朵小雨雲又飄來了':'岔路邊有一朵小小的雨雲在哭'}</b><small>${rkN()?'它好像想起了什麼':'只有雲聽得懂它說話'}</small></div></button>`:''}
   ${sec?(r.form==='cloudform'?`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span class="brgic">${SKY_BRIDGE}</span><div class="t"><b>風中的斷橋</b><small>只有雲飄得過去，但橋下的風很亂。</small></div></button>`:`<button class="item" id="secret" style="text-align:left;color:inherit;border-color:var(--gold)"><span style="font-size:28px">🐾</span><div class="t"><b>${secTxt}</b><small>隱藏的路</small></div></button>`):''}</div>${r.form==='cloudform'&&!S.rain&&rkN()<5?'<p class="sub" style="color:#5f86a0">☁ 岔路邊的草濕濕的，好像有一朵小雲在這裡哭過。……下雨天，也許會再遇到它。</p>':''}<p class="sub encfoot">每一條路，都有自己的故事。</p>`);  /* v0.69.0 使用者沒發現雨雲小孩：晴天變成浮雲時給一句線索 */
-  if(r.form==='cloudform'&&sec){preImg(['sky7_puddle_v1','sky7_window_v1']);if(!(S.sky||{}).pud)$('safe').parentNode.prepend($('secret'))}  /* v0.93.0 還沒看過水窪的人，斷橋放在第一個 */
+  if(r.form==='cloudform'&&sec){preImg(['sky7_puddle_v1','sky7_reflect_v2']);if(!(S.sky||{}).pud)$('safe').parentNode.prepend($('secret'))}  /* v0.93.0 還沒看過水窪的人，斷橋放在第一個 */
   $('safe').onclick=()=>{const a=randPlant(),rare=Math.random()<.25?pick(['catnip','scale']):null;const inv={[a]:2};if(rare)inv[rare]=1;roomDone('<p>小路邊長著野生的植物。白貓把腳伸進小溪，又馬上縮回來：「……好冰。」</p>'+(rare?(rare==='catnip'?'<p class="sub">✦ 草叢深處，有一小叢在發光的薄荷。</p>':'<p class="sub">✦ 小溪底下，有一片銀色的鱗片在閃。</p>'):''),{gold:15,inv})};
   $('glow').onclick=roomChest;
   const rk=$('rainkid');if(rk)rk.onclick=()=>rkMeet(r);
@@ -11563,7 +11571,7 @@ const RULES_MORE={
   sky2:{t:'影子不會說謊',goal:'找出真正的貓。',how:['左右拖曳，把雲移到貓咪上面，陽光會從那裡照下來。','真的貓有影子，影子會跟著光走；幻象沒有影子，或影子不會動。','點你覺得是真的那一隻。'],win:'兩輪都找到真的貓就過關。認錯越少星星越多。',lose:'不會失敗，也沒有時間限制。'},
   sky5:{t:'蘑菇們在等雨',goal:'讓蘑菇長成一個圖案。',how:['拖著雲移動，雲的影子底下看得到泥土裡淡淡的白色菌絲。','按住「下雨」，雨會落在影子中間那一格。','有菌絲的格子會長出蘑菇；沒有的會變成小水窪。'],win:'蘑菇排出圖案就過關。水窪越少星星越多。',lose:'不會失敗。雨用完可以再聚一朵雨雲。'},
   sky4:{t:'青蛙想要的東西',goal:'用風推動荷葉，替青蛙鋪一條路到水晶旁邊。',how:['用手指拖曳荷葉，浮雲會用風推著它走。在空的水面上滑一下，也會吹出一陣風。','荷葉進到青蛙跳得到的地方，會發出金綠色的光；點青蛙就會跳過去。','青蛙腳下的那片荷葉不會被推走。'],win:'青蛙抱到水晶就過關，一定是三星。',lose:'不會失敗，也沒有時間限制。'},
-  sky7p:{t:'橋的另一邊',goal:'看清楚水窪裡的倒影。',how:['拖著雲飄，用雲的影子遮住水面上的陽光。','影子要在水面上停一下子。'],win:'看清楚倒影就可以繼續。',lose:'不會失敗，也沒有時間限制。'},
+  sky7p:{t:'橋的另一邊',goal:'看清楚水窪裡的倒影。',how:['拖著雲飄，雲的影子會遮住水面的反光。','影子在水面上停一下，就看得清楚。'],win:'看清楚倒影就可以繼續。',lose:'不會失敗，也沒有時間限制。'},
   sky8:{t:'蘑菇洞的祕密',goal:'用雲的影子，把迷路的小蘑菇帶回洞裡。',how:['拖著雲飄，雲的影子蓋住的小蘑菇會跟著走。','走到洞口，小蘑菇就會鑽回家。'],win:'3 隻小蘑菇都回家就過關。',lose:'不會失敗，也沒有時間限制。'},
   sky9:{t:'植物喜歡的天氣',goal:'看懂每株植物的樣子，給它需要的天氣。',how:['點植物看它的樣子。','選雨水、陽光、微風或雲影，再點植物。'],win:'4 株植物都得到對的天氣就過關。一次就給對越多，星星越多。',lose:'不會失敗，也不扣冒險力。'},
   sky10:{t:'雲端下的林地',goal:'撥開雲霧，從天上找出發光的東西。',how:['在畫面上滑動，雲霧就會散開，撥開的地方會一直保持清楚。','有的東西一撥開就看得到；有的要等陽光慢慢照下來；被雲壓濕的，在旁邊來回滑一滑，吹一陣風。','看到東西發光了，點一下它。'],win:'三樣都找到就完成。',lose:'不會失敗，也沒有時間限制。'},
