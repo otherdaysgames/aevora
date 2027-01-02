@@ -3435,7 +3435,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.97.4'};
+const BUILD={devAllowed:true,ver:'v0.97.5'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -13167,9 +13167,9 @@ function dnGroom(){if(DN.at||DN.busy||!dnOk()||!slotItem('rug'))return false;dnR
   if(Math.random()<.4){dnPose('loaf');await dnW(4000+Math.random()*3000,t)}await dnBack(t)});return true}
 /* v0.97.4 日常理毛（使用者 2027-01-02）：洗臉 face／舔胸口 chest／舔側腹 flank。偶然看見的小驚喜：沒有提示、獎勵、數值、旁白、親密度門檻。
    每次 4～8 秒：舔幾下、停一下、再舔，節奏每次不同。點牠 → 停下來抬頭看玩家，不跳對話框。下雨舔腳（lick_wet）是另一件事，下雨或腳上有蘑菇時不洗臉。
-   美術到了：放 assets/cat_wash_<face|chest|flank><1…n>_v1.webp（同一組畫布一樣大），把 DNWASH 的 n 改成張數、ar 改成寬/高、mul 調到跟坐姿一樣大。n=0 的動作不會出現 */
-var DNWASH={face:{n:0,ar:1,mul:1},chest:{n:3,ar:487/601,mul:.9},flank:{n:4,ar:488/510,mul:.98}};
-function dnWashInit(){for(const k in DNWASH){const c=DNWASH[k];for(let i=1;i<=c.n;i++){const f='wash_'+k+i;ART.cat[f]=NA+'cat_'+f+'_v1.webp';CATAR[f]=c.ar;CATMUL[f]=c.mul;new Image().src=ART.cat[f]}}}
+   美術到了：放 assets/cat_wash_<face|chest|flank><1…n>_v2.webp（同一組畫布一樣大），把 DNWASH 的 n 改成張數、ar 改成寬/高、mul 調到跟坐姿一樣大。n=0 的動作不會出現 */
+var DNWASH={face:{n:4,ar:604/534,mul:1.18},chest:{n:3,ar:509/621,mul:.94},flank:{n:4,ar:503/510,mul:1.01}};
+function dnWashInit(){for(const k in DNWASH){const c=DNWASH[k];for(let i=1;i<=c.n;i++){const f='wash_'+k+i;ART.cat[f]=NA+'cat_'+f+'_v2.webp';CATAR[f]=c.ar;CATMUL[f]=c.mul;new Image().src=ART.cat[f]}}}
 dnWashInit();
 const dnWashHas=k=>USE_ART&&DNWASH[k].n>0&&!(k==='face'&&(S.rain||(S.rw&&S.rw.mush)));
 const dnWashOk=k=>dnWashHas(k)&&Date.now()>(DN.washT||0);
@@ -13177,8 +13177,8 @@ const dnWashOk=k=>dnWashHas(k)&&Date.now()>(DN.washT||0);
 function dnWashBeats(k){const n=DNWASH[k].n,R=(a,b)=>a+Math.random()*(b-a),I=(a,b)=>Math.floor(R(a,b+1)),B=[[1,R(450,700)]],end=R(3900,5600);let sum=B[0][1];const add=(f,ms)=>{if(sum+ms>7800){sum=9e9;return}B.push([Math.min(f,n),ms]);sum+=ms};
   while(sum<end){const sp=R(.9,1.15);
     if(k==='face'){for(let i=I(2,3);i--;){add(2,300*sp);add(1,170*sp)}for(let i=I(2,3);i--;){add(3,270*sp);add(4,250*sp)}}
-    /* 節奏照使用者給的真貓影片：約 0.9 秒一下，臉埋進毛裡 → 往上梳 → 抬頭伸長舌頭 （使用者最喜歡這一格，停久一點）→ 收舌頭再低下去，連續好幾下才停 */
-    else if(k==='flank'&&n>3)for(let i=I(3,5);i--;){add(2,260*sp);add(3,190*sp);add(4,340*sp);add(1,170*sp)}
+    /* 節奏照使用者給的真貓影片：約 0.9 秒一下，臉埋進毛裡 → 往上梳 → 抬頭伸長舌頭 （使用者最喜歡這一格，停久一點，這一輪的最後一下有時會陶醉地停住）→ 收舌頭再低下去，連續好幾下才停 */
+    else if(k==='flank'&&n>3)for(let i=I(3,5);i--;){add(2,260*sp);add(3,190*sp);add(4,i===0&&Math.random()<.6?R(750,1100):340*sp);add(1,170*sp)}
     else for(let i=I(3,5);i--;){add(2,270*sp);add(3,400*sp);add(1,190*sp)}
     add(1,R(450,900))}
   return B}

@@ -4,7 +4,7 @@ import sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage as N
 from scipy.signal import fftconvolve
-BL={'flank':190,'chest':190,'face':120}[sys.argv[1]]
+BL={'flank':190,'chest':190,'face':150}[sys.argv[1]]
 here=os.path.dirname(os.path.abspath(__file__));k,n=sys.argv[1],int(sys.argv[2])
 im=np.array(Image.open(f'{here}/donut_wash_{k}_user_v1.png').convert('RGBA')).astype(float)
 al=im[...,3];lab,c=N.label(al>110);sz=N.sum(np.ones_like(al),lab,range(1,c+1));ids=np.argsort(sz)[::-1][:n]+1
@@ -41,4 +41,18 @@ if k=='chest':   # 使用者的第 1 格眼睛偏棕色 → 換成 Donut 的藍�
         X,Y2=XX-b[0]-cx,YY-b[1]-cy;u1=X*np.cos(t)+Y2*np.sin(t);v1=-X*np.sin(t)+Y2*np.cos(t);e=ss((1-(u1/rx)**2-(v1/ry)**2)/.5)
         L=out[0][...,:3].mean(-1);sat=out[0][...,:3].max(-1)-out[0][...,:3].min(-1);w=(e*ss((L-62)/30)*ss((150-L)/30)*.85)[...,None]
         out[0][...,:3]=out[0][...,:3]*(1-w)+np.stack([L*.78+6,L*1.02+18,L*1.3+44],-1)*w
-for i,o in enumerate(out):Image.fromarray(np.clip(o,0,255).astype('uint8')).crop(b).save(f'/tmp/wash_{k}{i+1}.png')
+if k=='face':   # 使用者的圖抬起一隻前掌，地上卻還有兩隻前腳 → 左邊那隻換成後腿＋後腳掌（取自使用者的舔肉球圖 cat_lickbow1，大小剛好一樣）
+    D=np.array(Image.open(f'{here}/../../../assets/cat_lickbow1_v1.webp').convert('RGBA')).astype(float)
+    dn=np.zeros((Z,Z,4));ox,oy=b[0]+2,b[1]-51;dn[oy:oy+D.shape[0],ox:ox+D.shape[1]]=D;dn=fix(dn)
+    YY,XX=np.mgrid[0:Z,0:Z];X,Y2=XX-b[0],YY-b[1]
+    edge=np.interp(Y2,[330,390,403,412,440],[170,173,172,165,164]);M=ss((Y2-338-np.abs(X-115)*.05)/22)*np.clip((edge-X)/4,0,1)
+    R=(M>.9)&(dn[...,3]>250)&(Y2<395);sh=np.mean([o[R][:,:3].mean(0) for o in out],0)-dn[R][:,:3].mean(0);print('color shift',sh.round(1))
+    dn[...,:3]=dn[...,:3]+sh;M=M[...,None]
+    for i,o in enumerate(out):
+        m=pm(dn)*M+pm(o)*(1-M);al=m[...,3:];out[i]=np.concatenate([np.where(al>.5,m[...,:3]*255/np.maximum(al,.5),m[...,:3]),al],-1)
+# 右邊／下面補透明，讓腳底和坐姿（cat_sit）落在同一個位置，坐下→理毛不會跳
+px,py={'flank':(15,0),'chest':(22,20),'face':(40,32)}[k];b=(b[0],b[1],b[2]+px,b[3]+py)
+for i,o in enumerate(out):
+    a=o[...,3];a[a<10]=0
+    m=Image.fromarray(np.clip(o,0,255).astype('uint8')).crop(b);m.save(f'/tmp/wash_{k}{i+1}.png');m.save(f'{here}/../../../assets/cat_wash_{k}{i+1}_v2.webp',quality=90,method=6)
+print('final',m.size)
