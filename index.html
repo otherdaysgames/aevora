@@ -3435,7 +3435,7 @@ const AE={
   dreamDaily:1      // 「會飛的白貓」夢：每個現實日最多 1 次 +1
 };
 /* 開發測試模式：冒險力無限、不消耗；存檔和正式存檔分開。正式上架時把 devAllowed 改成 false */
-const BUILD={devAllowed:true,ver:'v0.97.2'};
+const BUILD={devAllowed:true,ver:'v0.97.3'};
 // 網路不穩時圖片載入失敗（會變成問號）→ 自動重試
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.src)return;const n=+(t.dataset.rt||0);if(n>=4)return;t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.split('?')[0]+'?r='+Date.now()},1200*(n+1))},true);
 window.addEventListener('online',()=>document.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.src){i.dataset.rt=0;i.src=i.src.split('?')[0]+'?r='+Date.now()}}));
@@ -8183,7 +8183,7 @@ function formScene10(form,onEnd,replay){const cn=catNm(),CT='assets/';
     {fade:'black',t:1200},{hide:'elder'},{hide:'cat'},{wait:600}],{onEnd,onStop:()=>{if(!S.run)C10M.stop(1.6)}});return}
   skyMemScene(onEnd,replay)}
 /* ===== v0.95.0 浮雲第 10 關新結尾（使用者 2027-01-02 核准的九場分鏡）=====
-   老雲的回憶（原文不動，Donut 聽到歌聲就不動了）→ 安靜四秒 → 「我好像……在等唱這首歌的人。」
+   老雲的回憶（原文不動，Donut 聽到歌聲就不動了）→ 安靜四秒 → 「好奇怪，聽了好想念誰。」
    → 路牌的影子 → 舊石板路 → 水窪裡窗邊的白貓（朦朧，不確定是誰）→ 鏡頭拉高：路往回亮到我們家，再亮到遠方的塔（不寫塔名）→ 「天空記得」。
    旋律只在老雲那裡完整響一次；路牌、石板、水窪只有風聲、石頭聲、水滴聲，光亮到家門口時才補一個音。全部用現有美術。 */
 const S10={R:null,gl:1,
@@ -8291,7 +8291,7 @@ function skyMemPlay(onEnd,RD,ROAD,cn,replay){const CT='assets/',A={n:null,iv:0,t
     {sfx:'wind',narr:'遠處的樹葉輕輕搖晃。'},
     {wait:1000},{fx:()=>{A.late=1;bgOut(4)},narr:'沒有其他事情發生。'},
     /* 安靜下來：四秒沒有字、沒有按鈕，Donut 還望著遠方；耳朵垂下來，才小聲開口 */
-    ...(RD?[{wait:4000},{fx:()=>{A.song=1;rd('rdM')},wait:1700},{say:cn,t:'「這首歌……」'},{fx:()=>$('csdlg').classList.remove('on'),wait:1300},{say:cn,t:'「我好像……在等唱這首歌的人。」'},{wait:900}]:[]),
+    ...(RD?[{wait:4000},{fx:()=>{A.song=1;rd('rdM')},wait:1700},{say:cn,t:'「這首歌……」'},{fx:()=>$('csdlg').classList.remove('on'),wait:1300},{say:cn,t:'「好奇怪，聽了好想念誰。」'},{wait:900}]:[]),
     ...(ROAD?s10Steps(cn).filter(x=>RD||!x.say):[]),
     {card:1},
     {fade:'black',t:1400},{wait:600}];
