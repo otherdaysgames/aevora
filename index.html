@@ -13168,7 +13168,7 @@ function dnGroom(){if(DN.at||DN.busy||!dnOk()||!slotItem('rug'))return false;dnR
 /* v0.97.4 日常理毛（使用者 2027-01-02）：洗臉 face／舔胸口 chest／舔側腹 flank。偶然看見的小驚喜：沒有提示、獎勵、數值、旁白、親密度門檻。
    每次 4～8 秒：舔幾下、停一下、再舔，節奏每次不同。點牠 → 停下來抬頭看玩家，不跳對話框。下雨舔腳（lick_wet）是另一件事，下雨或腳上有蘑菇時不洗臉。
    美術到了：放 assets/cat_wash_<face|chest|flank><1…n>_v1.webp（同一組畫布一樣大），把 DNWASH 的 n 改成張數、ar 改成寬/高、mul 調到跟坐姿一樣大。n=0 的動作不會出現 */
-var DNWASH={face:{n:0,ar:1,mul:1},chest:{n:0,ar:1,mul:1},flank:{n:0,ar:1,mul:1}};
+var DNWASH={face:{n:0,ar:1,mul:1},chest:{n:3,ar:487/601,mul:.9},flank:{n:4,ar:488/510,mul:.98}};
 function dnWashInit(){for(const k in DNWASH){const c=DNWASH[k];for(let i=1;i<=c.n;i++){const f='wash_'+k+i;ART.cat[f]=NA+'cat_'+f+'_v1.webp';CATAR[f]=c.ar;CATMUL[f]=c.mul;new Image().src=ART.cat[f]}}}
 dnWashInit();
 const dnWashHas=k=>USE_ART&&DNWASH[k].n>0&&!(k==='face'&&(S.rain||(S.rw&&S.rw.mush)));
